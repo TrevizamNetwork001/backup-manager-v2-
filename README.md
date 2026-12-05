@@ -76,7 +76,13 @@ sudo git clone git@github.com:TrevizamNetwork001/backup-manager-v2-.git /opt/bac
 cd /opt/backup-manager-v2
 ```
 
-O usuário que executa o clone precisa de uma chave com acesso de leitura ao repositório. Para verificar os parâmetros sem alterar o host, acrescente `--preflight` ao comando abaixo.
+O usuário que executa o clone precisa de uma chave com acesso de leitura ao repositório. Para instalar uma versão publicada específica, selecione sua tag antes de executar o instalador. Por exemplo, para a v2.5.13:
+
+```bash
+sudo git checkout v2.5.13
+```
+
+Use a tag desejada em instalações futuras. O `setup.sh` e o `install.sh` instalam o código presente nesse checkout: as alterações das páginas web, incluindo os blocos recolhidos de Configurações e Notificações, já vêm na versão escolhida. O instalador compila as páginas durante a instalação; não é preciso editar o script para incluir essas mudanças. Para verificar os parâmetros sem alterar o host, acrescente `--preflight` ao comando abaixo.
 
 ### 2. Instalar
 
