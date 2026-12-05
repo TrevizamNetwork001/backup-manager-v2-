@@ -1,5 +1,11 @@
 # RELEASE-1.1 — checklist final de produção
 
+## Rechecagem de 31/10/2026
+
+Esta rechecagem atualiza o estado dos itens históricos abaixo sem transformar o checkout `2.0.0-dev` em release. Na instância atual, o índice `backup_executions_ftp_account_id` e a migração de avatar de 27/10 estão aplicados; não há migração pendente. O contêiner da aplicação usa PHP 8.4.27, e o Nginx interno está publicado somente em `127.0.0.1:8081`. `system:recovery-check` retornou `healthy`; `engine:health` retornou `unknown` apenas porque o worker estava ocioso, com os demais checks saudáveis, fila vazia e retenção executada.
+
+Um dump local do PostgreSQL foi gerado após a migração em 31/10/2026, com tamanho e SHA-256 conferidos e estrutura legível por `pg_restore --list`. O operador confirmou que retirou uma cópia da APP_KEY ativa; a pasta temporária local foi removida. A guarda efetiva em cofre externo ainda não foi verificada. A cópia externa do dump e dos artefatos, bem como um ensaio de restauração em destino independente, também não foram confirmados. Nenhum timer ativo de backup externo da V2 foi identificado; a unidade de sincronização encontrada pertence à instalação local antiga e está desativada. O checkout contém alterações de avatares e documentação sem commit. A migração de avatar passou no teste específico (5 testes, 89 asserções); a suíte Laravel completa passou com 549 testes e 3.874 asserções em SQLite em memória. Os gates históricos a seguir descrevem o estado de 28/09 e não devem ser usados isoladamente para avaliar a instância atual.
+
 Data: 28/09/2026. HEAD inicial: `2add72364cddad73d9429d52171992af2e0d8a0d`.
 **NOT READY para `v2.0.0`: correções preparadas e homologadas, ativação real e
 custódia externa ainda sem confirmação.** Esta seção substitui os gates do

@@ -37,6 +37,12 @@ cofre de senhas/segredos com controle de acesso próprio (ex.: Vault,
 volume/backup do PostgreSQL, nunca em texto plano num repositório Git, nunca
 enviada por e-mail sem criptografia adicional.
 
+Cada instalação nova de um cliente deve ter sua própria `APP_KEY`, gerada pelo
+instalador. Nunca reutilize o `.env` de outra instância como modelo. O modo
+`--resume` preserva a chave somente para retomar a mesma instalação; não serve
+para criar outro cliente. Guarde cada chave no cofre com a identificação da
+respectiva instância e mantenha-a separada do dump e dos artefatos.
+
 ## Gerar o backup do sistema
 
 No host, com Docker Compose, Python 3 e os contêineres `app` e `postgres`

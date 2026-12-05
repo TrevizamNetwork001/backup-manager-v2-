@@ -1,6 +1,6 @@
 # Wiki: backup da ZTE C650 por FTP
 
-**Modelo validado:** ZTE C650. **Estado em 22/10/2026:** envio manual e novos ZIPs recebidos com integridade válida; falta observar um envio no horário diário configurado. Nos passos abaixo, `OLT-EXEMPLO` e `olt-exemplo` são nomes fictícios.
+**Modelo com evidências detalhadas:** ZTE C650. **Estado em 22/10/2026:** envio manual e novos ZIPs recebidos com integridade válida; falta observar um envio no horário diário configurado. Em 05/12/2026, o operador confirmou que também testou o envio FTP na **C600**. Use este roteiro como referência para a linha C6xx e confira a sintaxe com `?` no firmware instalado. Nos passos abaixo, `OLT-EXEMPLO` e `olt-exemplo` são nomes fictícios.
 
 ## Antes de acessar a OLT
 

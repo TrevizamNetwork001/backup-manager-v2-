@@ -6,6 +6,8 @@ Instalação inicial para a equipe que administra os servidores. O painel pode s
 
 A [wiki de backup por equipamento](docs/WIKI_EQUIPAMENTOS.md) reúne os procedimentos de configuração e validação para ZTE, Huawei OLT, Huawei de rede, MikroTik, VSOL e A10. Cada guia distingue testes manuais da confirmação de agendamentos.
 
+As opções de imagem em **Meu perfil**, incluindo Leão, Coruja e CEO, estão descritas em [avatares do perfil](docs/AVATARES_PERFIL.md).
+
 ## 1. Preparar o servidor
 
 - Use Debian ou Ubuntu com systemd, apt, acesso administrativo e acesso à internet para os pacotes e imagens. O instalador instala os programas do host que faltarem e, em servidor novo, configura o repositório oficial do Docker para instalar Engine e Compose.
@@ -43,6 +45,8 @@ sudo bash install.sh \
 ```
 
 Para um domínio, use `--url https://backup.exemplo.com`; você também pode informar `--tls-cert /caminho/fullchain.pem --tls-key /caminho/privkey.pem`. Para porta HTTPS alternativa, acrescente `:8443` à URL. Se o IPv4 público anunciado aos equipamentos for diferente do IPv4 recebido pela VM após NAT, use `--ftp-passive-address IPV4_PUBLICO`; `--ftp-destination` continua sendo o endereço recebido pelo host. A porta HTTP 80 redireciona para a URL HTTPS. O instalador instala os programas necessários, cria os segredos, constrói as imagens, instala as dependências da aplicação, detecta a sub-rede Docker para configurar os proxies confiáveis, inicia banco e containers, aplica migrações e políticas padrão, configura o proxy Nginx, a rotação de logs e o firewall de origens FTP. Ele não modifica instalações existentes sem `--resume` e nunca troca a `APP_KEY` ao retomar.
+
+Para cada cliente, use um checkout limpo no servidor daquela instância. A instalação nova gera uma `APP_KEY` aleatória própria; não copie `.env` ou `app/.env` de outra instalação. O `setup.sh` exige `--resume` explícito quando encontra segredos existentes, somente para retomar a mesma instância. O instalador atual usa caminhos, portas e nomes de contêiner fixos por host; várias instâncias no mesmo servidor exigem uma implantação separada antes de usar esse procedimento.
 
 Na instalação nova, entre pelo navegador com usuário `backup_manager` e a senha aleatória exibida ao final do instalador. O sistema exige e-mail e senha nova (mínimo de 12 caracteres com maiúsculas, minúsculas, número e símbolo), encerra a sessão e pede login com esses dados. A senha inicial não é fixa nem gravada em arquivo; se a conexão cair antes da troca, `--resume` gera outra senha e a mostra novamente. Restrinja a porta HTTPS no firewall às suas origens até concluir essa troca. O certificado local fica em `/etc/backup-manager-v2/tls/`; `--resume` o reutiliza e não troca a chave.
 

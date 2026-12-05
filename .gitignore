@@ -12,6 +12,7 @@ storage/quarantine/
 storage/tmp/
 storage/a10-sftp/
 storage/incident-evidence/
+storage/key-export-*/
 
 # Backups de configuração locais
 compose.yml.bak

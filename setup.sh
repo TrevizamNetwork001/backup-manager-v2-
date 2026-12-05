@@ -4,16 +4,20 @@ set -euo pipefail
 
 PROJECT=/opt/backup-manager-v2
 PREFLIGHT=false
-if [[ ${1:-} == --help || ${1:-} == -h ]]; then
-    echo 'Uso: sudo bash setup.sh [--preflight]'
+RESUME_REQUESTED=false
+usage() {
+    echo 'Uso: sudo bash setup.sh [--preflight] [--resume]'
     echo 'Pergunta apenas o endereço do painel e os dados de rede do FTP.'
-    exit 0
-elif [[ ${1:-} == --preflight && $# == 1 ]]; then
-    PREFLIGHT=true
-elif (($#)); then
-    echo 'Uso: sudo bash setup.sh [--preflight]' >&2
-    exit 2
-fi
+    echo '--resume retoma somente esta mesma instância e preserva sua APP_KEY.'
+}
+for option in "$@"; do
+    case "$option" in
+        --preflight) PREFLIGHT=true ;;
+        --resume) RESUME_REQUESTED=true ;;
+        --help|-h) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
 if ((EUID != 0)); then
     echo 'Execute como root: sudo bash setup.sh' >&2
     exit 1
@@ -32,6 +36,10 @@ detected_ip=$(awk '{for (i = 1; i <= NF; i++) if ($i == "src") {print $(i + 1); 
 
 RESUME=false
 if [[ -f "$PROJECT/.env" || -f "$PROJECT/app/.env" ]]; then
+    if [[ "$RESUME_REQUESTED" != true ]]; then
+        echo 'Esta pasta já contém segredos. Use --resume somente para esta mesma instância; em novo cliente, use um checkout limpo sem arquivos .env.' >&2
+        exit 1
+    fi
     RESUME=true
     if [[ ! -f "$PROJECT/.env" || ! -f "$PROJECT/app/.env" ]]; then
         echo 'Instalação parcial: revise os dois arquivos .env antes de retomar.' >&2
@@ -46,6 +54,10 @@ if [[ -f "$PROJECT/.env" || -f "$PROJECT/app/.env" ]]; then
     fi
     ftp_passive_address=$(sed -n 's/^BACKUP_FTP_PASSIVE_ADDRESS=//p' "$PROJECT/.env" | tail -1)
 else
+    if [[ "$RESUME_REQUESTED" == true ]]; then
+        echo 'Nenhuma instalação anterior para retomar.' >&2
+        exit 1
+    fi
     if [[ ! -t 0 ]]; then
         echo 'Execute setup.sh em um terminal para informar os dados de rede.' >&2
         exit 1

@@ -1,5 +1,9 @@
 # Estado do core — Backup Manager V2
 
+## Rechecagem operacional — 31/10/2026
+
+Os serviços estão ativos; `system:recovery-check` está `healthy`, e o diagnóstico do engine mostra fila vazia, retenção executada e nenhum dispositivo em atenção ou estado crítico. O estado geral `unknown` decorre somente do worker ocioso no instante da consulta. A migração pendente de avatares foi aplicada após teste específico e backup do banco; não restam migrações pendentes. O dump local atualizado foi validado por tamanho, SHA-256 e listagem do `pg_restore`. A custódia externa da APP_KEY, do dump e dos artefatos e um ensaio de restauração independente ainda não foram comprovados. Uma auditoria somente leitura do armazenamento encontrou zero artefatos disponíveis sem arquivo e dois arquivos candidatos a órfãos ligados a execuções antigas canceladas como `ENGINE_STALE` (#110 e #152); os arquivos foram preservados. Ver [rechecagem do release](RELEASE_CHECKLIST.md#rechecagem-de-31102026). As seções históricas abaixo descrevem fases anteriores e não substituem esta verificação.
+
 ## Atualização operacional — 02/10/2026
 
 O registro consolidado desta rodada está em [CHANGES_2026-10-02.md](CHANGES_2026-10-02.md): fluxo manual A10 homologado com visualização da configuração exportada, FTP espontâneo dos Huawei VRP e do BNG, histórico de versões, alerta de chegada FTP e controle de origens no painel/firewall. Detalhes de operação e limites estão nos documentos específicos vinculados ali. O status de release histórico abaixo não foi reavaliado por essa rodada.

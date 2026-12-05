@@ -15,8 +15,8 @@ Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo s�
 
 | Família | Método no Backup Manager | Quem inicia o backup | Guia |
 | --- | --- | --- | --- |
-| ZTE C650 / Titan | FTP Push de configuração | OLT | [Configurar ZTE C650](WIKI_ZTE_C650.md) |
-| ZTE C350 | FTP Push de configuração | OLT | [Procedimento ZTE C350](ZTE_OLT_FTP.md#procedimento-c350--exemplo) |
+| ZTE C650 / C600 / Titan | FTP Push de configuração | OLT | [Configurar linha ZTE C6xx](WIKI_ZTE_C650.md) |
+| ZTE C350 / C350M | FTP Push de configuração | OLT | [Procedimento linha ZTE C3xx](ZTE_OLT_FTP.md#procedimento-c350--exemplo) |
 | Huawei MA5800 OLT | FTP Push de configuração | OLT | [Configurar Huawei OLT](WIKI_HUAWEI_OLT.md) |
 | Huawei VRP, switch, roteador e BNG | FTP Push ou SSH Pull, conforme a política ativa | Equipamento no FTP; Backup Manager no SSH | [Configurar Huawei de rede](WIKI_HUAWEI_VRP.md) |
 | MikroTik RouterOS 6/7 | FTP Push de `.rsc` ou SSH Pull | RouterOS no FTP; Backup Manager no SSH | [Configurar MikroTik](WIKI_MIKROTIK.md) |

@@ -64,14 +64,28 @@ class ProfileAvatarTest extends TestCase
             ->assertSessionHasErrors('avatar_preset');
         $this->assertSame('verde', $user->fresh()->avatar_preset);
 
-        foreach (['homem-careca' => 'Homem', 'boi' => 'Boi', 'kuririn' => 'Kuririn'] as $preset => $label) {
+        foreach (['laranja' => 'Raposa', 'homem-careca' => 'Homem', 'boi' => 'Boi', 'kuririn' => 'Kuririn', 'leao' => 'Leão', 'coruja' => 'Coruja', 'ceo' => 'CEO'] as $preset => $label) {
             $this->patch(route('profile.avatar.preset'), ['avatar_preset' => $preset])
                 ->assertRedirect(route('profile.edit'));
             $this->assertSame($preset, $user->fresh()->avatar_preset);
             $this->get(route('profile.edit'))->assertOk()->assertSee($label)
                 ->assertSee('assets/avatars/'.$preset.'.png');
         }
+        $this->patch(route('profile.avatar.preset'), ['avatar_preset' => 'android'])
+            ->assertSessionHasErrors('avatar_preset');
+        $this->get(route('profile.edit'))->assertDontSee('Android');
         $this->get(route('profile.edit'))->assertDontSee('Homem careca');
+    }
+
+    public function test_existing_android_avatar_is_replaced_with_lion(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['avatar_preset' => 'android'])->save();
+
+        $migration = require database_path('migrations/2026_10_27_201411_replace_android_avatar_preset_with_lion.php');
+        $migration->up();
+
+        $this->assertSame('leao', $user->fresh()->avatar_preset);
     }
 
     public function test_invalid_upload_does_not_change_avatar(): void
