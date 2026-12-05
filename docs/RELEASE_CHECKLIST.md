@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.4.0 — 05/12/2026
+
+Inclui exclusão completa de equipamentos substituídos, com confirmação pelo nome, revogação FTP antes da remoção, limpeza dos dados vinculados e auditoria específica, além do indicador de tamanho dos backups locais disponíveis em Saúde do sistema. Veja [exclusão completa](DEVICE_PURGE.md). O procedimento exige a migration `2026_12_05_000001_create_device_purge_requests_table`; nenhum equipamento real deve ser excluído para validar a instalação.
+
 ## Publicação do código v2.0.3 — 05/12/2026
 
 O administrador agora escolhe as permissões operacionais de cada usuário com perfil Operador por meio de caixas em Usuários. A nova coluna JSON é opcional: contas antigas conservam os acessos anteriores até serem editadas. O painel inicial permanece disponível. As ações administrativas, inclusive usuários, configurações e exclusões definitivas, continuam exclusivas do Administrador. A suíte Laravel passou com 556 testes e 3.916 asserções em ambiente SQLite isolado. Na instância atual, o dump pré-migração `system-backup-20261205112121.dump` teve tamanho e SHA-256 conferidos, a migração foi aplicada e `system:recovery-check` retornou HEALTHY; o login HTTPS respondeu 200.

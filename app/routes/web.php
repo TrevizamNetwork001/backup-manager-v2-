@@ -105,6 +105,8 @@ Route::middleware(['auth', 'active', 'initial-setup'])->group(function () {
     Route::resource('sites', SiteController::class)
         ->except(['show']);
 
+    Route::get('devices/{device}/purge', [DeviceController::class, 'purgePreview'])->name('devices.purge.preview');
+    Route::post('devices/{device}/purge', [DeviceController::class, 'purge'])->name('devices.purge');
     Route::resource('devices', DeviceController::class)
         ->except(['show']);
     Route::post('devices/{device}/ftp-account', [FtpAccountController::class, 'store'])->name('devices.ftp-account.store');

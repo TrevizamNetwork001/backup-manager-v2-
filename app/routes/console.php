@@ -4,6 +4,7 @@ use App\Models\BackupExecution;
 use App\Models\FtpAccount;
 use App\Services\BackupRetention;
 use App\Services\BackupScheduler;
+use App\Services\DevicePurgeService;
 use App\Services\EngineDiagnosticSnapshot;
 use App\Services\EngineHealth;
 use App\Services\EngineJobService;
@@ -242,6 +243,20 @@ Artisan::command('ftp:finalize-deletions {id} {payload}', function (FtpAccountDe
     $service->finalize($account, $this->argument('payload'));
 });
 
+Artisan::command('devices:finish-purges', function (DevicePurgeService $purge) {
+    if (! Schema::hasTable('device_purge_requests')) {
+        return;
+    }
+    foreach (DB::table('device_purge_requests')->pluck('device_id') as $deviceId) {
+        try {
+            $purge->finish((int) $deviceId);
+        } catch (Throwable $error) {
+            $this->error('Exclusão do equipamento '.$deviceId.' pendente: '.$error->getMessage());
+        }
+    }
+    $purge->cleanupStaged();
+});
+
 Artisan::command('engine:complete {id} {relative} {worker}', function (EngineJobService $engine) {
     $engine->complete((int) $this->argument('id'), $this->argument('relative'), $this->argument('worker'));
 });
@@ -358,6 +373,7 @@ Schedule::command('backups:schedule')->everyMinute()->withoutOverlapping();
 Schedule::command('engine:recover-stale')->everyMinute()->withoutOverlapping();
 Schedule::command('notifications:run')->everyMinute()->withoutOverlapping();
 Schedule::command('telegram-backup:run')->everyMinute()->withoutOverlapping();
+Schedule::command('devices:finish-purges')->everyMinute()->withoutOverlapping();
 $time = config('backup.retention_time');
 if (! is_string($time) || ! preg_match('/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/D', $time)) {
     throw new InvalidArgumentException('Horário de retenção inválido.');

@@ -8,6 +8,8 @@ use App\Models\Credential;
 use App\Models\Device;
 use App\Models\Site;
 use App\Services\DeviceBackupHealth;
+use App\Services\DevicePurgeService;
+use App\Services\FtpAccountDeletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -124,6 +126,8 @@ class DeviceController extends Controller
     public function update(Request $request, Device $device): RedirectResponse
     {
         $this->authorize('devices.manage');
+        abort_if(Schema::hasTable('device_purge_requests') && DB::table('device_purge_requests')->where('device_id', $device->id)->exists(), 409,
+            'Este equipamento está em exclusão.');
         $this->normalize($request);
 
         $validated = $request->validate([
@@ -225,6 +229,8 @@ class DeviceController extends Controller
     public function destroy(Device $device): RedirectResponse
     {
         $this->authorize('devices.delete');
+        abort_if(Schema::hasTable('device_purge_requests') && DB::table('device_purge_requests')->where('device_id', $device->id)->exists(), 409,
+            'Este equipamento está em exclusão.');
         if ($device->deviceBackupPolicies()->exists()) {
             return redirect()->route('devices.index')
                 ->with('warning', 'Remova as políticas associadas antes de remover este equipamento.');
@@ -240,6 +246,46 @@ class DeviceController extends Controller
         return redirect()
             ->route('devices.index')
             ->with('success', 'Equipamento removido com sucesso.');
+    }
+
+    public function purgePreview(Device $device, DevicePurgeService $purge): View
+    {
+        $this->authorize('devices.delete');
+        abort_unless(Schema::hasTable('device_purge_requests'), 503, 'Atualização do banco pendente.');
+        if ($device->ftpAccount()->exists()) {
+            $this->authorize('ftp.delete');
+        }
+
+        $ftpPreview = null;
+        if ($device->ftpAccount) {
+            $ftp = app(FtpAccountDeletionService::class);
+            $ftp->requestInspection($device->ftpAccount);
+            $ftpPreview = $ftp->preview($device->ftpAccount);
+        }
+
+        return view('devices.purge', ['device' => $device, 'impact' => $purge->preview($device), 'ftpPreview' => $ftpPreview]);
+    }
+
+    public function purge(Request $request, Device $device, DevicePurgeService $purge): RedirectResponse
+    {
+        $this->authorize('devices.delete');
+        abort_unless(Schema::hasTable('device_purge_requests'), 503, 'Atualização do banco pendente.');
+        if ($device->ftpAccount()->exists()) {
+            $this->authorize('ftp.delete');
+        }
+        $data = $request->validate(['confirmation' => ['required', 'string']]);
+        $hasFtpAccount = $device->ftpAccount()->exists();
+        $purge->request($device, $data['confirmation'], $request->user()->id, $request->ip());
+
+        if (Device::query()->whereKey($device->id)->exists() && ! $hasFtpAccount) {
+            return redirect()->route('devices.purge.preview', $device)
+                ->with('warning', 'Exclusão pendente. Consulte o motivo abaixo; a limpeza será tentada novamente.');
+        }
+
+        return redirect()->route('devices.index')->with('success',
+            $hasFtpAccount
+                ? 'Exclusão solicitada. A conta FTP será revogada antes da remoção dos dados e do equipamento.'
+                : 'Equipamento e dados vinculados removidos.');
     }
 
     private function normalize(Request $request): void

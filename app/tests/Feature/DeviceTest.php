@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BackupExecution;
 use App\Models\BackupPolicy;
 use App\Models\Device;
 use App\Models\DeviceBackupPolicy;
@@ -9,12 +10,60 @@ use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class DeviceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_admin_can_purge_device_without_ftp_and_preserve_other_device_and_shared_policy(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        $old = Device::create(['site_id' => $site->id, 'name' => 'MK-CGNAT',
+            'management_ip' => '192.0.2.10', 'vendor' => 'MikroTik', 'platform' => 'network', 'is_active' => true]);
+        $replacement = Device::create(['site_id' => $site->id, 'name' => 'A10-CGNAT',
+            'management_ip' => '192.0.2.11', 'vendor' => 'A10 Networks', 'platform' => 'network', 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'Compartilhada', 'method' => 'ssh_pull',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+        DeviceBackupPolicy::create(['device_id' => $old->id, 'backup_policy_id' => $policy->id, 'is_active' => true]);
+        DB::table('audit_events')->insert(['action' => 'device.backup_method.corrected', 'resource_type' => 'device',
+            'resource_id' => (string) $old->id, 'result' => 'success', 'metadata' => '{}', 'created_at' => now()]);
+        DB::table('audit_events')->insert(['action' => 'report.exported', 'resource_type' => 'report',
+            'resource_id' => 'inventory', 'result' => 'success', 'metadata' => json_encode(['device_id' => $old->id]), 'created_at' => now()]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('devices.purge.preview', $old))->assertOk()->assertSee('EXCLUIR EQUIPAMENTO MK-CGNAT');
+        $this->post(route('devices.purge', $old), ['confirmation' => 'EXCLUIR EQUIPAMENTO MK-CGNAT'])
+            ->assertRedirect(route('devices.index'));
+
+        $this->assertDatabaseMissing('devices', ['id' => $old->id]);
+        $this->assertDatabaseHas('devices', ['id' => $replacement->id]);
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id]);
+        $this->assertDatabaseMissing('audit_events', ['resource_type' => 'device', 'resource_id' => (string) $old->id]);
+        $this->assertDatabaseMissing('audit_events', ['resource_type' => 'report', 'resource_id' => 'inventory']);
+        $this->assertDatabaseHas('audit_events', ['action' => 'device.purged']);
+    }
+
+    public function test_purge_rejects_device_with_backup_still_running(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'MK-CGNAT',
+            'management_ip' => '192.0.2.10', 'vendor' => 'MikroTik', 'platform' => 'network', 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'Teste', 'method' => 'ssh_pull',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+        $association = DeviceBackupPolicy::create(['device_id' => $device->id, 'backup_policy_id' => $policy->id, 'is_active' => true]);
+        BackupExecution::create(['device_backup_policy_id' => $association->id, 'backup_policy_id' => $policy->id,
+            'device_id' => $device->id, 'origin' => 'manual', 'status' => 'running']);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->from(route('devices.purge.preview', $device))
+            ->post(route('devices.purge', $device), ['confirmation' => 'EXCLUIR EQUIPAMENTO MK-CGNAT'])
+            ->assertRedirect(route('devices.purge.preview', $device))->assertSessionHasErrors('confirmation');
+        $this->assertDatabaseHas('devices', ['id' => $device->id, 'is_active' => true]);
+        $this->assertDatabaseMissing('device_purge_requests', ['device_id' => $device->id]);
+    }
 
     public function test_guest_cannot_access_devices(): void
     {

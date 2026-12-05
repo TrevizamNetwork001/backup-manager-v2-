@@ -3255,7 +3255,7 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .health-reference .badge--neutral { border-color: #3b536c; background: linear-gradient(130deg, #182c3e, #142331); color: #b8d4ef; }
 .health-diagnostic-link { border-color: var(--color-primary); background: #00253b; color: #b7dcf7; font-weight: var(--font-weight-medium); }
 .health-diagnostic-link .icon { color: var(--color-primary); }
-.health-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.health-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
 .health-kpi { display: flex; gap: 20px; padding: 16px; min-height: 160px; }
 .health-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 13px; background: rgba(13, 97, 151, .22); color: #20b1ff; }
 .health-icon .icon { width: 29px; height: 29px; }

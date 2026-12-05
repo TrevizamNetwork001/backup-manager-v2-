@@ -20,6 +20,7 @@ O Backup Manager cadastra equipamentos, recebe ou coleta arquivos de configuraç
 - [Hermes Agent: integração de leitura e validação](HERMES_INTEGRATION.md).
 - [API v1: contrato legado](API_INTEGRATION_V1.md).
 - [Saúde da engine](ENGINE_HEALTH.md).
+- [Exclusão completa de equipamento e espaço dos backups](DEVICE_PURGE.md).
 - [Recuperação](DISASTER_RECOVERY.md) e [atualização](UPGRADE.md).
 
 ## Leitura externa dos fluxos

@@ -131,11 +131,7 @@
                                         @endif
                                     @endcan
                                     @can('devices.delete')
-                                        <form method="POST" action="{{ route('devices.destroy', $device) }}" onsubmit="return confirm('Remover este equipamento? Só é possível sem histórico ou vínculos.');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn--ghost btn--sm table-actions__danger">Remover</button>
-                                        </form>
+                                        <a href="{{ route('devices.purge.preview', $device) }}" class="btn btn--ghost btn--sm table-actions__danger">Excluir equipamento</a>
                                     @endcan
                                 </div></details>
                             </td>

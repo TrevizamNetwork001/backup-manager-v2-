@@ -30,6 +30,7 @@ class SystemHealthTest extends TestCase
                 ->assertSee('Memória do host')
                 ->assertSee('Saúde dos serviços')
                 ->assertSee('Armazenamento')
+                ->assertSee('Backups armazenados')
                 ->assertSee('Detalhes das verificações');
         }
     }

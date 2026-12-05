@@ -11,6 +11,8 @@ use App\Models\DeviceBackupPolicy;
 use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\DevicePurgeService;
+use App\Services\EngineHealth;
 use App\Services\EngineJobService;
 use App\Services\FtpAccountDeletionService;
 use App\Services\HuaweiFtpBackupPolicy;
@@ -130,6 +132,80 @@ class FtpDeletionTest extends TestCase
             'validated_at' => now()]);
 
         return $job;
+    }
+
+    public function test_device_purge_waits_for_ftp_revocation_then_removes_linked_history(): void
+    {
+        $account = $this->account();
+        $deviceId = $account->device_id;
+        $job = $this->execution($account);
+        $artifact = BackupArtifact::where('backup_execution_id', $job->id)->firstOrFail();
+        $path = $this->backupRoot.'/'.$artifact->relative_path;
+        DB::table('audit_events')->insert(['action' => 'backup_execution.succeeded', 'resource_type' => 'backup_execution',
+            'resource_id' => (string) $job->id, 'resource_label' => null, 'result' => 'success', 'metadata' => '{}', 'created_at' => now()]);
+        $this->get(route('devices.purge.preview', $account->device))->assertOk()->assertSee('1 conta FTP');
+
+        app(DevicePurgeService::class)->request($account->device, 'EXCLUIR EQUIPAMENTO '.$account->device->name,
+            $this->adminUser->id, null);
+
+        $this->assertDatabaseHas('devices', ['id' => $deviceId, 'is_active' => false]);
+        $this->assertDatabaseHas('device_purge_requests', ['device_id' => $deviceId]);
+        $this->assertSame('all', $account->fresh()->deletion_mode);
+
+        app(FtpAccountDeletionService::class)->finalize($account->fresh(), $this->privilegedResult($account));
+
+        $this->assertDatabaseMissing('devices', ['id' => $deviceId]);
+        $this->assertDatabaseMissing('device_purge_requests', ['device_id' => $deviceId]);
+        $this->assertDatabaseMissing('backup_executions', ['id' => $job->id]);
+        $this->assertDatabaseMissing('credentials', ['device_id' => $deviceId]);
+        $this->assertDatabaseMissing('audit_events', ['resource_type' => 'backup_execution', 'resource_id' => (string) $job->id]);
+        $this->assertFalse(file_exists($path));
+        $this->assertDatabaseCount('device_purge_files', 0);
+        $this->assertDatabaseHas('backup_policies', ['id' => $job->backup_policy_id]);
+    }
+
+    public function test_storage_health_reports_total_bytes_of_available_backups(): void
+    {
+        $first = $this->account(name: 'olt_first');
+        $second = $this->account(name: 'olt_second');
+        $firstJob = $this->execution($first, 'four');
+        $this->execution($second, '123456');
+
+        $storage = collect(app(EngineHealth::class)->report()['checks'])->firstWhere('check', 'storage')['metadata'];
+        $this->assertSame(10, $storage['backup_bytes']);
+        $this->assertSame(2, $storage['backup_count']);
+
+        BackupArtifact::where('backup_execution_id', $firstJob->id)->update(['status' => 'deleted']);
+        $storage = collect(app(EngineHealth::class)->report()['checks'])->firstWhere('check', 'storage')['metadata'];
+        $this->assertSame(6, $storage['backup_bytes']);
+        $this->assertSame(1, $storage['backup_count']);
+    }
+
+    public function test_device_purge_without_ftp_removes_verified_backup_file(): void
+    {
+        $site = Site::create(['name' => 'Lab', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'MK-OLD', 'management_ip' => '192.0.2.10',
+            'vendor' => 'MikroTik', 'platform' => 'network', 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'SSH', 'method' => 'ssh_pull', 'artifact_mode' => 'config',
+            'schedule_type' => 'manual', 'is_active' => true]);
+        $association = DeviceBackupPolicy::create(['device_id' => $device->id, 'backup_policy_id' => $policy->id, 'is_active' => true]);
+        $job = BackupExecution::create(['device_backup_policy_id' => $association->id, 'backup_policy_id' => $policy->id,
+            'device_id' => $device->id, 'origin' => 'manual', 'status' => 'succeeded']);
+        $relative = app(EngineJobService::class)->relativePath($job);
+        $path = $this->backupRoot.'/'.$relative;
+        mkdir(dirname($path), 0700, true);
+        file_put_contents($path, 'backup');
+        BackupArtifact::create(['backup_execution_id' => $job->id, 'device_id' => $device->id,
+            'backup_policy_id' => $policy->id, 'type' => 'config', 'storage' => 'local', 'relative_path' => $relative,
+            'original_filename' => 'old.rsc', 'size_bytes' => 6, 'sha256' => hash('sha256', 'backup'),
+            'validated_at' => now()]);
+
+        app(DevicePurgeService::class)->request($device, 'EXCLUIR EQUIPAMENTO MK-OLD', $this->adminUser->id, null);
+
+        $this->assertDatabaseMissing('devices', ['id' => $device->id]);
+        $this->assertFalse(file_exists($path));
+        $this->assertDatabaseCount('device_purge_files', 0);
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id]);
     }
 
     private function requestAndFinalize(FtpAccount $account, string $mode): void

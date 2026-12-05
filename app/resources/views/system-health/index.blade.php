@@ -112,6 +112,10 @@
                 @endif
             </div>
         </article>
+        <article class="health-panel health-kpi">
+            <span class="health-icon"><x-icon name="database" /></span>
+            <div class="health-kpi__content"><h2>Backups armazenados</h2><strong>{{ isset($storage['backup_bytes']) ? $formatBytes($storage['backup_bytes']) : '—' }}</strong><p>{{ isset($storage['backup_count']) ? number_format($storage['backup_count'], 0, ',', '.').' arquivo(s) disponível(is)' : 'Contagem indisponível' }}</p><small>Soma dos arquivos de backup locais registrados como disponíveis.</small></div>
+        </article>
     </div>
 
     <div class="health-columns">

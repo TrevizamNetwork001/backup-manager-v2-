@@ -55,6 +55,7 @@ class AuditPresenter
         'credential.secret_revealed' => 'Consulta de credencial',
         'device.backup_method.corrected' => 'Método de backup corrigido',
         'device.ftp_expected_interval.enabled' => 'Monitoramento do intervalo FTP ativado',
+        'device.purged' => 'Exclusão completa de equipamento',
         'mikrotik.ftp.install_test_sent' => 'Teste de instalação FTP do MikroTik enviado',
         'mikrotik.ftp.integration_completed' => 'Integração FTP do MikroTik concluída',
         'mikrotik.ftp.integration_failed' => 'Falha na integração FTP do MikroTik',

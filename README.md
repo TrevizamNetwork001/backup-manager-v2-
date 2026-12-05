@@ -7,6 +7,7 @@ Instalação inicial para a equipe que administra os servidores. O painel pode s
 A [wiki de backup por equipamento](docs/WIKI_EQUIPAMENTOS.md) reúne os procedimentos de configuração e validação para ZTE, Huawei OLT, Huawei de rede, MikroTik, VSOL e A10. Cada guia distingue testes manuais da confirmação de agendamentos.
 
 A [wiki do sistema](docs/WIKI_SISTEMA.md) explica os fluxos do painel. A [referência da API v2](docs/API_REFERENCE_V2.md) documenta as consultas de leitura, autenticação, segurança, filtros e exemplos de integração.
+O [guia de exclusão completa](docs/DEVICE_PURGE.md) explica a remoção segura de um equipamento substituído e o indicador de espaço ocupado pelos backups.
 O [guia de integração com Hermes Agent](docs/HERMES_INTEGRATION.md) descreve a configuração do token operacional, os testes e os limites de acesso.
 
 As opções de imagem em **Meu perfil**, incluindo Leão, Coruja e CEO, estão descritas em [avatares do perfil](docs/AVATARES_PERFIL.md).

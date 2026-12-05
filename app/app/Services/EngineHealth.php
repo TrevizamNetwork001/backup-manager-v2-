@@ -355,9 +355,14 @@ class EngineHealth
         $warn = (int) config('health.storage_warning_percent');
         $crit = (int) config('health.storage_critical_percent');
         $status = $usedPercent >= $crit ? HealthStatus::Critical : ($usedPercent >= $warn ? HealthStatus::Warning : HealthStatus::Healthy);
+        $backupBytes = (int) DB::table('backup_artifacts')
+            ->where('storage', 'local')->where('status', 'available')->sum('size_bytes');
+        $backupCount = DB::table('backup_artifacts')
+            ->where('storage', 'local')->where('status', 'available')->count();
 
         return HealthCheckResult::make('storage', $status, 'disk_usage', "Uso de disco: {$usedPercent}%.", [
             'used_percent' => $usedPercent, 'free_bytes' => $free, 'total_bytes' => $total,
+            'backup_bytes' => $backupBytes, 'backup_count' => $backupCount,
         ]);
     }
 
