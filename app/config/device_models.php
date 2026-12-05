@@ -34,8 +34,14 @@ return [
         ],
     ],
     'Datacom' => [
-        'olt' => ['current' => ['DM4610', 'DM4611', 'DM4612', 'DM4615', 'DM4616', 'DM4618'], 'legacy' => []],
-        'switch' => ['current' => ['DM4370', 'DM4376', 'DM4380', 'DM4770'], 'legacy' => []],
+        'olt' => [
+            'current' => ['DM4610', 'DM4610 4GPON', 'DM4610 8GPON', 'DM4611', 'DM4611 4GPON', 'DM4612', 'DM4612 8GPON', 'DM4615', 'DM4615 16GPON', 'DM4616', 'DM4616 4XGSPON', 'DM4618'],
+            'legacy' => [],
+        ],
+        'switch' => [
+            'current' => ['DM4050', 'DM4250', 'DM4360', 'DM4370', 'DM4372', 'DM4376', 'DM4380', 'DM4170', 'DM4270', 'DM4770', 'DM4780', 'DM4350', 'DM4340', 'DM4000', 'DM4100', 'DM3000', 'DM2300', 'DM2100-EDD', 'DM-S100', 'DM-S300', 'DM1105E', 'DM1200E', 'DM1205E', 'DM1305E'],
+            'legacy' => [],
+        ],
     ],
     'FiberHome' => ['olt' => [
         'current' => ['AN6000-2', 'AN6000-7', 'AN6000-15', 'AN6000-17', 'AN6000T-17', 'AN6001-G16', 'AN6001-GF16', 'AN6001C-GF16'],
@@ -54,11 +60,7 @@ return [
         'current' => ['OLT 8820 I', 'OLT 4840 E'],
         'legacy' => ['OLT 8820 G'],
     ]],
-    'Juniper' => [
-        'switch' => ['current' => ['EX4100'], 'legacy' => ['EX4300-32F']],
-        'router' => ['current' => ['MX204', 'MX480'], 'legacy' => []],
-        'firewall' => ['current' => ['SRX300', 'SRX320', 'SRX1600'], 'legacy' => []],
-    ],
+    'Juniper' => ['router' => ['current' => ['MX204', 'MX480'], 'legacy' => []]],
     'MikroTik' => ['router' => $mikrotik, 'firewall' => $mikrotik, 'switch' => $mikrotikSwitches],
     'Parks' => ['olt' => [
         'current' => ['OLT 30028', 'OLT 40016', 'OLT 50028'],
@@ -72,8 +74,14 @@ return [
         'current' => ['V1600GT', 'V1600GT-Z', 'V1600GS-R', 'V1600G0-B', 'V1600G1-B', 'V1600G2-B', 'V1600G1-R', 'V1600G2-R', 'V1600D-MINI', 'V1600D4-DP', 'V1600D4-BT', 'V1600D8', 'V1601E02-DP', 'V1601E04-DP', 'V1601E04-BT'],
         'legacy' => ['V1600G1', 'V1600D4-L', 'V1600D16'],
     ]],
-    'ZTE' => ['olt' => [
-        'current' => ['C350M', 'C600', 'C620', 'C650', 'C604L', 'C608Z'],
-        'legacy' => ['C300', 'C320', 'C350'],
-    ]],
+    'ZTE' => [
+        'olt' => [
+            'current' => ['C350M', 'C600', 'C620', 'C650', 'C604L', 'C608Z'],
+            'legacy' => ['C300', 'C320', 'C350', 'ZXA10 C300', 'ZXA10 C320', 'ZXA10 C350'],
+        ],
+        'switch' => [
+            'current' => [],
+            'legacy' => ['ZXR10 5960-32DL', 'ZXR10 5960-64DL'],
+        ],
+    ],
 ];

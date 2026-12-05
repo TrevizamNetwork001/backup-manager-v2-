@@ -43,6 +43,15 @@ class DeviceTest extends TestCase
         $this->assertContains('V1600G1', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('V1600D4-L', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('V1600D8', $catalog['VSOL']['olt']['current']);
+        $this->assertContains('ZXA10 C320', $catalog['ZTE']['olt']['legacy']);
+        $this->assertContains('ZXA10 C350', $catalog['ZTE']['olt']['legacy']);
+        $this->assertContains('ZXR10 5960-32DL', $catalog['ZTE']['switch']['legacy']);
+        $this->assertNotContains('ZXR10 5960-32DL', $catalog['ZTE']['olt']['legacy']);
+        $this->assertContains('DM4610 4GPON', $catalog['Datacom']['olt']['current']);
+        $this->assertContains('DM4616 4XGSPON', $catalog['Datacom']['olt']['current']);
+        $this->assertContains('DM4350', $catalog['Datacom']['switch']['current']);
+        $this->assertNotContains('DM4350', $catalog['Datacom']['olt']['current']);
+        $this->assertSame(['router'], array_keys($catalog['Juniper']));
         $this->assertArrayNotHasKey('switch', $catalog['Hillstone']);
     }
 
@@ -57,6 +66,22 @@ class DeviceTest extends TestCase
         $this->get(route('devices.create'))->assertOk()
             ->assertSee('device-model-catalog-data')->assertSee('CCR1036-CUSTOM')
             ->assertSee('name="model"', false)->assertSee('device-model-options');
+    }
+
+    public function test_juniper_model_suggestions_remain_router_only_with_existing_switch(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        Device::create(['site_id' => $site->id, 'name' => 'JUNIPER-SWITCH',
+            'management_ip' => '192.0.2.20', 'vendor' => 'Juniper', 'platform' => 'network',
+            'device_kind' => 'switch', 'model' => 'EX4300-32F', 'is_active' => true]);
+        Device::create(['site_id' => $site->id, 'name' => 'JUNIPER-ROUTER',
+            'management_ip' => '192.0.2.21', 'vendor' => 'Juniper', 'platform' => 'network',
+            'device_kind' => 'router', 'model' => 'MX-CUSTOM', 'is_active' => true]);
+
+        $catalog = app(DeviceModelCatalog::class)->forForm();
+
+        $this->assertSame(['router'], array_keys($catalog['Juniper']));
+        $this->assertContains('MX-CUSTOM', $catalog['Juniper']['router']['known']);
     }
 
     public function test_admin_can_purge_device_without_ftp_and_preserve_other_device_and_shared_policy(): void

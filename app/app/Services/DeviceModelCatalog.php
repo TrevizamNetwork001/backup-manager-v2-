@@ -26,10 +26,9 @@ class DeviceModelCatalog
             if (! in_array($kind, ['olt', 'switch', 'router', 'firewall'], true) && $device->platform === 'olt') {
                 $kind = 'olt';
             }
-            if (! isset($catalog[$vendor]) || ! in_array($kind, ['olt', 'switch', 'router', 'firewall'], true) || $model === '') {
+            if (! in_array($kind, ['olt', 'switch', 'router', 'firewall'], true) || ! isset($catalog[$vendor][$kind]) || $model === '') {
                 continue;
             }
-            $catalog[$vendor][$kind] ??= ['current' => [], 'legacy' => [], 'known' => []];
             $groups = &$catalog[$vendor][$kind];
             $listed = array_merge($groups['current'], $groups['legacy'], $groups['known']);
             if (! in_array(mb_strtolower($model), array_map('mb_strtolower', $listed), true)) {

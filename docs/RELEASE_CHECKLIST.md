@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.2 — 05/12/2026
+
+O catálogo ZTE inclui os nomes completos das OLTs C300/C320/C350 vendidas pela Multilaser PRO by ZTE e os switches ZXR10 5960-32DL/64DL do catálogo histórico. O catálogo Datacom inclui OLTs GPON/XGS-PON e switches de acesso, agregação e LAN. Juniper mostra sugestões apenas para roteadores. As listas respeitam o tipo OLT ou Switch. Os códigos comerciais e as fontes estão no [catálogo de modelos](MODEL_CATALOG.md). Não há migration nesta atualização.
+
 ## Código v2.5.1 — 05/12/2026
 
 O catálogo de modelos OLT inclui mais opções GPON e EPON da VSOL, com modelos anteriores, e amplia as famílias FiberHome AN5000 e AN6000. Consulte [catálogo de modelos](MODEL_CATALOG.md) para as fontes e limites das etiquetas de ciclo de vida. Não há migration nesta atualização.
