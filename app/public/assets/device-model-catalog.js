@@ -84,7 +84,7 @@
                 list.append(heading);
 
                 for (const model of matches) {
-                    if (count >= 40) break;
+                    if (count >= 60) break;
                     const option = document.createElement('div');
                     option.id = `device-model-option-${count}`;
                     option.className = 'device-model-options__item';
