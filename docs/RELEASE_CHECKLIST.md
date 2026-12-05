@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.6 — 05/12/2026
+
+A legenda abaixo da animação foi removida da página principal. O cabeçalho mostra “Central de backups” ao lado do selo “Online”. Não há migration nesta atualização.
+
 ## Código v2.6.5 — 05/12/2026
 
 O selo visual da demonstração na página principal mostra “Online” ao lado do indicador verde. A legenda abaixo continua esclarecendo que os dados são simulados. Não há migration nesta atualização.

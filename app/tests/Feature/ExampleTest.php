@@ -29,7 +29,8 @@ class ExampleTest extends TestCase
     public function test_public_preview_starts_with_one_visible_simulated_slide(): void
     {
         $html = $this->get(route('home'))->assertOk()
-            ->assertSee('Dados simulados')
+            ->assertSee('Central de backups')
+            ->assertDontSee('Exemplo ilustrativo')
             ->assertDontSee('Telegram')
             ->getContent();
 
