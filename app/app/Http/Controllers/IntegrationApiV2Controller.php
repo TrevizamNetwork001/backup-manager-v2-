@@ -38,9 +38,16 @@ class IntegrationApiV2Controller extends Controller
     public function backupHealth(DeviceBackupHealth $health): JsonResponse
     {
         $summary = $health->summary(null);
+        $problems = array_map(function (array $device): array {
+            if ($device['last_ftp_success_at'] !== null) {
+                $device['last_ftp_success_at'] = CarbonImmutable::parse($device['last_ftp_success_at'], 'UTC')->toIso8601String();
+            }
+
+            return $device;
+        }, $summary['problem_devices']);
 
         return response()->json(['data' => [
-            'counts' => $summary['counts'], 'problem_devices' => $summary['problem_devices'],
+            'counts' => $summary['counts'], 'problem_devices' => $problems,
             'problem_devices_total' => $summary['problem_devices_total'],
             'generated_at' => now()->toIso8601String(),
         ]]);
