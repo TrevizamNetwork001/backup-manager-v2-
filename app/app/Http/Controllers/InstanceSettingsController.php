@@ -79,6 +79,7 @@ class InstanceSettingsController extends Controller
     public function updateFtpAccess(Request $request, FtpAccessSettings $ftpAccess): RedirectResponse
     {
         $this->authorize('settings.manage');
+        $request->session()->flash('ftp_access_open', true);
         abort_unless($ftpAccess->available(), 503);
         $validated = $request->validate([
             'ftp_allowed_cidrs' => ['required', 'string', 'max:4096'],

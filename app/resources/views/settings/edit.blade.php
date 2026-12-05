@@ -67,18 +67,21 @@
         </div>
     </section>
 
-    <section class="card settings-card" id="ftp-access" aria-labelledby="ftp-access-title">
-        <div class="card__header">
+    <details class="card settings-card settings-collapsible" id="ftp-access" @if($errors->has('ftp_allowed_cidrs') || session('ftp_access_open') || request('panel') === 'ftp-access') open @endif>
+        <summary class="card__header">
             <div>
                 <h2 class="card__title" id="ftp-access-title">Origens permitidas no FTP</h2>
                 <p class="card__description">Restrinja o recebimento às redes e IPs de origem dos equipamentos.</p>
             </div>
-            @if($ftpAccessAvailable)
-                <span class="badge badge--{{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'success' : 'warning' }}">
-                    {{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'Aplicada no firewall' : 'Aguardando aplicação' }}
-                </span>
-            @endif
-        </div>
+            <div class="settings-collapsible__status">
+                @if($ftpAccessAvailable)
+                    <span class="badge badge--{{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'success' : 'warning' }}">
+                        {{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'Aplicada no firewall' : 'Aguardando aplicação' }}
+                    </span>
+                @endif
+                <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
+            </div>
+        </summary>
         <div class="card__body">
             @unless($ftpAccessAvailable)
                 <p>Esta configuração aguarda a atualização do banco.</p>
@@ -98,19 +101,19 @@
                 <p class="form-help">Somente administradores podem alterar esta lista. Uma origem fora dela não consegue iniciar uma nova transferência FTP.</p>
             @endunless
         </div>
-    </section>
+    </details>
 
-    <details class="card settings-card integration-api-panel" id="integration-api" @if($errors->hasAny(['integration_api_allowed_ips', 'integration_token', 'name', 'days']) || session('integration_api_open') || request('panel') === 'integration-api') open @endif>
+    <details class="card settings-card settings-collapsible" id="integration-api" @if($errors->hasAny(['integration_api_allowed_ips', 'integration_token', 'name', 'days']) || session('integration_api_open') || request('panel') === 'integration-api') open @endif>
         <summary class="card__header">
             <div>
                 <h2 class="card__title" id="integration-api-title">API de integração</h2>
                 <p class="card__description">Acesso somente leitura para sistemas externos, com token e IPs permitidos.</p>
             </div>
-            <div class="integration-api-panel__status">
+            <div class="settings-collapsible__status">
                 <span class="badge badge--{{ $integrationApiEnabled ? 'success' : 'neutral' }}">
                     {{ $integrationApiEnabled ? 'Ativada' : 'Desativada' }}
                 </span>
-                <x-icon name="chevron-down" class="integration-api-panel__chevron" size="sm" />
+                <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
             </div>
         </summary>
         <div class="card__body stack">
