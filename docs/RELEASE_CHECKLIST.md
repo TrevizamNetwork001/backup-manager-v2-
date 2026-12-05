@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.5 — 05/12/2026
+
+O selo visual da demonstração na página principal mostra “Online” ao lado do indicador verde. A legenda abaixo continua esclarecendo que os dados são simulados. Não há migration nesta atualização.
+
 ## Código v2.6.4 — 05/12/2026
 
 A página principal apresenta notificações de backup sem mencionar o canal configurado e usa uma prévia com três telas de dados simulados, alternadas automaticamente a cada sete segundos. Há controles para escolher uma tela; a preferência de movimento reduzido desativa a alternância automática. O login omite a opção “Lembrar-me” e amplia a lista lateral de recursos, visível também em telas pequenas. Não há migration nesta atualização.

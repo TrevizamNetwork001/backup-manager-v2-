@@ -51,7 +51,7 @@
         <div class="hero-visual" role="region" aria-label="Prévia ilustrativa do painel com dados simulados" data-preview-carousel>
             <div class="hero-visual__glow" aria-hidden="true"></div>
             <div class="preview">
-                <div class="preview__top"><span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Demonstração do painel</span><span class="preview__live"><i></i> Simulado</span></div>
+                <div class="preview__top"><span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Demonstração do painel</span><span class="preview__live"><i></i> Online</span></div>
                 <div class="preview__stage">
                     <div class="preview__content preview__slide" data-preview-slide>
                         <div class="preview__headline"><div><small>VISÃO GERAL</small><strong>Saiba quais backups precisam de atenção.</strong></div><span class="preview__symbol"><x-icon name="dashboard-backups" /></span></div>
