@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.3 — 05/12/2026
+
+O card de inventário da página principal usa o termo de provedores **POPs** e o explica como **pontos de presença**. Não há migration nesta atualização.
+
 ## Código v2.6.2 — 05/12/2026
 
 O botão de entrada do login foi reduzido para acompanhar o tamanho do texto. Os símbolos decorativos do formulário foram substituídos por SVGs de chave e escudo; a API de leitura na página principal ganhou um ícone de integração. Não há migration nesta atualização.

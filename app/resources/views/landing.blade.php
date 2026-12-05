@@ -83,7 +83,7 @@
     <section class="features-section wrap" id="recursos" aria-labelledby="features-title">
         <div class="section-heading"><span class="eyebrow">RECURSOS DO SISTEMA</span><h2 id="features-title">Uma operação organizada,<br><span>do cadastro à auditoria.</span></h2></div>
         <div class="feature-grid">
-            <article><x-icon name="dashboard-devices" /><h3>Equipamentos e sites</h3><p>Inventário por fabricante, tipo e local, com políticas vinculadas a cada equipamento.</p></article>
+            <article><x-icon name="dashboard-devices" /><h3>Equipamentos e POPs</h3><p>Inventário por fabricante, tipo e ponto de presença (POP), com políticas vinculadas a cada equipamento.</p></article>
             <article><x-icon name="policy" /><h3>Políticas e retenção</h3><p>Defina agendamentos e limites de guarda conforme a necessidade de cada operação.</p></article>
             <article><x-icon name="dashboard-artifacts" /><h3>Arquivos e histórico</h3><p>Localize backups disponíveis e consulte registros de execuções e remoções.</p></article>
             <article><x-icon name="report" /><h3>Alertas e relatórios</h3><p>Veja equipamentos com atenção, configure avisos no Telegram e exporte relatórios.</p></article>
