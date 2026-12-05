@@ -58,9 +58,12 @@ Booleanos vindos de tabelas podem aparecer como `0`/`1`; normalize no consumidor
 | --- | --- | --- |
 | `/capabilities` | Versão, métodos, módulos e caminho da documentação. | Nenhum. |
 | `/health` | Estado geral do serviço (`status`, `checked_at`). | Nenhum. |
+| `/system-health` | Estado geral e resultado de cada verificação (`check`, `status`, `code`, `checked_at`); sem metadados de diagnóstico interno. | Nenhum. |
 | `/summary` | Contagens gerais, saúde dos equipamentos e backups de hoje; contrato da v1. | Nenhum. |
 | `/backup-health` | `counts` por estado, `problem_devices`, `problem_devices_total` e horário de geração. | Nenhum. |
+| `/device-health` | Saúde detalhada de cada equipamento ativo, com método, políticas, datas, sequência de falhas e motivo. | `site_id`, `status`. |
 | `/reports/summary` | Contagens de locais, equipamentos, políticas e FTP ativos, artefatos disponíveis, execuções com sucesso/falha nas últimas 24 h. | Nenhum. |
+| `/reports/failures` | Agrupamento por código de erro (`by_error_code`, até 50) e por equipamento (`by_device`, até 20), usando a mesma consulta do relatório do painel. | `period` (`today`, `7d`, `30d`, `90d`, `custom`), `date_from`, `date_to` para `custom`, `site_id`, `vendor`. |
 | `/sites` | Lista de locais. | `is_active`. |
 | `/sites/{id}` | Um local. | Nenhum. |
 | `/devices` | Lista de equipamentos. | `site_id`, `vendor`, `is_active`. |
@@ -68,6 +71,7 @@ Booleanos vindos de tabelas podem aparecer como `0`/`1`; normalize no consumidor
 | `/credentials` | Metadados das credenciais, sem usuário ou segredo. | `device_id`. |
 | `/ftp/accounts` | Metadados das contas FTP, sem usuário ou senha. | `device_id`. |
 | `/ftp/receipts` | Recebimentos FTP e resultado da validação. | `ftp_account_id`, `status`. |
+| `/ftp/integrations` | Estado da configuração das OLTs FTP por IDs e datas de confirmação; sem IPs ou senha. | `device_id`. |
 | `/policies` | Políticas de backup e agendamento. | `method`, `is_active`. |
 | `/associations` | Associação entre equipamento, política e credencial por ID. | `device_id`, `backup_policy_id`. |
 | `/executions` | Execuções, incluindo status e código de erro. | `device_id`, `backup_policy_id`, `status`, `date_from`, `date_to`. |
@@ -84,12 +88,15 @@ Booleanos vindos de tabelas podem aparecer como `0`/`1`; normalize no consumidor
 | `credentials` | `id`, `device_id`, `name`, `type`, `port`, `is_active`, `created_at` |
 | `ftp/accounts` | `id`, `device_id`, `purpose`, `is_active`, `provisioned_at`, `mikrotik_setup_status`, `mikrotik_schedule_time`, `created_at` |
 | `ftp/receipts` | `id`, `ftp_account_id`, `size_bytes`, `status`, `error_code`, `received_at` |
+| `ftp/integrations` | `id`, `device_id`, `test_association_id`, `test_execution_id`, `olt_confirmed_at`, `account_updated_at`, `created_at` |
 | `policies` | `id`, `name`, `method`, `artifact_mode`, `schedule_type`, `schedule_time`, `schedule_weekday`, `retention_days`, `retention_count`, `is_active`, `archived_at`, `created_at` |
 | `associations` | `id`, `device_id`, `backup_policy_id`, `credential_id`, `is_active`, `archived_at`, `created_at` |
 | `executions` | `id`, `device_id`, `backup_policy_id`, `device_backup_policy_id`, `origin`, `status`, `attempt`, `max_attempts`, `error_code`, `scheduled_for`, `started_at`, `finished_at`, `created_at` |
 | `artifacts` | `id`, `device_id`, `backup_policy_id`, `backup_execution_id`, `type`, `status`, `size_bytes`, `validated_at`, `created_at` |
 
 `/backup-health` reaproveita a classificação do painel: cada problema traz `device_id`, `name`, `status`, `reason` e `last_ftp_success_at`. `/summary` conserva o [contrato v1](API_INTEGRATION_V1.md#contratos). `status` e `error_code` são identificadores estáveis para automação; apresente textos próprios no cliente se necessário.
+
+`/device-health` retorna `device_id`, `name`, `site_id`, `vendor`, `model`, `method`, `methods`, `policy_name`, `policy_names`, `has_policy`, `last_backup_at`, `last_success_at`, `last_ftp_success_at`, `last_failure_at`, `latest_artifact_size`, `consecutive_failures`, `status` e `reason`. Ao contrário de `/backup-health`, inclui equipamentos saudáveis e usa paginação.
 
 ## Rotas administrativas
 
@@ -98,11 +105,31 @@ Estas rotas exigem `read_admin`. Crie esse token apenas para um consumidor que p
 | GET | Campos retornados |
 | --- | --- |
 | `/admin/users` | `id`, `name`, `role`, `is_active`, `created_at`. Sem e-mail, senha ou permissões privadas. |
+| `/admin/users/{id}` | Mesmos dados do usuário mais `operator_permissions` (lista de permissões do operador); sem e-mail, senha ou sessões. |
 | `/admin/audit` | `id`, `actor_user_id`, `action`, `resource_type`, `result`, `created_at`. Sem IP, metadados ou rótulo livre. |
 | `/admin/alerts` | `condition_key`, `active`, `last_notified_at`, `updated_at`. Sem mensagens do Telegram. |
+| `/admin/notifications` | Opções de agendamento/manutenção e contagens de entregas e cópias; sem token do bot, Chat ID ou corpo das mensagens. |
+| `/admin/notifications/deliveries` | `id`, `kind`, `severity`, `status`, `attempts`, `next_attempt_at`, `sent_at`, `created_at`; sem título, corpo ou erro livre. |
+| `/admin/telegram/backup-copies` | `id`, `backup_artifact_id`, `status`, `attempts`, `sent_at`, `bytes`, `error_code`, `created_at`; sem o arquivo enviado. |
+| `/admin/tokens` | `id`, `name`, `scope`, `expires_at`, `revoked_at`, `created_at`; sem o valor ou hash do token. |
 | `/admin/settings` | `timezone`, `retention_enabled`, `ftp_acl_revision`, `ftp_acl_applied_revision`, `integration_api_enabled`. Sem chaves ou listas de IP. |
 
-As três listas aceitam `page` e `per_page`. A rota de configurações retorna um único objeto.
+As listas aceitam `page` e `per_page`. As rotas `/admin/settings`, `/admin/notifications` e `/admin/users/{id}` retornam um único objeto.
+
+## Cobertura de leitura do painel
+
+| Área do painel | Consultas da API |
+| --- | --- |
+| Visão geral e gráficos | `/summary`, `/reports/summary`, `/executions` com filtros de data. O gráfico pode ser montado com as execuções. |
+| Saúde dos backups e diagnóstico | `/backup-health`, `/device-health`, `/health`, `/system-health`. |
+| Inventário e configuração de backup | `/sites`, `/devices`, `/credentials`, `/policies`, `/associations`. |
+| FTP e OLT | `/ftp/accounts`, `/ftp/receipts`, `/ftp/integrations`. |
+| Histórico e relatórios | `/executions`, `/artifacts`, `/reports/failures`, `/reports/summary`. |
+| Usuários e permissões | `/admin/users`, `/admin/users/{id}`. |
+| Auditoria, alertas e Telegram | `/admin/audit`, `/admin/alerts`, `/admin/notifications`, `/admin/notifications/deliveries`, `/admin/telegram/backup-copies`. |
+| Configurações e tokens | `/admin/settings`, `/admin/tokens`. |
+
+O painel também tem ações e visualizações sensíveis, como revelar segredos, baixar arquivos, mostrar configuração armazenada, comparar versões por conteúdo e consultar IPs/caminhos internos. Elas não fazem parte deste contrato. Assim, a API permite acompanhar o estado e os fluxos atuais do sistema sem transformar um token de consulta em acesso aos segredos da instalação.
 
 ## Exemplos de fluxos
 

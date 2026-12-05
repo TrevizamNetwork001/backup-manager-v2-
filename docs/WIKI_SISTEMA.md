@@ -23,4 +23,4 @@ O Backup Manager cadastra equipamentos, recebe ou coleta arquivos de configuraç
 
 ## Leitura externa dos fluxos
 
-A API v2 cobre inventário, políticas, associações, execuções, recebimentos FTP, artefatos, saúde e resumos. Um token administrativo separado dá acesso a uma visão reduzida de usuários, auditoria, alertas e configurações. Ela não permite cadastrar equipamentos, iniciar backup, baixar arquivos ou mudar configurações. Consulte a referência para os campos exatos e os exemplos de chamadas.
+A API v2 cobre inventário, políticas, associações, execuções, recebimentos FTP, artefatos, saúde detalhada e relatórios de falhas. Um token administrativo separado dá acesso a uma visão reduzida de usuários, permissões, auditoria, notificações, tokens e configurações. Ela não permite cadastrar equipamentos, iniciar backup, baixar arquivos ou mudar configurações. Consulte a referência para os campos exatos, o mapa de cobertura e os exemplos de chamadas.

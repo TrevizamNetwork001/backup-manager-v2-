@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Reports\FailureReportQuery;
 use App\Services\DeviceBackupHealth;
+use App\Services\EngineHealth;
+use App\Support\ReportPeriod;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +22,7 @@ class IntegrationApiV2Controller extends Controller
         'credentials' => ['table' => 'credentials', 'fields' => ['id', 'device_id', 'name', 'type', 'port', 'is_active', 'created_at'], 'filters' => ['device_id' => 'id']],
         'ftp_accounts' => ['table' => 'ftp_accounts', 'fields' => ['id', 'device_id', 'purpose', 'is_active', 'provisioned_at', 'mikrotik_setup_status', 'mikrotik_schedule_time', 'created_at'], 'filters' => ['device_id' => 'id']],
         'ftp_receipts' => ['table' => 'ftp_received_files', 'fields' => ['id', 'ftp_account_id', 'size_bytes', 'status', 'error_code', 'received_at'], 'filters' => ['ftp_account_id' => 'id', 'status' => 'text']],
+        'ftp_integrations' => ['table' => 'olt_ftp_integrations', 'fields' => ['id', 'device_id', 'test_association_id', 'test_execution_id', 'olt_confirmed_at', 'account_updated_at', 'created_at'], 'filters' => ['device_id' => 'id']],
         'policies' => ['table' => 'backup_policies', 'fields' => ['id', 'name', 'method', 'artifact_mode', 'schedule_type', 'schedule_time', 'schedule_weekday', 'retention_days', 'retention_count', 'is_active', 'archived_at', 'created_at'], 'filters' => ['method' => 'text', 'is_active' => 'bool']],
         'associations' => ['table' => 'device_backup_policies', 'fields' => ['id', 'device_id', 'backup_policy_id', 'credential_id', 'is_active', 'archived_at', 'created_at'], 'filters' => ['device_id' => 'id', 'backup_policy_id' => 'id']],
         'executions' => ['table' => 'backup_executions', 'fields' => ['id', 'device_id', 'backup_policy_id', 'device_backup_policy_id', 'origin', 'status', 'attempt', 'max_attempts', 'error_code', 'scheduled_for', 'started_at', 'finished_at', 'created_at'], 'filters' => ['device_id' => 'id', 'backup_policy_id' => 'id', 'status' => 'text', 'date_from' => 'date', 'date_to' => 'date']],
@@ -28,7 +33,7 @@ class IntegrationApiV2Controller extends Controller
     {
         return response()->json(['data' => [
             'version' => 'v2', 'methods' => ['GET'],
-            'modules' => ['health', 'summary', 'backup-health', 'reports', 'sites', 'devices',
+            'modules' => ['health', 'system-health', 'summary', 'backup-health', 'device-health', 'reports', 'sites', 'devices',
                 'credentials', 'ftp', 'policies', 'associations', 'executions', 'artifacts'],
             'admin_modules' => ['users', 'audit', 'alerts', 'settings'],
             'documentation' => 'docs/API_REFERENCE_V2.md',
@@ -53,6 +58,18 @@ class IntegrationApiV2Controller extends Controller
         ]]);
     }
 
+    public function systemHealth(EngineHealth $health): JsonResponse
+    {
+        $report = $health->report();
+
+        return response()->json(['data' => [
+            'overall_status' => $report['overall_status'],
+            'checked_at' => $report['checked_at'],
+            'checks' => array_map(fn (array $check) => array_intersect_key($check,
+                array_flip(['check', 'status', 'code', 'checked_at'])), $report['checks']),
+        ]]);
+    }
+
     public function reportSummary(): JsonResponse
     {
         $since = now()->subDay();
@@ -68,6 +85,57 @@ class IntegrationApiV2Controller extends Controller
                 'failed' => DB::table('backup_executions')->where('created_at', '>=', $since)->whereIn('status', ['failed', 'timed_out'])->count(),
             ],
             'generated_at' => now()->toIso8601String(),
+        ]]);
+    }
+
+    public function deviceHealth(Request $request, DeviceBackupHealth $health): JsonResponse
+    {
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'between:1,100'],
+            'site_id' => ['nullable', 'integer', 'min:1'],
+            'status' => ['nullable', Rule::in(['healthy', 'warning', 'critical', 'unknown'])],
+        ]);
+        $rows = collect($health->rows())
+            ->when(isset($filters['site_id']), fn ($items) => $items->where('site_id', (int) $filters['site_id']))
+            ->when(isset($filters['status']), fn ($items) => $items->where('status', $filters['status']))
+            ->values();
+        $page = (int) ($filters['page'] ?? 1);
+        $perPage = (int) ($filters['per_page'] ?? 25);
+        $fields = ['device_id', 'name', 'site_id', 'vendor', 'model', 'method', 'methods',
+            'policy_name', 'policy_names', 'has_policy', 'last_backup_at', 'last_success_at',
+            'last_ftp_success_at', 'last_failure_at', 'latest_artifact_size',
+            'consecutive_failures', 'status', 'reason'];
+        $items = $rows->forPage($page, $perPage)->map(function (array $row) use ($fields): array {
+            $safe = array_intersect_key($row, array_flip($fields));
+
+            return $this->normalize($safe);
+        })->values()->all();
+        $paginator = new LengthAwarePaginator($items, $rows->count(), $perPage, $page, ['path' => $request->url()]);
+        $paginator->appends(collect($filters)->except('page')->all());
+
+        return response()->json([
+            'data' => $items,
+            'links' => ['first' => $paginator->url(1), 'last' => $paginator->url($paginator->lastPage()),
+                'prev' => $paginator->previousPageUrl(), 'next' => $paginator->nextPageUrl()],
+            'meta' => ['current_page' => $page, 'per_page' => $perPage,
+                'total' => $paginator->total(), 'last_page' => $paginator->lastPage()],
+        ]);
+    }
+
+    public function reportFailures(Request $request, FailureReportQuery $report): JsonResponse
+    {
+        $filters = $request->validate([
+            'period' => ['nullable', Rule::in(ReportPeriod::OPTIONS)],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'site_id' => ['nullable', 'integer', 'min:1'],
+            'vendor' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        return response()->json(['data' => [
+            'by_error_code' => array_map(fn (array $row) => $this->normalize($row), $report->byErrorCode($filters)),
+            'by_device' => array_map(fn ($row) => $this->normalize((array) $row), $report->byDevice($filters)),
         ]]);
     }
 
@@ -104,6 +172,11 @@ class IntegrationApiV2Controller extends Controller
     public function ftpReceipts(Request $request): JsonResponse
     {
         return $this->listing($request, 'ftp_receipts');
+    }
+
+    public function ftpIntegrations(Request $request): JsonResponse
+    {
+        return $this->listing($request, 'ftp_integrations');
     }
 
     public function policies(Request $request): JsonResponse

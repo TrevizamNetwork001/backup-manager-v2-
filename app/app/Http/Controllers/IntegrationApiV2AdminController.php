@@ -14,6 +14,18 @@ class IntegrationApiV2AdminController extends Controller
         return $this->listing($request, 'users', ['id', 'name', 'role', 'is_active', 'created_at']);
     }
 
+    public function user(int $user): JsonResponse
+    {
+        $row = DB::table('users')->where('id', $user)
+            ->first(['id', 'name', 'role', 'is_active', 'operator_permissions', 'created_at']);
+        abort_unless($row !== null, 404);
+        $data = (array) $row;
+        $data['operator_permissions'] = json_decode($data['operator_permissions'] ?? 'null', true);
+        $data['created_at'] = CarbonImmutable::parse($data['created_at'], 'UTC')->toIso8601String();
+
+        return response()->json(['data' => $data]);
+    }
+
     public function audit(Request $request): JsonResponse
     {
         return $this->listing($request, 'audit_events', ['id', 'actor_user_id', 'action', 'resource_type', 'result', 'created_at']);
@@ -22,6 +34,48 @@ class IntegrationApiV2AdminController extends Controller
     public function alerts(Request $request): JsonResponse
     {
         return $this->listing($request, 'notification_states', ['condition_key', 'active', 'last_notified_at', 'updated_at'], 'condition_key');
+    }
+
+    public function notificationDeliveries(Request $request): JsonResponse
+    {
+        return $this->listing($request, 'notification_queue',
+            ['id', 'kind', 'severity', 'status', 'attempts', 'next_attempt_at', 'sent_at', 'created_at']);
+    }
+
+    public function backupCopies(Request $request): JsonResponse
+    {
+        return $this->listing($request, 'telegram_backup_sends',
+            ['id', 'backup_artifact_id', 'status', 'attempts', 'sent_at', 'bytes', 'error_code', 'created_at']);
+    }
+
+    public function tokens(Request $request): JsonResponse
+    {
+        return $this->listing($request, 'integration_tokens',
+            ['id', 'name', 'scope', 'expires_at', 'revoked_at', 'created_at']);
+    }
+
+    public function notifications(): JsonResponse
+    {
+        $settings = DB::table('notification_settings')->where('id', 1)
+            ->first(['enabled', 'cooldown_minutes', 'maintenance_enabled', 'maintenance_start',
+                'maintenance_end', 'daily_enabled', 'daily_time', 'weekly_enabled',
+                'weekly_time', 'weekly_day', 'backup_copy_enabled']);
+
+        return response()->json(['data' => [
+            'settings' => $settings,
+            'delivery_counts' => [
+                'pending' => DB::table('notification_queue')->where('status', 'pending')->count(),
+                'failed_last_24h' => DB::table('notification_queue')->where('status', 'failed')
+                    ->where('created_at', '>=', now()->subDay())->count(),
+                'sent' => DB::table('notification_queue')->where('status', 'sent')->count(),
+            ],
+            'backup_copy_counts' => [
+                'pending' => DB::table('telegram_backup_sends')->where('status', 'pending')->count(),
+                'failed_last_24h' => DB::table('telegram_backup_sends')->where('status', 'failed')
+                    ->where('updated_at', '>=', now()->subDay())->count(),
+                'sent' => DB::table('telegram_backup_sends')->where('status', 'sent')->count(),
+            ],
+        ]]);
     }
 
     public function settings(): JsonResponse

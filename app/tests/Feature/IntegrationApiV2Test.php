@@ -8,6 +8,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\IntegrationApiSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class IntegrationApiV2Test extends TestCase
@@ -84,5 +85,52 @@ class IntegrationApiV2Test extends TestCase
         ])->assertOk();
         $this->assertMatchesRegularExpression('/bmiv2_[a-f0-9]{64}/', $response->getContent());
         $this->assertDatabaseHas('integration_tokens', ['scope' => IntegrationToken::SCOPE_READ_EXTENDED]);
+    }
+
+    public function test_additional_panel_reads_are_paginated_and_exclude_notification_contents(): void
+    {
+        [$operational] = IntegrationToken::issue('Ops', 30, IntegrationToken::SCOPE_READ_EXTENDED);
+        [$admin] = IntegrationToken::issue('Admin', 30, IntegrationToken::SCOPE_READ_ADMIN);
+        $site = Site::create(['name' => 'Central', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'OLT', 'vendor' => 'Huawei',
+            'management_ip' => '192.0.2.99', 'is_active' => true]);
+        DB::table('notification_queue')->insert([
+            'kind' => 'alert', 'severity' => 'warning', 'title' => 'hidden-title',
+            'body' => 'hidden-message-body', 'status' => 'failed', 'attempts' => 1,
+            'last_error' => 'hidden-delivery-error', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->withToken($operational)->getJson('/api/v2/device-health?site_id='.$site->id.'&token=hidden-query')
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.device_id', $device->id)
+            ->assertDontSee('192.0.2.99')->assertDontSee('hidden-query');
+        $this->getJson('/api/v2/reports/failures')->assertOk()
+            ->assertJsonStructure(['data' => ['by_error_code', 'by_device']]);
+        $this->getJson('/api/v2/system-health')->assertOk()
+            ->assertJsonStructure(['data' => ['overall_status', 'checks']])
+            ->assertDontSee('metadata');
+        $this->getJson('/api/v2/ftp/integrations')->assertOk();
+        $this->getJson('/api/v2/admin/notifications')->assertForbidden();
+
+        $this->withToken($admin)->getJson('/api/v2/admin/notifications')->assertOk()
+            ->assertJsonPath('data.delivery_counts.failed_last_24h', 1)->assertDontSee('bot_token');
+        $this->getJson('/api/v2/admin/notifications/deliveries')->assertOk()
+            ->assertJsonPath('meta.total', 1)->assertDontSee('hidden-title')
+            ->assertDontSee('hidden-message-body')->assertDontSee('hidden-delivery-error');
+        $this->getJson('/api/v2/admin/telegram/backup-copies')->assertOk();
+        $this->getJson('/api/v2/admin/tokens')->assertOk()->assertJsonPath('meta.total', 2)
+            ->assertDontSee($operational)->assertDontSee('token_hash');
+    }
+
+    public function test_admin_can_read_operator_permissions_without_user_secrets(): void
+    {
+        [$admin] = IntegrationToken::issue('Admin', 30, IntegrationToken::SCOPE_READ_ADMIN);
+        $user = User::factory()->operator()->create([
+            'email' => 'hidden-operator@example.test',
+            'operator_permissions' => ['reports.view'],
+        ]);
+
+        $this->withToken($admin)->getJson('/api/v2/admin/users/'.$user->id)
+            ->assertOk()->assertJsonPath('data.operator_permissions.0', 'reports.view')
+            ->assertDontSee('hidden-operator@example.test')->assertDontSee('password');
     }
 }
