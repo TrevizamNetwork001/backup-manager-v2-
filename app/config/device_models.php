@@ -1,0 +1,79 @@
+<?php
+
+// Curated suggestions only. Lifecycle labels are indicative, not a vendor
+// support guarantee. A model may appear under multiple practical device types.
+$a10 = [
+    'current' => ['TH3350', 'TH3350S', 'TH4440', 'TH5440', 'TH5840', 'TH5840-11', 'TH5960', 'TH6440', 'TH7440', 'TH7440-11', 'TH7460S', 'TH7465', 'TH7650', 'TH7655S', 'TH8665S', 'TH14045'],
+    'legacy' => ['TH940', 'TH1040', 'TH1040S', 'TH1040F', 'TH3030S', 'TH1030S', 'TH4440 N1SSL2', 'TH5440 N1SSL2'],
+];
+
+$mikrotik = [
+    'current' => ['CCR2004-1G-12S+2XS', 'CCR2004-16G-2S+', 'CCR2116-12G-4S+', 'CCR2216-1G-12XS-2XQ', 'RB5009UG+S+IN', 'RB5009UPr+S+IN', 'RB750Gr3 (hEX)', 'E50UG (hEX refresh)', 'E60iUGS (hEX S 2025)', 'RB760iGS (hEX S)', 'RB4011iGS+RM'],
+    'legacy' => ['CCR1009-7G-1C-1S+', 'CCR1036-8G-2S+', 'CCR1036-8G-2S+EM', 'CCR1036-12G-4S', 'CCR1036-12G-4S-EM', '1036 8G 2S+', 'RB750', 'RB750G', 'RB750GL', 'RB750Gr2 (hEX)', 'RB750r2 (hEX lite)', 'RB750UPr2 (hEX PoE lite)', 'RB3011UiAS-RM', 'RB2011UiAS-RM', 'RB2011UiAS-IN', 'RB1100AHx4'],
+];
+
+$mikrotikSwitches = [
+    'current' => ['CRS305-1G-4S+IN', 'CRS309-1G-8S+IN', 'CRS310-1G-5S-4S+IN', 'CRS310-8G+2S+IN', 'CRS312-4C+8XG-RM', 'CRS317-1G-16S+RM', 'CRS320-8P-8B-4S+RM', 'CRS326-24G-2S+IN', 'CRS326-24G-2S+RM', 'CRS326-24S+2Q+RM', 'CRS328-24P-4S+RM', 'CRS354-48G-4S+2Q+RM'],
+    'legacy' => ['CRS125-24G-1S-IN'],
+];
+
+return [
+    'A10 Networks' => ['firewall' => $a10, 'router' => $a10],
+    'C-DATA' => ['olt' => [
+        'current' => ['FD1601S-C2', 'FD1602S-C2', 'FD1604S-B1', 'FD1608S-B1', 'FD1608S-B2', 'FD1616S-B2', 'FD1801S-C2', 'FD1816S-B1', 'FD6700S'],
+        'legacy' => [],
+    ]],
+    'Cisco' => [
+        'switch' => [
+            'current' => ['C9200', 'C9200L', 'C9300', 'C9300L', 'C9300X', 'C9400', 'C9500', 'C9500X', 'C9600'],
+            'legacy' => ['C2960X-24TS-L', 'C2960X-48TS-L', 'C3650', 'C3850'],
+        ],
+        'router' => [
+            'current' => ['ASR1001-X', 'ASR1001-HX', 'ASR1002-X', 'ASR1002-HX', 'ASR1004', 'ASR1006-X', 'ASR1009-X', 'ASR1013'],
+            'legacy' => ['ASR1001', 'ASR1002', 'ASR1002-F', 'ASR1006'],
+        ],
+    ],
+    'Datacom' => [
+        'olt' => ['current' => ['DM4610', 'DM4611', 'DM4612', 'DM4615', 'DM4616', 'DM4618'], 'legacy' => []],
+        'switch' => ['current' => ['DM4370', 'DM4376', 'DM4380', 'DM4770'], 'legacy' => []],
+    ],
+    'FiberHome' => ['olt' => [
+        'current' => ['AN6000-2', 'AN6000-7', 'AN6000-15', 'AN6000-17', 'AN6001-GF16'],
+        'legacy' => ['AN5516-01'],
+    ]],
+    'Hillstone' => ['firewall' => [
+        'current' => ['SG-6000-E1600', 'SG-6000-E1600P', 'SG-6000-E1700', 'SG-6000-E2300', 'SG-6000-E2800', 'SG-6000-E3668P'],
+        'legacy' => [],
+    ]],
+    'Huawei' => [
+        'olt' => ['current' => ['MA5800-X2', 'MA5800-X7', 'MA5800-X15', 'MA5800-X17'], 'legacy' => ['MA5608T']],
+        'router' => ['current' => ['NE8000 M8'], 'legacy' => []],
+        'switch' => ['current' => ['S5732-H24S6Q', 'S6730-H48X6C'], 'legacy' => []],
+    ],
+    'Intelbras' => ['olt' => [
+        'current' => ['OLT 8820 I', 'OLT 4840 E'],
+        'legacy' => ['OLT 8820 G'],
+    ]],
+    'Juniper' => [
+        'switch' => ['current' => ['EX4100'], 'legacy' => ['EX4300-32F']],
+        'router' => ['current' => ['MX204', 'MX480'], 'legacy' => []],
+        'firewall' => ['current' => ['SRX300', 'SRX320', 'SRX1600'], 'legacy' => []],
+    ],
+    'MikroTik' => ['router' => $mikrotik, 'firewall' => $mikrotik, 'switch' => $mikrotikSwitches],
+    'Parks' => ['olt' => [
+        'current' => ['OLT 30028', 'OLT 40016', 'OLT 50028'],
+        'legacy' => ['OLT 30024'],
+    ]],
+    'Ubiquiti' => [
+        'router' => ['current' => ['ER-4', 'ER-12', 'ER-8-XG', 'UISP-R', 'UISP-R-Pro'], 'legacy' => []],
+        'firewall' => ['current' => ['UXG-Pro'], 'legacy' => []],
+    ],
+    'VSOL' => ['olt' => [
+        'current' => ['V1600GT', 'V1600GT-Z', 'V1600G2-B'],
+        'legacy' => [],
+    ]],
+    'ZTE' => ['olt' => [
+        'current' => ['C350M', 'C600', 'C620', 'C650', 'C604L', 'C608Z'],
+        'legacy' => ['C300', 'C320', 'C350'],
+    ]],
+];

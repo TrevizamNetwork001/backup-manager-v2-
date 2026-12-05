@@ -143,7 +143,8 @@ class FtpDeletionTest extends TestCase
         $path = $this->backupRoot.'/'.$artifact->relative_path;
         DB::table('audit_events')->insert(['action' => 'backup_execution.succeeded', 'resource_type' => 'backup_execution',
             'resource_id' => (string) $job->id, 'resource_label' => null, 'result' => 'success', 'metadata' => '{}', 'created_at' => now()]);
-        $this->get(route('devices.purge.preview', $account->device))->assertOk()->assertSee('1 conta FTP');
+        $this->get(route('devices.purge.preview', $account->device))->assertOk()
+            ->assertSee('Resumo do impacto')->assertSee('Conta FTP')->assertSee('Confirmar exclusão');
 
         app(DevicePurgeService::class)->request($account->device, 'EXCLUIR EQUIPAMENTO '.$account->device->name,
             $this->adminUser->id, null);
@@ -151,6 +152,8 @@ class FtpDeletionTest extends TestCase
         $this->assertDatabaseHas('devices', ['id' => $deviceId, 'is_active' => false]);
         $this->assertDatabaseHas('device_purge_requests', ['device_id' => $deviceId]);
         $this->assertSame('all', $account->fresh()->deletion_mode);
+        $this->get(route('devices.purge.preview', $account->device))->assertOk()
+            ->assertSee('Exclusão em andamento')->assertDontSee('Confirmar exclusão');
 
         app(FtpAccountDeletionService::class)->finalize($account->fresh(), $this->privilegedResult($account));
 

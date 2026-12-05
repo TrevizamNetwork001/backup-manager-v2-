@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.0 — 05/12/2026
+
+A tela de exclusão de equipamento recebeu um layout com resumo dos vínculos, separação entre dados removidos e preservados, estado pendente e confirmação clara. O campo Modelo agora filtra sugestões por fabricante e tipo, inclusive variantes de uma família como MikroTik CCR1036, e aceita digitação livre. O catálogo inicial cobre os fabricantes do painel e inclui modelos já cadastrados na instância; veja [catálogo de modelos](MODEL_CATALOG.md). Não há migration nesta atualização.
+
 ## Código v2.4.0 — 05/12/2026
 
 Inclui exclusão completa de equipamentos substituídos, com confirmação pelo nome, revogação FTP antes da remoção, limpeza dos dados vinculados e auditoria específica, além do indicador de tamanho dos backups locais disponíveis em Saúde do sistema. Veja [exclusão completa](DEVICE_PURGE.md). O procedimento exige a migration `2026_12_05_000001_create_device_purge_requests_table`; nenhum equipamento real deve ser excluído para validar a instalação.

@@ -123,17 +123,27 @@
         @enderror
     </div>
 
-    <div class="form-field">
+    <div class="form-field device-model-field" data-device-model-field>
         <label class="form-label" for="model">Modelo</label>
 
-        <input class="form-control"
-            id="model"
-            name="model"
-            type="text"
-            value="{{ old('model', $device->model ?? '') }}"
-            maxlength="255"
-            placeholder="CCR2004-1G-12S+2XS"
-        >
+        <div class="device-model-picker">
+            <input class="form-control"
+                id="model"
+                name="model"
+                type="text"
+                value="{{ old('model', $device->model ?? '') }}"
+                maxlength="255"
+                placeholder="CCR2004-1G-12S+2XS"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="device-model-options"
+                aria-describedby="device-model-help"
+            >
+            <div id="device-model-options" class="device-model-options" role="listbox" aria-label="Modelos sugeridos" hidden></div>
+        </div>
+        <small id="device-model-help" class="form-help">Selecione o tipo e o fabricante; digite parte do modelo para filtrar. Você também pode informar outro modelo.</small>
 
         @error('model')
             <span class="form-error">{{ $message }}</span>
@@ -214,6 +224,8 @@
         </label>
     </div>
 </div>
+<script id="device-model-catalog-data" type="application/json">@json($modelCatalog ?? app(\App\Services\DeviceModelCatalog::class)->forForm())</script>
+<script src="{{ asset('assets/device-model-catalog.js') }}?v={{ filemtime(public_path('assets/device-model-catalog.js')) }}" defer></script>
 <script>
 (() => {
     const field = document.querySelector('[data-a10-interface-field]');

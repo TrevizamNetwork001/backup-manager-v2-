@@ -9,6 +9,7 @@ use App\Models\DeviceBackupPolicy;
 use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\DeviceModelCatalog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -17,6 +18,41 @@ use Tests\TestCase;
 class DeviceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_model_suggestions_cover_every_vendor_and_filterable_mikrotik_family(): void
+    {
+        $catalog = app(DeviceModelCatalog::class)->forForm();
+        $this->assertSame(Device::VENDORS, array_keys($catalog));
+        foreach ($catalog as $kinds) {
+            $this->assertNotEmpty($kinds);
+        }
+        $this->assertContains('TH1040', $catalog['A10 Networks']['firewall']['legacy']);
+        $this->assertContains('TH1040', $catalog['A10 Networks']['router']['legacy']);
+        $this->assertContains('CCR1036-8G-2S+', $catalog['MikroTik']['router']['legacy']);
+        $this->assertContains('CCR1036-12G-4S', $catalog['MikroTik']['firewall']['legacy']);
+        $this->assertContains('RB750Gr3 (hEX)', $catalog['MikroTik']['router']['current']);
+        $this->assertContains('RB3011UiAS-RM', $catalog['MikroTik']['router']['legacy']);
+        $this->assertContains('RB4011iGS+RM', $catalog['MikroTik']['router']['current']);
+        $this->assertContains('CRS326-24G-2S+RM', $catalog['MikroTik']['switch']['current']);
+        $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['current']);
+        $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['current']);
+        $this->assertContains('MA5800-X17', $catalog['Huawei']['olt']['current']);
+        $this->assertNotContains('S5732-H24S6Q', $catalog['Huawei']['olt']['current']);
+        $this->assertArrayNotHasKey('switch', $catalog['Hillstone']);
+    }
+
+    public function test_model_form_keeps_manual_entry_and_suggests_models_already_registered(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        Device::create(['site_id' => $site->id, 'name' => 'MK-EXEMPLO',
+            'management_ip' => '192.0.2.10', 'vendor' => 'MikroTik', 'platform' => 'network',
+            'device_kind' => 'router', 'model' => 'CCR1036-CUSTOM', 'is_active' => true]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('devices.create'))->assertOk()
+            ->assertSee('device-model-catalog-data')->assertSee('CCR1036-CUSTOM')
+            ->assertSee('name="model"', false)->assertSee('device-model-options');
+    }
 
     public function test_admin_can_purge_device_without_ftp_and_preserve_other_device_and_shared_policy(): void
     {

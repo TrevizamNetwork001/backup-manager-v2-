@@ -21,6 +21,7 @@ O Backup Manager cadastra equipamentos, recebe ou coleta arquivos de configuraç
 - [API v1: contrato legado](API_INTEGRATION_V1.md).
 - [Saúde da engine](ENGINE_HEALTH.md).
 - [Exclusão completa de equipamento e espaço dos backups](DEVICE_PURGE.md).
+- [Sugestões de modelos por fabricante e tipo](MODEL_CATALOG.md).
 - [Recuperação](DISASTER_RECOVERY.md) e [atualização](UPGRADE.md).
 
 ## Leitura externa dos fluxos

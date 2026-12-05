@@ -8,6 +8,7 @@ use App\Models\Credential;
 use App\Models\Device;
 use App\Models\Site;
 use App\Services\DeviceBackupHealth;
+use App\Services\DeviceModelCatalog;
 use App\Services\DevicePurgeService;
 use App\Services\FtpAccountDeletionService;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
 
 class DeviceController extends Controller
 {
-    public function index(DeviceBackupHealth $backupHealth): View
+    public function index(DeviceBackupHealth $backupHealth, DeviceModelCatalog $catalogService): View
     {
         $this->authorize('devices.view');
         $devices = Device::query()
@@ -46,11 +47,12 @@ class DeviceController extends Controller
             ->orderBy('name')
             ->get(['id', 'device_id', 'name', 'username'])
             ->groupBy('device_id');
+        $modelCatalog = $catalogService->forForm();
 
-        return view('devices.index', compact('devices', 'healthByDevice', 'liveExecutionsByDevice', 'sites', 'policies', 'sshCredentialsByDevice'));
+        return view('devices.index', compact('devices', 'healthByDevice', 'liveExecutionsByDevice', 'sites', 'policies', 'sshCredentialsByDevice', 'modelCatalog'));
     }
 
-    public function create(): View
+    public function create(DeviceModelCatalog $modelCatalog): View
     {
         $this->authorize('devices.manage');
         $sites = Site::query()
@@ -58,7 +60,7 @@ class DeviceController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('devices.create', compact('sites'));
+        return view('devices.create', ['sites' => $sites, 'modelCatalog' => $modelCatalog->forForm()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -108,7 +110,7 @@ class DeviceController extends Controller
             ->with('success', 'Equipamento cadastrado com sucesso.');
     }
 
-    public function edit(Device $device): View
+    public function edit(Device $device, DeviceModelCatalog $modelCatalog): View
     {
         $this->authorize('devices.manage');
         $sites = Site::query()
@@ -120,7 +122,7 @@ class DeviceController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('devices.edit', compact('device', 'sites'));
+        return view('devices.edit', ['device' => $device, 'sites' => $sites, 'modelCatalog' => $modelCatalog->forForm()]);
     }
 
     public function update(Request $request, Device $device): RedirectResponse

@@ -1,44 +1,124 @@
 @extends('layouts.app')
 
 @section('title', 'Excluir equipamento — Backup Manager')
-@section('page-title', 'Excluir equipamento')
-@section('page-description', 'Revise o impacto antes de apagar os dados vinculados.')
+
+@section('page-header')
+<header class="page-header device-purge-header">
+    <div class="page-header__content">
+        <p class="device-purge-header__eyebrow">Equipamentos <span aria-hidden="true">/</span> Exclusão</p>
+        <h1 class="page-header__title">Excluir equipamento</h1>
+        <p class="page-header__description">Confira os dados vinculados antes de confirmar.</p>
+    </div>
+    <div class="page-header__actions">
+        <a href="{{ route('devices.index') }}" class="btn btn--secondary">Voltar aos equipamentos</a>
+    </div>
+</header>
+@endsection
 
 @section('content')
-<div class="modern-form-page stack">
-    <article class="card">
-        <div class="card__header"><div><h2 class="card__title">{{ $device->name }}</h2><p class="card__description">{{ $device->vendor }} · {{ $device->management_ip }}</p></div></div>
-        <div class="card__body stack">
-            @if(session('warning'))<div class="alert alert--warning">{{ session('warning') }}</div>@endif
-            <div class="alert alert--warning">Esta exclusão é permanente. Backups e arquivos locais, execuções, credenciais, associações de políticas, integração e conta FTP, recebimentos e auditorias vinculadas serão removidos. Políticas compartilhadas e o Site / POP permanecem. Scripts instalados no próprio equipamento devem ser removidos nele.</div>
-            @if($impact['pending'])
-                <div class="alert alert--warning">Exclusão em andamento. {{ $impact['ftp_account'] ? 'Aguardando revogação da conta FTP.' : 'Aguardando limpeza segura dos dados.' }} {{ $impact['pending']->error }}</div>
-            @endif
-            @if($ftpPreview && $ftpPreview['blocker'] && !$impact['pending'])
-                <div class="alert alert--warning">Conta FTP: {{ $ftpPreview['blocker'] }} @if($ftpPreview['physical'] === null) A inspeção foi solicitada; atualize a página em alguns segundos. @endif</div>
-            @endif
-            @if($ftpPreview && $ftpPreview['safety_error'] && !$impact['pending'])
-                <div class="alert alert--warning">Conta FTP: {{ $ftpPreview['safety_error'] }}</div>
-            @endif
-            <ul>
-                <li>{{ $impact['credentials'] }} credencial(is)</li>
-                <li>{{ $impact['associations'] }} associação(ões) de política</li>
-                <li>{{ $impact['executions'] }} execução(ões) de backup</li>
-                <li>{{ $impact['artifacts'] }} arquivo(s) de backup</li>
-                <li>{{ $impact['ftp_account'] ? '1 conta FTP' : 'Nenhuma conta FTP' }} e {{ $impact['ftp_receipts'] }} recebimento(s)</li>
-            </ul>
-            @if(!$impact['pending'])
-                <form method="POST" action="{{ route('devices.purge', $device) }}" class="stack">
-                    @csrf
-                    <label for="confirmation">Digite <strong>EXCLUIR EQUIPAMENTO {{ $device->name }}</strong> para confirmar</label>
-                    <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" required>
-                    @error('confirmation')<div class="alert alert--danger">{{ $message }}</div>@enderror
-                    @error('mode')<div class="alert alert--danger">{{ $message }}</div>@enderror
-                    <button type="submit" class="btn btn--danger">Excluir equipamento e dados vinculados</button>
-                </form>
-            @endif
-            <a href="{{ route('devices.index') }}" class="btn btn--ghost">Voltar</a>
+<div class="device-purge-page">
+    @if(session('warning'))
+        <div class="alert alert--warning" role="status">{{ session('warning') }}</div>
+    @endif
+
+    <section class="device-purge-hero" aria-labelledby="device-purge-name">
+        <div class="device-purge-hero__icon"><x-icon name="server" size="lg" /></div>
+        <div class="device-purge-hero__content">
+            <p class="device-purge-hero__eyebrow">Equipamento selecionado</p>
+            <h2 id="device-purge-name">{{ $device->name }}</h2>
+            <div class="device-purge-hero__meta">
+                <span>{{ $device->vendor }}</span>
+                <span class="mono">{{ $device->management_ip }}</span>
+                @if($device->site)<span>{{ $device->site->name }}</span>@endif
+            </div>
         </div>
-    </article>
+        <span class="device-purge-hero__badge"><x-icon name="alert" size="sm" /> Exclusão permanente</span>
+    </section>
+
+    @if($impact['pending'])
+        <div class="device-purge-notice device-purge-notice--pending" role="status">
+            <x-icon name="clock" />
+            <div>
+                <strong>Exclusão em andamento</strong>
+                <p>{{ $impact['ftp_account'] ? 'Aguardando a revogação segura da conta FTP.' : 'Aguardando a limpeza segura dos dados.' }}</p>
+                @if($impact['pending']->error)<p class="device-purge-notice__detail">{{ $impact['pending']->error }}</p>@endif
+            </div>
+        </div>
+    @endif
+
+    @if($ftpPreview && !$impact['pending'] && ($ftpPreview['blocker'] || $ftpPreview['safety_error']))
+        <div class="device-purge-notice device-purge-notice--pending" role="status">
+            <x-icon name="alert" />
+            <div>
+                <strong>Verificação da conta FTP</strong>
+                @if($ftpPreview['blocker'])<p>{{ $ftpPreview['blocker'] }}</p>@endif
+                @if($ftpPreview['safety_error'])<p>{{ $ftpPreview['safety_error'] }}</p>@endif
+                @if($ftpPreview['physical'] === null)<p class="device-purge-notice__detail">A inspeção foi solicitada. Atualize a página em alguns segundos.</p>@endif
+            </div>
+        </div>
+    @endif
+
+    <section class="device-purge-section" aria-labelledby="device-purge-impact-title">
+        <div class="device-purge-section__heading">
+            <div>
+                <p class="device-purge-section__eyebrow">Resumo do impacto</p>
+                <h2 id="device-purge-impact-title">Dados vinculados a {{ $device->name }}</h2>
+            </div>
+            <span class="device-purge-section__hint">Remoção definitiva</span>
+        </div>
+        <div class="device-purge-stats">
+            <div class="device-purge-stat"><span>Backups</span><strong>{{ number_format($impact['artifacts'], 0, ',', '.') }}</strong><small>arquivos no histórico</small></div>
+            <div class="device-purge-stat"><span>Execuções</span><strong>{{ number_format($impact['executions'], 0, ',', '.') }}</strong><small>registros de backup</small></div>
+            <div class="device-purge-stat"><span>Credenciais</span><strong>{{ number_format($impact['credentials'], 0, ',', '.') }}</strong><small>acessos cadastrados</small></div>
+            <div class="device-purge-stat"><span>Políticas</span><strong>{{ number_format($impact['associations'], 0, ',', '.') }}</strong><small>associações</small></div>
+            <div class="device-purge-stat"><span>Conta FTP</span><strong>{{ $impact['ftp_account'] ? '1' : '0' }}</strong><small>{{ number_format($impact['ftp_receipts'], 0, ',', '.') }} recebimento(s)</small></div>
+        </div>
+    </section>
+
+    <div class="device-purge-details">
+        <section class="device-purge-detail device-purge-detail--removed" aria-labelledby="device-purge-removed-title">
+            <div class="device-purge-detail__heading"><x-icon name="database" /><h2 id="device-purge-removed-title">O que será removido</h2></div>
+            <ul>
+                <li>Arquivos de backup e histórico de execuções deste equipamento</li>
+                <li>Credenciais, associações e integração FTP vinculadas</li>
+                <li>Conta FTP, recebimentos e seus arquivos, se existirem</li>
+                <li>Registros de auditoria e notificações vinculados</li>
+            </ul>
+        </section>
+        <section class="device-purge-detail" aria-labelledby="device-purge-preserved-title">
+            <div class="device-purge-detail__heading"><x-icon name="shield" /><h2 id="device-purge-preserved-title">O que permanece</h2></div>
+            <ul>
+                <li>O Site / POP e as políticas que podem ser usadas por outros equipamentos</li>
+                <li>Cópias externas, como arquivos enviados para outro serviço</li>
+                <li>Scripts instalados no próprio equipamento; remova-os nele</li>
+            </ul>
+        </section>
+    </div>
+
+    @if(!$impact['pending'])
+        <section class="device-purge-confirm" aria-labelledby="device-purge-confirm-title">
+            <div class="device-purge-confirm__heading">
+                <span class="device-purge-confirm__icon"><x-icon name="alert" /></span>
+                <div>
+                    <p class="device-purge-section__eyebrow">Última etapa</p>
+                    <h2 id="device-purge-confirm-title">Confirmar exclusão</h2>
+                    <p>Esta ação não pode ser desfeita. O equipamento será desativado enquanto os dados são removidos.</p>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('devices.purge', $device) }}" class="device-purge-confirm__form">
+                @csrf
+                <label for="confirmation">Digite a frase abaixo para confirmar:</label>
+                <code class="device-purge-confirm__phrase">EXCLUIR EQUIPAMENTO {{ $device->name }}</code>
+                <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="device-purge-confirm-help" required>
+                <p id="device-purge-confirm-help" class="device-purge-confirm__help">A frase deve ser idêntica, incluindo letras maiúsculas e espaços.</p>
+                @error('confirmation')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
+                @error('mode')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
+                <div class="device-purge-confirm__actions">
+                    <button type="submit" class="btn btn--danger">Excluir equipamento e dados</button>
+                    <a href="{{ route('devices.index') }}" class="btn btn--ghost">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    @endif
 </div>
 @endsection
