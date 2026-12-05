@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.7 — 05/12/2026
+
+O botão **Entrar** do login foi centralizado, recebeu largura intermediária e deixou de exibir a seta decorativa. Não há migration nesta atualização.
+
 ## Código v2.6.6 — 05/12/2026
 
 A legenda abaixo da animação foi removida da página principal. O cabeçalho mostra “Central de backups” ao lado do selo “Online”. Não há migration nesta atualização.

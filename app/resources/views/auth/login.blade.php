@@ -59,7 +59,7 @@
                 </div>
                 @error('password') <span class="access-error" id="login-password-error">{{ $message }}</span> @enderror
             </div>
-            <button type="submit" class="button access-submit"><span>Entrar</span><span aria-hidden="true">→</span></button>
+            <button type="submit" class="button access-submit"><span>Entrar</span></button>
         </form>
         <div class="access-card__foot"><x-icon name="shield" /> Acesso protegido à sua instância</div>
     </section>
