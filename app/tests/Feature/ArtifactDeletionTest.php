@@ -448,20 +448,27 @@ class ArtifactDeletionTest extends TestCase
         $this->assertSame(ArtifactStorage::class, $retentionProperty->getType()->getName());
     }
 
-    public function test_artifact_list_filters_by_status_and_device_search(): void
+    public function test_artifact_list_shows_only_available_files_and_report_keeps_history(): void
     {
         $this->actingAs(User::factory()->admin()->create());
         $available = $this->artifact($this->source());
         $missing = $this->artifact($this->source());
+        $deleted = $this->artifact($this->source());
         $available->device->update(['name' => 'ROTEADOR-ALFA']);
         $missing->device->update(['name' => 'ROTEADOR-BETA']);
+        $deleted->device->update(['name' => 'ROTEADOR-GAMA']);
         $missing->update(['status' => 'missing']);
+        $deleted->update(['status' => 'deleted', 'deleted_at' => now(), 'deletion_reason' => 'manual']);
 
-        $this->get(route('backup-artifacts.index', ['period' => 'all', 'search' => 'ROTEADOR-ALFA']))
-            ->assertOk()->assertSee('ROTEADOR-ALFA')->assertDontSee('ROTEADOR-BETA');
+        $this->get(route('backup-artifacts.index', ['period' => 'all']))
+            ->assertOk()->assertSee('ROTEADOR-ALFA')->assertDontSee('ROTEADOR-BETA')->assertDontSee('ROTEADOR-GAMA')
+            ->assertSee(route('reports.artifacts', ['status' => 'deleted']));
 
-        $this->get(route('backup-artifacts.index', ['period' => 'all', 'status' => 'missing']))
-            ->assertOk()->assertSee('ROTEADOR-BETA')->assertDontSee('ROTEADOR-ALFA');
+        $this->get(route('backup-artifacts.index', ['period' => 'all', 'search' => 'ROTEADOR-GAMA']))
+            ->assertOk()->assertSee('Nenhum artefato disponível encontrado');
+
+        $this->get(route('reports.artifacts', ['status' => 'deleted']))
+            ->assertOk()->assertSee('ROTEADOR-GAMA')->assertSee('Exclusão manual')->assertDontSee('ROTEADOR-ALFA');
 
         $selected = $this->get(route('backup-artifacts.index', ['period' => 'all', 'artifact' => $available->id]))
             ->assertOk()

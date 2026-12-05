@@ -196,12 +196,13 @@ class ReportController extends Controller
                     $artifact->backup_execution_id, $artifact->original_filename, $artifact->size_bytes,
                     substr($artifact->sha256 ?? '', 0, 12), $timezone->format($artifact->created_at),
                     OperationalLabels::ARTIFACT_STATUSES[$artifact->status] ?? $artifact->status, $artifact->storage,
+                    $artifact->deleted_at ? $timezone->format($artifact->deleted_at) : null, $artifact->deletionReasonLabel(),
                 ];
             }
         };
 
         return $csv->stream('artifacts.csv',
-            ['Site', 'Equipamento', 'Execução', 'Arquivo', 'Tamanho (bytes)', 'SHA256 (abrev.)', 'Criado em', 'Status', 'Armazenamento'],
+            ['Site', 'Equipamento', 'Execução', 'Arquivo', 'Tamanho (bytes)', 'SHA256 (abrev.)', 'Criado em', 'Status', 'Armazenamento', 'Removido em', 'Motivo da remoção'],
             $rows(),
             fn (int $rowCount) => $this->auditExport($audit, 'artifacts', $filters, $rowCount));
     }

@@ -104,30 +104,42 @@
         </div>
     </section>
 
-    <section class="card settings-card" aria-labelledby="tg-copy-title">
-        <div class="card__header">
+    <details class="card settings-card settings-collapsible telegram-copy" id="telegram-backup-copy" @if($errors->hasAny(['backup_copy_enabled', 'backup_copy_chat_id', 'backup_copy_thread_id']) || request('panel') === 'backup-copy') open @endif>
+        <summary class="card__header">
             <div>
                 <h2 class="card__title" id="tg-copy-title">Cópia de backups no Telegram</h2>
-                <p class="card__description">Cada backup novo de todos os equipamentos é enviado, compactado, a um grupo do Telegram. Não precisa ligar equipamento por equipamento.</p>
+                <p class="card__description">Envie uma cópia dos novos backups para um grupo privado, sem configurar cada equipamento.</p>
             </div>
-            <span class="badge badge--{{ $settings->backup_copy_enabled ? 'success' : 'neutral' }}">{{ $settings->backup_copy_enabled ? 'Ligada' : 'Desligada' }}</span>
-        </div>
-        <div class="card__body">
-            <p class="form-help">Usa o mesmo bot configurado acima. Crie um supergrupo (ou um tópico) só para backups, adicione o bot e informe o ID abaixo. Só os backups feitos <strong>depois de ligar</strong> são enviados. Arquivos de texto vão em <code>.zip</code>; os já compactados seguem como estão. Limite do Telegram: 50&nbsp;MB por arquivo. <strong>Atenção:</strong> as configurações dos equipamentos contêm dados sensíveis (hashes e acessos); deixe o grupo privado e só com quem precisa.</p>
-            <p>Enviados: <strong>{{ $copyStats['sent'] }}</strong> · Pendentes: {{ $copyStats['pending'] }} · Falhas nas últimas 24 h: {{ $copyStats['failed24h'] }} · Último envio: {{ $fmt($copyStats['lastSent']) }}</p>
-            <form method="POST" action="{{ route('settings.notifications.backup-copy.update') }}" class="settings-form" id="backup-copy-form">
+            <span class="settings-collapsible__status"><span class="badge badge--{{ $settings->backup_copy_enabled ? 'success' : 'neutral' }}">{{ $settings->backup_copy_enabled ? 'Ligada' : 'Desligada' }}</span><x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" /></span>
+        </summary>
+        <div class="card__body telegram-copy__body">
+            <div class="telegram-copy__stats" aria-label="Resumo das cópias">
+                <div><span>Enviados</span><strong>{{ $copyStats['sent'] }}</strong></div>
+                <div><span>Pendentes</span><strong>{{ $copyStats['pending'] }}</strong></div>
+                <div><span>Falhas em 24 h</span><strong>{{ $copyStats['failed24h'] }}</strong></div>
+                <div><span>Último envio</span><strong>{{ $fmt($copyStats['lastSent']) }}</strong></div>
+            </div>
+            <div class="telegram-copy__guide">
+                <h3>Como funciona</h3>
+                <p>Use o bot configurado acima em um supergrupo privado. Informe o Chat ID e, se usar tópicos, o ID do tópico. A cópia vale apenas para backups concluídos após a ativação.</p>
+                <p>Arquivos de texto são enviados em <code>.zip</code>; arquivos já compactados seguem no formato original. O limite é de 50 MB por arquivo.</p>
+                <p class="telegram-copy__security"><x-icon name="shield" size="sm" /><span>Backups podem conter hashes e dados de acesso. Mantenha o grupo privado e restrito.</span></p>
+            </div>
+            <form method="POST" action="{{ route('settings.notifications.backup-copy.update') }}" class="settings-form telegram-copy__form" id="backup-copy-form">
                 @csrf @method('PUT')
-                <label class="form-check"><input type="checkbox" name="backup_copy_enabled" value="1" @checked(old('backup_copy_enabled', $settings->backup_copy_enabled))> Enviar os backups para o Telegram</label>
-                <div class="form-field">
-                    <label class="form-label" for="backup_copy_chat_id">Chat ID do grupo de backups</label>
-                    <input class="form-control" id="backup_copy_chat_id" name="backup_copy_chat_id" value="{{ old('backup_copy_chat_id', $settings->backup_copy_chat_id) }}" placeholder="-1001234567890">
-                    @error('backup_copy_chat_id')<span class="form-error">{{ $message }}</span>@enderror
-                </div>
-                <div class="form-field">
-                    <label class="form-label" for="backup_copy_thread_id">ID do tópico (opcional)</label>
-                    <input class="form-control" id="backup_copy_thread_id" name="backup_copy_thread_id" type="number" min="1" value="{{ old('backup_copy_thread_id', $settings->backup_copy_thread_id) }}" placeholder="Ex.: 1412">
-                    <small class="form-help">Só para supergrupos com tópicos. Vazio = chat geral do grupo.</small>
-                    @error('backup_copy_thread_id')<span class="form-error">{{ $message }}</span>@enderror
+                <label class="switch-row"><input type="checkbox" name="backup_copy_enabled" value="1" @checked(old('backup_copy_enabled', $settings->backup_copy_enabled))><span><strong>Enviar cópias automaticamente</strong><small>Novos backups serão enviados para o destino abaixo.</small></span></label>
+                <div class="telegram-copy__fields">
+                    <div class="form-field">
+                        <label class="form-label" for="backup_copy_chat_id">Chat ID do grupo de backups</label>
+                        <input class="form-control" id="backup_copy_chat_id" name="backup_copy_chat_id" value="{{ old('backup_copy_chat_id', $settings->backup_copy_chat_id) }}" placeholder="-1001234567890">
+                        @error('backup_copy_chat_id')<span class="form-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="backup_copy_thread_id">ID do tópico (opcional)</label>
+                        <input class="form-control" id="backup_copy_thread_id" name="backup_copy_thread_id" type="number" min="1" value="{{ old('backup_copy_thread_id', $settings->backup_copy_thread_id) }}" placeholder="Ex.: 1412">
+                        <small class="form-help">Só para supergrupos com tópicos. Vazio = chat geral do grupo.</small>
+                        @error('backup_copy_thread_id')<span class="form-error">{{ $message }}</span>@enderror
+                    </div>
                 </div>
             </form>
             @can('settings.manage')
@@ -138,10 +150,10 @@
                         <button class="btn btn--ghost btn--sm" type="submit">Enviar arquivo de teste</button>
                     </form>
                 </div>
-                <small class="form-help notification-copy-actions__help">Salve antes de testar. O teste envia um arquivo de texto ao grupo de backups.</small>
+                <small class="form-help notification-copy-actions__help">Salve antes de testar. O teste envia apenas um arquivo de texto ao grupo.</small>
             @endcan
         </div>
-    </section>
+    </details>
 
 </div>
 <script>

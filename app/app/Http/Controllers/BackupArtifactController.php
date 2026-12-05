@@ -28,11 +28,11 @@ class BackupArtifactController extends Controller
             'site_id' => ['nullable', 'integer', 'exists:sites,id'],
             'vendor' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', 'string', 'max:20'],
-            'status' => ['nullable', 'in:available,deleted,missing'],
             'artifact' => ['nullable', 'integer'],
         ]);
 
-        $query = BackupArtifact::query()->with(['device:id,name,management_ip,vendor,platform,model,site_id', 'device.site:id,name', 'backupPolicy:id,name,method']);
+        $query = BackupArtifact::query()->where('status', 'available')
+            ->with(['device:id,name,management_ip,vendor,platform,model,site_id', 'device.site:id,name', 'backupPolicy:id,name,method']);
         if ($search = trim($filters['search'] ?? '')) {
             $query->where(function ($query) use ($search) {
                 $query->where('original_filename', 'like', "%{$search}%")
@@ -55,19 +55,13 @@ class BackupArtifactController extends Controller
         if (! empty($filters['type'])) {
             $query->where('type', $filters['type']);
         }
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        $artifacts = $query->latest('id')->paginate(10)->appends($request->except(['artifact', 'page']));
+        $artifacts = $query->latest('id')->paginate(10)->appends($request->except(['artifact', 'page', 'status']));
         $selectedArtifact = $artifacts->getCollection()->firstWhere('id', (int) ($filters['artifact'] ?? 0));
-        $statusCounts = BackupArtifact::query()->selectRaw('status, count(*) as total')
-            ->groupBy('status')->pluck('total', 'status');
         $sites = Site::query()->orderBy('name')->get(['id', 'name']);
         $vendors = Device::query()->whereNotNull('vendor')->distinct()->orderBy('vendor')->pluck('vendor');
         $types = BackupArtifact::query()->distinct()->orderBy('type')->pluck('type');
 
-        return view('backup-artifacts.index', compact('artifacts', 'selectedArtifact', 'statusCounts', 'sites', 'vendors', 'types', 'filters'));
+        return view('backup-artifacts.index', compact('artifacts', 'selectedArtifact', 'sites', 'vendors', 'types', 'filters'));
     }
 
     public function show(BackupArtifact $backupArtifact, ArtifactDeletionService $service): View

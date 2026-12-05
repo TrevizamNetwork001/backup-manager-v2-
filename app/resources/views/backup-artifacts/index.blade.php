@@ -2,32 +2,25 @@
 
 @section('title', 'Artefatos — Backup Manager')
 @section('page-title', 'Artefatos')
-@section('page-description', 'Visualize, filtre e baixe os arquivos de backup armazenados.')
+@section('page-description', 'Visualize, filtre e baixe os arquivos de backup disponíveis.')
 
 @section('page-header')
 <header class="page-header artifact-page-header">
     <div class="page-header__content">
         <h1 class="page-header__title">Artefatos de backup</h1>
-        <p class="page-header__description">Visualize, filtre e baixe os arquivos de backup armazenados.</p>
+        <p class="page-header__description">Visualize, filtre e baixe os arquivos de backup disponíveis.</p>
     </div>
-    <nav class="artifact-breadcrumb" aria-label="Caminho"><a href="{{ route('dashboard') }}">Home</a><x-icon name="chevron-right" size="sm" /><span>Artefatos</span></nav>
+    <div class="page-header__actions">
+        <nav class="artifact-breadcrumb" aria-label="Caminho"><a href="{{ route('dashboard') }}">Home</a><x-icon name="chevron-right" size="sm" /><span>Artefatos</span></nav>
+        @can('reports.view')
+            <a class="btn btn--secondary" href="{{ route('reports.artifacts', ['status' => 'deleted']) }}">Histórico de removidos</a>
+        @endcan
+    </div>
 </header>
 @endsection
 
 @section('content')
-@php
-    $totalArtifacts = $statusCounts->sum();
-    $availableArtifacts = $statusCounts->get('available', 0);
-    $deletedArtifacts = $statusCounts->get('deleted', 0);
-    $missingArtifacts = $statusCounts->get('missing', 0);
-@endphp
 <div class="backup-artifacts-page artifact-index">
-    <section class="artifact-summary" aria-label="Resumo dos artefatos">
-        <div class="artifact-summary-card"><span class="artifact-summary-icon artifact-summary-icon--total"><x-icon name="dashboard-artifacts" /></span><div><strong>{{ number_format($totalArtifacts, 0, ',', '.') }}</strong><span>Total de artefatos</span></div></div>
-        <div class="artifact-summary-card"><span class="artifact-summary-icon artifact-summary-icon--available"><x-icon name="check-circle" /></span><div><strong>{{ number_format($availableArtifacts, 0, ',', '.') }}</strong><span>Disponíveis</span></div><small>{{ $totalArtifacts ? number_format($availableArtifacts * 100 / $totalArtifacts, 1, ',', '.') : '0,0' }}%</small></div>
-        <div class="artifact-summary-card"><span class="artifact-summary-icon artifact-summary-icon--deleted"><x-icon name="archive" /></span><div><strong>{{ number_format($deletedArtifacts, 0, ',', '.') }}</strong><span>Removidos</span></div><small>{{ $totalArtifacts ? number_format($deletedArtifacts * 100 / $totalArtifacts, 1, ',', '.') : '0,0' }}%</small></div>
-        <div class="artifact-summary-card"><span class="artifact-summary-icon artifact-summary-icon--missing"><x-icon name="error" /></span><div><strong>{{ number_format($missingArtifacts, 0, ',', '.') }}</strong><span>Ausentes</span></div><small>{{ $totalArtifacts ? number_format($missingArtifacts * 100 / $totalArtifacts, 1, ',', '.') : '0,0' }}%</small></div>
-    </section>
 
     <form method="GET" action="{{ route('backup-artifacts.index') }}" class="artifact-filter-bar" aria-label="Filtrar artefatos">
         <label class="artifact-filter artifact-filter--search"><span>Buscar</span><input class="form-control" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Nome do arquivo, equipamento, IP, site..."></label>
@@ -35,14 +28,13 @@
         <label class="artifact-filter"><span>Site / POP</span><select class="form-control" name="site_id"><option value="">Todos</option>@foreach($sites as $site)<option value="{{ $site->id }}" @selected((string) ($filters['site_id'] ?? '') === (string) $site->id)>{{ $site->name }}</option>@endforeach</select></label>
         <label class="artifact-filter"><span>Fabricante</span><select class="form-control" name="vendor"><option value="">Todos</option>@foreach($vendors as $vendor)<option value="{{ $vendor }}" @selected(($filters['vendor'] ?? '') === $vendor)>{{ $vendor }}</option>@endforeach</select></label>
         <label class="artifact-filter"><span>Tipo</span><select class="form-control" name="type"><option value="">Todos</option>@foreach($types as $type)<option value="{{ $type }}" @selected(($filters['type'] ?? '') === $type)>{{ $type }}</option>@endforeach</select></label>
-        <label class="artifact-filter"><span>Status</span><select class="form-control" name="status"><option value="">Todos</option><option value="available" @selected(($filters['status'] ?? '') === 'available')>Disponível</option><option value="deleted" @selected(($filters['status'] ?? '') === 'deleted')>Removido</option><option value="missing" @selected(($filters['status'] ?? '') === 'missing')>Ausente</option></select></label>
         <div class="artifact-filter-actions"><button class="btn btn--primary" type="submit">Filtrar</button><a class="btn btn--secondary" href="{{ route('backup-artifacts.index') }}"><x-icon name="refresh" size="sm" /> Limpar</a></div>
     </form>
 
     <div class="artifact-workspace">
         <section class="artifact-list" aria-label="Lista de artefatos de backup">
             @if($artifacts->isEmpty())
-                <div class="empty-state"><div class="empty-state__icon" aria-hidden="true"><x-icon name="file" /></div><h2 class="empty-state__title">Nenhum artefato encontrado</h2><p class="empty-state__description">Altere os filtros ou aguarde a coleta de novos arquivos.</p></div>
+                <div class="empty-state"><div class="empty-state__icon" aria-hidden="true"><x-icon name="file" /></div><h2 class="empty-state__title">Nenhum artefato disponível encontrado</h2><p class="empty-state__description">Altere os filtros ou aguarde a coleta de novos arquivos.</p></div>
             @else
                 <div class="table-shell" role="region" aria-label="Tabela de artefatos" tabindex="0">
                     <table class="data-table artifact-table">
@@ -66,7 +58,7 @@
                                                     <a href="{{ route('backup-artifacts.download', $artifact) }}" aria-label="Baixar {{ $artifact->original_filename }}" title="Baixar"><x-icon name="backup" size="sm" /><span>Baixar</span></a>
                                                 @endif
                                             @endcan
-                                            <a href="{{ route('backup-artifacts.index', array_merge(request()->except('artifact'), ['artifact' => $artifact->id])) }}#artifact-details" aria-label="Selecionar detalhes de {{ $artifact->original_filename }}" title="Ver detalhes"><x-icon name="eye" size="sm" /><span>Ver</span></a>
+                                            <a href="{{ route('backup-artifacts.index', array_merge(request()->except('artifact', 'status'), ['artifact' => $artifact->id])) }}#artifact-details" aria-label="Selecionar detalhes de {{ $artifact->original_filename }}" title="Ver detalhes"><x-icon name="eye" size="sm" /><span>Ver</span></a>
                                         </div>
                                     </td>
                                 </tr>

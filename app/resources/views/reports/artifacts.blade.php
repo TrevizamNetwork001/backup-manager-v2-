@@ -47,7 +47,7 @@
     <section class="card">
         <div class="table-shell" role="region" aria-label="Artefatos" tabindex="0">
             <table class="data-table">
-                <thead><tr><th>Site</th><th>Equipamento</th><th>Arquivo</th><th>Tamanho</th><th>SHA256</th><th>Criado em</th><th>Status</th></tr></thead>
+                <thead><tr><th>Site</th><th>Equipamento</th><th>Arquivo</th><th>Tamanho</th><th>SHA256</th><th>Criado em</th><th>Status</th><th>Removido em</th><th>Motivo</th></tr></thead>
                 <tbody>
                     @forelse($artifacts as $artifact)
                         <tr>
@@ -58,9 +58,11 @@
                             <td data-label="SHA256"><code>{{ substr($artifact->sha256, 0, 12) }}…</code></td>
                             <td data-label="Criado em">{{ app(\App\Services\InstanceTimezone::class)->format($artifact->created_at) }}</td>
                             <td data-label="Status"><span class="badge badge--{{ $artifact->status === 'available' ? 'success' : 'neutral' }}">{{ $artifact->statusLabel() }}</span></td>
+                            <td data-label="Removido em">{{ $artifact->deleted_at ? app(\App\Services\InstanceTimezone::class)->format($artifact->deleted_at, 'd/m/Y H:i') : '—' }}</td>
+                            <td data-label="Motivo">{{ $artifact->deletionReasonLabel() ?? '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="empty-table">Nenhum artefato encontrado para os filtros selecionados.</td></tr>
+                        <tr><td colspan="9" class="empty-table">Nenhum artefato encontrado para os filtros selecionados.</td></tr>
                     @endforelse
                 </tbody>
             </table>

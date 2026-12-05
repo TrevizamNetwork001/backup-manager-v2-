@@ -99,9 +99,12 @@ class UserManagementTest extends TestCase
         $operator = User::factory()->operator()->create();
         $this->assertNull($operator->operator_permissions);
         $this->assertTrue($operator->hasPermission('ftp.manage'));
-        $this->get(route('users.edit', $operator))->assertOk()
+        $page = $this->get(route('users.edit', $operator))->assertOk()
             ->assertSee('Permissões de acesso do operador')
             ->assertSee('value="ftp.manage" checked', false);
+        $html = new \DOMDocument;
+        @$html->loadHTML($page->getContent(), LIBXML_NONET);
+        $this->assertSame(1, (new \DOMXPath($html))->query('//dialog[@id="user-edit-dialog"]//details[@data-operator-permissions and not(@open)]')->length);
 
         $this->put(route('users.update', $operator), [
             'name' => $operator->name, 'email' => $operator->email, 'role' => Rbac::ROLE_OPERATOR,

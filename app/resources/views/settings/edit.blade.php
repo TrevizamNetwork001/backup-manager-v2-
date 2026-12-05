@@ -35,25 +35,37 @@
     @enderror
 
     @can('settings.manage')
-        <details class="card settings-card settings-collapsible" id="recovery-key" @if($errors->has('current_password')) open @endif>
+        <details class="card settings-card settings-collapsible settings-recovery" id="recovery-key" @if($errors->has('current_password')) open @endif>
             <summary class="card__header">
-                <div>
-                    <h2 class="card__title">Chave de recuperação da instância</h2>
-                    <p class="card__description">Baixe a APP_KEY exclusiva deste cliente para restaurar credenciais criptografadas.</p>
+                <div class="settings-recovery__heading">
+                    <span class="settings-recovery__icon"><x-icon name="key" /></span>
+                    <div>
+                        <h2 class="card__title">Chave de recuperação da instância</h2>
+                        <p class="card__description">Necessária para recuperar credenciais criptografadas após restaurar o banco.</p>
+                    </div>
                 </div>
                 <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
             </summary>
-            <div class="card__body">
-                <p>Guarde o arquivo em um cofre fora deste servidor, separado do backup do banco. Somente administradores podem baixar a chave.</p>
-                <form method="POST" action="{{ route('settings.recovery.app-key.download') }}" class="settings-form">
-                    @csrf
-                    <div class="form-field">
-                        <label class="form-label" for="recovery_current_password">Confirme sua senha atual</label>
-                        <input class="form-control" id="recovery_current_password" name="current_password" type="password" autocomplete="current-password" required>
-                        @error('current_password') <span class="form-error">{{ $message }}</span> @enderror
-                    </div>
-                    <div class="settings-form__actions"><button class="btn btn--secondary" type="submit">Baixar APP_KEY</button></div>
-                </form>
+            <div class="card__body settings-recovery__body">
+                <div class="settings-recovery__info">
+                    <span class="settings-recovery__eyebrow">Arquivo da instância</span>
+                    <h3>Onde guardar</h3>
+                    <p>Armazene a chave em um cofre fora deste servidor, separada do backup do banco. Ela pertence a esta instalação.</p>
+                    <span class="settings-recovery__access"><x-icon name="shield" size="sm" /> Acesso exclusivo de administradores</span>
+                </div>
+                <div class="settings-recovery__download">
+                    <h3>Baixar arquivo</h3>
+                    <p>Confirme sua senha para baixar a chave de recuperação.</p>
+                    <form method="POST" action="{{ route('settings.recovery.app-key.download') }}" class="settings-form settings-recovery__form">
+                        @csrf
+                        <div class="form-field">
+                            <label class="form-label" for="recovery_current_password">Senha atual da sua conta</label>
+                            <input class="form-control" id="recovery_current_password" name="current_password" type="password" autocomplete="current-password" required @error('current_password') aria-invalid="true" aria-describedby="recovery-password-error" @enderror>
+                            @error('current_password') <span class="form-error" id="recovery-password-error">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="settings-form__actions"><button class="btn btn--primary" type="submit"><x-icon name="backup" size="sm" /> Baixar chave de recuperação</button></div>
+                    </form>
+                </div>
             </div>
         </details>
     @endcan

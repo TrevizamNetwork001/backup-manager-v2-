@@ -12,8 +12,10 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\ArtifactStorage;
 use App\Services\EngineJobService;
+use App\Services\InstanceTimezone;
 use App\Services\NotificationManager;
 use App\Services\NotificationSettings;
+use App\Services\NotificationSummary;
 use App\Services\TelegramBackupCopy;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -222,8 +224,8 @@ class TelegramBackupCopyTest extends TestCase
         DB::table('telegram_backup_sends')->insert(['backup_artifact_id' => $sentArtifact->id, 'status' => 'sent',
             'sent_at' => $yesterday, 'attempts' => 1, 'created_at' => $yesterday, 'updated_at' => $yesterday]);
 
-        [, $body] = app(\App\Services\NotificationSummary::class)
-            ->build('daily', app(\App\Services\InstanceTimezone::class)->localNow());
+        [, $body] = app(NotificationSummary::class)
+            ->build('daily', app(InstanceTimezone::class)->localNow());
         $this->assertStringContainsString('📨 Cópia no Telegram: 1 enviado(s), 1 com falha', $body);
         $this->assertStringContainsString('Equip Falhou — Resposta inesperada do Telegram.', $body);
 
@@ -268,7 +270,11 @@ class TelegramBackupCopyTest extends TestCase
         $this->assertSame(1412, (int) $settings->backup_copy_thread_id);
         $this->assertNotNull($settings->backup_copy_since, 'ligar define o ponto de partida');
         $this->assertStringNotContainsString(self::TOKEN, DB::table('audit_events')->pluck('metadata')->implode(''));
-        $this->get(route('settings.notifications.edit'))->assertOk()->assertSee('Cópia de backups no Telegram')->assertDontSee(self::TOKEN);
+        $page = $this->get(route('settings.notifications.edit'))->assertOk()
+            ->assertSee('Cópia de backups no Telegram')->assertDontSee(self::TOKEN);
+        $html = new \DOMDocument;
+        @$html->loadHTML($page->getContent(), LIBXML_NONET);
+        $this->assertSame(1, (new \DOMXPath($html))->query('//details[@id="telegram-backup-copy" and not(@open)]/summary')->length);
 
         $this->actingAs(User::factory()->viewer()->create());
         $this->put(route('settings.notifications.backup-copy.update'), ['backup_copy_enabled' => 0])->assertForbidden();

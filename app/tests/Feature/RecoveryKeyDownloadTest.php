@@ -16,7 +16,7 @@ class RecoveryKeyDownloadTest extends TestCase
         $user = User::factory()->admin()->create();
         $this->actingAs($user);
         $this->withServerVariables(['HTTPS' => 'on']);
-        $this->get(route('settings.edit'))->assertOk()->assertSee('Baixar APP_KEY');
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Baixar chave de recuperação');
 
         $response = $this->post(route('settings.recovery.app-key.download'), ['current_password' => 'password']);
 

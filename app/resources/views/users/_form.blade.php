@@ -70,7 +70,7 @@
         ? (array) old('operator_permissions', [])
         : (($editingUser ?? null)?->operator_permissions ?? \App\Support\Rbac::operatorAssignablePermissions());
 @endphp
-<details class="operator-permissions" data-operator-permissions open>
+<details class="operator-permissions" data-operator-permissions @if($errors->has('operator_permissions') || $errors->has('operator_permissions.*')) open @endif>
     <summary>Permissões de acesso do operador</summary>
     <p>Marque o que este operador pode fazer. O painel inicial sempre fica disponível; funções administrativas exigem o perfil Administrador.</p>
     <input type="hidden" name="operator_permissions_present" value="1">

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.12 — 05/12/2026
+
+A página **Artefatos de backup** lista somente arquivos com status **Disponível**; seus totais e paginação diminuem quando um arquivo é removido. O **Relatório de artefatos** já existente mantém o histórico e passa a mostrar data e motivo da remoção, inclusive por retenção automática. O botão **Histórico de removidos** abre esse relatório filtrado. Exclusões manuais continuam registradas na Auditoria geral. Em Configurações, a seção **Chave de recuperação da instância** recebeu textos e layout mais legíveis; em Notificações, **Cópia de backups no Telegram** recebeu o mesmo cuidado visual e fica recolhida até ser aberta. Na edição de usuários, **Permissões de acesso do operador** fica recolhida por padrão e usa a mesma tipografia dos demais títulos. Não há migration nesta atualização.
+
 ## Código v2.5.11 — 05/12/2026
 
 A lista de artefatos apresenta apenas uma contagem por página: quando há paginação, usa o resumo do paginador; quando há uma única página, mantém o resumo simples. A exclusão física continua preservando o registro com status **Removido** para histórico e auditoria. Não há migration nesta atualização.
