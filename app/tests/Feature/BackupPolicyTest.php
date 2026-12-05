@@ -152,6 +152,19 @@ class BackupPolicyTest extends TestCase
         $this->get('/backup-policies')->assertOk()->assertSee('Backup completo A10');
     }
 
+    public function test_ssh_policy_rejects_binary_artifact_before_vsol_can_use_it(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $payload = $this->payload(['name' => 'VSOL SSH', 'artifact_mode' => 'binary']);
+
+        $this->post('/backup-policies', $payload)->assertSessionHasErrors('artifact_mode');
+        $this->assertDatabaseCount('backup_policies', 0);
+
+        $policy = $this->policy(['name' => 'VSOL SSH existente']);
+        $this->put(route('backup-policies.update', $policy), $payload)->assertSessionHasErrors('artifact_mode');
+        $this->assertSame('config', $policy->fresh()->artifact_mode);
+    }
+
     public function test_ftp_policy_with_historical_vsol_association_can_be_renamed_without_changing_method(): void
     {
         $this->actingAs(User::factory()->admin()->create());

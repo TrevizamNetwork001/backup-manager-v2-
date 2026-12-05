@@ -11,7 +11,7 @@
     @if($policyMissing)
         <div class="alert alert--warning" role="alert">
             <strong>Falta vincular a política de backup ao equipamento.</strong>
-            <span>Antes de enviar arquivos, associe {{ mb_strtolower(trim($account->device->vendor)) === 'zte' ? 'a política ZTE FTP' : 'uma política FTP Push ativa' }}. Sem isso, o arquivo irá para quarentena e não será registrado como backup.</span>
+            <span>Antes de enviar arquivos, associe uma política FTP Push ativa. Sem isso, o arquivo irá para quarentena e não será registrado como backup.</span>
             @can('backup_policies.manage')
                 <a href="{{ route('devices.index').'#device-policy-'.$account->device_id }}">Vincular política de backup</a>
             @endcan

@@ -240,7 +240,7 @@ class DeviceTest extends TestCase
         $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
         $device = Device::create(['site_id' => $site->id, 'name' => 'OLT-LIBANESA',
             'management_ip' => '192.0.2.30', 'vendor' => 'ZTE', 'platform' => 'olt', 'is_active' => true]);
-        $policy = BackupPolicy::create(['name' => 'ZTE FTP', 'method' => 'ftp_push',
+        $policy = BackupPolicy::create(['name' => 'FTP OLT cliente', 'method' => 'ftp_push',
             'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
         $this->actingAs(User::factory()->admin()->create());
 
@@ -258,7 +258,7 @@ class DeviceTest extends TestCase
 
         $html = $this->html($this->get(route('devices.index'))->assertOk()->getContent());
         $this->assertSame((string) $policy->id,
-            $html->evaluate('string('.$dialog.'//select[@name="backup_policy_id"]/option[contains(text(), "ZTE FTP")]/@value)'));
+            $html->evaluate('string('.$dialog.'//select[@name="backup_policy_id"]/option[contains(text(), "FTP OLT cliente")]/@value)'));
     }
 
     public function test_authenticated_user_can_create_device(): void

@@ -38,7 +38,7 @@ class MikrotikFtpTest extends TestCase
         return [$device, $policy, $account];
     }
 
-    public function test_mikrotik_and_zte_require_their_own_ftp_policies(): void
+    public function test_mikrotik_and_zte_accept_compatible_ftp_policy_regardless_of_name(): void
     {
         [$device, $policy, $account] = $this->fixture();
         $this->assertTrue($device->isBackupFtpEligible());
@@ -61,18 +61,14 @@ class MikrotikFtpTest extends TestCase
         $zteAccount->provisioned_at = now();
         $zteAccount->save();
         $this->assertTrue($zte->isBackupFtpEligible());
-        $this->assertFalse($zte->acceptsFtpPolicy($policy));
-        $ztePolicy = BackupPolicy::create(['name' => 'ZTE FTP', 'method' => 'ftp_push',
-            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30, 'is_active' => true]);
-        $this->post(route('backup-policies.associations.store', $policy), [
-            'device_id' => $zte->id, 'is_active' => 1,
-        ])->assertSessionHasErrors('device_id');
+        $this->assertTrue($zte->acceptsFtpPolicy($policy));
         $worker = str_repeat('a', 32);
         $result = app(EngineJobService::class)->receiveFtp($zte->id, str_repeat('b', 32), 'startrun.sav', time(), $worker);
         $this->assertSame('missing_backup_policy', $result['error_code']);
-        $this->post(route('backup-policies.associations.store', $ztePolicy), [
+        $this->post(route('backup-policies.associations.store', $policy), [
             'device_id' => $zte->id, 'is_active' => 1,
         ])->assertSessionHasNoErrors();
+        $policy->update(['name' => 'FTP personalizado']);
         $result = app(EngineJobService::class)->receiveFtp($zte->id, str_repeat('c', 32), 'startrun.sav', time(), $worker);
         $this->assertSame('running', $result['status']);
         $this->assertStringEndsWith('.sav', $result['relative_path']);

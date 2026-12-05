@@ -206,7 +206,7 @@
             'device' => $device,
             'availablePolicies' => $policies->filter(fn ($policy) => ! $device->deviceBackupPolicies->contains('backup_policy_id', $policy->id)
                 && ! $device->deviceBackupPolicies->contains(fn ($association) => $association->is_active && $association->backupPolicy?->is_active && $association->backupPolicy->method === $policy->method)
-                && ($policy->method === 'ssh_pull'
+                && ($policy->method === 'ssh_pull' && $policy->artifact_mode === 'config'
                     ? ($device->platform !== 'olt' || mb_strtolower(trim($device->vendor)) === 'vsol') && $sshCredentialsByDevice->has($device->id)
                     : ($policy->method === 'ftp_push' && $device->acceptsFtpPolicy($policy) && $device->ftpAccount?->is_active)
                         || ($policy->method === 'a10_system' && config('backup.a10_enabled') && $policy->artifact_mode === 'binary'

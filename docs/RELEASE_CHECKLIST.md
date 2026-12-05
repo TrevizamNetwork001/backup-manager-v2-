@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.8 — 05/12/2026
+
+Políticas de coleta SSH e envio FTP aceitam apenas artefato de configuração, conforme os fluxos implementados. O formulário orienta a escolha e o servidor rejeita combinações incompatíveis; o backup completo A10 continua binário. A política FTP da ZTE pode ter qualquer nome: a compatibilidade depende do método, do tipo de artefato, do agendamento e do equipamento. Não há migration nesta atualização.
+
 ## Código v2.5.7 — 05/12/2026
 
 O método **Backup completo A10** não aparece ao criar uma política nova. Políticas A10 já cadastradas mantêm a opção na edição para preservar o método. A criação continua oferecendo SSH e FTP; nenhuma política existente foi alterada. Não há migration nesta atualização.

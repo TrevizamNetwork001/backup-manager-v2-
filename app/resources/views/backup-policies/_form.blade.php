@@ -22,9 +22,10 @@
     <div class="form-field"><label class="form-label" for="artifact_mode">Artefato *</label><select class="form-control" id="artifact_mode" name="artifact_mode" required>
         <option value="" disabled @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === '')>Selecione...</option>
         <option value="config" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'config')>Configuração</option>
-        <option value="binary" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'binary')>Binário</option>
-        <option value="both" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'both')>Ambos</option>
-    </select>@error('artifact_mode') <span class="form-error">{{ $message }}</span> @enderror</div>
+        @if(($backupPolicy->method ?? null) === 'a10_system')
+            <option value="binary" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'binary')>Binário</option>
+        @endif
+    </select><small class="form-help">SSH e FTP salvam configuração; o backup completo A10 usa arquivo binário.</small>@error('artifact_mode') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="schedule_type">Como o backup começa *</label><select class="form-control" id="schedule_type" name="schedule_type" required>
         <option value="" disabled @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === '')>Selecione...</option>
         <option value="manual" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'manual')>{{ old('method', $backupPolicy->method ?? '') === 'ftp_push' ? 'Envio pelo equipamento' : 'Manual' }}</option>
@@ -77,7 +78,7 @@ function syncPolicyMethodFields() {
     const ftp = document.getElementById('method').value === 'ftp_push';
     const a10 = document.getElementById('method').value === 'a10_system';
     const schedule = document.getElementById('schedule_type');
-    if (a10) document.getElementById('artifact_mode').value = 'binary';
+    document.getElementById('artifact_mode').value = a10 ? 'binary' : (document.getElementById('method').value ? 'config' : document.getElementById('artifact_mode').value);
     schedule.querySelector('[value="manual"]').textContent = ftp ? 'Envio pelo equipamento' : 'Manual';
     for (const value of ['daily', 'weekly']) {
         const option = schedule.querySelector(`[value="${value}"]`);

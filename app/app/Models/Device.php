@@ -99,9 +99,7 @@ class Device extends Model
             return false;
         }
 
-        $isZteOlt = $this->platform === 'olt' && mb_strtolower(trim($this->vendor)) === 'zte';
-
-        return $isZteOlt ? $policy->name === 'ZTE FTP' : $policy->name !== 'ZTE FTP';
+        return true;
     }
 
     /**

@@ -22,6 +22,9 @@ class DeviceBackupPolicyController extends Controller
         if ($backupPolicy->method === 'ftp_push' && $backupPolicy->schedule_type !== 'manual') {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);
         }
+        if ($backupPolicy->method === 'ssh_pull' && $backupPolicy->artifact_mode !== 'config') {
+            throw ValidationException::withMessages(['artifact_mode' => 'A coleta via SSH gera configuração em texto. Corrija o artefato da política antes de associá-la.']);
+        }
         $validated = $request->validate([
             'device_id' => ['required', Rule::exists('devices', 'id')->where('is_active', true), Rule::unique('device_backup_policies')->where('backup_policy_id', $backupPolicy->id)],
             'credential_id' => [$backupPolicy->method === 'ftp_push' ? 'nullable' : 'required', Rule::exists('credentials', 'id')->where(function ($query) use ($request, $backupPolicy) {
@@ -80,6 +83,9 @@ class DeviceBackupPolicyController extends Controller
         $validated = $request->validate(['is_active' => ['required', 'boolean']]);
         if ($backupPolicy->method === 'ftp_push' && $backupPolicy->schedule_type !== 'manual' && $validated['is_active']) {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);
+        }
+        if ($backupPolicy->method === 'ssh_pull' && $backupPolicy->artifact_mode !== 'config' && $validated['is_active']) {
+            throw ValidationException::withMessages(['artifact_mode' => 'A coleta via SSH gera configuração em texto. Corrija o artefato da política antes de ativá-la.']);
         }
         if ($backupPolicy->method === 'a10_system' && $validated['is_active'] && ! config('backup.a10_enabled')) {
             throw ValidationException::withMessages(['is_active' => 'Recepção do backup A10 não está habilitada.']);

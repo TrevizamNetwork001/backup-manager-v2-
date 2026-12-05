@@ -188,6 +188,9 @@ class BackupPolicyController extends Controller
         if ($validated['method'] === 'ftp_push' && $validated['artifact_mode'] !== 'config') {
             throw ValidationException::withMessages(['artifact_mode' => 'FTP Push suporta apenas configuração nesta fase.']);
         }
+        if ($validated['method'] === 'ssh_pull' && $validated['artifact_mode'] !== 'config') {
+            throw ValidationException::withMessages(['artifact_mode' => 'A coleta via SSH gera configuração em texto. Selecione Configuração.']);
+        }
         if ($validated['method'] === 'ftp_push' && $validated['schedule_type'] !== 'manual') {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);
         }

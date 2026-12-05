@@ -156,7 +156,7 @@ class FtpAdminTest extends TestCase
         $this->post(route('ftp.store'), ['device_id' => $device->id, 'username' => 'ztebackup',
             'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk()
             ->assertSee('Falta vincular a política de backup ao equipamento.')
-            ->assertSee('a política ZTE FTP');
+            ->assertSee('uma política FTP Push ativa');
         $account = $device->ftpAccount()->firstOrFail();
         DB::table('ftp_accounts')->where('id', $account->id)->update(['provisioned_at' => now()]);
         DB::table('ftp_received_files')->insert(['ftp_account_id' => $account->id,
@@ -165,7 +165,7 @@ class FtpAdminTest extends TestCase
             'received_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
 
         $this->get(route('ftp.show', $account))->assertOk()
-            ->assertSee('Falta vincular a política ZTE FTP à OLT.')
+            ->assertSee('Falta vincular uma política FTP Push ativa ao equipamento.')
             ->assertSee(route('devices.index').'#device-policy-'.$device->id)
             ->assertSee('Falta vincular uma política de backup FTP ao equipamento.')
             ->assertDontSee('Conta apta para receber backups.');
@@ -176,7 +176,7 @@ class FtpAdminTest extends TestCase
             'credential_id' => null, 'is_active' => true]);
         $this->get(route('ftp.show', $account))->assertOk()
             ->assertSee('Conta apta para receber backups.')
-            ->assertDontSee('Falta vincular a política ZTE FTP à OLT.');
+            ->assertDontSee('Falta vincular uma política FTP Push ativa ao equipamento.');
     }
 
     public function test_new_accounts_reject_automatic_username_and_missing_username(): void

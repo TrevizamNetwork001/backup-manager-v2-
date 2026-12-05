@@ -70,7 +70,7 @@ No próximo ciclo das **00:30 BRT**, compare o `show startrun-backup history` co
 | Sinal | Conferência |
 | --- | --- |
 | Conta pronta, sem arquivo | Destino e credencial na OLT, IP de origem permitido, porta 21 e portas passivas, relógio e histórico de `startrun-backup`. |
-| Arquivo em quarentena por `missing_backup_policy` | Associe a política ZTE FTP ativa ao equipamento e faça novo envio. |
+| Arquivo em quarentena por `missing_backup_policy` | Associe uma política FTP Push ativa (nome livre) ao equipamento e faça novo envio. |
 | `invalid_file` | Confira extensão e nome; `.dat`, `.sav`, `.cfg` e `.zip` são aceitos para ZTE. |
 | `show auto-write` mostra `success`, sem recibo | A gravação local ocorreu; investigue a etapa FTP em `show startrun-backup history` e no servidor. |
 

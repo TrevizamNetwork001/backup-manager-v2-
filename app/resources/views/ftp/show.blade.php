@@ -22,9 +22,7 @@
     if ($isFtpBackup && !$ftpAccount->device->is_active) $readinessIssues[] = 'Ative o equipamento vinculado.';
     if ($ftpAccount->sync_error) $readinessIssues[] = 'Corrija a falha de sincronização da conta FTP: '.$ftpAccount->sync_error;
     elseif (!$ftpAccount->provisioned_at) $readinessIssues[] = 'Aguarde a publicação da conta no PureDB.';
-    if ($isFtpBackup && !$policyReady) $readinessIssues[] = mb_strtolower(trim($ftpAccount->device->vendor)) === 'zte'
-        ? 'Falta vincular a política ZTE FTP à OLT. Arquivos enviados antes disso entram em quarentena e não geram backup.'
-        : 'Falta vincular uma política FTP Push ativa ao equipamento. Arquivos enviados antes disso entram em quarentena e não geram backup.';
+    if ($isFtpBackup && !$policyReady) $readinessIssues[] = 'Falta vincular uma política FTP Push ativa ao equipamento. Arquivos enviados antes disso entram em quarentena e não geram backup.';
 @endphp
 <div class="ftp-page ftp-detail-page">
 @if (($ftpAccount->purpose ?? 'backup') === 'backup' && !$isFtpBackup)

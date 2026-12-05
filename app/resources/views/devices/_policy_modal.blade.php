@@ -2,8 +2,7 @@
     @php($visibleAssociations = $device->deviceBackupPolicies->filter(fn ($association) => $association->archived_at === null))
     @php($activePolicyCount = $visibleAssociations->filter(fn ($association) => $association->is_active && $association->backupPolicy?->is_active)->count())
     @php($hasActivePolicy = $activePolicyCount > 0)
-    @php($mikrotikFtpPolicy = $policies->first(fn ($policy) => $policy->name === 'MikroTik FTP' && $policy->method === 'ftp_push'))
-    @php($zteFtpPolicy = $policies->first(fn ($policy) => $policy->name === 'ZTE FTP' && $device->acceptsFtpPolicy($policy)))
+    @php($compatibleFtpPolicy = $policies->first(fn ($policy) => $device->acceptsFtpPolicy($policy)))
     <div class="modal__surface">
         <div class="modal__header">
             <div>
@@ -73,7 +72,7 @@
                     <p class="device-policy-dialog__note">Ao remover um vínculo com histórico, ele sai desta lista e as execuções antigas são preservadas.</p>
                 @endif
             </section>
-            @if($device->is_active && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'mikrotik' && $mikrotikFtpPolicy && ! $device->ftpAccount?->is_active)
+            @if($device->is_active && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'mikrotik' && $compatibleFtpPolicy && ! $device->ftpAccount?->is_active)
                 <section class="device-policy-dialog__section" aria-label="Preparar MikroTik FTP">
                     <h3 class="device-policy-dialog__section-title">MikroTik FTP</h3>
                     <p class="device-policy-dialog__note">Para associar esta política, crie e ative a conta FTP do equipamento.</p>
@@ -82,10 +81,10 @@
                     @endcan
                 </section>
             @endif
-            @if($device->is_active && $zteFtpPolicy && ! $device->ftpAccount?->is_active)
+            @if($device->is_active && $device->platform === 'olt' && mb_strtolower(trim($device->vendor)) === 'zte' && $compatibleFtpPolicy && ! $device->ftpAccount?->is_active)
                 <section class="device-policy-dialog__section" aria-label="Preparar ZTE FTP">
                     <h3 class="device-policy-dialog__section-title">ZTE FTP</h3>
-                    <p class="device-policy-dialog__note">Crie e ative a conta FTP desta OLT. Depois, volte aqui para associar a política ZTE FTP.</p>
+                    <p class="device-policy-dialog__note">Crie e ative a conta FTP desta OLT. Depois, volte aqui para associar uma política de envio via FTP.</p>
                     @can('ftp.manage')
                         <a class="btn btn--secondary btn--sm" href="{{ $device->ftpAccount ? route('ftp.show', $device->ftpAccount) : route('ftp.index', ['create' => 1, 'device_id' => $device->id]) }}">{{ $device->ftpAccount ? 'Abrir conta FTP' : 'Criar conta FTP' }}</a>
                     @endcan
@@ -119,7 +118,7 @@
                     </form>
                     </section>
                 </details>
-            @elseif(! $hasActivePolicy && ! $zteFtpPolicy)
+            @elseif(! $hasActivePolicy && ! ($device->platform === 'olt' && mb_strtolower(trim($device->vendor)) === 'zte' && $compatibleFtpPolicy))
                 <section class="device-policy-dialog__section" aria-label="Associar política">
                     <h3 class="device-policy-dialog__section-title">Associar política</h3>
                     <p class="muted-text">{{ $device->is_active ? 'Nenhuma política compatível disponível. Confira as políticas ativas e o acesso SSH ou FTP deste equipamento.' : 'Ative o equipamento para associar uma política.' }}</p>
