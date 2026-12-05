@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Backup Manager')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
 </head>
 <body class="app-body {{ request()->routeIs('dashboard') ? 'dashboard-body' : '' }}">
@@ -13,7 +14,7 @@
 
     <aside class="sidebar">
         <div class="brand">
-            <div class="brand-mark">BM</div>
+            <img class="brand-mark" src="{{ asset('favicon.svg') }}" alt="" aria-hidden="true">
 
             <div>
                 <strong>Backup Manager</strong>

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Publicação do código v2.0.2 — 05/12/2026
+
+O favicon SVG e ICO substitui o arquivo ICO vazio e usa o escudo e o banco de dados da identidade visual do painel. A marca "BM" da barra lateral também foi trocada pelo ícone. Na instância atual, a rota de download da APP_KEY da v2.0.1 está carregada e a pasta privada de recuperação foi criada com permissões 0700/0600. A guarda externa da chave continua sendo responsabilidade do operador.
+
 ## Publicação do código v2.0.1 — 05/12/2026
 
 Esta atualização acrescenta em Configurações o download da APP_KEY da própria instância, restrito ao administrador, com confirmação de senha, HTTPS e auditoria. O instalador prepara uma pasta privada com a chave de cada cliente. Quatro testes específicos passaram (19 asserções); Pint, sintaxe do instalador e `git diff --check` passaram. A cópia baixada precisa ser guardada fora do servidor; a pasta local não substitui essa guarda.

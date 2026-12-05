@@ -664,8 +664,8 @@ textarea.form-control { resize: vertical; }
     width: 38px;
     height: 38px;
 
-    display: grid;
-    place-items: center;
+    display: block;
+    object-fit: cover;
 
     flex: 0 0 auto;
 
