@@ -24,6 +24,7 @@ class AuditPresenter
         'api.integration.token.issued' => 'Emissão de token de integração',
         'api.integration.token.revoked' => 'Revogação de token de integração',
         'report.exported' => 'Exportação de relatório',
+        'settings.recovery.app_key_downloaded' => 'Download da chave de recuperação',
         'ftp.account.create' => 'Criação de conta FTP',
         'ftp.account.delete' => 'Excluir conta FTP',
         'ftp.account.delete_with_data' => 'Excluir conta FTP + dados',

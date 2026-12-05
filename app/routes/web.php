@@ -56,6 +56,8 @@ Route::middleware(['auth', 'active', 'initial-setup'])->group(function () {
     Route::delete('ftp/accounts/{ftpAccount}', [FtpAdminController::class, 'delete'])->name('ftp.delete');
     Route::get('settings', [InstanceSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [InstanceSettingsController::class, 'update'])->name('settings.update');
+    Route::post('settings/recovery/app-key/download', [InstanceSettingsController::class, 'downloadAppKey'])
+        ->middleware('throttle:3,1')->name('settings.recovery.app-key.download');
     Route::put('settings/ftp-access', [InstanceSettingsController::class, 'updateFtpAccess'])->name('settings.ftp-access.update');
     Route::put('settings/integration-api', [InstanceSettingsController::class, 'updateIntegrationApi'])->name('settings.integration-api.update');
     Route::post('settings/integration-api/tokens', [InstanceSettingsController::class, 'issueIntegrationToken'])->middleware('throttle:6,1')->name('settings.integration-api.tokens.issue');

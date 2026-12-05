@@ -538,6 +538,17 @@ docker compose build app
 docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PROJECT/app:/var/www/html" -w /var/www/html \
     --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 chown -R 65534:33 app/storage app/bootstrap/cache
+RECOVERY_DIR="$PROJECT/app/storage/app/private/recovery"
+install -d -m 0700 -o 65534 -g 33 "$RECOVERY_DIR"
+RECOVERY_KEY_TEMP=$(mktemp)
+awk '/^APP_KEY=/{print; exit}' "$PROJECT/app/.env" > "$RECOVERY_KEY_TEMP"
+if ! grep -Eq '^APP_KEY=base64:[A-Za-z0-9+/]{43}=$' "$RECOVERY_KEY_TEMP"; then
+    rm -f "$RECOVERY_KEY_TEMP"
+    echo 'APP_KEY inválida; pasta de recuperação não preparada.' >&2
+    exit 1
+fi
+install -m 0600 -o 65534 -g 33 "$RECOVERY_KEY_TEMP" "$RECOVERY_DIR/APP_KEY"
+rm -f "$RECOVERY_KEY_TEMP"
 install -m 0644 docker/php/logrotate.conf /etc/logrotate.d/backup-manager-php-fpm
 docker compose up -d postgres redis
 DOCKER_SUBNET=$(docker network inspect backup-manager-v2 --format '{{(index .IPAM.Config 0).Subnet}}')

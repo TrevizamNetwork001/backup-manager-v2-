@@ -34,6 +34,30 @@
         <div class="alert alert--warning" role="alert">{{ $message }}</div>
     @enderror
 
+    @can('settings.manage')
+        <details class="card settings-card settings-collapsible" id="recovery-key" @if($errors->has('current_password')) open @endif>
+            <summary class="card__header">
+                <div>
+                    <h2 class="card__title">Chave de recuperação da instância</h2>
+                    <p class="card__description">Baixe a APP_KEY exclusiva deste cliente para restaurar credenciais criptografadas.</p>
+                </div>
+                <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
+            </summary>
+            <div class="card__body">
+                <p>Guarde o arquivo em um cofre fora deste servidor, separado do backup do banco. Somente administradores podem baixar a chave.</p>
+                <form method="POST" action="{{ route('settings.recovery.app-key.download') }}" class="settings-form">
+                    @csrf
+                    <div class="form-field">
+                        <label class="form-label" for="recovery_current_password">Confirme sua senha atual</label>
+                        <input class="form-control" id="recovery_current_password" name="current_password" type="password" autocomplete="current-password" required>
+                        @error('current_password') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="settings-form__actions"><button class="btn btn--secondary" type="submit">Baixar APP_KEY</button></div>
+                </form>
+            </div>
+        </details>
+    @endcan
+
     <section class="card settings-card" aria-labelledby="timezone-title">
         <div class="card__header">
             <div>

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Publicação do código v2.0.1 — 05/12/2026
+
+Esta atualização acrescenta em Configurações o download da APP_KEY da própria instância, restrito ao administrador, com confirmação de senha, HTTPS e auditoria. O instalador prepara uma pasta privada com a chave de cada cliente. Quatro testes específicos passaram (19 asserções); Pint, sintaxe do instalador e `git diff --check` passaram. A cópia baixada precisa ser guardada fora do servidor; a pasta local não substitui essa guarda.
+
 ## Publicação do código v2.0.0 — 05/12/2026
 
 O código foi preparado para a tag `v2.0.0`, com `VERSION=2.0.0` e checkout limpo antes da alteração de versão. Passaram 549 testes Laravel (3.874 asserções) em SQLite de teste, 135 testes Python no ambiente virtual do motor e 21 testes do administrador FTP com os arquivos atuais em contêiner efêmero. `docker compose config --quiet`, a sintaxe dos scripts de instalação/atualização/backup e `git diff --check` também passaram. O estado atual do sistema mostrou `system:recovery-check` saudável, fila vazia, nenhum equipamento em atenção e nenhuma migração pendente; `worker=unknown` indica apenas ausência de execução em andamento.

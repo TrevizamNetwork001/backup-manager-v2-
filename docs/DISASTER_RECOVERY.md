@@ -43,6 +43,14 @@ instalador. Nunca reutilize o `.env` de outra instância como modelo. O modo
 para criar outro cliente. Guarde cada chave no cofre com a identificação da
 respectiva instância e mantenha-a separada do dump e dos artefatos.
 
+Na instalação, o sistema também cria uma cópia local da chave em
+`app/storage/app/private/recovery/APP_KEY` (acesso restrito ao processo da
+aplicação). O administrador pode baixar a chave ativa em **Configurações →
+Chave de recuperação da instância**, após confirmar a senha. O arquivo baixado
+deve ser movido para um cofre externo; a pasta local não substitui a cópia fora
+do servidor. Se a chave for alterada manualmente após a instalação, execute o
+instalador com `--resume` para atualizar a cópia local.
+
 ## Gerar o backup do sistema
 
 No host, com Docker Compose, Python 3 e os contêineres `app` e `postgres`

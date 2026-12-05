@@ -9,9 +9,11 @@ use App\Services\FtpAccessSettings;
 use App\Services\InstanceTimezone;
 use App\Services\IntegrationApiSettings;
 use App\Services\RetentionSettings;
+use App\Support\Rbac;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -74,6 +76,32 @@ class InstanceSettingsController extends Controller
         $timezone->set($validated['timezone']);
 
         return redirect()->route('settings.edit')->with('success', 'Fuso horário atualizado.');
+    }
+
+    public function downloadAppKey(Request $request, AuditEvents $audit): Response
+    {
+        abort_unless($request->user()->hasRole(Rbac::ROLE_ADMIN), 403);
+        abort_unless($request->isSecure(), 403);
+
+        $validated = $request->validate(['current_password' => ['required', 'string']]);
+        if (! Hash::check($validated['current_password'], $request->user()->password)) {
+            throw ValidationException::withMessages(['current_password' => 'Senha atual incorreta.']);
+        }
+
+        $key = config('app.key');
+        abort_unless(is_string($key) && $key !== '', 503);
+
+        $audit->record('settings.recovery.app_key_downloaded', 'application_settings', '1',
+            'Chave de recuperação', 'success', [], $request->user()->id, $request->ip());
+
+        return response("APP_KEY={$key}\n", 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="backup-manager-APP_KEY.txt"',
+            'Cache-Control' => 'no-store, private',
+            'Pragma' => 'no-cache',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function updateFtpAccess(Request $request, FtpAccessSettings $ftpAccess): RedirectResponse
