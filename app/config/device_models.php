@@ -3,8 +3,8 @@
 // Curated suggestions only. Lifecycle labels are indicative, not a vendor
 // support guarantee. A model may appear under multiple practical device types.
 $a10 = [
-    'current' => ['TH3350', 'TH3350S', 'TH4440', 'TH5440', 'TH5840', 'TH5840-11', 'TH5960', 'TH6440', 'TH7440', 'TH7440-11', 'TH7460S', 'TH7465', 'TH7650', 'TH7655S', 'TH8665S', 'TH14045'],
-    'legacy' => ['TH940', 'TH1040', 'TH1040S', 'TH1040F', 'TH3030S', 'TH1030S', 'TH4440 N1SSL2', 'TH5440 N1SSL2'],
+    'current' => ['TH3350', 'TH3350S', 'TH5840-11', 'TH5960', 'TH7440-11', 'TH7460S', 'TH7465', 'TH7650', 'TH7655S', 'TH8665S'],
+    'legacy' => ['TH940', 'TH1040', 'TH1040S', 'TH1040F', 'TH3030S', 'TH1030S', 'TH4440', 'TH4440 N1SSL2', 'TH5440', 'TH5440 N1SSL2', 'TH5840', 'TH6440', 'TH7440', 'TH14045'],
 ];
 
 $mikrotik = [
@@ -20,7 +20,7 @@ $mikrotikSwitches = [
 return [
     'A10 Networks' => ['firewall' => $a10, 'router' => $a10],
     'C-DATA' => ['olt' => [
-        'current' => ['FD1601S-C2', 'FD1602S-C2', 'FD1604S-B1', 'FD1608S-B1', 'FD1608S-B2', 'FD1616S-B2', 'FD1801S-C2', 'FD1816S-B1', 'FD6700S'],
+        'current' => ['FD1601S-B1', 'FD1601S-B2', 'FD1601S-C2', 'FD1602S-B1', 'FD1602S-C2', 'FD1604S-B1', 'FD1604E-C1', 'FD1608S-B1', 'FD1608S-B2', 'FD1616S-B2', 'FD1608Y', 'FDC600Y', 'FD1801S-C1', 'FD1801S-C2', 'FD1816S-B1', 'FD6700S'],
         'legacy' => [],
     ]],
     'Cisco' => [
@@ -29,8 +29,8 @@ return [
             'legacy' => ['C2960X-24TS-L', 'C2960X-48TS-L', 'C3650', 'C3850', 'Nexus 3064PQ', 'N3K-C3064PQ'],
         ],
         'router' => [
-            'current' => ['ASR1001-X', 'ASR1001-HX', 'ASR1002-X', 'ASR1002-HX', 'ASR1004', 'ASR1006-X', 'ASR1009-X', 'ASR1013'],
-            'legacy' => ['ASR1001', 'ASR1002', 'ASR1002-F', 'ASR1006'],
+            'current' => [],
+            'legacy' => ['ASR1001', 'ASR1001-X', 'ASR1001-HX', 'ASR1002', 'ASR1002-F', 'ASR1002-X', 'ASR1002-HX', 'ASR1004', 'ASR1006', 'ASR1006-X', 'ASR1009-X', 'ASR1013'],
         ],
     ],
     'Datacom' => [
@@ -48,8 +48,8 @@ return [
         'legacy' => ['AN5000', 'AN5116-02', 'AN5116-06', 'AN5116-06B', 'AN5516-01', 'AN5516-04', 'AN5516-04B', 'AN5516-06', 'AN5516-06B'],
     ]],
     'Hillstone' => ['firewall' => [
-        'current' => ['SG-6000-E1600', 'SG-6000-E1600P', 'SG-6000-E1700', 'SG-6000-E2300', 'SG-6000-E2800', 'SG-6000-E3668P'],
-        'legacy' => [],
+        'current' => [],
+        'legacy' => ['SG-6000-E1600', 'SG-6000-E1600P', 'SG-6000-E1700', 'SG-6000-E2300', 'SG-6000-E2800', 'SG-6000-E3668P'],
     ]],
     'Huawei' => [
         'olt' => ['current' => ['MA5800-X2', 'MA5800-X7', 'MA5800-X15', 'MA5800-X17', 'MA5801', 'MA5801S'], 'legacy' => ['MA5608T', 'MA5680T', 'MA5683T']],
@@ -61,12 +61,12 @@ return [
         'legacy' => ['OLT 8820 G'],
     ]],
     'Juniper' => ['router' => [
-        'current' => ['MX204', 'MX240', 'MX304', 'MX480', 'MX960', 'MX10004', 'MX10008'],
+        'current' => ['MX204', 'MX240', 'MX301', 'MX304', 'MX480', 'MX960', 'MX10004', 'MX10008'],
         'legacy' => ['MX5', 'MX10', 'MX40', 'MX80', 'MX104', 'MX150', 'MX10003', 'MX10016'],
     ]],
     'MikroTik' => ['router' => $mikrotik, 'firewall' => $mikrotik, 'switch' => $mikrotikSwitches],
     'Parks' => ['olt' => [
-        'current' => ['OLT 30028', 'OLT 40016', 'OLT 50028'],
+        'current' => ['OLT 30028', 'OLT 40016', 'OLT 50028', 'OLT 50048'],
         'legacy' => ['OLT 30024'],
     ]],
     'VSOL' => ['olt' => [
@@ -75,7 +75,7 @@ return [
     ]],
     'ZTE' => [
         'olt' => [
-            'current' => ['C350M', 'C600', 'C620', 'C650', 'C604L', 'C608Z'],
+            'current' => ['C350M', 'C600', 'C600H', 'C610', 'C610Z', 'C620', 'C650', 'C650H', 'C604L', 'C604Z', 'C608Z'],
             'legacy' => ['C300', 'C320', 'C350', 'ZXA10 C300', 'ZXA10 C320', 'ZXA10 C350'],
         ],
         'switch' => [

@@ -80,9 +80,6 @@
                                 <details class="row-menu"><summary>Ações</summary><div class="table-actions">
                                     @can('credentials.manage')
                                         <a href="{{ route('credentials.edit', ['credential' => $credential, 'page' => request('page')]) }}" class="btn btn--ghost btn--sm">Editar</a>
-                                        @if($credential->type === 'ssh')
-                                            <button type="button" class="btn btn--ghost btn--sm" data-open-credential-ssh="{{ $credential->id }}">Segurança SSH</button>
-                                        @endif
                                     @endcan
                                     @can('credentials.disable')
                                         <form method="POST" action="{{ route('credentials.destroy', $credential) }}" onsubmit="return confirm('Remover esta credencial? Só é possível sem vínculos ativos.');">
@@ -158,9 +155,7 @@
 (() => {
     const requestedSecurityCredential = @json((string) request('ssh_security', ''));
     const indexUrl = @json(route('credentials.index', ['page' => request('page')]));
-    document.querySelectorAll('[data-open-credential-ssh]').forEach(button => {
-        const dialog = document.getElementById(`credential-ssh-dialog-${button.dataset.openCredentialSsh}`);
-        button.addEventListener('click', () => dialog.showModal());
+    document.querySelectorAll('.credential-ssh-dialog').forEach(dialog => {
         dialog.querySelectorAll('[data-close-credential-ssh]').forEach(close => close.addEventListener('click', () => dialog.close()));
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     });

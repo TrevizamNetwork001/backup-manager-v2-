@@ -67,11 +67,11 @@
             <span class="device-purge-section__hint">Remoção definitiva</span>
         </div>
         <div class="device-purge-stats">
-            <div class="device-purge-stat"><span>Backups</span><strong>{{ number_format($impact['artifacts'], 0, ',', '.') }}</strong><small>arquivos no histórico</small></div>
-            <div class="device-purge-stat"><span>Execuções</span><strong>{{ number_format($impact['executions'], 0, ',', '.') }}</strong><small>registros de backup</small></div>
-            <div class="device-purge-stat"><span>Credenciais</span><strong>{{ number_format($impact['credentials'], 0, ',', '.') }}</strong><small>acessos cadastrados</small></div>
-            <div class="device-purge-stat"><span>Políticas</span><strong>{{ number_format($impact['associations'], 0, ',', '.') }}</strong><small>associações</small></div>
-            <div class="device-purge-stat"><span>Conta FTP</span><strong>{{ $impact['ftp_account'] ? '1' : '0' }}</strong><small>{{ number_format($impact['ftp_receipts'], 0, ',', '.') }} recebimento(s)</small></div>
+            <div class="device-purge-stat"><span class="device-purge-stat__label"><x-icon name="archive" />Backups</span><strong>{{ number_format($impact['artifacts'], 0, ',', '.') }}</strong><small>arquivos no histórico</small></div>
+            <div class="device-purge-stat"><span class="device-purge-stat__label"><x-icon name="execution" />Execuções</span><strong>{{ number_format($impact['executions'], 0, ',', '.') }}</strong><small>registros de backup</small></div>
+            <div class="device-purge-stat"><span class="device-purge-stat__label"><x-icon name="key" />Credenciais</span><strong>{{ number_format($impact['credentials'], 0, ',', '.') }}</strong><small>acessos cadastrados</small></div>
+            <div class="device-purge-stat"><span class="device-purge-stat__label"><x-icon name="policy" />Políticas</span><strong>{{ number_format($impact['associations'], 0, ',', '.') }}</strong><small>associações</small></div>
+            <div class="device-purge-stat"><span class="device-purge-stat__label"><x-icon name="ftp" />Conta FTP</span><strong>{{ $impact['ftp_account'] ? '1' : '0' }}</strong><small>{{ number_format($impact['ftp_receipts'], 0, ',', '.') }} recebimento(s)</small></div>
         </div>
     </section>
 
@@ -114,7 +114,7 @@
                 @error('confirmation')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
                 @error('mode')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
                 <div class="device-purge-confirm__actions">
-                    <button type="submit" class="btn btn--danger">Excluir equipamento e dados</button>
+                    <button type="submit" class="btn btn--danger">Excluir</button>
                     <a href="{{ route('devices.index') }}" class="btn btn--ghost">Cancelar</a>
                 </div>
             </form>

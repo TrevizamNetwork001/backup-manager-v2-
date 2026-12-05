@@ -192,7 +192,7 @@ class CredentialTest extends TestCase
         $this->actingAs(User::factory()->operator()->create());
 
         $this->get(route('credentials.index'))->assertOk()
-            ->assertSee('data-open-credential-ssh="'.$credential->id.'"', false)
+            ->assertDontSee('data-open-credential-ssh', false)
             ->assertSee('id="credential-ssh-dialog-'.$credential->id.'"', false)
             ->assertSee('Confiar nesta chave observada')
             ->assertDontSee('segredo-de-teste-123');

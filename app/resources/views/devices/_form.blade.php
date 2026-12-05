@@ -181,7 +181,7 @@
     <div class="form-field">
         <label class="form-label" for="expected_ftp_interval_hours">Intervalo esperado do FTP (horas)</label>
         <input class="form-control" id="expected_ftp_interval_hours" name="expected_ftp_interval_hours" type="number"
-            min="1" max="720" value="{{ old('expected_ftp_interval_hours', $device->expected_ftp_interval_hours ?? '') }}"
+            min="1" max="720" value="{{ old('expected_ftp_interval_hours', isset($device) ? ($device->expected_ftp_interval_hours ?? '') : 24) }}"
             placeholder="24">
         <small class="form-help">Monitora a chegada dos arquivos, sem agendar o envio. Em Huawei, a gravação automática pode depender de mudanças na configuração; o alerta indica ausência de arquivo novo, não comprova falha. Deixe vazio se não houver prazo esperado.</small>
         @error('expected_ftp_interval_hours') <span class="form-error">{{ $message }}</span> @enderror

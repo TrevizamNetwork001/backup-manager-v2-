@@ -28,6 +28,10 @@ class DeviceTest extends TestCase
         }
         $this->assertContains('TH1040', $catalog['A10 Networks']['firewall']['legacy']);
         $this->assertContains('TH1040', $catalog['A10 Networks']['router']['legacy']);
+        $this->assertContains('TH4440', $catalog['A10 Networks']['firewall']['legacy']);
+        $this->assertContains('TH14045', $catalog['A10 Networks']['router']['legacy']);
+        $this->assertContains('FD1801S-C1', $catalog['C-DATA']['olt']['current']);
+        $this->assertContains('FDC600Y', $catalog['C-DATA']['olt']['current']);
         $this->assertContains('CCR1036-8G-2S+', $catalog['MikroTik']['router']['legacy']);
         $this->assertContains('CCR1036-12G-4S', $catalog['MikroTik']['firewall']['legacy']);
         $this->assertContains('RB750Gr3 (hEX)', $catalog['MikroTik']['router']['current']);
@@ -42,8 +46,10 @@ class DeviceTest extends TestCase
         $this->assertContains('CRS354-48P-4S+2Q+RM', $catalog['MikroTik']['switch']['current']);
         $this->assertNotContains('CCR1036-8G-2S+', $catalog['MikroTik']['switch']['legacy']);
         $this->assertNotContains('RB450G', $catalog['MikroTik']['switch']['current']);
-        $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['current']);
-        $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['current']);
+        $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['legacy']);
+        $this->assertContains('ASR1009-X', $catalog['Cisco']['router']['legacy']);
+        $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['legacy']);
+        $this->assertEmpty($catalog['Hillstone']['firewall']['current']);
         $this->assertContains('MA5800-X17', $catalog['Huawei']['olt']['current']);
         $this->assertContains('MA5680T', $catalog['Huawei']['olt']['legacy']);
         $this->assertContains('MA5608T', $catalog['Huawei']['olt']['legacy']);
@@ -67,6 +73,8 @@ class DeviceTest extends TestCase
         $this->assertContains('ZXA10 C350', $catalog['ZTE']['olt']['legacy']);
         $this->assertContains('ZXR10 5960-32DL', $catalog['ZTE']['switch']['legacy']);
         $this->assertNotContains('ZXR10 5960-32DL', $catalog['ZTE']['olt']['legacy']);
+        $this->assertContains('C600H', $catalog['ZTE']['olt']['current']);
+        $this->assertContains('C604Z', $catalog['ZTE']['olt']['current']);
         $this->assertContains('DM4610 4GPON', $catalog['Datacom']['olt']['current']);
         $this->assertContains('DM4616 4XGSPON', $catalog['Datacom']['olt']['current']);
         $this->assertContains('DM4350', $catalog['Datacom']['switch']['current']);
@@ -76,6 +84,8 @@ class DeviceTest extends TestCase
         $this->assertSame(['router'], array_keys($catalog['Juniper']));
         $this->assertContains('MX80', $catalog['Juniper']['router']['legacy']);
         $this->assertContains('MX104', $catalog['Juniper']['router']['legacy']);
+        $this->assertContains('MX301', $catalog['Juniper']['router']['current']);
+        $this->assertContains('OLT 50048', $catalog['Parks']['olt']['current']);
         $this->assertArrayNotHasKey('switch', $catalog['Hillstone']);
     }
 
@@ -116,8 +126,8 @@ class DeviceTest extends TestCase
         $this->assertSame(1, preg_match('/<script id="device-model-catalog-data" type="application\/json">(.*?)<\/script>/s', $response->getContent(), $matches));
         $catalog = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['current']);
-        $this->assertNotContains('C9300', $catalog['Cisco']['router']['current']);
+        $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['legacy']);
+        $this->assertNotContains('C9300', $catalog['Cisco']['router']['legacy']);
         $this->assertContains('C9300', $catalog['Cisco']['switch']['current']);
         $this->assertContains('Nexus 3064PQ', $catalog['Cisco']['switch']['legacy']);
         $this->assertNotContains('Nexus 3064PQ', $catalog['Cisco']['router']['legacy']);
@@ -487,6 +497,7 @@ class DeviceTest extends TestCase
             $this->assertSame(0, $html->query('//input[@name="vendor"]')->length);
             $this->assertSame(1, $html->query('//input[@name="model"][@type="text"]')->length);
             $this->assertSame('Digite o modelo', $html->evaluate('string(//input[@name="model"]/@placeholder)'));
+            $this->assertSame('24', $html->evaluate('string(//input[@name="expected_ftp_interval_hours"]/@value)'));
             $this->assertSame(5, $html->query('//select[@name="device_kind"]/option')->length);
             $this->assertSame('Firewall', $html->evaluate('string(//select[@name="device_kind"]/option[@value="firewall"])'));
             $this->assertSame(1, $html->query('//input[@name="device_function"][@type="text"][not(@list)]')->length);
@@ -616,6 +627,7 @@ class DeviceTest extends TestCase
         $this->assertSame(0, $html->query($form.'//input[@name="hostname"]')->length);
         $this->assertSame('', $html->evaluate('string('.$form.'//select[@name="device_kind"]/option[@selected]/@value)'));
         $this->assertSame(1, $html->query($form.'//select[@name="device_kind"]/option[@selected]')->length);
+        $this->assertSame('24', $html->evaluate('string('.$form.'//input[@name="expected_ftp_interval_hours"]/@value)'));
         $this->assertSame('Cadastrar equipamento', trim($html->evaluate('string('.$form.'//button[@type="submit"])')));
     }
 
@@ -639,6 +651,7 @@ class DeviceTest extends TestCase
         $this->assertSame('PUT', $html->evaluate('string('.$form.'//input[@name="_method"]/@value)'));
         $this->assertSame('router', $html->evaluate('string('.$form.'//select[@name="device_kind"]/option[@selected]/@value)'));
         $this->assertSame('BGP', $html->evaluate('string('.$form.'//input[@name="device_function"]/@value)'));
+        $this->assertSame('', $html->evaluate('string('.$form.'//input[@name="expected_ftp_interval_hours"]/@value)'));
         $this->assertSame(0, $html->query($form.'//input[@name="hostname"]')->length);
         $this->assertSame(route('devices.index'), $html->evaluate('string('.$form.'//a[@data-close-device-edit][normalize-space()="Cancelar"]/@href)'));
         $this->assertSame(route('devices.index'), $html->evaluate('string(//dialog[@id="device-edit-dialog"]//a[@aria-label="Fechar"]/@href)'));

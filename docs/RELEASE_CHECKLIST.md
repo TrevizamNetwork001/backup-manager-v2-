@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.5 — 05/12/2026
+
+O catálogo foi revisado nos 13 fabricantes e ampliado com variantes C-DATA, ZTE, Parks 50048 e Juniper MX301. Avisos oficiais de fim de venda corrigem as etiquetas de A10, Cisco ASR 1000 e Hillstone E/E-Pro. A comparação VSOL China/global e Brasil está documentada em [catálogo de modelos](MODEL_CATALOG.md); não houve classificação de CRS3xx como descontinuado sem fonte oficial. No cadastro, o intervalo esperado do FTP começa preenchido com 24 horas; valores de equipamentos existentes permanecem preservados e Huawei de envio por mudança de configuração continua sem prazo forçado. Na tela de exclusão, o botão mostra “Excluir” e os cinco indicadores de impacto usam ícones do painel. Em Credenciais, o botão “Segurança SSH” saiu da coluna Ações; o diálogo continua acessível pelo resultado do teste SSH quando for preciso aprovar a chave observada. Não há migration nesta atualização.
+
 ## Código v2.5.4 — 05/12/2026
 
 O catálogo MikroTik adiciona os roteadores RB450 e RB450G em Linhas anteriores e RB450Gx4 em Modelos atuais. A lista de switches CRS3xx foi ampliada com as variantes faltantes do catálogo atual, incluindo FiberBox Plus, netFiber 9 e netPower 15FR/16P pelos respectivos códigos CRS. O catálogo VSOL inclui as OLTs GPON, EPON, 10G/Combo PON, chassis e externa listadas pelo fabricante, além da V3600D8 em Linhas anteriores. Não há migration nesta atualização.
