@@ -15,7 +15,7 @@
         <option value="" disabled @selected(old('method', $backupPolicy->method ?? '') === '')>Selecione...</option>
         <option value="ssh_pull" @selected(old('method', $backupPolicy->method ?? '') === 'ssh_pull')>Coleta via SSH</option>
         <option value="ftp_push" @selected(old('method', $backupPolicy->method ?? '') === 'ftp_push')>Envio via FTP</option>
-        @if(config('backup.a10_enabled') || ($backupPolicy->method ?? null) === 'a10_system')
+        @if(($backupPolicy->method ?? null) === 'a10_system')
             <option value="a10_system" @selected(old('method', $backupPolicy->method ?? '') === 'a10_system')>Backup completo A10</option>
         @endif
     </select>@error('method') <span class="form-error">{{ $message }}</span> @enderror</div>

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.7 — 05/12/2026
+
+O método **Backup completo A10** não aparece ao criar uma política nova. Políticas A10 já cadastradas mantêm a opção na edição para preservar o método. A criação continua oferecendo SSH e FTP; nenhuma política existente foi alterada. Não há migration nesta atualização.
+
 ## Código v2.5.6 — 05/12/2026
 
 O formulário **Nova política** não exibe mais modelos pré-definidos nem preenche nome, método, artefato, agendamento, horário ou retenção automaticamente. Os campos obrigatórios passam a exigir seleção ou preenchimento explícito. A edição preserva os valores salvos; escolher FTP ou A10 ainda aplica as restrições técnicas correspondentes. Não há migration nesta atualização.

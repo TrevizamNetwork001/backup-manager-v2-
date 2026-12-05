@@ -90,9 +90,12 @@ class BackupPolicyTest extends TestCase
     public function test_new_policy_form_starts_blank_without_preset(): void
     {
         $this->actingAs(User::factory()->admin()->create());
+        config()->set('backup.a10_enabled', true);
 
         foreach (['/backup-policies/create', '/backup-policies'] as $url) {
-            $response = $this->get($url)->assertOk()->assertDontSee('Modelo pré-definido');
+            $response = $this->get($url)->assertOk()
+                ->assertDontSee('Modelo pré-definido')
+                ->assertDontSee('<option value="a10_system"', false);
             $document = new \DOMDocument;
             @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
             $html = new \DOMXPath($document);
@@ -115,6 +118,8 @@ class BackupPolicyTest extends TestCase
         $this->post('/backup-policies', $this->payload())
             ->assertRedirect();
         $policy = BackupPolicy::firstOrFail();
+        $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertDontSee('<option value="a10_system"', false);
         $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'name' => 'MikroTik Diário']);
 
         $this->put("/backup-policies/{$policy->id}", $this->payload(['name' => 'MikroTik Semanal', 'schedule_type' => 'weekly', 'schedule_weekday' => 2]))
@@ -134,6 +139,8 @@ class BackupPolicyTest extends TestCase
         config()->set('backup.a10_enabled', true);
         $this->post('/backup-policies', $payload)->assertRedirect();
         $policy = BackupPolicy::firstOrFail();
+        $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('<option value="a10_system" selected', false);
         $device = $this->device();
         $credential = $this->credential($device);
         $this->post("/backup-policies/{$policy->id}/associations", $this->attach($policy, $device, $credential))
