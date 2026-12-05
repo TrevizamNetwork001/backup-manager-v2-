@@ -1,4 +1,10 @@
-# RELEASE-1.1 — checklist final de produção
+# Checklist de produção — Backup Manager V2
+
+## Publicação do código v2.0.0 — 05/12/2026
+
+O código foi preparado para a tag `v2.0.0`, com `VERSION=2.0.0` e checkout limpo antes da alteração de versão. Passaram 549 testes Laravel (3.874 asserções) em SQLite de teste, 135 testes Python no ambiente virtual do motor e 21 testes do administrador FTP com os arquivos atuais em contêiner efêmero. `docker compose config --quiet`, a sintaxe dos scripts de instalação/atualização/backup e `git diff --check` também passaram. O estado atual do sistema mostrou `system:recovery-check` saudável, fila vazia, nenhum equipamento em atenção e nenhuma migração pendente; `worker=unknown` indica apenas ausência de execução em andamento.
+
+Esta publicação identifica o **código**, não aprova automaticamente a instalação de um cliente. A guarda externa da `APP_KEY`, do dump, dos artefatos e da configuração, assim como um ensaio de restauração independente, ainda não foram verificados. O último dump encontrado no diretório local é de 31/10/2026; não há timer de backup automático do próprio V2 ativo neste host. Antes de considerar qualquer instância pronta para produção, confirme cópias atuais fora do servidor e uma restauração de teste. Cada cliente deve receber uma `APP_KEY` própria. As seções datadas abaixo são registros históricos e não descrevem o estado atual da release.
 
 ## Rechecagem de 31/10/2026
 

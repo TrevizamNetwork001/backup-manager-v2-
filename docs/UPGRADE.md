@@ -31,8 +31,9 @@ automaticamente**; se o schema novo for incompatível com o código antigo, o
 operador precisa analisar e restaurar de acordo com o procedimento de
 [recuperação](DISASTER_RECOVERY.md). O dump não contém APP_KEY nem artefatos.
 
-`VERSION` está em `2.0.0-dev` enquanto não houver release validada. Criar a tag
-final e publicar a release são passos separados, após homologação.
+`VERSION` é `2.0.0` na release `v2.0.0`. A tag identifica o código publicado;
+cada instalação ainda precisa cumprir as verificações operacionais e a custódia
+dos dados descritas no [checklist de produção](RELEASE_CHECKLIST.md).
 
 ## Procedimento por commit (legado)
 
