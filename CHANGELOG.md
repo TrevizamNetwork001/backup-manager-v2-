@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.1 · 05/12/2026
+
+- O login recebeu um layout próprio alinhado à página principal, mantendo o mesmo formulário e a autenticação existente.
+- A página principal usa os ícones SVG do sistema e textos mais claros para o fluxo e o acesso ao painel.
+
 ## v2.6.0 · 05/12/2026
 
 - A página principal pública apresenta o fluxo e os recursos do Backup Manager, com acesso ao login. Usuários conectados continuam indo direto ao dashboard.

@@ -46,14 +46,14 @@
                 @endauth
                 <a class="text-link" href="#como-funciona">Conhecer o fluxo <span aria-hidden="true">↓</span></a>
             </div>
-            <div class="hero__assurance"><span aria-hidden="true">✓</span> Histórico, arquivos e alertas na mesma instalação</div>
+            <div class="hero__assurance"><x-icon name="check-circle" /> Histórico, arquivos e alertas na mesma instalação</div>
         </div>
         <div class="hero-visual" role="img" aria-label="Ilustração de um painel de acompanhamento de backups, sem dados reais de clientes">
             <div class="hero-visual__glow" aria-hidden="true"></div>
             <div class="preview">
                 <div class="preview__top"><span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Visão operacional</span><span class="preview__live"><i></i> Painel</span></div>
                 <div class="preview__content">
-                    <div class="preview__headline"><div><small>ACOMPANHAMENTO</small><strong>O estado dos backups, em uma tela.</strong></div><span class="preview__symbol" aria-hidden="true">▤</span></div>
+                    <div class="preview__headline"><div><small>ACOMPANHAMENTO</small><strong>O estado dos backups, em uma tela.</strong></div><span class="preview__symbol"><x-icon name="dashboard-backups" /></span></div>
                     <div class="preview__metrics">
                         <div><span>Equipamentos</span><strong>Inventário</strong><small>por site e fabricante</small></div>
                         <div><span>Execuções</span><strong>Histórico</strong><small>sucesso ou falha</small></div>
@@ -71,11 +71,11 @@
 
     <section class="process-section" id="como-funciona" aria-labelledby="process-title">
         <div class="wrap">
-            <div class="section-heading"><span class="eyebrow">DO EQUIPAMENTO AO HISTÓRICO</span><h2 id="process-title">Backup recebido não basta.<br><span>É preciso saber se ele vale.</span></h2><p>O fluxo acompanha cada etapa para facilitar a identificação de falhas.</p></div>
+            <div class="section-heading"><span class="eyebrow">DO EQUIPAMENTO AO HISTÓRICO</span><h2 id="process-title">Do envio à validação,<br><span>acompanhe cada backup.</span></h2><p>Veja quais arquivos foram aceitos, quais foram rejeitados e onde ocorreu uma falha.</p></div>
             <div class="process-grid">
-                <article class="process-card"><span class="process-card__number">01</span><div class="process-card__icon" aria-hidden="true">⇢</div><h3>Receba ou colete</h3><p>Cadastre equipamentos, políticas e credenciais para coleta por SSH ou recebimento de arquivos enviados por FTP.</p></article>
-                <article class="process-card"><span class="process-card__number">02</span><div class="process-card__icon" aria-hidden="true">✓</div><h3>Confira o resultado</h3><p>Acompanhe execuções, arquivos aceitos e rejeições. O histórico distingue tentativa, sucesso e artefato disponível.</p></article>
-                <article class="process-card"><span class="process-card__number">03</span><div class="process-card__icon" aria-hidden="true">◉</div><h3>Enxergue o que importa</h3><p>Consulte a saúde dos backups, receba alertas no Telegram e use relatórios para investigar pendências.</p></article>
+                <article class="process-card"><span class="process-card__number">01</span><div class="process-card__icon"><x-icon name="backup" /></div><h3>Receba ou colete</h3><p>Cadastre equipamentos, políticas e credenciais para coleta por SSH ou recebimento de arquivos enviados por FTP.</p></article>
+                <article class="process-card"><span class="process-card__number">02</span><div class="process-card__icon"><x-icon name="check-circle" /></div><h3>Confira o resultado</h3><p>Acompanhe execuções, arquivos aceitos e rejeições. O histórico distingue tentativa, sucesso e artefato disponível.</p></article>
+                <article class="process-card"><span class="process-card__number">03</span><div class="process-card__icon"><x-icon name="health-pulse" /></div><h3>Enxergue o que importa</h3><p>Consulte a saúde dos backups, receba alertas no Telegram e use relatórios para investigar pendências.</p></article>
             </div>
         </div>
     </section>
@@ -83,16 +83,16 @@
     <section class="features-section wrap" id="recursos" aria-labelledby="features-title">
         <div class="section-heading"><span class="eyebrow">RECURSOS DO SISTEMA</span><h2 id="features-title">Uma operação organizada,<br><span>do cadastro à auditoria.</span></h2></div>
         <div class="feature-grid">
-            <article><span aria-hidden="true">▦</span><h3>Equipamentos e sites</h3><p>Inventário por fabricante, tipo e local, com políticas vinculadas a cada equipamento.</p></article>
-            <article><span aria-hidden="true">◷</span><h3>Políticas e retenção</h3><p>Defina agendamentos e limites de guarda conforme a necessidade de cada operação.</p></article>
-            <article><span aria-hidden="true">▣</span><h3>Arquivos e histórico</h3><p>Localize backups disponíveis e consulte registros de execuções e remoções.</p></article>
-            <article><span aria-hidden="true">◇</span><h3>Alertas e relatórios</h3><p>Veja equipamentos com atenção, configure avisos no Telegram e exporte relatórios.</p></article>
-            <article><span aria-hidden="true">⌘</span><h3>Acesso controlado</h3><p>Permissões de operador, auditoria de ações e credenciais protegidas na instalação.</p></article>
-            <article><span aria-hidden="true">↗</span><h3>API de leitura</h3><p>Consulte informações operacionais por integração com token e origens permitidas.</p></article>
+            <article><x-icon name="dashboard-devices" /><h3>Equipamentos e sites</h3><p>Inventário por fabricante, tipo e local, com políticas vinculadas a cada equipamento.</p></article>
+            <article><x-icon name="policy" /><h3>Políticas e retenção</h3><p>Defina agendamentos e limites de guarda conforme a necessidade de cada operação.</p></article>
+            <article><x-icon name="dashboard-artifacts" /><h3>Arquivos e histórico</h3><p>Localize backups disponíveis e consulte registros de execuções e remoções.</p></article>
+            <article><x-icon name="report" /><h3>Alertas e relatórios</h3><p>Veja equipamentos com atenção, configure avisos no Telegram e exporte relatórios.</p></article>
+            <article><x-icon name="shield" /><h3>Acesso controlado</h3><p>Permissões de operador, auditoria de ações e credenciais protegidas na instalação.</p></article>
+            <article><x-icon name="terminal" /><h3>API de leitura</h3><p>Consulte informações operacionais por integração com token e origens permitidas.</p></article>
         </div>
     </section>
 
-    <section class="closing-section"><div class="wrap closing-section__inner"><div><span class="eyebrow">ACESSO À INSTÂNCIA</span><h2>Seu próximo backup merece<br>uma resposta clara.</h2><p>Entre no painel para acompanhar sua infraestrutura.</p></div>@auth<a class="button" href="{{ route('dashboard') }}">Abrir painel <span aria-hidden="true">→</span></a>@else<a class="button" href="{{ route('login') }}">Entrar no painel <span aria-hidden="true">→</span></a>@endauth</div></section>
+    <section class="closing-section"><div class="wrap closing-section__inner"><div><span class="eyebrow">ACESSO À INSTÂNCIA</span><h2>Se um equipamento ficar sem backup,<br>saiba a tempo de agir.</h2><p>Entre no painel para acompanhar sua infraestrutura.</p></div>@auth<a class="button" href="{{ route('dashboard') }}">Abrir painel <span aria-hidden="true">→</span></a>@else<a class="button" href="{{ route('login') }}">Entrar no painel <span aria-hidden="true">→</span></a>@endauth</div></section>
 </main>
 
 <footer class="site-footer"><div class="wrap"><span>Backup Manager <span class="site-footer__separator" aria-hidden="true">·</span> Desenvolvido por Trevizam Network</span>@auth<a href="{{ route('dashboard') }}">Acesso ao painel <span aria-hidden="true">↗</span></a>@else<a href="{{ route('login') }}">Acesso ao painel <span aria-hidden="true">↗</span></a>@endauth</div></footer>

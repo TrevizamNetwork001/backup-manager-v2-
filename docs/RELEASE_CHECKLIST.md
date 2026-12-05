@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.1 — 05/12/2026
+
+O login usa o mesmo estilo visual da página principal, com layout responsivo e acesso ao formulário de autenticação existente. A página principal substitui símbolos tipográficos pelos ícones SVG do painel e esclarece os textos do fluxo e da chamada final. Não há migration nesta atualização.
+
 ## Código v2.6.0 — 05/12/2026
 
 A raiz `/` mostra uma apresentação pública do Backup Manager para visitantes, sem dados da instância. Usuários autenticados continuam direcionados ao dashboard, agora em `/dashboard`; `/login` mantém a autenticação existente e oferece retorno à página principal. O novo CSS público é servido pelo mesmo proxy da aplicação. Não há migration nesta atualização.
