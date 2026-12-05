@@ -181,8 +181,9 @@
                                 <option value="read" @selected(old('scope', 'read') === 'read')>API v1 · resumo operacional</option>
                                 <option value="read_extended" @selected(old('scope') === 'read_extended')>API v2 · leitura operacional completa</option>
                                 <option value="read_admin" @selected(old('scope') === 'read_admin')>API v2 · leitura administrativa e operacional</option>
+                                <option value="read_artifacts" @selected(old('scope') === 'read_artifacts')>API v2 · leitura operacional e arquivos de backup</option>
                             </select>
-                            <small class="form-help">Tokens antigos continuam limitados à v1. O escopo administrativo inclui usuários, auditoria e configurações sem segredos.</small>
+                            <small class="form-help">Tokens antigos continuam limitados à v1. O escopo administrativo não baixa arquivos. O escopo de arquivos permite baixar backups, que podem conter senhas e configurações sensíveis; crie-o apenas para um consumidor confiável.</small>
                         </div>
                         <div class="settings-form__actions"><button class="btn btn--secondary" type="submit">Criar token de leitura</button></div>
                     </form>

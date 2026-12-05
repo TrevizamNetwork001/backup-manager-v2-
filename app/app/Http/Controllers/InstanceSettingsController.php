@@ -169,6 +169,7 @@ class InstanceSettingsController extends Controller
             'days' => ['required', 'integer', 'between:1,365'],
             'scope' => ['sometimes', Rule::in([
                 IntegrationToken::SCOPE_READ, IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
+                IntegrationToken::SCOPE_READ_ARTIFACTS,
             ])],
         ]);
         [$plain, $token] = IntegrationToken::issue(trim($validated['name']), (int) $validated['days'],

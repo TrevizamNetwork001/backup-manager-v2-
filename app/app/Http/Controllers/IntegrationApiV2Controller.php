@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BackupArtifact;
 use App\Reports\FailureReportQuery;
+use App\Services\ArtifactStorage;
 use App\Services\DeviceBackupHealth;
 use App\Services\EngineHealth;
 use App\Support\ReportPeriod;
@@ -13,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class IntegrationApiV2Controller extends Controller
 {
@@ -36,6 +39,7 @@ class IntegrationApiV2Controller extends Controller
             'modules' => ['health', 'system-health', 'summary', 'backup-health', 'device-health', 'reports', 'sites', 'devices',
                 'credentials', 'ftp', 'policies', 'associations', 'executions', 'artifacts'],
             'admin_modules' => ['users', 'audit', 'alerts', 'settings'],
+            'artifact_download' => ['scope' => 'read_artifacts', 'path' => '/api/v2/artifacts/{id}/download'],
             'documentation' => 'docs/API_REFERENCE_V2.md',
         ]]);
     }
@@ -207,6 +211,29 @@ class IntegrationApiV2Controller extends Controller
     public function artifact(int $artifact): JsonResponse
     {
         return $this->detail('artifacts', $artifact);
+    }
+
+    public function downloadArtifact(BackupArtifact $artifact, ArtifactStorage $storage): BinaryFileResponse
+    {
+        abort_unless($artifact->status === 'available', 404);
+        $check = $storage->verify($artifact);
+        abort_unless($check['result'] === 'valid', 404);
+
+        $originalName = (string) $artifact->original_filename;
+        $extension = str_ends_with((string) $artifact->relative_path, '.tar.gz') ? 'tar.gz'
+            : (preg_match('/\.zip\z/i', $originalName) ? 'zip'
+                : pathinfo((string) $artifact->relative_path, PATHINFO_EXTENSION));
+        $filename = 'backup-'.$artifact->id.'.'.($extension ?: 'bin');
+        $response = response()->download($check['path'], $filename, [
+            'Content-Type' => 'application/octet-stream',
+            'Pragma' => 'no-cache',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $response->setPrivate();
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     private function listing(Request $request, string $resource): JsonResponse

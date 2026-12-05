@@ -31,6 +31,7 @@ class IntegrationApiSettings
             'allowed_ips' => json_decode($row->integration_api_allowed_ips ?? '[]', true) ?: [],
             'active_tokens' => IntegrationToken::query()->whereIn('scope', [
                 IntegrationToken::SCOPE_READ, IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
+                IntegrationToken::SCOPE_READ_ARTIFACTS,
             ])
                 ->whereNull('revoked_at')->where('expires_at', '>', now())->count(),
         ];

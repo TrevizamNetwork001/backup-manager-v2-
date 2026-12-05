@@ -43,6 +43,8 @@ Route::prefix('v2')->name('api.v2.')
         Route::get('executions/{execution}', [IntegrationApiV2Controller::class, 'execution'])->whereNumber('execution')->name('executions.show');
         Route::get('artifacts', [IntegrationApiV2Controller::class, 'artifacts'])->name('artifacts.index');
         Route::get('artifacts/{artifact}', [IntegrationApiV2Controller::class, 'artifact'])->whereNumber('artifact')->name('artifacts.show');
+        Route::get('artifacts/{artifact}/download', [IntegrationApiV2Controller::class, 'downloadArtifact'])
+            ->whereNumber('artifact')->middleware('throttle:integration-artifact-download')->name('artifacts.download');
 
         Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('users', [IntegrationApiV2AdminController::class, 'users'])->name('users.index');

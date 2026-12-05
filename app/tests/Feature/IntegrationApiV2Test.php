@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\BackupArtifact;
+use App\Models\BackupExecution;
+use App\Models\BackupPolicy;
+use App\Models\Credential;
 use App\Models\Device;
+use App\Models\DeviceBackupPolicy;
 use App\Models\IntegrationToken;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\IntegrationApiSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class IntegrationApiV2Test extends TestCase
@@ -85,6 +91,13 @@ class IntegrationApiV2Test extends TestCase
         ])->assertOk();
         $this->assertMatchesRegularExpression('/bmiv2_[a-f0-9]{64}/', $response->getContent());
         $this->assertDatabaseHas('integration_tokens', ['scope' => IntegrationToken::SCOPE_READ_EXTENDED]);
+
+        $fileResponse = $this->post(route('settings.integration-api.tokens.issue'), [
+            'name' => 'Arquivos de backup', 'days' => 30, 'scope' => IntegrationToken::SCOPE_READ_ARTIFACTS,
+        ])->assertOk();
+        $this->assertMatchesRegularExpression('/bmiv2_[a-f0-9]{64}/', $fileResponse->getContent());
+        $this->assertDatabaseHas('integration_tokens', ['name' => 'Arquivos de backup',
+            'scope' => IntegrationToken::SCOPE_READ_ARTIFACTS]);
     }
 
     public function test_additional_panel_reads_are_paginated_and_exclude_notification_contents(): void
@@ -132,5 +145,63 @@ class IntegrationApiV2Test extends TestCase
         $this->withToken($admin)->getJson('/api/v2/admin/users/'.$user->id)
             ->assertOk()->assertJsonPath('data.operator_permissions.0', 'reports.view')
             ->assertDontSee('hidden-operator@example.test')->assertDontSee('password');
+    }
+
+    public function test_artifact_file_requires_dedicated_scope_and_integrity_check(): void
+    {
+        $root = sys_get_temp_dir().'/integration-artifact-'.bin2hex(random_bytes(8));
+        mkdir($root, 0700);
+        config()->set('backup.storage_root', $root);
+
+        try {
+            $site = Site::create(['name' => 'Central', 'is_active' => true]);
+            $device = Device::create(['site_id' => $site->id, 'name' => 'OLT', 'vendor' => 'Huawei',
+                'management_ip' => '192.0.2.99', 'is_active' => true]);
+            $policy = BackupPolicy::create(['name' => 'Config', 'method' => 'ssh_pull',
+                'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+            $credential = new Credential(['device_id' => $device->id, 'name' => 'SSH',
+                'type' => 'ssh', 'username' => 'backup', 'is_active' => true]);
+            $credential->secret = 'test-only-secret';
+            $credential->save();
+            $association = DeviceBackupPolicy::create(['device_id' => $device->id,
+                'backup_policy_id' => $policy->id, 'credential_id' => $credential->id, 'is_active' => true]);
+            $execution = BackupExecution::create(['device_id' => $device->id,
+                'backup_policy_id' => $policy->id, 'device_backup_policy_id' => $association->id,
+                'credential_id' => $credential->id, 'origin' => 'manual', 'status' => 'succeeded', 'attempt' => 1]);
+            $relative = $device->id.'/2026/12/05/execution-'.$execution->id.'-config.cfg';
+            $path = $root.'/'.$relative;
+            mkdir(dirname($path), 0700, true);
+            $content = 'backup-file-with-sensitive-config';
+            file_put_contents($path, $content);
+            $artifact = BackupArtifact::create(['device_id' => $device->id,
+                'backup_policy_id' => $policy->id, 'backup_execution_id' => $execution->id,
+                'type' => 'config', 'status' => 'available', 'storage' => 'local',
+                'relative_path' => $relative, 'original_filename' => 'sensitive-device-name.cfg',
+                'size_bytes' => strlen($content), 'sha256' => hash('sha256', $content), 'validated_at' => now()]);
+            [$extended] = IntegrationToken::issue('Ops', 30, IntegrationToken::SCOPE_READ_EXTENDED);
+            [$admin] = IntegrationToken::issue('Admin', 30, IntegrationToken::SCOPE_READ_ADMIN);
+            [$files, $fileToken] = IntegrationToken::issue('Files', 30, IntegrationToken::SCOPE_READ_ARTIFACTS);
+            $url = '/api/v2/artifacts/'.$artifact->id.'/download';
+
+            $this->withToken($extended)->get($url)->assertForbidden();
+            $this->withToken($admin)->get($url)->assertForbidden();
+            $this->withToken($files)->get('/api/v2/admin/users')->assertForbidden();
+            $this->getJson('/api/v2/artifacts')->assertOk();
+            $download = $this->get($url)->assertOk()->assertDownload('backup-'.$artifact->id.'.cfg')
+                ->assertHeader('Cache-Control', 'no-store, private')
+                ->assertHeader('X-Content-Type-Options', 'nosniff');
+            $this->assertSame($content, file_get_contents($download->baseResponse->getFile()->getPathname()));
+            $this->assertStringNotContainsString('sensitive-device-name', $download->headers->get('Content-Disposition'));
+
+            file_put_contents($path, 'tampered-file');
+            $this->get($url)->assertNotFound();
+            file_put_contents($path, $content);
+            $artifact->update(['status' => 'deleted']);
+            $this->get($url)->assertNotFound();
+            $fileToken->revoke();
+            $this->get($url)->assertUnauthorized();
+        } finally {
+            File::deleteDirectory($root);
+        }
     }
 }

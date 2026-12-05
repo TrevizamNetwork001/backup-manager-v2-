@@ -73,5 +73,7 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('integration-ip:'.$request->ip()),
             Limit::perMinute(120)->by('integration-token:'.hash('sha256', (string) $request->bearerToken())),
         ]);
+        RateLimiter::for('integration-artifact-download', fn ($request) => Limit::perMinute(10)
+            ->by('integration-artifact-token:'.hash('sha256', (string) $request->bearerToken())));
     }
 }
