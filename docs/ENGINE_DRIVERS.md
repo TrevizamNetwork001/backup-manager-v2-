@@ -123,6 +123,7 @@ instância única, populada uma vez):
 registry.register(('mikrotik', 'network', 'ssh_pull'), MikroTikRouterOsSshDriver())
 registry.register(('huawei', 'network', 'ssh_pull'), HuaweiVrpSshDriver())
 registry.register(('huawei', 'olt', 'ftp_push'), HuaweiOltFtpReceivedDriver())
+registry.register(('huawei', 'olt', 'ssh_pull'), HuaweiOltSshDriver())
 ```
 
 `registry.resolve(vendor, platform, method)` substitui o antigo `dict` +
@@ -140,6 +141,7 @@ platform+method não está registrada para ele.
 | `mikrotik_routeros_ssh` | `probe`, `backup`, `analyze` | `analyze()` é novo nesta fase — heurística simples (conteúdo começa com `#`), não existia parser MikroTik antes; ver limitação abaixo. |
 | `huawei_vrp_ssh` | `probe`, `backup`, `analyze` | `analyze()` é novo — procura `sysname` na saída, mesma limitação de confiança. |
 | `huawei_olt_ftp_received` | `analyze`, `received_payload` | Sem `probe`/`backup` — o engine nunca abre sessão com a OLT; o payload chega sozinho. `analyze()` delega para a única implementação existente (`storage.analyze_content`), sem duplicar a lógica MA5800. |
+| `huawei_olt_ssh` | `probe`, `backup` | Lê `display current-configuration` com `scroll` e exige retorno ao prompt; sem associação ou agenda automática. |
 
 `file_server` (FTP genérico) **não tem driver** — nunca teve parser de
 vendor, nunca cria `BackupExecution`/`BackupArtifact` (só recibo em
@@ -167,9 +169,10 @@ e espera o prompt inicial, sem `display current-configuration`). A tela de
 Credenciais usa esses probes no botão **Testar conexão SSH**.
 
 Para Huawei OLT, `probe_ssh.py` usa um teste de acesso separado que valida
-conexão, chave do host e autenticação SSH, sem abrir o shell e sem registrar
-um driver de backup SSH para `huawei/olt`. O backup dessas OLTs permanece por
-FTP. Na MA5800-x17 OLT-huawei-IPE, a chave foi observada e aprovada pelo
+conexão, chave do host e autenticação SSH sem abrir o shell. O driver de
+backup `huawei/olt/ssh_pull` reutiliza essa verificação no probe e abre o
+shell apenas ao iniciar uma execução de backup manual ou agendada.
+Na MA5800-x17 OLT-huawei-IPE, a chave foi observada e aprovada pelo
 operador; a autenticação SSH passou depois disso. O VSOL V1600GT também usa
 o teste SSH, incluindo o login adicional do CLI. Seu prompt passou a tolerar
 uma notificação assíncrona de login após `Login:`; o teste real da OLT-SANCA

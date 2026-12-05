@@ -229,7 +229,7 @@ class EngineJobService
                         $job->device->isBackupFtpEligible() && (bool) $job->device->ftpAccount?->is_active
                     : $job->credential?->is_active && $job->credential?->device_id === $job->device_id && $job->credential?->type === 'ssh'
                         && ($job->backupPolicy->method !== 'ssh_pull' || $job->device->platform !== 'olt'
-                            || in_array(mb_strtolower(trim($job->device->vendor)), ['vsol', 'zte'], true)))),
+                            || in_array(mb_strtolower(trim($job->device->vendor)), ['vsol', 'zte', 'huawei'], true)))),
         ];
     }
 
@@ -532,7 +532,7 @@ class EngineJobService
                 $payload['platform'] === 'network' && $payload['artifact_mode'] === 'binary';
             $supported = $payload['method'] === 'ssh_pull' && (
                 ($payload['platform'] === 'network' && in_array($vendor, ['mikrotik', 'huawei'], true))
-                || ($payload['platform'] === 'olt' && in_array($vendor, ['vsol', 'zte'], true))
+                || ($payload['platform'] === 'olt' && in_array($vendor, ['vsol', 'zte', 'huawei'], true))
             )
                 || $payload['method'] === 'ftp_push' && $payload['ftp_account_available'] && $job->device->isBackupFtpEligible()
                 || $a10System;

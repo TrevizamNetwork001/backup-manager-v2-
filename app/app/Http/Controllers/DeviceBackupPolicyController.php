@@ -50,10 +50,10 @@ class DeviceBackupPolicyController extends Controller
             mb_strtolower(trim($device->vendor)) !== 'a10 networks')) {
             throw ValidationException::withMessages(['device_id' => 'Backup A10 requer equipamento A10 de rede, recepção habilitada e política binária.']);
         }
-        $sshOltSupported = in_array(mb_strtolower(trim($device->vendor)), ['vsol', 'zte'], true);
+        $sshOltSupported = in_array(mb_strtolower(trim($device->vendor)), ['vsol', 'zte', 'huawei'], true);
         if ($backupPolicy->method === 'ssh_pull' && $device->platform === 'olt'
             && ! $sshOltSupported) {
-            throw ValidationException::withMessages(['device_id' => 'Esta OLT requer uma política FTP Push. SSH está disponível para VSOL e ZTE.']);
+            throw ValidationException::withMessages(['device_id' => 'Esta OLT requer uma política FTP Push. SSH está disponível para VSOL, ZTE e Huawei.']);
         }
 
         if ($backupPolicy->method === 'ftp_push' && ! empty($validated['credential_id'])) {

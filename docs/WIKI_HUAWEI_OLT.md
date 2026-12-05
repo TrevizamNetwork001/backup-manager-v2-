@@ -1,4 +1,14 @@
-# Wiki: backup da OLT Huawei por FTP
+# Wiki: backup da OLT Huawei
+
+## Coleta de configuração por SSH
+
+A política **Huawei OLT SSH** usa `ssh_pull/config` e começa como **manual**, sem associar automaticamente nenhuma OLT. Cadastre uma credencial SSH ativa, confirme a chave do host pelo fluxo de segurança SSH e associe a política ao equipamento. Em **Equipamentos → Ações → Política de backup**, use **Testar backup SSH** somente na OLT escolhida. Confira a execução concluída e a integridade do artefato antes de configurar agenda.
+
+O motor executa `undo interactive`, `undo smart` e `scroll` na sessão, entra em `enable` se recebeu prompt `>`, e coleta `display current-configuration` em modo privilegiado. Não entra em `config` e não altera a configuração persistente da OLT. `scroll` remove as pausas por página. Se aparecer um pedido de senha adicional para `enable`, o teste falha; não coloque a senha na política nem na documentação.
+
+Essa política é independente do modelo. A sintaxe de `scroll` existe na linha MA56xx, mas isso não confirma que a saída de `display current-configuration` de cada firmware dessa linha foi homologada. Faça um teste manual e verifique o arquivo antes de agendar. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
+
+## Envio de configuração por FTP
 
 **Referência de campo:** MA5800-X15, MA5800V100R021C11 SPH306. O envio manual da configuração em ZIP foi validado. Os comandos podem variar por firmware; confira a ajuda `?` da própria OLT.
 
