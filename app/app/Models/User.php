@@ -34,6 +34,7 @@ class User extends Authenticatable
         'password',
         'is_admin',
         'role',
+        'operator_permissions',
         'is_active',
         'must_complete_setup',
     ];
@@ -51,6 +52,7 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
             'must_complete_setup' => 'boolean',
+            'operator_permissions' => 'array',
         ];
     }
 
@@ -80,6 +82,12 @@ class User extends Authenticatable
 
     public function hasPermission(string $permission): bool
     {
+        if ($this->role === Rbac::ROLE_OPERATOR && is_array($this->operator_permissions)) {
+            return $permission === 'dashboard.view'
+                || (in_array($permission, Rbac::operatorAssignablePermissions(), true)
+                    && in_array($permission, $this->operator_permissions, true));
+        }
+
         return in_array($permission, Rbac::permissionsForRole($this->role), true);
     }
 

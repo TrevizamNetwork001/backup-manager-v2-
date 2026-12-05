@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Publicação do código v2.0.3 — 05/12/2026
+
+O administrador agora escolhe as permissões operacionais de cada usuário com perfil Operador por meio de caixas em Usuários. A nova coluna JSON é opcional: contas antigas conservam os acessos anteriores até serem editadas. O painel inicial permanece disponível. As ações administrativas, inclusive usuários, configurações e exclusões definitivas, continuam exclusivas do Administrador. A suíte Laravel passou com 556 testes e 3.916 asserções em ambiente SQLite isolado. Na instância atual, o dump pré-migração `system-backup-20261205112121.dump` teve tamanho e SHA-256 conferidos, a migração foi aplicada e `system:recovery-check` retornou HEALTHY; o login HTTPS respondeu 200.
+
 ## Publicação do código v2.0.2 — 05/12/2026
 
 O favicon SVG e ICO substitui o arquivo ICO vazio e usa o escudo e o banco de dados da identidade visual do painel. A marca "BM" da barra lateral também foi trocada pelo ícone. Na instância atual, a rota de download da APP_KEY da v2.0.1 está carregada e a pasta privada de recuperação foi criada com permissões 0700/0600. A guarda externa da chave continua sendo responsabilidade do operador.

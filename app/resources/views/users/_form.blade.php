@@ -64,6 +64,33 @@
     @endunless
 </div>
 
+@php
+    $operatorPermissionOptions = \App\Support\Rbac::OPERATOR_PERMISSION_GROUPS;
+    $selectedOperatorPermissions = old('operator_permissions_present')
+        ? (array) old('operator_permissions', [])
+        : (($editingUser ?? null)?->operator_permissions ?? \App\Support\Rbac::operatorAssignablePermissions());
+@endphp
+<details class="operator-permissions" data-operator-permissions open>
+    <summary>Permissões de acesso do operador</summary>
+    <p>Marque o que este operador pode fazer. O painel inicial sempre fica disponível; funções administrativas exigem o perfil Administrador.</p>
+    <input type="hidden" name="operator_permissions_present" value="1">
+    @foreach($operatorPermissionOptions as $group => $permissions)
+        <fieldset class="operator-permissions__group">
+            <legend>{{ $group }}</legend>
+            <div class="operator-permissions__options">
+                @foreach($permissions as $permission => $label)
+                    <label class="operator-permissions__option">
+                        <input type="checkbox" name="operator_permissions[]" value="{{ $permission }}" @checked(in_array($permission, $selectedOperatorPermissions, true))>
+                        <span>{{ $label }}</span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+    @endforeach
+    @error('operator_permissions')<span class="form-error">{{ $message }}</span>@enderror
+    @error('operator_permissions.*')<span class="form-error">{{ $message }}</span>@enderror
+</details>
+
 @unless($editingUser ?? false)
 <script>
 (() => {
@@ -87,6 +114,18 @@
 })();
 </script>
 @endunless
+
+<script>
+(() => {
+    const form = document.currentScript.closest('form');
+    const role = form?.querySelector('[name="role"]');
+    const permissions = form?.querySelector('[data-operator-permissions]');
+    if (!role || !permissions) return;
+    const updateVisibility = () => { permissions.hidden = role.value !== 'operator'; };
+    role.addEventListener('change', updateVisibility);
+    updateVisibility();
+})();
+</script>
 
 @if(($createModal ?? false) || ($editModal ?? false))
     </div>

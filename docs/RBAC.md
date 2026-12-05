@@ -1,5 +1,11 @@
 # RBAC — Usuários, papéis e permissões (ADMIN-2)
 
+## Permissões individuais do Operador — 05/12/2026
+
+No cadastro e na edição de usuários, o Administrador pode marcar as ações permitidas a cada Operador. A seleção é salva em `users.operator_permissions` e consultada pelo mesmo `User::hasPermission()` usado pelos controles de servidor e pelas telas. `null` preserva a matriz anterior para contas existentes; uma lista vazia permite apenas o painel inicial. O Administrador conserva todas as permissões. Apenas ações presentes na matriz operacional podem ser atribuídas; usuários, configurações, exclusões definitivas e download da APP_KEY continuam protegidos pelo perfil Administrador. Mudanças na seleção geram o evento `user.permissions_changed` na auditoria.
+
+As seções históricas abaixo descrevem a matriz fixa anterior à personalização.
+
 ## Estado atual — 21/10/2026
 
 O cadastro e a edição de usuários oferecem somente **Administrador** e **Operador**. Administrador tem todas as permissões. Operador pode consultar auditoria, operar equipamentos, FTP, políticas e backups, baixar artefatos e exportar relatórios; não pode administrar usuários ou configurações nem executar exclusões definitivas. A matriz atual é `App\Support\Rbac::ROLES` e `permissionsForRole()`.

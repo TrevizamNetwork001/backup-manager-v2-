@@ -57,6 +57,41 @@ class Rbac
         'reports.view', 'reports.export',
     ];
 
+    public const OPERATOR_PERMISSION_GROUPS = [
+        'Estrutura' => [
+            'sites.view' => 'Ver sites e POPs',
+            'sites.manage' => 'Cadastrar e editar sites e POPs',
+            'devices.view' => 'Ver equipamentos',
+            'devices.manage' => 'Cadastrar e editar equipamentos',
+        ],
+        'Credenciais e FTP' => [
+            'credentials.view' => 'Ver credenciais',
+            'credentials.manage' => 'Cadastrar, editar e consultar segredos de credenciais',
+            'ftp.view' => 'Ver contas FTP',
+            'ftp.manage' => 'Criar, alterar e consultar senhas de contas FTP',
+        ],
+        'Backups' => [
+            'backup_policies.view' => 'Ver políticas de backup',
+            'backup_policies.manage' => 'Criar e editar políticas de backup',
+            'backup_executions.view' => 'Ver execuções de backup',
+            'backup_executions.run' => 'Executar backups manuais',
+            'backup_artifacts.view' => 'Ver arquivos de backup',
+            'backup_artifacts.download' => 'Baixar arquivos de backup',
+        ],
+        'Acompanhamento' => [
+            'audit.view' => 'Ver auditoria',
+            'system_health.view' => 'Ver saúde do sistema',
+            'reports.view' => 'Ver relatórios',
+            'reports.export' => 'Exportar relatórios',
+        ],
+    ];
+
+    /** @return list<string> */
+    public static function operatorAssignablePermissions(): array
+    {
+        return array_values(array_diff(self::OPERATOR_PERMISSIONS, ['dashboard.view']));
+    }
+
     private const VIEWER_PERMISSIONS = [
         'dashboard.view',
         'sites.view',

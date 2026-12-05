@@ -52,6 +52,67 @@ class UserManagementTest extends TestCase
         $this->assertTrue(Hash::check('ValidPassword123!', $user->password));
     }
 
+    public function test_admin_can_choose_permissions_for_one_operator(): void
+    {
+        $this->admin();
+
+        $this->post(route('users.store'), [
+            'name' => 'Operador Limitado', 'email' => 'limitado@example.com',
+            'role' => Rbac::ROLE_OPERATOR, 'password' => 'ValidPassword123!', 'is_active' => '1',
+            'operator_permissions_present' => '1',
+            'operator_permissions' => ['devices.view', 'backup_executions.view'],
+        ])->assertRedirect(route('users.index'));
+
+        $user = User::where('email', 'limitado@example.com')->firstOrFail();
+        $this->assertSame(['devices.view', 'backup_executions.view'], $user->operator_permissions);
+        $this->assertTrue($user->hasPermission('dashboard.view'));
+        $this->assertTrue($user->hasPermission('devices.view'));
+        $this->assertFalse($user->hasPermission('devices.manage'));
+        $this->assertFalse($user->hasPermission('ftp.view'));
+
+        $this->actingAs($user);
+        $this->get(route('devices.index'))->assertOk();
+        $this->get(route('ftp.index'))->assertForbidden();
+    }
+
+    public function test_admin_can_remove_all_optional_operator_permissions_and_change_is_audited(): void
+    {
+        $admin = $this->admin();
+        $operator = User::factory()->operator()->create();
+
+        $this->put(route('users.update', $operator), [
+            'name' => $operator->name, 'email' => $operator->email, 'role' => Rbac::ROLE_OPERATOR,
+            'operator_permissions_present' => '1',
+        ])->assertRedirect(route('users.index'));
+
+        $this->assertSame([], $operator->fresh()->operator_permissions);
+        $this->assertFalse($operator->fresh()->hasPermission('audit.view'));
+        $this->assertDatabaseHas('audit_events', [
+            'action' => 'user.permissions_changed', 'actor_user_id' => $admin->id,
+            'resource_id' => (string) $operator->id,
+        ]);
+    }
+
+    public function test_operator_permissions_reject_admin_actions_and_legacy_accounts_keep_existing_access(): void
+    {
+        $this->admin();
+        $operator = User::factory()->operator()->create();
+        $this->assertNull($operator->operator_permissions);
+        $this->assertTrue($operator->hasPermission('ftp.manage'));
+        $this->get(route('users.edit', $operator))->assertOk()
+            ->assertSee('Permissões de acesso do operador')
+            ->assertSee('value="ftp.manage" checked', false);
+
+        $this->put(route('users.update', $operator), [
+            'name' => $operator->name, 'email' => $operator->email, 'role' => Rbac::ROLE_OPERATOR,
+            'operator_permissions_present' => '1',
+            'operator_permissions' => ['users.manage'],
+        ])->assertSessionHasErrors('operator_permissions.0');
+
+        $this->assertNull($operator->fresh()->operator_permissions);
+        $this->assertFalse($operator->fresh()->hasPermission('users.manage'));
+    }
+
     public function test_only_admin_and_operator_can_be_assigned_to_new_users(): void
     {
         $this->admin();

@@ -67,6 +67,7 @@ class AuditPresenter
         'user.created' => 'Criação de usuário',
         'user.updated' => 'Atualização de usuário',
         'user.role_changed' => 'Alteração de papel do usuário',
+        'user.permissions_changed' => 'Permissões do operador alteradas',
         'user.enabled' => 'Ativação de usuário',
         'user.disabled' => 'Desativação de usuário',
         'user.deleted' => 'Exclusão de usuário',

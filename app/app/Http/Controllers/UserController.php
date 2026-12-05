@@ -44,11 +44,13 @@ class UserController extends Controller
             'password' => ['required', Password::min(8)->letters()->numbers(), 'regex:/[\p{P}\p{S}]/u', 'max:72'],
             'is_active' => ['required', 'boolean'],
         ], ['password.regex' => 'A senha precisa incluir um caractere especial.']);
+        $operatorPermissions = $this->operatorPermissionsFromRequest($request, $validated['role']);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
+            'operator_permissions' => $operatorPermissions,
             'password' => $validated['password'],
             'is_active' => $validated['is_active'],
         ]);
@@ -58,6 +60,7 @@ class UserController extends Controller
             'target_user_name' => $user->name,
             'target_user_email' => $user->email,
             'new_role' => $user->role,
+            'operator_permissions' => $user->operator_permissions,
             'new_status' => $user->is_active ? 'active' : 'disabled',
         ], $request->user()->id, $request->ip());
 
@@ -82,21 +85,24 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'role' => ['required', Rule::in(Rbac::ROLES)],
         ]);
+        $operatorPermissions = $this->operatorPermissionsFromRequest($request, $validated['role'], $user);
 
-        $oldRole = DB::transaction(function () use ($user, $validated) {
+        [$oldRole, $oldPermissions] = DB::transaction(function () use ($user, $validated, $operatorPermissions) {
             // STABILIZATION-1 (P1): lock every active-admin row before checking,
             // for the same reason as status() below — two concurrent requests
             // demoting/disabling different admins must serialize here, not both
             // see "someone else is still admin" and both proceed.
             $this->assertNotLastActiveAdminDemotion($user, $validated['role']);
             $oldRole = $user->role;
+            $oldPermissions = $user->operator_permissions;
             $user->fill([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'role' => $validated['role'],
+                'operator_permissions' => $operatorPermissions,
             ])->save();
 
-            return $oldRole;
+            return [$oldRole, $oldPermissions];
         });
 
         if ($oldRole !== $user->role) {
@@ -114,7 +120,34 @@ class UserController extends Controller
             ], $request->user()->id, $request->ip());
         }
 
+        if ($oldPermissions !== $user->operator_permissions) {
+            $audit->record('user.permissions_changed', 'user', (string) $user->id, $user->name, 'success', [
+                'target_user_id' => $user->id,
+                'old_permissions' => $oldPermissions,
+                'new_permissions' => $user->operator_permissions,
+            ], $request->user()->id, $request->ip());
+        }
+
         return redirect()->route('users.index')->with('success', 'Usuário atualizado com sucesso.');
+    }
+
+    /** @return list<string>|null */
+    private function operatorPermissionsFromRequest(Request $request, string $role, ?User $user = null): ?array
+    {
+        $validated = $request->validate([
+            'operator_permissions_present' => ['sometimes', Rule::in(['1'])],
+            'operator_permissions' => ['sometimes', 'array'],
+            'operator_permissions.*' => ['string', Rule::in(Rbac::operatorAssignablePermissions())],
+        ]);
+
+        if ($role !== Rbac::ROLE_OPERATOR) {
+            return null;
+        }
+        if (! $request->has('operator_permissions_present')) {
+            return $user?->role === Rbac::ROLE_OPERATOR ? $user->operator_permissions : null;
+        }
+
+        return array_values(array_unique($validated['operator_permissions'] ?? []));
     }
 
     public function status(Request $request, User $user, AuditEvents $audit): RedirectResponse
