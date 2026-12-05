@@ -31,6 +31,9 @@
             <div><span class="access-points__icon" aria-hidden="true">01</span><span><strong>Backups e execuções</strong><small>Histórico e estado de cada tentativa</small></span></div>
             <div><span class="access-points__icon" aria-hidden="true">02</span><span><strong>Saúde dos equipamentos</strong><small>Falhas e alertas em um só lugar</small></span></div>
             <div><span class="access-points__icon" aria-hidden="true">03</span><span><strong>Arquivos disponíveis</strong><small>Consulte os backups recebidos e validados</small></span></div>
+            <div><span class="access-points__icon" aria-hidden="true">04</span><span><strong>Notificações de backup</strong><small>Avisos de falhas, rejeições e recuperação</small></span></div>
+            <div><span class="access-points__icon" aria-hidden="true">05</span><span><strong>POPs e políticas</strong><small>Equipamentos organizados por local e rotina</small></span></div>
+            <div><span class="access-points__icon" aria-hidden="true">06</span><span><strong>Relatórios e auditoria</strong><small>Dados e registros para analisar a operação</small></span></div>
         </div>
     </section>
 
@@ -56,7 +59,6 @@
                 </div>
                 @error('password') <span class="access-error" id="login-password-error">{{ $message }}</span> @enderror
             </div>
-            <label class="access-remember"><input type="checkbox" name="remember" value="1" @checked(old('remember'))><span>Lembrar-me</span></label>
             <button type="submit" class="button access-submit"><span>Entrar</span><span aria-hidden="true">→</span></button>
         </form>
         <div class="access-card__foot"><x-icon name="shield" /> Acesso protegido à sua instância</div>

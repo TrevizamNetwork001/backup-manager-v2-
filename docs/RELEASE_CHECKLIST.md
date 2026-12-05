@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.4 — 05/12/2026
+
+A página principal apresenta notificações de backup sem mencionar o canal configurado e usa uma prévia com três telas de dados simulados, alternadas automaticamente a cada sete segundos. Há controles para escolher uma tela; a preferência de movimento reduzido desativa a alternância automática. O login omite a opção “Lembrar-me” e amplia a lista lateral de recursos, visível também em telas pequenas. Não há migration nesta atualização.
+
 ## Código v2.6.3 — 05/12/2026
 
 O card de inventário da página principal usa o termo de provedores **POPs** e o explica como **pontos de presença**. Não há migration nesta atualização.

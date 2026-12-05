@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.4 · 05/12/2026
+
+- A página principal explica as notificações de backup sem citar o canal de envio. A prévia alterna automaticamente entre backups, notificações e organização com dados simulados.
+- O login não mostra mais “Lembrar-me” e apresenta mais recursos na lateral, inclusive em telas pequenas.
+
 ## v2.6.3 · 05/12/2026
 
 - A página principal usa “Equipamentos e POPs” e explica o termo ponto de presença no card de inventário.

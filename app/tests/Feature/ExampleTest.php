@@ -26,6 +26,23 @@ class ExampleTest extends TestCase
             ->assertRedirect(route('dashboard'));
     }
 
+    public function test_public_preview_starts_with_one_visible_simulated_slide(): void
+    {
+        $html = $this->get(route('home'))->assertOk()
+            ->assertSee('Dados simulados')
+            ->assertDontSee('Telegram')
+            ->getContent();
+
+        $document = new \DOMDocument;
+        @$document->loadHTML($html, LIBXML_NONET);
+        $slides = (new \DOMXPath($document))->query('//*[@data-preview-slide]');
+
+        $this->assertSame(3, $slides->length);
+        $this->assertFalse($slides->item(0)->hasAttribute('hidden'));
+        $this->assertTrue($slides->item(1)->hasAttribute('hidden'));
+        $this->assertTrue($slides->item(2)->hasAttribute('hidden'));
+    }
+
     public function test_login_page_is_available(): void
     {
         $response = $this->get('/login');

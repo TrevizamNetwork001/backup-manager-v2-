@@ -95,10 +95,8 @@
     cursor: pointer;
 }
 .access-password button:hover { color: #73dfff; }
-.access-password button:focus-visible, .access-remember input:focus-visible { outline: 3px solid #78ddff; outline-offset: 2px; }
+.access-password button:focus-visible { outline: 3px solid #78ddff; outline-offset: 2px; }
 .access-password svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.access-remember { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; color: #c4d9e5; font-size: 13px; cursor: pointer; }
-.access-remember input { width: 16px; height: 16px; margin: 0; accent-color: #48ccec; cursor: pointer; }
 .access-submit { width: auto; min-width: 156px; min-height: 46px; justify-content: center; gap: 24px; margin-top: 29px; padding-inline: 20px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 750; }
 .access-submit:disabled { opacity: .75; cursor: wait; transform: none; }
 .access-card__foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #29485b; color: #82a5b8; font-size: 11px; }
@@ -117,7 +115,11 @@
     .access-main { gap: 34px; padding-block: 46px 64px; }
     .access-intro h1 { margin-top: 18px; font-size: clamp(38px, 10vw, 52px); }
     .access-intro > p { font-size: 15px; }
-    .access-points { display: none; }
+    .access-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 10px; margin-top: 27px; }
+    .access-points > div { gap: 7px; }
+    .access-points__icon { width: 28px; height: 28px; font-size: 9px; }
+    .access-points strong { font-size: 11px; }
+    .access-points small { font-size: 10px; line-height: 1.35; }
     .access-card { padding: 27px 22px; }
     .access-card h2 { font-size: 27px; }
 }

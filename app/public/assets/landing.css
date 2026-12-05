@@ -18,3 +18,37 @@
 .preview__symbol svg { width: 21px; height: 21px; }
 .process-card__icon svg { width: 24px; height: 24px; }
 .feature-grid article > svg { width: 26px; height: 26px; color: #61d6ec; }
+/* Rotating, illustrative panel preview. */
+[hidden] { display: none !important; }
+.preview__stage { min-height: 410px; }
+.preview__slide { animation: preview-appear .35s ease-out; }
+.preview__pill--warning { background: #4a3422; color: #f3c27d; }
+.preview__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    border-top: 1px solid #244358;
+}
+.preview__navigation button {
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #90adbf;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.preview__navigation button:hover { color: #e8f9ff; }
+.preview__navigation button[aria-pressed="true"] { border-color: #386b82; background: #123d52; color: #a5ecfc; }
+.preview__navigation button:focus-visible { outline: 2px solid #78ddff; outline-offset: 2px; }
+@keyframes preview-appear { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 720px) {
+    .preview__stage { min-height: 392px; }
+    .preview__navigation { gap: 2px; padding-inline: 7px; }
+    .preview__navigation button { padding-inline: 9px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .preview__slide { animation: none; } }
