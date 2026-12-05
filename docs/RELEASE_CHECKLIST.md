@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.1 — 05/12/2026
+
+O catálogo de modelos OLT inclui mais opções GPON e EPON da VSOL, com modelos anteriores, e amplia as famílias FiberHome AN5000 e AN6000. Consulte [catálogo de modelos](MODEL_CATALOG.md) para as fontes e limites das etiquetas de ciclo de vida. Não há migration nesta atualização.
+
 ## Código v2.5.0 — 05/12/2026
 
 A tela de exclusão de equipamento recebeu um layout com resumo dos vínculos, separação entre dados removidos e preservados, estado pendente e confirmação clara. O campo Modelo agora filtra sugestões por fabricante e tipo, inclusive variantes de uma família como MikroTik CCR1036, e aceita digitação livre. O catálogo inicial cobre os fabricantes do painel e inclui modelos já cadastrados na instância; veja [catálogo de modelos](MODEL_CATALOG.md). Não há migration nesta atualização.

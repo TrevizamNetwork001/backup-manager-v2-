@@ -38,6 +38,11 @@ class DeviceTest extends TestCase
         $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['current']);
         $this->assertContains('MA5800-X17', $catalog['Huawei']['olt']['current']);
         $this->assertNotContains('S5732-H24S6Q', $catalog['Huawei']['olt']['current']);
+        $this->assertContains('AN6000-17', $catalog['FiberHome']['olt']['current']);
+        $this->assertContains('AN5000', $catalog['FiberHome']['olt']['legacy']);
+        $this->assertContains('V1600G1', $catalog['VSOL']['olt']['legacy']);
+        $this->assertContains('V1600D4-L', $catalog['VSOL']['olt']['legacy']);
+        $this->assertContains('V1600D8', $catalog['VSOL']['olt']['current']);
         $this->assertArrayNotHasKey('switch', $catalog['Hillstone']);
     }
 
