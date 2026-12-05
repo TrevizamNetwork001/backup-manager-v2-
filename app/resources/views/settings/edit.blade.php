@@ -194,12 +194,18 @@
                             <div class="integration-token-list__item">
                                 <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope }} · válido até {{ $token->expires_at->format('d/m/Y H:i') }} · ID {{ $token->id }}</p></div>
                                 @can('settings.manage')
-                                    @if(!$token->revoked_at)
-                                        <form method="POST" action="{{ route('settings.integration-api.tokens.revoke', $token) }}">
+                                    <div class="integration-token-list__actions">
+                                        @if(!$token->revoked_at)
+                                            <form method="POST" action="{{ route('settings.integration-api.tokens.revoke', $token) }}">
+                                                @csrf @method('DELETE')
+                                                <button class="btn btn--secondary" type="submit">Revogar</button>
+                                            </form>
+                                        @endif
+                                        <form method="POST" action="{{ route('settings.integration-api.tokens.delete', $token) }}" onsubmit="return confirm('Excluir este token permanentemente? O acesso será interrompido e o histórico de auditoria será preservado.');">
                                             @csrf @method('DELETE')
-                                            <button class="btn btn--secondary" type="submit">Revogar</button>
+                                            <button class="btn btn--danger" type="submit" aria-label="Excluir token {{ $token->name }}">Excluir</button>
                                         </form>
-                                    @endif
+                                    </div>
                                 @endcan
                             </div>
                         @endforeach

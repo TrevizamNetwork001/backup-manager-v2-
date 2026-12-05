@@ -13,6 +13,7 @@ use App\Support\Rbac;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -196,6 +197,31 @@ class InstanceSettingsController extends Controller
 
         return redirect()->to(route('settings.edit').'#integration-api')
             ->with('success', 'Token revogado.')
+            ->with('integration_api_open', true);
+    }
+
+    public function deleteIntegrationToken(Request $request, IntegrationToken $integrationToken, IntegrationApiSettings $settings, AuditEvents $audit): RedirectResponse
+    {
+        $this->authorize('settings.manage');
+        abort_unless($settings->available(), 503);
+        $wasDisabled = false;
+        DB::transaction(function () use ($request, $integrationToken, $settings, $audit, &$wasDisabled): void {
+            $id = (string) $integrationToken->id;
+            $name = $integrationToken->name;
+            $scope = $integrationToken->scope;
+            $integrationToken->delete();
+            $current = $settings->get();
+            if ($current['enabled'] && $current['active_tokens'] === 0) {
+                $settings->save(false, $current['allowed_ips']);
+                $wasDisabled = true;
+            }
+            $audit->record('api.integration.token.deleted', 'integration_token', $id,
+                $name, 'success', ['scope' => $scope, 'api_disabled' => $wasDisabled],
+                $request->user()->id, $request->ip());
+        });
+
+        return redirect()->to(route('settings.edit').'#integration-api')
+            ->with('success', $wasDisabled ? 'Token excluído. A API foi desativada por falta de tokens ativos.' : 'Token excluído permanentemente.')
             ->with('integration_api_open', true);
     }
 

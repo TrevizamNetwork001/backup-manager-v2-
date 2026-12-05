@@ -216,4 +216,33 @@ class IntegrationApiTest extends TestCase
         }
         $this->assertSame([], app(IntegrationApiSettings::class)->get()['allowed_ips']);
     }
+
+    public function test_admin_can_permanently_delete_active_and_revoked_tokens_without_erasing_audit(): void
+    {
+        [$plain, $active] = IntegrationToken::issue('Hermes Ops', 30, IntegrationToken::SCOPE_READ_EXTENDED);
+        [, $revoked] = IntegrationToken::issue('Antigo', 30);
+        $revoked->revoke();
+
+        $this->actingAs(User::factory()->operator()->create())
+            ->delete(route('settings.integration-api.tokens.delete', $active))->assertForbidden();
+        $this->assertDatabaseHas('integration_tokens', ['id' => $active->id]);
+
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get(route('settings.edit'))->assertOk()
+            ->assertSee(route('settings.integration-api.tokens.delete', $active))
+            ->assertSee(route('settings.integration-api.tokens.delete', $revoked));
+        $this->delete(route('settings.integration-api.tokens.delete', $revoked))->assertRedirect();
+        $this->assertDatabaseMissing('integration_tokens', ['id' => $revoked->id]);
+        $this->assertTrue(app(IntegrationApiSettings::class)->enabled());
+
+        $this->withToken($plain)->getJson('/api/v2/capabilities')->assertOk();
+        $this->delete(route('settings.integration-api.tokens.delete', $active))
+            ->assertRedirect()->assertSessionHas('success', 'Token excluído. A API foi desativada por falta de tokens ativos.');
+        $this->assertDatabaseMissing('integration_tokens', ['id' => $active->id]);
+        $this->assertFalse(app(IntegrationApiSettings::class)->enabled());
+        $this->getJson('/api/v2/capabilities')->assertNotFound();
+        $this->assertSame(2, DB::table('audit_events')->where('action', 'api.integration.token.deleted')->count());
+        $this->assertDatabaseHas('audit_events', ['action' => 'api.integration.token.deleted',
+            'resource_type' => 'integration_token', 'resource_id' => (string) $active->id]);
+    }
 }

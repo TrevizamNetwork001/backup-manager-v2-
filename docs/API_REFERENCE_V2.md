@@ -146,7 +146,7 @@ curl --fail-with-body --silent --show-error \
   'https://backup.exemplo.com:8443/api/v2/artifacts/123/download'
 ```
 
-Escolha o `id` pela lista `/api/v2/artifacts?device_id=12&status=available`. Não registre o corpo da resposta em logs, nem envie o token em URL. Use `/admin/tokens` para acompanhar o escopo e a validade sem revelar valores; revogue o token no painel quando a integração deixar de precisar dele.
+Escolha o `id` pela lista `/api/v2/artifacts?device_id=12&status=available`. Não registre o corpo da resposta em logs, nem envie o token em URL. Use `/admin/tokens` para acompanhar o escopo e a validade sem revelar valores; revogue ou exclua o token no painel quando a integração deixar de precisar dele. A exclusão remove permanentemente o registro do token, mas preserva os eventos de auditoria.
 
 ## Exemplos de fluxos
 

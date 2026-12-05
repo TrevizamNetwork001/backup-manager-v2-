@@ -484,6 +484,7 @@ textarea.form-control { resize: vertical; }
 .integration-token-list { display: grid; gap: 10px; }
 .integration-token-list__item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); background: var(--color-surface-elevated); }
 .integration-token-list__item .form-help { margin: 4px 0 0; }
+.integration-token-list__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 600px) { .integration-token-list__item { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 600px) { .settings-shortcuts { grid-template-columns: minmax(0, 1fr); } }
 .settings-card .card__body { padding-top: 0; }
