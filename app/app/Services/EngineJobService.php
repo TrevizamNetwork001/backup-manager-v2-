@@ -227,7 +227,9 @@ class EngineJobService
                         ($job->origin === 'ftp_received' || $job->device->platform === 'olt') &&
                         $job->backupPolicy->schedule_type === 'manual' && $job->credential_id === null &&
                         $job->device->isBackupFtpEligible() && (bool) $job->device->ftpAccount?->is_active
-                    : $job->credential?->is_active && $job->credential?->device_id === $job->device_id && $job->credential?->type === 'ssh')),
+                    : $job->credential?->is_active && $job->credential?->device_id === $job->device_id && $job->credential?->type === 'ssh'
+                        && ($job->backupPolicy->method !== 'ssh_pull' || $job->device->platform !== 'olt'
+                            || in_array(mb_strtolower(trim($job->device->vendor)), ['vsol', 'zte'], true)))),
         ];
     }
 
@@ -249,7 +251,7 @@ class EngineJobService
     {
         $vendor = mb_strtolower(trim($job->device->vendor));
         $extension = $vendor === 'a10 networks' && $job->backupPolicy->method === 'a10_system'
-            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol'], true) ? 'cfg' : 'rsc');
+            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte'], true) ? 'cfg' : 'rsc');
         if ($job->origin === 'ftp_received' && preg_match('/\.zip\z/i', (string) $job->received_filename)) {
             $extension = 'zip';
         }
@@ -530,7 +532,7 @@ class EngineJobService
                 $payload['platform'] === 'network' && $payload['artifact_mode'] === 'binary';
             $supported = $payload['method'] === 'ssh_pull' && (
                 ($payload['platform'] === 'network' && in_array($vendor, ['mikrotik', 'huawei'], true))
-                || ($payload['platform'] === 'olt' && $vendor === 'vsol')
+                || ($payload['platform'] === 'olt' && in_array($vendor, ['vsol', 'zte'], true))
             )
                 || $payload['method'] === 'ftp_push' && $payload['ftp_account_available'] && $job->device->isBackupFtpEligible()
                 || $a10System;

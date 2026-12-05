@@ -11,7 +11,6 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\EngineJobService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
@@ -19,7 +18,7 @@ use Tests\TestCase;
  * this hardware's `copy startup-config` only accepts tftp://, which this
  * system does not provision infrastructure for (see docs/CORE_STATUS.md,
  * engine/drivers/vsol_ssh.py). Unlike Huawei OLT (never SSH-managed), VSOL
- * OLT is the one platform=olt exception allowed to use ssh_pull.
+ * OLT and ZTE OLT can use ssh_pull.
  */
 class VsolSshPullTest extends TestCase
 {
@@ -65,6 +64,49 @@ class VsolSshPullTest extends TestCase
         mkdir(dirname($path), 0700, true);
         try {
             $contents = "hostname OLT-VSOL-LAB\ninterface gpon 0/1\n description uplink\n!\n";
+            file_put_contents($path, $contents);
+            $artifact = $engine->complete($execution->id, $relative);
+            $this->assertSame('succeeded', $execution->fresh()->status);
+            $this->assertSame(hash('sha256', $contents), $artifact->sha256);
+        } finally {
+            unlink($path);
+            $dir = dirname($path);
+            while ($dir !== $root) {
+                rmdir($dir);
+                $dir = dirname($dir);
+            }
+            rmdir($root);
+        }
+    }
+
+    public function test_zte_olt_can_use_one_ssh_policy_across_models(): void
+    {
+        $site = Site::create(['name' => 'Lab ZTE', 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'ZTE SSH', 'method' => 'ssh_pull', 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+
+        foreach (['C350M', 'C600', 'C650'] as $model) {
+            $device = Device::create(['site_id' => $site->id, 'name' => 'OLT ZTE '.$model, 'management_ip' => '192.0.2.'.(40 + $site->devices()->count()), 'vendor' => 'ZTE', 'platform' => 'olt', 'model' => $model, 'is_active' => true]);
+            $credential = $this->sshCredential($device);
+            $this->actingAs(User::factory()->admin()->create())
+                ->post(route('backup-policies.associations.store', $policy), [
+                    'device_id' => $device->id, 'credential_id' => $credential->id, 'is_active' => 1,
+                ])->assertSessionHasNoErrors();
+        }
+
+        $association = DeviceBackupPolicy::query()->whereHas('device', fn ($query) => $query->where('model', 'C350M'))->firstOrFail();
+        $execution = BackupExecution::createManual($association);
+        $execution->transitionTo('queued');
+        $engine = app(EngineJobService::class);
+        $engine->claim();
+        $relative = $engine->relativePath($execution);
+        $this->assertStringEndsWith('.cfg', $relative);
+        $root = sys_get_temp_dir().'/zte-ssh-test-'.bin2hex(random_bytes(8));
+        mkdir($root, 0700);
+        config()->set('backup.storage_root', $root);
+        $path = $root.'/'.$relative;
+        mkdir(dirname($path), 0700, true);
+        try {
+            $contents = "Building configuration...\ninterface gpon-olt_1/1/1\n description lab\n!\nend\n";
             file_put_contents($path, $contents);
             $artifact = $engine->complete($execution->id, $relative);
             $this->assertSame('succeeded', $execution->fresh()->status);

@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.12 · 05/12/2026
+
+- Uma política **ZTE SSH** pode ser usada por OLTs ZTE de qualquer modelo. O motor coleta `show running-config` após `terminal length 0` e rejeita saída paginada ou incompleta. A política inicial é manual, sem associação automática; a execução real ainda precisa ser homologada antes do agendamento.
+
 ## v2.6.11 · 05/12/2026
 
 - O modal FTP da lista de equipamentos mostra o equipamento, a situação da conta e o resumo das etapas antes de abrir o assistente.

@@ -15,8 +15,8 @@ Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo s�
 
 | Família | Método no Backup Manager | Quem inicia o backup | Guia |
 | --- | --- | --- | --- |
-| ZTE C650 / C600 / Titan | FTP Push de configuração | OLT | [Configurar linha ZTE C6xx](WIKI_ZTE_C650.md) |
-| ZTE C350 / C350M | FTP Push de configuração | OLT | [Procedimento linha ZTE C3xx](ZTE_OLT_FTP.md#procedimento-c350--exemplo) |
+| ZTE C650 / C600 / Titan | FTP Push ou SSH Pull de configuração | OLT no FTP; Backup Manager no SSH | [Configurar linha ZTE C6xx](WIKI_ZTE_C650.md) |
+| ZTE C350 / C350M | FTP Push ou SSH Pull de configuração | OLT no FTP; Backup Manager no SSH | [Procedimento linha ZTE C3xx](ZTE_OLT_FTP.md#procedimento-c350--exemplo) |
 | Huawei MA5800 OLT | FTP Push de configuração | OLT | [Configurar Huawei OLT](WIKI_HUAWEI_OLT.md) |
 | Huawei VRP, switch, roteador e BNG | FTP Push ou SSH Pull, conforme a política ativa | Equipamento no FTP; Backup Manager no SSH | [Configurar Huawei de rede](WIKI_HUAWEI_VRP.md) |
 | MikroTik RouterOS 6/7 | FTP Push de `.rsc` ou SSH Pull | RouterOS no FTP; Backup Manager no SSH | [Configurar MikroTik](WIKI_MIKROTIK.md) |
@@ -33,6 +33,8 @@ Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo s�
 Credenciais não pertencem à wiki, a tickets ou a capturas da configuração. Consulte a conta no painel e o procedimento da família antes de alterar senhas.
 
 O catálogo de fabricantes também contém marcas sem procedimento de coleta homologado nesta V2. A possibilidade de cadastrar o equipamento não significa que exista um driver de backup. Registre modelo, firmware, método e um envio real antes de publicar um novo guia como operacional.
+
+Para ZTE via SSH, use uma única política **ZTE SSH** (`ssh_pull`, artefato `config`) para qualquer modelo ZTE OLT. O motor abre uma sessão SSH com chave confiada, executa `terminal length 0` e `show running-config` no prompt privilegiado `#`, e exige o retorno do prompt e a linha final `end` antes de salvar. O operador confirmou esses comandos manualmente na C350M e na C600. A coleta automatizada ainda depende de um teste real com execução e artefato; mantenha o agendamento manual até essa validação. O backup SSH é textual e não substitui o arquivo binário enviado por FTP quando este é necessário para restauração.
 
 ## Histórico e detalhes técnicos
 

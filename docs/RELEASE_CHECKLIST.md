@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.12 — 05/12/2026
+
+OLTs ZTE podem usar uma política única **ZTE SSH** (`ssh_pull/config`) sem restrição por modelo. O driver abre uma sessão SSH com chave confiada, executa `terminal length 0` e `show running-config`, e só aceita a configuração se receber o prompt final e a linha `end`; paginação, saída incompleta e erros de CLI falham sem criar artefato. C350M e C600 tiveram os comandos confirmados pelo operador. A política foi adicionada ao seeder para novas instalações e criada na instalação atual como **manual**, ativa, retenção de 30 dias, sem vínculo automático com equipamentos. A coleta automatizada ainda precisa de teste real de execução e artefato antes de agendar. Não há migration.
+
 ## Código v2.6.11 — 05/12/2026
 
 O modal **FTP** em Ações da lista de equipamentos apresenta contexto do equipamento, situação da conta FTP e três passos resumidos. O botão abre o assistente existente; não há alterações nas credenciais, comandos ou fluxo de backup. Não há migration.
