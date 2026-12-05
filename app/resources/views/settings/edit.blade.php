@@ -70,13 +70,14 @@
         </details>
     @endcan
 
-    <section class="card settings-card" aria-labelledby="timezone-title">
-        <div class="card__header">
+    <details class="card settings-card settings-collapsible" id="timezone-settings" @if($errors->has('timezone') || request('panel') === 'timezone-settings') open @endif>
+        <summary class="card__header">
             <div>
                 <h2 class="card__title" id="timezone-title">Fuso horário</h2>
                 <p class="card__description">Defina a região usada para exibir horários e agendar backups.</p>
             </div>
-        </div>
+            <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
+        </summary>
 
         <div class="card__body">
             <p class="settings-current-time">Hora atual: <strong>{{ $currentTime }}</strong> <span>({{ $timezone }})</span></p>
@@ -101,7 +102,7 @@
                 @endcan
             </form>
         </div>
-    </section>
+    </details>
 
     <details class="card settings-card settings-collapsible" id="ftp-access" @if($errors->has('ftp_allowed_cidrs') || session('ftp_access_open') || request('panel') === 'ftp-access') open @endif>
         <summary class="card__header">
@@ -227,13 +228,14 @@
         </div>
     </details>
 
-    <section class="card settings-card" aria-labelledby="settings-shortcuts-title">
-        <div class="card__header">
+    <details class="card settings-card settings-collapsible" id="settings-shortcuts">
+        <summary class="card__header">
             <div>
                 <h2 class="card__title" id="settings-shortcuts-title">Administração</h2>
                 <p class="card__description">Acesse os controles operacionais da instância.</p>
             </div>
-        </div>
+            <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
+        </summary>
         <div class="card__body settings-shortcuts">
             @can('backup_policies.view')
                 <a href="{{ route('backup-policies.index') }}"><strong>Políticas de backup</strong><span>Método, agendamento e limites de retenção por política.</span></a>
@@ -251,16 +253,16 @@
                 <a href="{{ route('audit.index') }}"><strong>Auditoria</strong><span>Histórico das alterações administrativas.</span></a>
             @endcan
         </div>
-    </section>
+    </details>
 
-    <section class="card settings-card" id="retention" aria-labelledby="retention-title">
-        <div class="card__header">
+    <details class="card settings-card settings-collapsible" id="retention" @if($retentionPreview || $errors->has('enabled') || request('panel') === 'retention') open @endif>
+        <summary class="card__header">
             <div>
                 <h2 class="card__title" id="retention-title">Retenção de backups</h2>
                 <p class="card__description">Controle a limpeza automática dos backups antigos.</p>
             </div>
-            <span class="badge badge--{{ $retentionEnabled ? 'success' : 'neutral' }}">{{ $retentionEnabled ? 'Ligada' : 'Desligada' }}</span>
-        </div>
+            <span class="settings-collapsible__status"><span class="badge badge--{{ $retentionEnabled ? 'success' : 'neutral' }}">{{ $retentionEnabled ? 'Ligada' : 'Desligada' }}</span><x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" /></span>
+        </summary>
         <div class="card__body settings-retention">
             <p>Os limites de <strong>dias</strong> e <strong>quantidade</strong> são definidos em cada política. Por exemplo, 30 dias mantém os backups dos últimos 30 dias. Se os dois limites forem preenchidos, basta ultrapassar um deles para que um backup entre na limpeza. O backup válido mais recente de cada vínculo é protegido.</p>
             <p>Quando ligada, a limpeza é verificada diariamente às <strong>{{ config('backup.retention_time') }}</strong>, no fuso <strong>{{ $timezone }}</strong>. O botão <strong>Política ativa</strong> controla os backups agendados; ele não liga esta limpeza.</p>
@@ -308,6 +310,6 @@
                 @endcan
             @endunless
         </div>
-    </section>
+    </details>
 </div>
 @endsection

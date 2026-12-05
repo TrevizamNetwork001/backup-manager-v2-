@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.13 — 05/12/2026
+
+Em **Configurações** e **Notificações**, os blocos de conteúdo iniciam recolhidos e abrem pelo título. O bloco com erro de validação abre automaticamente para mostrar o campo; em **Retenção de backups**, a prévia gerada também abre o bloco. Não há migration nesta atualização.
+
 ## Código v2.5.12 — 05/12/2026
 
 A página **Artefatos de backup** lista somente arquivos com status **Disponível**; seus totais e paginação diminuem quando um arquivo é removido. O **Relatório de artefatos** já existente mantém o histórico e passa a mostrar data e motivo da remoção, inclusive por retenção automática. O botão **Histórico de removidos** abre esse relatório filtrado. Exclusões manuais continuam registradas na Auditoria geral. Em Configurações, a seção **Chave de recuperação da instância** recebeu textos e layout mais legíveis; em Notificações, **Cópia de backups no Telegram** recebeu o mesmo cuidado visual e fica recolhida até ser aberta. Na edição de usuários, **Permissões de acesso do operador** fica recolhida por padrão e usa a mesma tipografia dos demais títulos. Não há migration nesta atualização.

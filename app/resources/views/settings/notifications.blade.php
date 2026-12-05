@@ -25,14 +25,14 @@
     @error('enabled')<div class="alert alert--warning" role="alert">{{ $message }}</div>@enderror
     @error('backup_copy_enabled')<div class="alert alert--warning" role="alert">{{ $message }}</div>@enderror
 
-    <section class="card settings-card" aria-labelledby="tg-title">
-        <div class="card__header">
+    <details class="card settings-card settings-collapsible" id="telegram-alerts" @if($errors->hasAny(['enabled', 'bot_token', 'chat_id', 'thread_id', 'cooldown_minutes', 'maintenance_start', 'maintenance_end', 'daily_time', 'weekly_time', 'weekly_day']) || request('panel') === 'telegram-alerts') open @endif>
+        <summary class="card__header">
             <div>
                 <h2 class="card__title" id="tg-title">Telegram</h2>
                 <p class="card__description">Pendentes: {{ $pending }} · Falhas nas últimas 24 h: {{ $failed24h }} · Último envio: {{ $fmt($lastSent) }}</p>
             </div>
-            <span class="badge badge--{{ $settings->enabled ? 'success' : 'neutral' }}">{{ $settings->enabled ? 'Canal habilitado' : 'Canal desabilitado' }}</span>
-        </div>
+            <span class="settings-collapsible__status"><span class="badge badge--{{ $settings->enabled ? 'success' : 'neutral' }}">{{ $settings->enabled ? 'Canal habilitado' : 'Canal desabilitado' }}</span><x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" /></span>
+        </summary>
         <div class="card__body">
             <form method="POST" action="{{ route('settings.notifications.update') }}" class="settings-form">
                 @csrf @method('PUT')
@@ -102,7 +102,7 @@
                 </div>
             @endcan
         </div>
-    </section>
+    </details>
 
     <details class="card settings-card settings-collapsible telegram-copy" id="telegram-backup-copy" @if($errors->hasAny(['backup_copy_enabled', 'backup_copy_chat_id', 'backup_copy_thread_id']) || request('panel') === 'backup-copy') open @endif>
         <summary class="card__header">
