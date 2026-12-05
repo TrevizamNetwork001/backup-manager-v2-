@@ -110,7 +110,13 @@
             @endif
         </details>
     </div>
-    <div class="artifact-list-footer"><span>Mostrando {{ $artifacts->firstItem() ?? 0 }} a {{ $artifacts->lastItem() ?? 0 }} de {{ number_format($artifacts->total(), 0, ',', '.') }} artefatos</span>@if($artifacts->hasPages())<div class="pagination-container">{{ $artifacts->links() }}</div>@endif</div>
+    <div class="artifact-list-footer">
+        @if($artifacts->hasPages())
+            <div class="pagination-container">{{ $artifacts->links() }}</div>
+        @else
+            <span>Mostrando {{ $artifacts->firstItem() ?? 0 }} a {{ $artifacts->lastItem() ?? 0 }} de {{ number_format($artifacts->total(), 0, ',', '.') }} artefatos</span>
+        @endif
+    </div>
 </div>
 <script>
     (() => {
