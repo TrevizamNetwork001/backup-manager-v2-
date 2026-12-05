@@ -14,7 +14,7 @@
 @section('content')
 <div class="profile-page stack">
     @if(session('success'))
-        <div class="alert alert--success" role="status">{{ session('success') }}</div>
+        <div class="alert alert--success toast-notice" role="status" data-auto-dismiss data-toast="true" data-dismiss-after="3000">{{ session('success') }}</div>
     @endif
     <article class="card">
         <div class="card__body profile-page__body">

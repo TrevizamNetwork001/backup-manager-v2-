@@ -191,7 +191,7 @@
 
         if (notice.dataset.persist === 'true') return;
         if (notice.dataset.toast === 'true') {
-            window.setTimeout(() => notice.remove(), 5000);
+            window.setTimeout(() => notice.remove(), Number(notice.dataset.dismissAfter || 5000));
             return;
         }
 
