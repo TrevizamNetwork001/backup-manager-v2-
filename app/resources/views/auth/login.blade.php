@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar — Backup Manager</title>
+    <meta name="robots" content="noindex, nofollow">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/app.css') }}?v={{ filemtime(public_path('assets/app.css')) }}">
 </head>
@@ -21,6 +22,7 @@
 <main class="login-main">
     <div class="login-shell">
         <section class="login-intro" aria-label="Backup Manager">
+            <a class="login-back-link" href="{{ route('home') }}">← Voltar à página principal</a>
             <div class="login-brand">
                 <div class="login-brand__mark" aria-hidden="true">
                     <svg viewBox="0 0 84 98">
@@ -34,7 +36,7 @@
                 </div>
                 <div class="login-brand__type"><div class="login-brand__name">Backup <span>Manager</span></div><div class="login-brand__subtitle">INFRASTRUCTURE BACKUP</div></div>
             </div>
-            <div class="login-intro__copy"><h1>Proteção e controle<br>para a continuidade<br>do seu negócio.</h1><p>Gerencie seus backups, equipamentos e políticas<br class="login-desktop-break"> de forma centralizada, segura e confiável.</p></div>
+            <div class="login-intro__copy"><h1>Entre para acompanhar<br>seus backups.</h1><p>Consulte equipamentos, execuções, arquivos recebidos e alertas em um só painel.</p></div>
             <div class="login-features" aria-label="Benefícios">
                 <div class="login-feature"><svg aria-hidden="true"><use href="#login-icon-database"/></svg><span>Backups<br>centralizados</span></div>
                 <div class="login-feature"><svg aria-hidden="true"><use href="#login-icon-shield"/></svg><span>Segurança<br>e integridade</span></div>

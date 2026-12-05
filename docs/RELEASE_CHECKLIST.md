@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.0 — 05/12/2026
+
+A raiz `/` mostra uma apresentação pública do Backup Manager para visitantes, sem dados da instância. Usuários autenticados continuam direcionados ao dashboard, agora em `/dashboard`; `/login` mantém a autenticação existente e oferece retorno à página principal. O novo CSS público é servido pelo mesmo proxy da aplicação. Não há migration nesta atualização.
+
 ## Código v2.5.13 — 05/12/2026
 
 Em **Configurações** e **Notificações**, os blocos de conteúdo iniciam recolhidos e abrem pelo título. O bloco com erro de validação abre automaticamente para mostrar o campo; em **Retenção de backups**, a prévia gerada também abre o bloco. Não há migration nesta atualização.

@@ -87,6 +87,6 @@ class AuthRateLimitTest extends TestCase
         $this->get('/login')
             ->assertSee('action="https://backup.trevizamnetwork.com.br:8443/login"', false);
         $this->post('/login', ['email' => $user->email, 'password' => 'ValidPassword123!'])
-            ->assertRedirect('https://backup.trevizamnetwork.com.br:8443');
+            ->assertRedirect('https://backup.trevizamnetwork.com.br:8443/dashboard');
     }
 }

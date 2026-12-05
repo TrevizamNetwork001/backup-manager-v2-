@@ -2546,6 +2546,8 @@ body { background: radial-gradient(circle at 75% 12%, #0b1a35 0, #07111e 45%, #0
 
 
 /* Reference login screen */
+.login-back-link { display: inline-flex; align-items: center; margin: 0 0 28px; color: #a9dff3; font-size: 14px; font-weight: 600; text-decoration: none; }
+.login-back-link:hover { color: #fff; }
 .login-body {
     min-height: 100vh;
     display: flex;
