@@ -73,13 +73,14 @@
     @endphp
     <article class="card device-ftp-overview">
         <div class="card__body device-ftp-overview__body">
+            <span class="device-ftp-overview__icon"><x-icon name="server" /></span>
             <div class="device-ftp-overview__content">
                 <span class="device-ftp-overview__eyebrow">Backup via FTP</span>
                 <h2 class="card__title">Integração {{ $vendorLabel }} {{ $isOlt ? 'OLT' : 'Rede' }}</h2>
                 <p class="card__description">Configure a conta, o servidor e valide o primeiro arquivo recebido.</p>
                 <span @class(['device-ftp-overview__status', 'is-operational' => $wizard['operational']])>{{ $wizard['operational'] ? 'Integração operacional' : 'Configuração pendente · etapa '.$wizard['current_step'].' de 6' }}</span>
             </div>
-            <button type="button" class="btn btn--primary" id="open-olt-wizard">{{ $wizard['operational'] ? 'Ver integração' : 'Continuar configuração' }}</button>
+            <button type="button" class="btn btn--primary" id="open-olt-wizard">{{ $wizard['operational'] ? 'Ver integração' : 'Continuar configuração' }} <x-icon name="chevron-right" /></button>
         </div>
     </article>
     <dialog id="olt-wizard" class="olt-wizard device-ftp-wizard" aria-labelledby="olt-wizard-title" data-state="{{ $wizard['state'] }}" data-current-step="{{ $wizard['current_step'] }}" data-execution-id="{{ $wizard['execution']?->id }}" data-execution-status="{{ $wizard['execution']?->status }}">

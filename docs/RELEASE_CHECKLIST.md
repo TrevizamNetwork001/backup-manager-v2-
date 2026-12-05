@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.10 — 05/12/2026
+
+A tela de edição de equipamento com assistente FTP apresenta as seis etapas em uma coluna lateral no desktop e em grade compacta no celular. O conteúdo da etapa ocupa a área principal com rolagem dentro do diálogo; o cartão de acesso recebeu um ícone. O fluxo e os comandos de integração não mudaram. Não há migration nesta atualização.
+
 ## Código v2.6.9 — 05/12/2026
 
 O catálogo Huawei + Roteador inclui mais cinco variantes NE40E M/F documentadas na [página brasileira da Huawei](https://e.huawei.com/br/products/routers/ne40e) e completa as famílias NetEngine 8000/8000E relacionadas nas [páginas brasileiras da série 8000](https://e.huawei.com/br/products/routers/ne8000) e da [8000E](https://e.huawei.com/br/products/routers/ne8000e). O tipo Switch ganhou modelos de campus e data center documentados no [portal brasileiro de switches](https://e.huawei.com/br/products/switches). A linha AR não foi incluída, conforme pedido. O limite de sugestões visíveis passou a 60 para que os NE20E anteriores também apareçam ao abrir a lista. A página regional não confirma disponibilidade comercial de cada SKU. Não há migration nem mudança em backups existentes.

@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.10 · 05/12/2026
+
+- O assistente de integração FTP do equipamento usa uma navegação lateral por etapas em telas largas, conteúdo mais legível e disposição adaptada para celular. O cartão de acesso ganhou um ícone coerente e ação mais clara.
+
 ## v2.6.9 · 05/12/2026
 
 - O catálogo Huawei amplia NE40E, NetEngine 8000/8000E e switches de campus/data center conforme as páginas brasileiras da Huawei. NE20E permanece disponível em Linhas anteriores; a linha AR fica fora do escopo.
