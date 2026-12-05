@@ -60,7 +60,7 @@ class BackupPolicyController extends Controller
     {
         $this->authorize('backup_policies.manage');
         abort_if($backupPolicy->archived_at !== null, 404);
-        $validated = $this->validated($request);
+        $validated = $this->validated($request, $backupPolicy);
         $newType = in_array($validated['method'], ['ssh_pull', 'a10_system'], true) ? 'ssh' : 'none';
 
         if ($validated['method'] !== 'a10_system' && $backupPolicy->method === 'a10_system' &&
@@ -95,6 +95,14 @@ class BackupPolicyController extends Controller
         if ($validated['method'] === 'a10_system' && $backupPolicy->deviceBackupPolicies()->whereHas('device', fn ($query) => $query
             ->where('platform', '!=', 'network')->orWhereRaw('LOWER(TRIM(vendor)) != ?', ['a10 networks']))->exists()) {
             throw ValidationException::withMessages(['method' => 'Backup A10 requer somente equipamentos A10 de rede.']);
+        }
+
+        $candidate = clone $backupPolicy;
+        $candidate->fill($validated);
+        $hasIncompatibleDevice = $backupPolicy->deviceBackupPolicies()->whereNull('archived_at')->where('is_active', true)
+            ->with('device:id,vendor,platform')->get()->contains(fn ($association) => ! $candidate->supportsDevice($association->device));
+        if ($hasIncompatibleDevice) {
+            throw ValidationException::withMessages(['vendor_scope' => 'Desative os vínculos incompatíveis antes de alterar o fabricante ou tipo desta política.']);
         }
 
         DB::transaction(function () use ($backupPolicy, $validated): void {
@@ -155,7 +163,7 @@ class BackupPolicyController extends Controller
             ->with('success', $result === 'archived' ? 'Política removida do catálogo; histórico preservado.' : 'Política removida com sucesso.');
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?BackupPolicy $backupPolicy = null): array
     {
         $request->merge([
             'name' => trim((string) $request->input('name')),
@@ -165,6 +173,8 @@ class BackupPolicyController extends Controller
             'retention_days' => $request->input('retention_days') ?: null,
             'retention_count' => $request->input('retention_count') ?: null,
             'is_active' => $request->boolean('is_active'),
+            'vendor_scope' => $request->has('vendor_scope') ? ($request->input('vendor_scope') ?: null) : $backupPolicy?->vendor_scope,
+            'platform_scope' => $request->has('platform_scope') ? ($request->input('platform_scope') ?: null) : $backupPolicy?->platform_scope,
         ]);
 
         $validated = $request->validate([
@@ -178,6 +188,8 @@ class BackupPolicyController extends Controller
             'retention_count' => ['nullable', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'is_active' => ['required', 'boolean'],
+            'vendor_scope' => ['nullable', Rule::in(Device::VENDORS)],
+            'platform_scope' => ['nullable', Rule::in(['network', 'olt'])],
         ]);
 
         if ($validated['retention_days'] === null && $validated['retention_count'] === null) {

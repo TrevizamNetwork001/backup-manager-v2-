@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.16 · 05/12/2026
+
+- As políticas podem definir fabricante e tipo de equipamento. Ao vincular, o painel mostra apenas opções compatíveis, e o servidor rejeita vínculos incompatíveis. A política Huawei de rede passou a se chamar **Huawei Roteadores e Switches SSH**; **Huawei OLT SSH** permanece separada. Novas instalações recebem essas políticas já classificadas. A coleta SSH real da OLT-huawei-base/MA5800-X15 concluiu com artefato íntegro após a aprovação da chave do host.
+
 ## v2.6.15 · 05/12/2026
 
 - A coleta SSH na Huawei MA5800-X17 OLT-huawei-IPE foi validada em duas execuções manuais, com artefatos íntegros. A primeira tentativa falhou com `ARTIFACT_INVALID` sem causa detalhada; o driver agora registra apenas motivo de rejeição e tamanho da resposta, sem gravar a configuração em logs. A linha MA56xx continua aguardando teste real.

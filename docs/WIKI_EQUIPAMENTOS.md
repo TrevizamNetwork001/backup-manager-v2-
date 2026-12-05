@@ -25,6 +25,8 @@ Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo s�
 
 ## Regra comum de validação
 
+Ao criar uma política, defina **Fabricante** e **Tipo de equipamento** para que ela apareça apenas nos equipamentos compatíveis ao vincular. Uma política de uso geral, sem esses campos, aparece para todos os fabricantes/tipos que suportem o método; o servidor ainda valida as exigências técnicas do método. A política Huawei SSH de rede atende roteadores e switches; a Huawei OLT SSH atende somente OLTs Huawei.
+
 1. Confirme no painel que o equipamento está ativo, associado ao POP correto e à política compatível. Para FTP, a conta própria do equipamento deve estar ativa e provisionada; confira também a origem permitida no firewall.
 2. Execute um teste ou aguarde o envio, conforme a página do equipamento.
 3. Confirme **novo recebimento armazenado** quando houver FTP, **execução concluída** e **artefato disponível e íntegro**. Uma mensagem de sucesso apenas na CLI não comprova armazenamento no Backup Manager.

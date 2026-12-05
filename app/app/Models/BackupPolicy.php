@@ -18,6 +18,7 @@ class BackupPolicy extends Model
     protected $fillable = [
         'name', 'method', 'artifact_mode', 'schedule_type', 'schedule_time',
         'schedule_weekday', 'retention_days', 'retention_count', 'notes', 'is_active', 'archived_at',
+        'vendor_scope', 'platform_scope',
     ];
 
     protected function casts(): array
@@ -44,5 +45,11 @@ class BackupPolicy extends Model
             'ftp_push' => 'none',
             default => throw new \LogicException('Método de backup inválido.'),
         };
+    }
+
+    public function supportsDevice(Device $device): bool
+    {
+        return (! $this->vendor_scope || mb_strtolower(Device::normalizeVendor($device->vendor)) === mb_strtolower($this->vendor_scope))
+            && (! $this->platform_scope || $device->platform === $this->platform_scope);
     }
 }

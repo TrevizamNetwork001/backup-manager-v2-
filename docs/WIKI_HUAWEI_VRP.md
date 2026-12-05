@@ -29,7 +29,7 @@ Confira **na configuração aplicada da CLI** as duas linhas, destino e interval
 
 ## Opção B — SSH Pull
 
-Cadastre credencial SSH do equipamento no painel, confirme a chave de host e associe uma política Huawei SSH `ssh_pull/config` ativa. No equipamento, mantenha o serviço SSH e um usuário com privilégios suficientes para a leitura da configuração. O Backup Manager abre a sessão e coleta o texto; não é necessário configurar FTP ou destino remoto nessa opção.
+Cadastre credencial SSH do equipamento no painel, confirme a chave de host e associe a política **Huawei Roteadores e Switches SSH** (`ssh_pull/config`) ativa. No equipamento, mantenha o serviço SSH e um usuário com privilégios suficientes para a leitura da configuração. O Backup Manager abre a sessão e coleta o texto; não é necessário configurar FTP ou destino remoto nessa opção.
 
 Faça **Executar backup** no painel e confira execução concluída e artefato `.cfg`. Se for migrar de SSH para FTP, mantenha a política SSH ativa até o primeiro FTP íntegro; depois desative somente a associação SSH daquele equipamento. Não altere o método da política antiga, pois ela preserva o histórico.
 

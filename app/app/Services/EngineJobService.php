@@ -214,6 +214,7 @@ class EngineJobService
             'ftp_filename' => 'bm-exec-'.$job->id.'.cfg',
             'eligible' => $job->association->is_active && $job->device->is_active &&
                 $job->backupPolicy->is_active &&
+                $job->backupPolicy->supportsDevice($job->device) &&
                 $job->association->credential_id === $job->credential_id &&
                 $job->association->device_id === $job->device_id &&
                 $job->association->backup_policy_id === $job->backup_policy_id &&

@@ -10,6 +10,8 @@ Essa política é independente do modelo. A sintaxe de `scroll` existe na linha 
 
 **Teste real em 05/12/2026:** a MA5800-X17 OLT-huawei-IPE concluiu as execuções manuais SSH #2007 e #2008. Os artefatos #914 e #915 passaram na verificação de tamanho e SHA-256. A execução inicial #2006 falhou com `ARTIFACT_INVALID`, sem artefato e sem motivo específico registrado; por isso, acompanhe novas coletas antes de agendar. Esse teste não homologa a linha MA56xx.
 
+Na MA5800-X15 OLT-huawei-base, a primeira tentativa SSH #2009 ficou bloqueada pela chave do host ainda não aprovada. Depois da conferência e aprovação pelo operador, a execução #2010 concluiu e o artefato #916 (1.227.629 bytes) passou na verificação de tamanho e SHA-256. Esse teste também não homologa a linha MA56xx.
+
 ## Envio de configuração por FTP
 
 **Referência de campo:** MA5800-X15, MA5800V100R021C11 SPH306. O envio manual da configuração em ZIP foi validado. Os comandos podem variar por firmware; confira a ajuda `?` da própria OLT.

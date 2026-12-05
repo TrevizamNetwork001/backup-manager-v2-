@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.16 — 05/12/2026
+
+As políticas têm campos opcionais `vendor_scope` e `platform_scope`. O catálogo mostra a abrangência, o formulário permite defini-la e a associação é filtrada e validada no servidor por fabricante e tipo; mudar a abrangência de uma política com vínculos ativos incompatíveis é recusado. A migration classifica as políticas padrão existentes pelo nome; políticas personalizadas sem escopo continuam de uso geral até serem editadas. O seeder cria apenas uma política SSH Huawei de rede, **Huawei Roteadores e Switches SSH**, e outra **Huawei OLT SSH**. Na instalação atual, a política de rede #9 foi renomeada sem trocar seu ID ou histórico; as antigas políticas #2 e #3 continuam arquivadas. A política A10 #8 foi classificada como A10 Networks/rede. Um backup do banco de controle foi feito antes da migration, que concluiu. Após o operador aprovar a chave SSH da OLT-huawei-base/MA5800-X15, a execução manual #2010 gerou o artefato #916 de 1.227.629 bytes, com `ArtifactStorage::verify()` = `valid`. A tentativa anterior #2009 parou com `SSH_HOST_KEY_UNKNOWN` e não gerou artefato.
+
 ## Código v2.6.15 — 05/12/2026
 
 Na OLT-huawei-IPE (MA5800-X17), a primeira coleta manual SSH, execução #2006, falhou com `ARTIFACT_INVALID` e não gerou artefato; o motivo específico não ficou registrado nessa tentativa. A segunda e a terceira coletas, execuções #2007 e #2008, concluíram com artefatos #914 e #915 de 222.488 bytes cada. `ArtifactStorage::verify()` retornou `valid` em ambos. Para futuras falhas, o driver registra no log apenas o ID da execução, tamanho da resposta e se a rejeição ocorreu por erro de CLI ou saída curta; não registra conteúdo da configuração. A política #13 permanece manual e vinculada somente à OLT-huawei-IPE. A sintaxe da linha MA56xx foi documentada, mas ainda não há execução real dessa linha. Não há migration.

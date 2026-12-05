@@ -21,15 +21,19 @@ class BackupPolicyTest extends TestCase
     public function test_default_policies_are_seeded_once_without_creating_a_user(): void
     {
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 7);
+        $this->assertDatabaseCount('backup_policies', 8);
         $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei Roteadores e Switches SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
+        $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Switch SSH']);
+        $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Roteador SSH']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
 
         BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 7);
+        $this->assertDatabaseCount('backup_policies', 8);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
     }
 
@@ -291,6 +295,42 @@ class BackupPolicyTest extends TestCase
         $this->get(route('devices.index'))->assertOk()
             ->assertSee('value="'.$sshPolicy->id.'" data-method="ssh_pull"', false)
             ->assertDontSee('value="'.$ftpPolicy->id.'" data-method="ftp_push"', false);
+    }
+
+    public function test_policy_choices_and_association_require_matching_vendor_and_platform(): void
+    {
+        $site = Site::create(['name' => 'Lab', 'is_active' => true]);
+        $huaweiOlt = Device::create(['site_id' => $site->id, 'name' => 'OLT Huawei', 'management_ip' => '192.0.2.31', 'vendor' => 'Huawei', 'platform' => 'olt', 'is_active' => true]);
+        $zteOlt = Device::create(['site_id' => $site->id, 'name' => 'OLT ZTE', 'management_ip' => '192.0.2.32', 'vendor' => 'ZTE', 'platform' => 'olt', 'is_active' => true]);
+        $huaweiNetwork = Device::create(['site_id' => $site->id, 'name' => 'Router Huawei', 'management_ip' => '192.0.2.33', 'vendor' => 'Huawei', 'platform' => 'network', 'is_active' => true]);
+        $huaweiCredential = $this->credential($huaweiOlt);
+        $this->credential($zteOlt);
+        $this->credential($huaweiNetwork);
+        $huaweiOltPolicy = $this->policy(['name' => 'Huawei OLT SSH', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
+        $huaweiNetworkPolicy = $this->policy(['name' => 'Huawei Roteadores e Switches SSH', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
+        $zteOltPolicy = $this->policy(['name' => 'ZTE SSH', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt']);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $document = new \DOMDocument;
+        @$document->loadHTML($this->get(route('devices.index'))->assertOk()->getContent());
+        $xpath = new \DOMXPath($document);
+        $policyIds = static fn (Device $device): array => array_map(
+            static fn (\DOMNode $node): int => (int) $node->attributes->getNamedItem('value')->nodeValue,
+            iterator_to_array($xpath->query('//select[@id="device-policy-select-'.$device->id.'"]/option[@data-method]'))
+        );
+        $this->assertSame([$huaweiOltPolicy->id], $policyIds($huaweiOlt));
+        $this->assertSame([$zteOltPolicy->id], $policyIds($zteOlt));
+        $this->assertSame([$huaweiNetworkPolicy->id], $policyIds($huaweiNetwork));
+
+        $this->post(route('backup-policies.associations.store', $huaweiNetworkPolicy), $this->attach($huaweiNetworkPolicy, $huaweiOlt, $huaweiCredential))
+            ->assertSessionHasErrors('device_id');
+        $this->post(route('backup-policies.associations.store', $zteOltPolicy), $this->attach($zteOltPolicy, $huaweiOlt, $huaweiCredential))
+            ->assertSessionHasErrors('device_id');
+        $this->post(route('backup-policies.associations.store', $huaweiOltPolicy), $this->attach($huaweiOltPolicy, $huaweiOlt, $huaweiCredential))
+            ->assertSessionHasNoErrors();
+        $this->put(route('backup-policies.update', $huaweiOltPolicy), $this->payload([
+            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt',
+        ]))->assertSessionHasErrors('vendor_scope');
     }
 
     public function test_policy_edit_uses_the_create_modal_layout_and_preserves_the_list_page(): void

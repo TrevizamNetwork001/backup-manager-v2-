@@ -223,6 +223,7 @@
         @include('devices._policy_modal', [
             'device' => $device,
             'availablePolicies' => $policies->filter(fn ($policy) => ! $device->deviceBackupPolicies->contains('backup_policy_id', $policy->id)
+                && $policy->supportsDevice($device)
                 && ! $device->deviceBackupPolicies->contains(fn ($association) => $association->is_active && $association->backupPolicy?->is_active && $association->backupPolicy->method === $policy->method)
                 && ($policy->method === 'ssh_pull' && $policy->artifact_mode === 'config'
                     ? ($device->platform !== 'olt' || in_array(mb_strtolower(trim($device->vendor)), ['vsol', 'zte', 'huawei'], true)) && $sshCredentialsByDevice->has($device->id)

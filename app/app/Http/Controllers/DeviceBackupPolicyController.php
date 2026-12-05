@@ -39,6 +39,9 @@ class DeviceBackupPolicyController extends Controller
             throw ValidationException::withMessages(['device_id' => 'Atualização do banco pendente.']);
         }
         $device = ($backupPolicy->method === 'ftp_push' ? Device::with('ftpAccount') : Device::query())->findOrFail($validated['device_id']);
+        if (! $backupPolicy->supportsDevice($device)) {
+            throw ValidationException::withMessages(['device_id' => 'Esta política não corresponde ao fabricante ou tipo do equipamento.']);
+        }
         if ($backupPolicy->method === 'ftp_push' &&
             (! $device->acceptsFtpPolicy($backupPolicy) ||
              ! $device->ftpAccount?->is_active || $backupPolicy->artifact_mode !== 'config')) {
@@ -86,6 +89,9 @@ class DeviceBackupPolicyController extends Controller
         }
         if ($backupPolicy->method === 'a10_system' && $validated['is_active'] && ! config('backup.a10_enabled')) {
             throw ValidationException::withMessages(['is_active' => 'Recepção do backup A10 não está habilitada.']);
+        }
+        if ($validated['is_active'] && ! $backupPolicy->supportsDevice($association->device)) {
+            throw ValidationException::withMessages(['is_active' => 'Esta política não corresponde ao fabricante ou tipo do equipamento.']);
         }
         DB::transaction(function () use ($association, $backupPolicy, $validated): void {
             Device::query()->lockForUpdate()->findOrFail($association->device_id);

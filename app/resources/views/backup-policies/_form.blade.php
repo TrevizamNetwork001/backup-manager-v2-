@@ -11,6 +11,17 @@
         <input class="form-control" id="name" name="name" type="text" maxlength="255" value="{{ old('name', $backupPolicy->name ?? '') }}" required autofocus>
         @error('name') <span class="form-error">{{ $message }}</span> @enderror
     </div>
+    <div class="form-field"><label class="form-label" for="vendor_scope">Fabricante</label><select class="form-control" id="vendor_scope" name="vendor_scope">
+        <option value="">Todos os fabricantes</option>
+        @foreach(\App\Models\Device::VENDORS as $vendor)
+            <option value="{{ $vendor }}" @selected(old('vendor_scope', $backupPolicy->vendor_scope ?? '') === $vendor)>{{ $vendor }}</option>
+        @endforeach
+    </select>@error('vendor_scope') <span class="form-error">{{ $message }}</span> @enderror</div>
+    <div class="form-field"><label class="form-label" for="platform_scope">Tipo de equipamento</label><select class="form-control" id="platform_scope" name="platform_scope">
+        <option value="">Todos os tipos</option>
+        <option value="network" @selected(old('platform_scope', $backupPolicy->platform_scope ?? '') === 'network')>Roteador ou switch</option>
+        <option value="olt" @selected(old('platform_scope', $backupPolicy->platform_scope ?? '') === 'olt')>OLT</option>
+    </select><small class="form-help">A política só aparece ao vincular equipamentos compatíveis.</small>@error('platform_scope') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="method">Método *</label><select class="form-control" id="method" name="method" required>
         <option value="" disabled @selected(old('method', $backupPolicy->method ?? '') === '')>Selecione...</option>
         <option value="ssh_pull" @selected(old('method', $backupPolicy->method ?? '') === 'ssh_pull')>Coleta via SSH</option>
