@@ -1,11 +1,12 @@
 (() => {
     const init = () => {
         const field = document.querySelector('[data-device-model-field]');
-        const vendor = document.querySelector('[name="vendor"]');
-        const deviceKind = document.querySelector('[name="device_kind"]');
+        const form = field?.closest('form');
+        const vendor = form?.querySelector('[name="vendor"]');
+        const deviceKind = form?.querySelector('[name="device_kind"]');
         const input = field?.querySelector('[name="model"]');
         const list = field?.querySelector('[role="listbox"]');
-        const data = document.getElementById('device-model-catalog-data');
+        const data = form?.querySelector('#device-model-catalog-data');
         if (!field || !vendor || !deviceKind || !input || !list || !data) return;
 
         let catalog;

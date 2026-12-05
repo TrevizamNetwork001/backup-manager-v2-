@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.3 — 05/12/2026
+
+O seletor de modelos passou a buscar Tipo e Fabricante no próprio formulário, com teste da separação entre Cisco ASR e Catalyst. O exemplo fixo CCR no campo Modelo foi substituído por texto neutro, evitando exibi-lo ao cadastrar um switch MikroTik. O catálogo acrescenta Cisco Nexus 3064PQ, Datacom EDD DM2104 e DM2106, Huawei OLTs MA5680T/MA5683T, switches S5732/S6720/S6730, OLTs FiberHome AN5116/AN5516 e roteadores Juniper MX anteriores. Ubiquiti saiu das opções de novos cadastros e do catálogo de modelos; registros anteriores continuam editáveis. Consulte [catálogo de modelos](MODEL_CATALOG.md). Não há migration nesta atualização.
+
 ## Código v2.5.2 — 05/12/2026
 
 O catálogo ZTE inclui os nomes completos das OLTs C300/C320/C350 vendidas pela Multilaser PRO by ZTE e os switches ZXR10 5960-32DL/64DL do catálogo histórico. O catálogo Datacom inclui OLTs GPON/XGS-PON e switches de acesso, agregação e LAN. Juniper mostra sugestões apenas para roteadores. As listas respeitam o tipo OLT ou Switch. Os códigos comerciais e as fontes estão no [catálogo de modelos](MODEL_CATALOG.md). Não há migration nesta atualização.

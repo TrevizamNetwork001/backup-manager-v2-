@@ -34,12 +34,20 @@ class DeviceTest extends TestCase
         $this->assertContains('RB3011UiAS-RM', $catalog['MikroTik']['router']['legacy']);
         $this->assertContains('RB4011iGS+RM', $catalog['MikroTik']['router']['current']);
         $this->assertContains('CRS326-24G-2S+RM', $catalog['MikroTik']['switch']['current']);
+        $this->assertNotContains('CCR1036-8G-2S+', $catalog['MikroTik']['switch']['legacy']);
         $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['current']);
         $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['current']);
         $this->assertContains('MA5800-X17', $catalog['Huawei']['olt']['current']);
+        $this->assertContains('MA5680T', $catalog['Huawei']['olt']['legacy']);
+        $this->assertContains('MA5608T', $catalog['Huawei']['olt']['legacy']);
         $this->assertNotContains('S5732-H24S6Q', $catalog['Huawei']['olt']['current']);
+        $this->assertContains('S6720-30C-EI-24S-AC', $catalog['Huawei']['switch']['current']);
+        $this->assertContains('S6730-H24X6C', $catalog['Huawei']['switch']['current']);
+        $this->assertContains('S5732-H48S6Q', $catalog['Huawei']['switch']['current']);
         $this->assertContains('AN6000-17', $catalog['FiberHome']['olt']['current']);
         $this->assertContains('AN5000', $catalog['FiberHome']['olt']['legacy']);
+        $this->assertContains('AN5516-04', $catalog['FiberHome']['olt']['legacy']);
+        $this->assertContains('AN5516-06B', $catalog['FiberHome']['olt']['legacy']);
         $this->assertContains('V1600G1', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('V1600D4-L', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('V1600D8', $catalog['VSOL']['olt']['current']);
@@ -50,8 +58,12 @@ class DeviceTest extends TestCase
         $this->assertContains('DM4610 4GPON', $catalog['Datacom']['olt']['current']);
         $this->assertContains('DM4616 4XGSPON', $catalog['Datacom']['olt']['current']);
         $this->assertContains('DM4350', $catalog['Datacom']['switch']['current']);
+        $this->assertContains('DM2104G2-EDD', $catalog['Datacom']['switch']['legacy']);
+        $this->assertContains('DM3000', $catalog['Datacom']['switch']['legacy']);
         $this->assertNotContains('DM4350', $catalog['Datacom']['olt']['current']);
         $this->assertSame(['router'], array_keys($catalog['Juniper']));
+        $this->assertContains('MX80', $catalog['Juniper']['router']['legacy']);
+        $this->assertContains('MX104', $catalog['Juniper']['router']['legacy']);
         $this->assertArrayNotHasKey('switch', $catalog['Hillstone']);
     }
 
@@ -82,6 +94,21 @@ class DeviceTest extends TestCase
 
         $this->assertSame(['router'], array_keys($catalog['Juniper']));
         $this->assertContains('MX-CUSTOM', $catalog['Juniper']['router']['known']);
+    }
+
+    public function test_cisco_router_form_data_excludes_catalyst_switches(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $response = $this->get(route('devices.create'))->assertOk();
+        $this->assertSame(1, preg_match('/<script id="device-model-catalog-data" type="application\/json">(.*?)<\/script>/s', $response->getContent(), $matches));
+        $catalog = json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['current']);
+        $this->assertNotContains('C9300', $catalog['Cisco']['router']['current']);
+        $this->assertContains('C9300', $catalog['Cisco']['switch']['current']);
+        $this->assertContains('Nexus 3064PQ', $catalog['Cisco']['switch']['legacy']);
+        $this->assertNotContains('Nexus 3064PQ', $catalog['Cisco']['router']['legacy']);
     }
 
     public function test_admin_can_purge_device_without_ftp_and_preserve_other_device_and_shared_policy(): void
@@ -436,7 +463,7 @@ class DeviceTest extends TestCase
     {
         $this->actingAs(User::factory()->operator()->create());
         $expected = ['A10 Networks', 'C-DATA', 'Cisco', 'Datacom', 'FiberHome', 'Hillstone', 'Huawei', 'Intelbras',
-            'Juniper', 'MikroTik', 'Parks', 'Ubiquiti', 'VSOL', 'ZTE'];
+            'Juniper', 'MikroTik', 'Parks', 'VSOL', 'ZTE'];
         foreach (['devices.create', 'devices.index'] as $route) {
             $html = $this->html($this->get(route($route))->assertOk()->getContent());
             $options = $html->query('//select[@name="vendor"][@required]/option');
@@ -447,6 +474,7 @@ class DeviceTest extends TestCase
             $this->assertSame(['', ...$expected], $values);
             $this->assertSame(0, $html->query('//input[@name="vendor"]')->length);
             $this->assertSame(1, $html->query('//input[@name="model"][@type="text"]')->length);
+            $this->assertSame('Digite o modelo', $html->evaluate('string(//input[@name="model"]/@placeholder)'));
             $this->assertSame(5, $html->query('//select[@name="device_kind"]/option')->length);
             $this->assertSame('Firewall', $html->evaluate('string(//select[@name="device_kind"]/option[@value="firewall"])'));
             $this->assertSame(1, $html->query('//input[@name="device_function"][@type="text"][not(@list)]')->length);
@@ -470,7 +498,7 @@ class DeviceTest extends TestCase
             $this->assertDatabaseHas('devices', ['management_ip' => $ip, 'vendor' => Device::normalizeVendor($vendor),
                 'model' => $data['model'], 'a10_transfer_interface' => $interface]);
         }
-        foreach (['Acme Legacy', '', ['Huawei']] as $vendor) {
+        foreach (['Acme Legacy', 'Ubiquiti', '', ['Huawei']] as $vendor) {
             $this->post(route('devices.store'), array_replace($data, ['vendor' => $vendor, 'management_ip' => '192.0.2.100']))
                 ->assertSessionHasErrors('vendor');
             $this->assertDatabaseMissing('devices', ['management_ip' => '192.0.2.100']);
@@ -500,7 +528,7 @@ class DeviceTest extends TestCase
             'vendor' => ' hUaWeI ', 'platform' => 'olt', 'is_active' => true]);
         $html = $this->html($this->get(route('devices.edit', $device))->assertOk()->getContent());
         $this->assertSame('Huawei', $html->evaluate('string(//select[@name="vendor"]/option[@selected]/@value)'));
-        $this->assertSame(15, $html->query('//select[@name="vendor"]/option')->length);
+        $this->assertSame(count(Device::VENDORS) + 1, $html->query('//select[@name="vendor"]/option')->length);
         $this->assertSame(' hUaWeI ', $device->fresh()->vendor);
         $this->put(route('devices.update', $device), ['site_id' => $site->id, 'name' => 'Router atualizado',
             'management_ip' => $device->management_ip, 'vendor' => 'HUAWEI', 'platform' => 'olt', 'is_active' => 1])

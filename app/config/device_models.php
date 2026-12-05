@@ -26,7 +26,7 @@ return [
     'Cisco' => [
         'switch' => [
             'current' => ['C9200', 'C9200L', 'C9300', 'C9300L', 'C9300X', 'C9400', 'C9500', 'C9500X', 'C9600'],
-            'legacy' => ['C2960X-24TS-L', 'C2960X-48TS-L', 'C3650', 'C3850'],
+            'legacy' => ['C2960X-24TS-L', 'C2960X-48TS-L', 'C3650', 'C3850', 'Nexus 3064PQ', 'N3K-C3064PQ'],
         ],
         'router' => [
             'current' => ['ASR1001-X', 'ASR1001-HX', 'ASR1002-X', 'ASR1002-HX', 'ASR1004', 'ASR1006-X', 'ASR1009-X', 'ASR1013'],
@@ -39,37 +39,36 @@ return [
             'legacy' => [],
         ],
         'switch' => [
-            'current' => ['DM4050', 'DM4250', 'DM4360', 'DM4370', 'DM4372', 'DM4376', 'DM4380', 'DM4170', 'DM4270', 'DM4770', 'DM4780', 'DM4350', 'DM4340', 'DM4000', 'DM4100', 'DM3000', 'DM2300', 'DM2100-EDD', 'DM-S100', 'DM-S300', 'DM1105E', 'DM1200E', 'DM1205E', 'DM1305E'],
-            'legacy' => [],
+            'current' => ['DM4050', 'DM4250', 'DM4360', 'DM4370', 'DM4372', 'DM4376', 'DM4380', 'DM4170', 'DM4270', 'DM4770', 'DM4780', 'DM4350', 'DM4340', 'DM4000', 'DM4100', 'DM2300', 'DM2100-EDD', 'DM-S100', 'DM-S300', 'DM1105E', 'DM1200E', 'DM1205E', 'DM1305E'],
+            'legacy' => ['DM3000', 'DM2104', 'DM2104G1-EDD', 'DM2104G2-EDD', 'DM2104G2-EDD 2E1', 'DM2104G2-EDD 8E1', 'DM2106 4GX', 'DM2106 4GX+2E1', 'DM2106 4GX+8E1'],
         ],
     ],
     'FiberHome' => ['olt' => [
         'current' => ['AN6000-2', 'AN6000-7', 'AN6000-15', 'AN6000-17', 'AN6000T-17', 'AN6001-G16', 'AN6001-GF16', 'AN6001C-GF16'],
-        'legacy' => ['AN5000', 'AN5516-01'],
+        'legacy' => ['AN5000', 'AN5116-02', 'AN5116-06', 'AN5116-06B', 'AN5516-01', 'AN5516-04', 'AN5516-04B', 'AN5516-06', 'AN5516-06B'],
     ]],
     'Hillstone' => ['firewall' => [
         'current' => ['SG-6000-E1600', 'SG-6000-E1600P', 'SG-6000-E1700', 'SG-6000-E2300', 'SG-6000-E2800', 'SG-6000-E3668P'],
         'legacy' => [],
     ]],
     'Huawei' => [
-        'olt' => ['current' => ['MA5800-X2', 'MA5800-X7', 'MA5800-X15', 'MA5800-X17'], 'legacy' => ['MA5608T']],
+        'olt' => ['current' => ['MA5800-X2', 'MA5800-X7', 'MA5800-X15', 'MA5800-X17', 'MA5801', 'MA5801S'], 'legacy' => ['MA5608T', 'MA5680T', 'MA5683T']],
         'router' => ['current' => ['NE8000 M8'], 'legacy' => []],
-        'switch' => ['current' => ['S5732-H24S6Q', 'S6730-H48X6C'], 'legacy' => []],
+        'switch' => ['current' => ['S5732-H24S6Q', 'S5732-H48S6Q', 'S6720-30C-EI-24S-AC', 'S6720-54C-EI-48S-AC', 'S6730-H24X6C', 'S6730-H48X6C'], 'legacy' => []],
     ],
     'Intelbras' => ['olt' => [
         'current' => ['OLT 8820 I', 'OLT 4840 E'],
         'legacy' => ['OLT 8820 G'],
     ]],
-    'Juniper' => ['router' => ['current' => ['MX204', 'MX480'], 'legacy' => []]],
+    'Juniper' => ['router' => [
+        'current' => ['MX204', 'MX240', 'MX304', 'MX480', 'MX960', 'MX10004', 'MX10008'],
+        'legacy' => ['MX5', 'MX10', 'MX40', 'MX80', 'MX104', 'MX150', 'MX10003', 'MX10016'],
+    ]],
     'MikroTik' => ['router' => $mikrotik, 'firewall' => $mikrotik, 'switch' => $mikrotikSwitches],
     'Parks' => ['olt' => [
         'current' => ['OLT 30028', 'OLT 40016', 'OLT 50028'],
         'legacy' => ['OLT 30024'],
     ]],
-    'Ubiquiti' => [
-        'router' => ['current' => ['ER-4', 'ER-12', 'ER-8-XG', 'UISP-R', 'UISP-R-Pro'], 'legacy' => []],
-        'firewall' => ['current' => ['UXG-Pro'], 'legacy' => []],
-    ],
     'VSOL' => ['olt' => [
         'current' => ['V1600GT', 'V1600GT-Z', 'V1600GS-R', 'V1600G0-B', 'V1600G1-B', 'V1600G2-B', 'V1600G1-R', 'V1600G2-R', 'V1600D-MINI', 'V1600D4-DP', 'V1600D4-BT', 'V1600D8', 'V1601E02-DP', 'V1601E04-DP', 'V1601E04-BT'],
         'legacy' => ['V1600G1', 'V1600D4-L', 'V1600D16'],

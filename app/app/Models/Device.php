@@ -14,7 +14,7 @@ class Device extends Model
 
     public const VENDORS = [
         'A10 Networks', 'C-DATA', 'Cisco', 'Datacom', 'FiberHome', 'Hillstone', 'Huawei', 'Intelbras',
-        'Juniper', 'MikroTik', 'Parks', 'Ubiquiti', 'VSOL', 'ZTE',
+        'Juniper', 'MikroTik', 'Parks', 'VSOL', 'ZTE',
     ];
 
     public static function normalizeVendor(string $vendor): string

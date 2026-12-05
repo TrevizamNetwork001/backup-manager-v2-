@@ -133,7 +133,7 @@
                 type="text"
                 value="{{ old('model', $device->model ?? '') }}"
                 maxlength="255"
-                placeholder="CCR2004-1G-12S+2XS"
+                placeholder="Digite o modelo"
                 autocomplete="off"
                 role="combobox"
                 aria-autocomplete="list"
