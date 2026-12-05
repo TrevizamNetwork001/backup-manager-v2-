@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.10 — 05/12/2026
+
+Na lista de artefatos, **Ver** abre o artefato selecionado e leva a página diretamente ao painel de detalhes, inclusive em telas onde o painel aparece abaixo da tabela. A seleção pelo checkbox usa o mesmo destino; filtros e página são preservados. Não há migration nesta atualização.
+
 ## Código v2.5.9 — 05/12/2026
 
 Ao abrir a edição de uma política pela lista, fechar o modal pelo X, por Cancelar, por Esc ou pela área externa retorna à lista de políticas na página de origem. A edição aberta diretamente continua na página de detalhes ao fechar o modal. Não há migration nesta atualização.

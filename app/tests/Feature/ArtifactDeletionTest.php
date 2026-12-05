@@ -462,5 +462,13 @@ class ArtifactDeletionTest extends TestCase
 
         $this->get(route('backup-artifacts.index', ['period' => 'all', 'status' => 'missing']))
             ->assertOk()->assertSee('ROTEADOR-BETA')->assertDontSee('ROTEADOR-ALFA');
+
+        $selected = $this->get(route('backup-artifacts.index', ['period' => 'all', 'artifact' => $available->id]))
+            ->assertOk()
+            ->assertSee('artifact='.$available->id.'#artifact-details')
+            ->assertSee($available->sha256);
+        $html = new \DOMDocument;
+        @$html->loadHTML($selected->getContent(), LIBXML_NONET);
+        $this->assertSame(1, (new \DOMXPath($html))->query('//*[@id="artifact-details" and @open]')->length);
     }
 }

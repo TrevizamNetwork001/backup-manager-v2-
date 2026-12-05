@@ -66,7 +66,7 @@
                                                     <a href="{{ route('backup-artifacts.download', $artifact) }}" aria-label="Baixar {{ $artifact->original_filename }}" title="Baixar"><x-icon name="backup" size="sm" /><span>Baixar</span></a>
                                                 @endif
                                             @endcan
-                                            <a href="{{ route('backup-artifacts.index', array_merge(request()->except('artifact'), ['artifact' => $artifact->id])) }}" aria-label="Selecionar detalhes de {{ $artifact->original_filename }}" title="Ver detalhes"><x-icon name="eye" size="sm" /><span>Ver</span></a>
+                                            <a href="{{ route('backup-artifacts.index', array_merge(request()->except('artifact'), ['artifact' => $artifact->id])) }}#artifact-details" aria-label="Selecionar detalhes de {{ $artifact->original_filename }}" title="Ver detalhes"><x-icon name="eye" size="sm" /><span>Ver</span></a>
                                         </div>
                                     </td>
                                 </tr>
@@ -77,7 +77,7 @@
             @endif
         </section>
 
-        <details class="artifact-detail-panel" aria-label="Detalhes do artefato" @if($selectedArtifact) open @endif>
+        <details class="artifact-detail-panel" id="artifact-details" aria-label="Detalhes do artefato" @if($selectedArtifact) open @endif>
             <summary class="artifact-detail-panel__header"><h2>Detalhes do artefato</h2><x-icon name="chevron-down" size="sm" /></summary>
             @if($selectedArtifact)
                 <div class="artifact-detail-panel__body">
@@ -121,10 +121,11 @@
         const updateDetailsSelection = (artifactId) => {
             if (artifactId) {
                 current.searchParams.set('artifact', artifactId);
+                current.hash = 'artifact-details';
             } else {
                 current.searchParams.delete('artifact');
+                current.hash = '';
             }
-            current.searchParams.delete('page');
             window.location.assign(current.toString());
         };
 
