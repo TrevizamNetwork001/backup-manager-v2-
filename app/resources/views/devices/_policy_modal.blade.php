@@ -41,6 +41,17 @@
                         @endif
                         <div class="device-policy-dialog__actions">
                             @can('backup_executions.run')
+                                @if($device->is_active && $association->is_active && $association->backupPolicy->is_active && $association->backupPolicy->method === 'ssh_pull' && $association->credential?->is_active)
+                                    @if($liveExecutionsByDevice->has($device->id))
+                                        <a href="{{ route('backup-executions.show', $liveExecutionsByDevice->get($device->id)) }}" class="btn btn--ghost btn--sm">Acompanhar execução</a>
+                                    @else
+                                        <form method="POST" action="{{ route('backup-policies.associations.executions.store', [$association->backupPolicy, $association]) }}">
+                                            @csrf
+                                            <input type="hidden" name="run_now" value="1">
+                                            <button type="submit" class="btn btn--primary btn--sm">Testar backup SSH</button>
+                                        </form>
+                                    @endif
+                                @endif
                                 @if(config('backup.a10_enabled') && $device->is_active && $association->is_active && $association->backupPolicy->is_active && $association->backupPolicy->method === 'a10_system' && $association->credential?->is_active)
                                     @if($liveExecutionsByDevice->has($device->id))
                                         <a href="{{ route('backup-executions.show', $liveExecutionsByDevice->get($device->id)) }}" class="btn btn--ghost btn--sm">Acompanhar backup</a>

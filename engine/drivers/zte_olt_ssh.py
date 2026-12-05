@@ -22,20 +22,24 @@ PAGER = re.compile(r'(?i)(?:-{2,}\s*more\s*-{2,}|press\s+(?:any key|space)|\bmor
 
 def _read_to_prompt(channel, timeout):
     deadline = time.monotonic() + timeout
+    idle_deadline = time.monotonic() + 30
     data = bytearray()
-    while time.monotonic() < deadline:
+    previous_tail = b''
+    while time.monotonic() < deadline and time.monotonic() < idle_deadline:
         if channel.recv_ready():
             chunk = channel.recv(min(65536, MAX_BYTES + 1 - len(data)))
             if not chunk:
                 raise BackupError('EXPORT_FAILED')
             data.extend(chunk)
+            idle_deadline = time.monotonic() + 30
             if len(data) > MAX_BYTES:
                 raise BackupError('ARTIFACT_INVALID')
-            observed = data.decode('latin-1')
-            observed = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', observed).replace('\r', '')
-            if PAGER.search(observed):
+            recent = (previous_tail + chunk).decode('latin-1')
+            recent = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', recent).replace('\r', '')
+            previous_tail = bytes(data[-64:])
+            if PAGER.search(recent):
                 raise BackupError('EXPORT_FAILED')
-            if PROMPT.search(observed.rstrip('\n')):
+            if PROMPT.search(recent[-1024:].rstrip('\n')):
                 try:
                     output = data.decode('utf-8')
                 except UnicodeDecodeError:
@@ -89,10 +93,8 @@ def export_config(context, secret, observe):
             paging = _run(channel, 'terminal length 0', 30)
             if CLI_ERROR.search(paging):
                 raise BackupError('EXPORT_FAILED')
-            output = _run(channel, 'show running-config', 90)
+            output = _run(channel, 'show running-config', 300)
             if CLI_ERROR.search(output) or len(output.encode('utf-8')) < 100:
-                raise BackupError('ARTIFACT_INVALID')
-            if not re.search(r'(?m)^end[ \t]*\n?\Z', output):
                 raise BackupError('ARTIFACT_INVALID')
             return output.encode('utf-8')
         finally:

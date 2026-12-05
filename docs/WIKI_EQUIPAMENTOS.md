@@ -34,7 +34,7 @@ Credenciais não pertencem à wiki, a tickets ou a capturas da configuração. C
 
 O catálogo de fabricantes também contém marcas sem procedimento de coleta homologado nesta V2. A possibilidade de cadastrar o equipamento não significa que exista um driver de backup. Registre modelo, firmware, método e um envio real antes de publicar um novo guia como operacional.
 
-Para ZTE via SSH, use uma única política **ZTE SSH** (`ssh_pull`, artefato `config`) para qualquer modelo ZTE OLT. O motor abre uma sessão SSH com chave confiada, executa `terminal length 0` e `show running-config` no prompt privilegiado `#`, e exige o retorno do prompt e a linha final `end` antes de salvar. O operador confirmou esses comandos manualmente na C350M e na C600. A coleta automatizada ainda depende de um teste real com execução e artefato; mantenha o agendamento manual até essa validação. O backup SSH é textual e não substitui o arquivo binário enviado por FTP quando este é necessário para restauração.
+Para ZTE via SSH, use uma única política **ZTE SSH** (`ssh_pull`, artefato `config`) para qualquer modelo ZTE OLT. O motor abre uma sessão SSH com chave confiada, executa `terminal length 0` e `show running-config` no prompt privilegiado `#`, e exige o retorno do prompt antes de salvar. A C650 não inclui uma linha final `end` nessa saída. O operador confirmou os comandos manualmente na C350M e na C600. Na C650 OLT-VARAN, a execução SSH #2005 concluiu e o artefato #913 passou na verificação de tamanho e SHA-256 em 05/12/2026. A política continua manual; um agendamento diário ainda precisa ser observado separadamente. O backup SSH é textual e não substitui o arquivo binário enviado por FTP quando este é necessário para restauração.
 
 ## Histórico e detalhes técnicos
 

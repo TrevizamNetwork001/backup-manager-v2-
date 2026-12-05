@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.13 · 05/12/2026
+
+- A janela de política do equipamento oferece **Testar backup SSH** e acompanha a execução. A coleta ZTE lê respostas grandes sem reprocessar todo o texto a cada pacote e aceita o retorno ao prompt mesmo quando a OLT não inclui `end`. O teste real da OLT-VARAN/C650 concluiu com artefato íntegro.
+
 ## v2.6.12 · 05/12/2026
 
 - Uma política **ZTE SSH** pode ser usada por OLTs ZTE de qualquer modelo. O motor coleta `show running-config` após `terminal length 0` e rejeita saída paginada ou incompleta. A política inicial é manual, sem associação automática; a execução real ainda precisa ser homologada antes do agendamento.

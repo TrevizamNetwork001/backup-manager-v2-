@@ -62,14 +62,22 @@ class BackupExecutionController extends Controller
             ->header('Cache-Control', 'no-store, private');
     }
 
-    public function storeManual(BackupPolicy $backupPolicy, DeviceBackupPolicy $association): RedirectResponse
+    public function storeManual(Request $request, BackupPolicy $backupPolicy, DeviceBackupPolicy $association): RedirectResponse
     {
         $this->authorize('backup_executions.run');
         abort_unless($association->backup_policy_id === $backupPolicy->id, 404);
-        $execution = BackupExecution::createManual($association);
+        $runNow = $request->boolean('run_now') && $backupPolicy->method === 'ssh_pull';
+        $execution = DB::transaction(function () use ($association, $runNow): BackupExecution {
+            $execution = BackupExecution::createManual($association);
+            if ($runNow) {
+                $execution->transitionTo('queued');
+            }
+
+            return $execution;
+        });
 
         return redirect()->route('backup-executions.show', $execution)
-            ->with('success', 'Execução manual criada. Nenhum backup foi iniciado.');
+            ->with('success', $runNow ? 'Teste SSH iniciado. Acompanhe o resultado nesta página.' : 'Execução manual criada. Nenhum backup foi iniciado.');
     }
 
     public function runA10(BackupPolicy $backupPolicy, DeviceBackupPolicy $association): RedirectResponse

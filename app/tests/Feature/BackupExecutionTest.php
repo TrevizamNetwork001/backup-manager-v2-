@@ -66,6 +66,25 @@ class BackupExecutionTest extends TestCase
         $this->assertArrayNotHasKey('secret', $execution->getAttributes());
     }
 
+    public function test_device_policy_dialog_can_start_one_zte_ssh_test(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $association = $this->association();
+        $association->device->update(['name' => 'OLT-VARAN', 'vendor' => 'ZTE', 'platform' => 'olt', 'model' => 'C650']);
+        $association->backupPolicy->update(['name' => 'ZTE SSH']);
+        $url = route('backup-policies.associations.executions.store', [$association->backupPolicy, $association]);
+
+        $this->get(route('devices.index'))->assertOk()->assertSee('Testar backup SSH')->assertSee($url, false);
+        $this->post($url, ['run_now' => 1])->assertRedirect();
+        $execution = BackupExecution::sole();
+        $this->assertSame('queued', $execution->status);
+        $this->assertSame($association->device_id, $execution->device_id);
+        $this->get(route('devices.index'))->assertOk()->assertSee('Acompanhar execução')->assertDontSee('Testar backup SSH');
+
+        $this->post($url, ['run_now' => 1])->assertSessionHasErrors('association');
+        $this->assertDatabaseCount('backup_executions', 1);
+    }
+
     public function test_a10_run_now_from_panel_creates_and_queues_one_execution(): void
     {
         config()->set('backup.a10_enabled', true);

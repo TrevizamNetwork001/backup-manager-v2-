@@ -106,7 +106,7 @@ class VsolSshPullTest extends TestCase
         $path = $root.'/'.$relative;
         mkdir(dirname($path), 0700, true);
         try {
-            $contents = "Building configuration...\ninterface gpon-olt_1/1/1\n description lab\n!\nend\n";
+            $contents = "Building configuration...\ninterface gpon-olt_1/1/1\n description lab\n!\n";
             file_put_contents($path, $contents);
             $artifact = $engine->complete($execution->id, $relative);
             $this->assertSame('succeeded', $execution->fresh()->status);

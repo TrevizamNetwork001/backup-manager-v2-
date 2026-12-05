@@ -12,7 +12,7 @@ Atualizado em 2026-10-02. Este documento descreve o contrato atual do Backup Man
 | Huawei de rede por FTP | Roteador/switch Huawei VRP | A execução é criada quando o scanner detecta o upload; `origin=ftp_received` | Configurar o endereço FTP e o intervalo no VRP; aguardar o próximo envio |
 | Huawei OLT por FTP | O operador inicia no console da OLT | O wizard cria uma execução manual antes do upload; o engine aguarda o nome `bm-exec-<ID>.cfg` | Executar o comando exato mostrado pelo wizard enquanto a execução aguarda |
 | VSOL OLT por SSH | Backup Manager | Execução manual ou agendada; o engine coleta `show running-config` | Método validado para a OLT-SANCA/V1600GT |
-| ZTE OLT por SSH | Backup Manager | Execução manual ou agendada; o engine usa `terminal length 0` e coleta `show running-config` | Comandos confirmados manualmente na C350M/C600; coleta automatizada pendente de teste real |
+| ZTE OLT por SSH | Backup Manager | Execução manual ou agendada; o engine usa `terminal length 0` e coleta `show running-config` | Comandos confirmados manualmente na C350M/C600; execução manual #2005 da C650 validada com artefato íntegro |
 | VSOL OLT por FTP | O operador inicia no console da OLT | Fluxo manual do wizard, se o modelo realmente suportar `ftp://` | Depende de homologação por modelo; não usar na V1600GT |
 | MikroTik por FTP (`.rsc`) | MikroTik RouterOS 6 ou 7 | O scanner cria `ftp_received` após upload na conta do equipamento; valida export textual e registra artefato | Manter conta FTP e política `ftp_push/config/manual` ativas; configurar o envio no RouterOS e validar um backup real |
 
