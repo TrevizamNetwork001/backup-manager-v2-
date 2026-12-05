@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.11 · 05/12/2026
+
+- O modal FTP da lista de equipamentos mostra o equipamento, a situação da conta e o resumo das etapas antes de abrir o assistente.
+
 ## v2.6.10 · 05/12/2026
 
 - O assistente de integração FTP do equipamento usa uma navegação lateral por etapas em telas largas, conteúdo mais legível e disposição adaptada para celular. O cartão de acesso ganhou um ícone coerente e ação mais clara.

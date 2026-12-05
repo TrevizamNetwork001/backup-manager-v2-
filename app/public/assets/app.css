@@ -3181,7 +3181,7 @@ body:has(.reports-page) .content { padding: 22px 32px 28px; }
 .device-access-dialog__section p { color: var(--color-text-secondary); }
 .device-access-dialog__section .device-ssh-security__facts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .device-access-dialog__section .btn { justify-self: start; }
-.form-create-modal.device-access-dialog[open] { width: min(560px, calc(100vw - 32px)); }
+.form-create-modal.device-access-dialog[open] { width: min(620px, calc(100vw - 32px)); }
 .form-create-modal.credential-ssh-dialog[open] { width: min(620px, calc(100vw - 32px)); }
 .form-create-modal.device-policy-dialog[open] { width: min(720px, calc(100vw - 32px)); }
 .device-policy-dialog__body { display: grid; gap: 16px; }
@@ -3212,12 +3212,42 @@ body:has(.reports-page) .content { padding: 22px 32px 28px; }
 .credential-ssh-dialog__status p { margin: 0; color: #b6cce5; font-size: 13px; line-height: 1.5; }
 .credential-ssh-dialog__value { display: flex; align-items: center; min-height: 40px; padding-block: 9px; overflow-wrap: anywhere; }
 @media (max-width: 620px) { .credential-ssh-dialog__status { flex-direction: column; } }
-.device-access-dialog .modal__footer { justify-content: space-between; }
-.device-access-dialog__section { padding: 16px; border: 1px solid #29435f; border-radius: 8px; background: #102740; }
+.device-access-dialog .modal__header { align-items: flex-start; padding: 24px 28px 20px; background: linear-gradient(115deg, #112d4b, #0d2137 72%); }
+.device-access-dialog .modal__header > div { min-width: 0; }
+.device-access-dialog .modal__title { margin-top: 5px; font-size: 23px; }
+.device-access-dialog .modal__description { overflow-wrap: anywhere; }
+.device-access-dialog__eyebrow { color: #8bc5ff; font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+.device-access-dialog__body { gap: 16px; padding: 22px 28px 26px; }
+.device-access-dialog__summary { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 15px; border: 1px solid #29435f; border-radius: 12px; background: #0d2239; }
+.device-access-dialog__icon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border: 1px solid #2d628d; border-radius: 11px; background: #123554; color: #8bc5ff; }
+.device-access-dialog__icon .icon { width: 24px; height: 24px; }
+.device-access-dialog__summary > div { display: grid; gap: 4px; min-width: 0; }
+.device-access-dialog__summary strong { color: #f1f6ff; font-size: 14px; overflow-wrap: anywhere; }
+.device-access-dialog__summary span:not(.device-access-dialog__icon) { color: #9fb8d3; font-size: 12px; overflow-wrap: anywhere; }
+.device-access-dialog__section { padding: 17px 18px; border: 1px solid #29435f; border-radius: 12px; background: #102740; }
+.device-access-dialog__section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.device-access-dialog__badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border: 1px solid #6e5840; border-radius: 999px; background: #3a2d20; color: #f1c486; font-size: 11px; font-weight: 700; }
+.device-access-dialog__badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.device-access-dialog__badge.is-ready { border-color: #246959; background: #123a34; color: #8ce9c5; }
+.device-access-dialog__flow { padding: 0 2px; }
+.device-access-dialog__flow h3 { margin: 0 0 12px; color: #ecf5ff; font-size: 14px; }
+.device-access-dialog__flow ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.device-access-dialog__flow li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid #29435f; border-radius: 9px; background: #0c2034; }
+.device-access-dialog__flow li > span { color: #73b6ff; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.device-access-dialog__flow li > div { display: grid; gap: 3px; min-width: 0; }
+.device-access-dialog__flow strong { color: #e9f3ff; font-size: 13px; }
+.device-access-dialog__flow small { color: #a9c0dc; font-size: 12px; line-height: 1.4; }
+.device-access-dialog .modal__footer { justify-content: space-between; padding: 16px 28px; }
+.device-access-dialog .modal__footer .btn .icon { width: 17px; height: 17px; margin-left: 6px; }
 .device-access-dialog__section + .device-access-dialog__section { padding-top: 16px; border-top: 1px solid #29435f; }
 .device-access-dialog__section h3 { color: #f1f6ff; }
 .device-access-dialog__section p, .device-access-dialog__section dt { color: #a9c0dc; }
 .device-access-dialog__section dd { color: #e7eefb; }
+@media (max-width: 620px) {
+    .device-access-dialog .modal__header, .device-access-dialog__body, .device-access-dialog .modal__footer { padding-inline: 18px; }
+    .device-access-dialog .modal__footer { gap: 10px; }
+    .device-access-dialog .modal__footer .btn { min-width: 0; }
+}
 @media (max-width: 620px) {
     .device-policy-dialog__association-main .badge { flex: none; }
     .device-policy-dialog__actions { justify-content: stretch; }

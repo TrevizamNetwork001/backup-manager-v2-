@@ -152,18 +152,36 @@
     <dialog class="modal form-create-modal device-access-dialog" id="device-access-dialog-{{ $device->id }}" aria-labelledby="device-access-title-{{ $device->id }}">
         <div class="modal__surface">
             <div class="modal__header">
-                <div><h2 class="modal__title" id="device-access-title-{{ $device->id }}">FTP</h2><p class="modal__description">{{ $device->name }} · {{ $device->management_ip }}</p></div>
+                <div><span class="device-access-dialog__eyebrow">BACKUP DO EQUIPAMENTO</span><h2 class="modal__title" id="device-access-title-{{ $device->id }}">Integração FTP</h2><p class="modal__description">{{ $device->name }} · {{ $device->management_ip }}</p></div>
                 <button type="button" class="modal__close" data-close-device-access aria-label="Fechar"><x-icon name="close" /></button>
             </div>
             <div class="modal__body form-create-modal__body device-access-dialog__body">
-                <section class="device-access-dialog__section">
-                    <h3>Backup via FTP</h3>
-                    <p>Configure o envio de backup deste equipamento no assistente FTP.</p>
+                <div class="device-access-dialog__summary">
+                    <span class="device-access-dialog__icon"><x-icon name="server" /></span>
+                    <div>
+                        <strong>{{ $device->vendor }}{{ $device->model ? ' · '.$device->model : '' }}</strong>
+                        <span>{{ $device->site->name }}</span>
+                    </div>
+                </div>
+                <section class="device-access-dialog__section" aria-label="Situação da conta FTP">
+                    <div class="device-access-dialog__section-heading">
+                        <h3>Conta FTP</h3>
+                        <span @class(['device-access-dialog__badge', 'is-ready' => $device->ftpAccount?->is_active])>{{ $device->ftpAccount?->is_active ? 'Cadastrada' : 'Pendente' }}</span>
+                    </div>
+                    <p>{{ $device->ftpAccount?->is_active ? 'A conta deste equipamento está cadastrada. Revise a integração ou acompanhe a validação do próximo arquivo no assistente.' : 'Abra o assistente para criar ou ativar a conta e configurar o envio do backup.' }}</p>
+                </section>
+                <section class="device-access-dialog__flow" aria-labelledby="device-access-flow-{{ $device->id }}">
+                    <h3 id="device-access-flow-{{ $device->id }}">O que você fará no assistente</h3>
+                    <ol>
+                        <li><span>01</span><div><strong>Conta e servidor</strong><small>Revise o acesso FTP e o endereço de recebimento.</small></div></li>
+                        <li><span>02</span><div><strong>Configuração do equipamento</strong><small>Consulte as orientações de envio.</small></div></li>
+                        <li><span>03</span><div><strong>Validação</strong><small>Confirme que o arquivo chegou e foi processado.</small></div></li>
+                    </ol>
                 </section>
             </div>
             <div class="modal__footer form-create-modal__footer">
-                <button type="button" class="btn btn--ghost" data-close-device-access>Cancelar</button>
-                <a href="{{ route('devices.edit', [$device, 'olt_wizard' => 1]) }}" class="btn btn--primary">Abrir assistente FTP</a>
+                <button type="button" class="btn btn--ghost" data-close-device-access>Fechar</button>
+                <a href="{{ route('devices.edit', [$device, 'olt_wizard' => 1]) }}" class="btn btn--primary">Abrir assistente FTP <x-icon name="chevron-right" /></a>
             </div>
         </div>
     </dialog>

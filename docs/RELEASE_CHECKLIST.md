@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.11 — 05/12/2026
+
+O modal **FTP** em Ações da lista de equipamentos apresenta contexto do equipamento, situação da conta FTP e três passos resumidos. O botão abre o assistente existente; não há alterações nas credenciais, comandos ou fluxo de backup. Não há migration.
+
 ## Código v2.6.10 — 05/12/2026
 
 A tela de edição de equipamento com assistente FTP apresenta as seis etapas em uma coluna lateral no desktop e em grade compacta no celular. O conteúdo da etapa ocupa a área principal com rolagem dentro do diálogo; o cartão de acesso recebeu um ícone. O fluxo e os comandos de integração não mudaram. Não há migration nesta atualização.
