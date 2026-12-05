@@ -8,6 +8,8 @@ O motor executa `undo interactive`, `undo smart` e `scroll` na sessão, entra em
 
 Essa política é independente do modelo. A sintaxe de `scroll` existe na linha MA56xx, mas isso não confirma que a saída de `display current-configuration` de cada firmware dessa linha foi homologada. Faça um teste manual e verifique o arquivo antes de agendar. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
 
+**Teste real em 05/12/2026:** a MA5800-X17 OLT-huawei-IPE concluiu as execuções manuais SSH #2007 e #2008. Os artefatos #914 e #915 passaram na verificação de tamanho e SHA-256. A execução inicial #2006 falhou com `ARTIFACT_INVALID`, sem artefato e sem motivo específico registrado; por isso, acompanhe novas coletas antes de agendar. Esse teste não homologa a linha MA56xx.
+
 ## Envio de configuração por FTP
 
 **Referência de campo:** MA5800-X15, MA5800V100R021C11 SPH306. O envio manual da configuração em ZIP foi validado. Os comandos podem variar por firmware; confira a ajuda `?` da própria OLT.

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.15 — 05/12/2026
+
+Na OLT-huawei-IPE (MA5800-X17), a primeira coleta manual SSH, execução #2006, falhou com `ARTIFACT_INVALID` e não gerou artefato; o motivo específico não ficou registrado nessa tentativa. A segunda e a terceira coletas, execuções #2007 e #2008, concluíram com artefatos #914 e #915 de 222.488 bytes cada. `ArtifactStorage::verify()` retornou `valid` em ambos. Para futuras falhas, o driver registra no log apenas o ID da execução, tamanho da resposta e se a rejeição ocorreu por erro de CLI ou saída curta; não registra conteúdo da configuração. A política #13 permanece manual e vinculada somente à OLT-huawei-IPE. A sintaxe da linha MA56xx foi documentada, mas ainda não há execução real dessa linha. Não há migration.
+
 ## Código v2.6.14 — 05/12/2026
 
 O driver `huawei/olt/ssh_pull` coleta a configuração textual de OLTs Huawei com chave SSH verificada. A sessão executa `undo interactive`, `undo smart`, `scroll`, `enable` quando o prompt inicial é `>`, e `display current-configuration`. Paginação, prompt de senha adicional, erro explícito da CLI, saída vazia/curta ou ausência do prompt final impedem a criação do artefato. A política **Huawei OLT SSH** é criada pelo seeder como manual, ativa e com retenção de 30 dias, sem vínculo automático. Na instalação atual, foi criada como política #13, sem associação; o motor foi reiniciado com a fila vazia. O FTP atual permanece disponível. A sintaxe `scroll` é conhecida na família MA56xx, mas não há execução real SSH dessa linha validada nesta instalação; o operador deve testar cada linha antes de definir agenda. Não há migration.

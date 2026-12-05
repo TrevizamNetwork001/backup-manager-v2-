@@ -2,6 +2,7 @@
 
 import errno
 from ipaddress import ip_address
+import logging
 import re
 import socket
 import time
@@ -102,8 +103,13 @@ def export_config(context, secret, observe):
                 if not enabled.rstrip().endswith('#'):
                     raise BackupError('EXPORT_FAILED')
             output = _run(channel, 'display current-configuration', 300)
-            if CLI_ERROR.search(output) or len(output.encode('utf-8')) < 100:
+            output_size = len(output.encode('utf-8'))
+            cli_error = bool(CLI_ERROR.search(output))
+            if cli_error or output_size < 100:
+                logging.warning('huawei_olt_ssh_rejected execution_id=%s reason=%s bytes=%s',
+                                context.execution_id, 'cli_error' if cli_error else 'too_short', output_size)
                 raise BackupError('ARTIFACT_INVALID')
+            logging.info('huawei_olt_ssh_collected execution_id=%s bytes=%s', context.execution_id, output_size)
             return output.encode('utf-8')
         finally:
             channel.close()

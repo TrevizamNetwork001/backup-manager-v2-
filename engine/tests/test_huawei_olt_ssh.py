@@ -53,7 +53,7 @@ class HuaweiOltSshTests(unittest.TestCase):
                           b'OLT_002>enable\r\nOLT_002#', config)
         client = Mock()
         client.invoke_shell.return_value = channel
-        context = SimpleNamespace(host='192.0.2.1', port=22, username='backup',
+        context = SimpleNamespace(execution_id=1, host='192.0.2.1', port=22, username='backup',
                                   ssh_host_key_algorithm='ssh-rsa', ssh_host_key_fingerprint='SHA256:example')
         with patch('drivers.huawei_olt_ssh.paramiko.SSHClient', return_value=client):
             payload = export_config(context, 'secret', lambda *_: None)
