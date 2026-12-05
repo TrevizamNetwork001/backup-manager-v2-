@@ -1,18 +1,68 @@
-# Backup Manager V2
+<div align="center">
 
-Instalação inicial para a equipe que administra os servidores. O painel pode ser acessado por domínio ou por IPv4. A URL usa HTTPS; sem certificado fornecido, o instalador gera um certificado local.
+# 🛡️ Backup Manager V2
 
-## Guias por equipamento
+**Backups de equipamentos de rede com inventário, validação, histórico e monitoramento em um único painel.**
 
-A [wiki de backup por equipamento](docs/WIKI_EQUIPAMENTOS.md) reúne os procedimentos de configuração e validação para ZTE, Huawei OLT, Huawei de rede, MikroTik, VSOL e A10. Cada guia distingue testes manuais da confirmação de agendamentos.
+Desenvolvido por **[Cristiano Trevizam / Trevizam Network](https://github.com/TrevizamNetwork001)** para provedores de internet acompanharem os backups de seus equipamentos e saberem se um arquivo foi realmente recebido, validado e armazenado. Cada cliente pode manter sua própria instalação e seus arquivos em seu ambiente.
 
-A [wiki do sistema](docs/WIKI_SISTEMA.md) explica os fluxos do painel. A [referência da API v2](docs/API_REFERENCE_V2.md) documenta as consultas de leitura, autenticação, segurança, filtros e exemplos de integração.
-O [guia de exclusão completa](docs/DEVICE_PURGE.md) explica a remoção segura de um equipamento substituído e o indicador de espaço ocupado pelos backups.
-O [guia de integração com Hermes Agent](docs/HERMES_INTEGRATION.md) descreve a configuração do token operacional, os testes e os limites de acesso.
+[Visão geral](#visao-geral) · [Instalação](#instalacao) · [Documentação](#documentacao) · [Versões](#versoes) · [Relatar um bug](#bugs)
 
-As opções de imagem em **Meu perfil**, incluindo Leão, Coruja e CEO, estão descritas em [avatares do perfil](docs/AVATARES_PERFIL.md).
+</div>
 
-## 1. Preparar o servidor
+---
+
+<a id="visao-geral"></a>
+## 🧭 O que o sistema oferece
+
+| Área | Recursos |
+| --- | --- |
+| **Inventário** | Sites/POPs, equipamentos, fabricante, tipo, função, modelo e sugestões de modelos. |
+| **Acesso** | Credenciais SSH protegidas, contas FTP por equipamento e controle das origens permitidas no FTP. |
+| **Políticas** | Coleta via SSH, recebimento FTP, agenda, execução manual, retenção e associação por equipamento. O backup completo A10 usa um fluxo específico. |
+| **Backups** | Execuções e recebimentos FTP, validação dos arquivos, artefatos disponíveis, download, versões de configuração e análise de falhas. |
+| **Operação** | Dashboard, saúde de equipamentos e backups, estado da engine, espaço ocupado pelos backups e alertas pelo Telegram. |
+| **Administração** | Usuários com permissões, auditoria, relatórios, exportações, exclusão segura e chave de recuperação da instância. |
+| **Integração** | API v2 de leitura com tokens e IPs autorizados; integração opcional com agentes externos como o Hermes. |
+
+O fluxo é simples: **cadastre o equipamento → configure o acesso → associe uma política → execute ou receba o backup → confira a execução e o artefato disponível**. Um comando bem-sucedido no equipamento, sozinho, não comprova que o arquivo foi armazenado no Backup Manager.
+
+> [!NOTE]
+> O catálogo de modelos ajuda no cadastro, mas não significa que todo fabricante ou modelo tenha um driver de backup homologado. Consulte o guia do equipamento e valide um backup real antes de depender da agenda.
+
+### 🧰 Equipamentos e métodos documentados
+
+| Família | Fluxo documentado |
+| --- | --- |
+| MikroTik RouterOS 6/7 | Configuração via SSH ou envio FTP `.rsc` |
+| Huawei OLT | Envio FTP de configuração |
+| Huawei VRP: switch, roteador e BNG | SSH ou envio FTP, conforme a política |
+| ZTE OLT | Envio FTP de configuração |
+| VSOL OLT | SSH ou FTP conforme o modelo |
+| A10 Thunder | Backup completo pelo fluxo específico A10 |
+
+Os comandos, limitações e critérios de sucesso estão na [wiki por equipamento](docs/WIKI_EQUIPAMENTOS.md).
+
+<a id="documentacao"></a>
+## 📚 Documentação
+
+| Assunto | Guia |
+| --- | --- |
+| Funcionamento do painel e seus fluxos | [Wiki do sistema](docs/WIKI_SISTEMA.md) |
+| Configuração e testes por fabricante | [Wiki por equipamento](docs/WIKI_EQUIPAMENTOS.md) |
+| Fabricantes, tipos e sugestões de modelos | [Catálogo de modelos](docs/MODEL_CATALOG.md) |
+| Permissões de usuários e auditoria | [Permissões](docs/RBAC.md) · [Auditoria](docs/AUDIT.md) |
+| Relatórios, notificações e operação | [Relatórios](docs/REPORTS.md) · [Telegram](docs/TELEGRAM_NOTIFICATIONS.md) · [Saúde da engine](docs/ENGINE_HEALTH.md) |
+| Integrações de leitura | [Referência da API v2](docs/API_REFERENCE_V2.md) · [Exemplo com Hermes Agent](docs/HERMES_INTEGRATION.md) |
+| Instalação, atualização e recuperação | [Instalação abaixo](#instalacao) · [Atualização](docs/UPGRADE.md) · [Recuperação](docs/DISASTER_RECOVERY.md) |
+| Exclusão completa e espaço dos arquivos | [Exclusão de equipamento](docs/DEVICE_PURGE.md) |
+
+<a id="instalacao"></a>
+## 🚀 Guia de instalação
+
+O painel pode ser acessado por domínio ou IPv4, sempre por HTTPS. Sem certificado fornecido, o instalador gera um certificado local. As etapas abaixo são para uma **instalação nova**; para uma instância existente, siga o [guia de atualização](docs/UPGRADE.md).
+
+### 1. Preparar o servidor
 
 - Use Debian ou Ubuntu com systemd, apt, acesso administrativo e acesso à internet para os pacotes e imagens. O instalador instala os programas do host que faltarem e, em servidor novo, configura o repositório oficial do Docker para instalar Engine e Compose.
 - Se já houver Docker instalado sem Compose, ou pacotes Docker conflitantes, o instalador interrompe a operação para preservar os outros serviços do host.
@@ -28,7 +78,7 @@ cd /opt/backup-manager-v2
 
 O usuário que executa o clone precisa de uma chave com acesso de leitura ao repositório. Para verificar os parâmetros sem alterar o host, acrescente `--preflight` ao comando abaixo.
 
-## 2. Instalar
+### 2. Instalar
 
 Na VM limpa, o modo guiado pede a URL HTTPS e confirma a interface e o IPv4 recebido pelo host após NAT. Se os equipamentos acessarem outro IPv4 público, informe-o como endereço passivo do FTP; caso contrário, aceite o valor sugerido. O assistente instala os serviços, mas deixa o receptor FTP desligado e sem regra de firewall até um administrador salvar as origens permitidas em **Configurações → Origens permitidas no FTP**. O timer do host aplica a regra antes de iniciar o receptor. Para conferir os dados sem instalar, use `sudo bash setup.sh --preflight`.
 
@@ -64,7 +114,7 @@ Após as migrations, o instalador cria as políticas padrão em banco novo, incl
 
 Para usar o backup A10 via SFTP, acrescente `--a10-sftp` na instalação nova. O instalador prepara a conta SFTP restrita no SSH do host e habilita o recurso nos containers. Por padrão, o A10 enviará ao IPv4 de `--ftp-destination`; se usar outro endereço alcançável pelo equipamento, informe `--a10-sftp-host ENDEREÇO`. Restrinja a porta SSH/TCP 22 às origens autorizadas. Cadastre o equipamento, sua credencial e uma política A10 no painel; o fluxo aceita o modelo e a versão homologados na [wiki A10](docs/WIKI_A10.md).
 
-## 3. Conferir e preservar
+### 3. Conferir e preservar
 
 ```bash
 sudo docker compose ps
@@ -76,6 +126,18 @@ sudo bash scripts/system-backup.sh
 
 Confirme login e certificado HTTPS. Depois de salvar as origens FTP pela web e ver **Aplicada no firewall**, confira a conexão FTP a partir de uma origem autorizada e de uma não autorizada. Guarde a `APP_KEY` de `app/.env` em um cofre fora do servidor; faça cópia externa do dump de `database/backups/` e do volume de artefatos. O dump do banco sozinho não permite recuperação completa. Consulte [recuperação](docs/DISASTER_RECOVERY.md) e [atualização](docs/UPGRADE.md).
 
-## Atualizar
+---
+
+<a id="versoes"></a>
+## 🏷️ Versões e atualização
+
+O código publicado é identificado por uma [tag de versão](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags). Veja a versão do checkout em [`VERSION`](VERSION), o resumo no [histórico de versões](CHANGELOG.md) e os detalhes no [checklist de produção](docs/RELEASE_CHECKLIST.md). Uma tag identifica o código; cada instalação precisa ser atualizada separadamente.
 
 Após publicar e revisar uma release com tag `vMAJOR.MINOR.PATCH`, busque a tag no servidor e execute `sudo bash update.sh --tag vMAJOR.MINOR.PATCH --preflight`. Para aplicar, repita sem `--preflight`. O procedimento, as exigências de custódia e os limites do retorno automático estão em [atualização](docs/UPGRADE.md).
+
+<a id="bugs"></a>
+## 🐛 Relatar um bug
+
+Abra uma [nova issue](https://github.com/TrevizamNetwork001/backup-manager-v2-/issues/new/choose) usando o formulário **Relatar bug**. Informe a versão, o caminho da tela ou fluxo, o equipamento e modelo quando relevante, os passos para reproduzir, o resultado esperado e o observado. Pode anexar logs e capturas **sem senhas, tokens, IPs reais ou arquivos de backup**.
+
+Para dúvidas de operação, comece pela [wiki do sistema](docs/WIKI_SISTEMA.md) e pelos [guias por equipamento](docs/WIKI_EQUIPAMENTOS.md). Para problemas de instalação, consulte [atualização](docs/UPGRADE.md), [recuperação](docs/DISASTER_RECOVERY.md) e [saúde da engine](docs/ENGINE_HEALTH.md).

@@ -1,0 +1,54 @@
+name: Relatar bug
+description: Informe um problema reproduzível no Backup Manager.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar o problema. Este repositório é público: remova senhas, tokens, chaves, IPs reais e conteúdo dos backups de qualquer texto ou captura.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do Backup Manager
+      description: Consulte o arquivo VERSION ou a tag instalada.
+      placeholder: "Ex.: v2.5.12"
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Tela ou fluxo
+      placeholder: "Ex.: Artefatos de backup → Ver"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      description: Descreva os passos e, se for um backup de equipamento, informe fabricante, modelo e versão do sistema sem revelar dados de acesso.
+      placeholder: |
+        1. Abra...
+        2. Clique em...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: O que aconteceu
+      description: Inclua a mensagem ou código de erro, se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidências adicionais
+      description: Logs e capturas são opcionais. Remova dados sensíveis antes de anexar.
+    validations:
+      required: false

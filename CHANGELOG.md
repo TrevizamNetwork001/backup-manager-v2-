@@ -1,0 +1,34 @@
+# Histórico de versões
+
+As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
+
+## v2.5.12 · 05/12/2026
+
+- A lista de artefatos mostra arquivos disponíveis; o relatório existente mantém os removidos com data e motivo.
+- Configurações e Notificações receberam melhorias de leitura. A cópia de backups no Telegram e as permissões do operador iniciam recolhidas.
+
+## v2.5.11 · 05/12/2026
+
+- A contagem de artefatos deixou de aparecer duas vezes na paginação.
+
+## v2.5.10 · 05/12/2026
+
+- O botão **Ver** leva ao painel de detalhes do artefato selecionado.
+
+## v2.5.9 · 05/12/2026
+
+- Fechar a edição de uma política aberta pela lista retorna à lista de políticas.
+
+## v2.5.8 · 05/12/2026
+
+- Políticas SSH e FTP exigem artefato de configuração; o fluxo A10 completo exige binário.
+- O nome da política FTP da ZTE deixou de controlar a compatibilidade técnica.
+
+## v2.5.5–v2.5.7 · 05/12/2026
+
+- O formulário de políticas passou a começar vazio e a ocultar o método A10 na criação.
+- O catálogo de modelos foi ampliado e revisado por fabricante, tipo e ciclo de vida.
+
+## Versões anteriores
+
+Consulte o [histórico detalhado](docs/RELEASE_CHECKLIST.md) e as [tags anteriores](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags).
