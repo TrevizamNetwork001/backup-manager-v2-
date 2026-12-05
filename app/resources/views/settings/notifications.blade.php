@@ -18,8 +18,6 @@
 @php
     $tz = app(\App\Services\InstanceTimezone::class);
     $fmt = fn ($v) => $v ? $tz->format(\Illuminate\Support\Carbon::parse($v, 'UTC'), 'd/m/Y H:i') : '—';
-    $statusLabel = ['pending' => 'Aguardando', 'sent' => 'Enviado', 'failed' => 'Falhou'];
-    $kindLabel = ['alert' => 'Alerta', 'recovery' => 'Normalizado', 'summary' => 'Resumo', 'notice' => 'Aviso', 'test' => 'Teste'];
 @endphp
 <div class="settings-page stack">
     @if(session('success'))<div class="alert alert--success" role="status">{{ session('success') }}</div>@endif
@@ -145,35 +143,6 @@
         </div>
     </section>
 
-    <section class="card settings-card" aria-labelledby="tg-history">
-        <div class="card__header">
-            <div><h2 class="card__title" id="tg-history">Histórico recente</h2><p class="card__description">As últimas 30 mensagens enviadas ou agendadas.</p></div>
-            <span class="badge badge--neutral">{{ $history->count() }} {{ $history->count() === 1 ? 'registro' : 'registros' }}</span>
-        </div>
-        @if($history->isEmpty())
-            <div class="notification-history__empty">
-                <strong>Nenhuma mensagem registrada</strong>
-                <span>Os envios e as tentativas aparecerão aqui.</span>
-            </div>
-        @else
-            <ul class="notification-history">
-                @foreach($history as $item)
-                    <li class="notification-history__item">
-                        <div class="notification-history__main">
-                            <div class="notification-history__details">
-                                <strong class="notification-history__title">{{ $item->title }}</strong>
-                                <span class="notification-history__meta">{{ $kindLabel[$item->kind] ?? $item->kind }} <span aria-hidden="true">·</span> {{ $fmt($item->created_at) }}@if($item->attempts) <span aria-hidden="true">·</span> {{ $item->attempts }}ª tentativa @endif</span>
-                            </div>
-                            <span class="badge badge--{{ ['sent' => 'success', 'failed' => 'danger', 'pending' => 'warning'][$item->status] ?? 'neutral' }}">{{ $statusLabel[$item->status] ?? $item->status }}</span>
-                        </div>
-                        @if($item->last_error)
-                            <p class="notification-history__error">{{ $errorLabels[$item->last_error] ?? 'Falha no envio' }}</p>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
 </div>
 <script>
 (() => {

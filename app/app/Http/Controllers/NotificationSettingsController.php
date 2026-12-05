@@ -16,14 +16,6 @@ use Illuminate\View\View;
 
 class NotificationSettingsController extends Controller
 {
-    private const ERRORS = [
-        'TELEGRAM_UNAUTHORIZED' => 'Token do bot inválido ou revogado.',
-        'TELEGRAM_DESTINATION_REJECTED' => 'Destino recusado: revise o Chat ID e se o bot participa do chat.',
-        'TELEGRAM_RATE_LIMITED' => 'Limite de envio do Telegram; nova tentativa agendada.',
-        'TELEGRAM_UNREACHABLE' => 'Telegram inacessível a partir do servidor.',
-        'TELEGRAM_HTTP_ERROR' => 'Resposta inesperada do Telegram.',
-    ];
-
     public function edit(NotificationSettings $settings, InstanceTimezone $timezone): View
     {
         $this->authorize('settings.view');
@@ -35,8 +27,6 @@ class NotificationSettingsController extends Controller
             'pending' => (clone $queue)->where('status', 'pending')->count(),
             'failed24h' => (clone $queue)->where('status', 'failed')->where('created_at', '>=', now()->subDay())->count(),
             'lastSent' => (clone $queue)->where('status', 'sent')->max('sent_at'),
-            'history' => (clone $queue)->orderByDesc('id')->limit(30)->get(),
-            'errorLabels' => self::ERRORS,
             'copyStats' => [
                 'pending' => DB::table('telegram_backup_sends')->where('status', 'pending')->count(),
                 'failed24h' => DB::table('telegram_backup_sends')->where('status', 'failed')->where('updated_at', '>=', now()->subDay())->count(),
