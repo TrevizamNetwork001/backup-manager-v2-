@@ -10,14 +10,14 @@ O catálogo fica em `app/config/device_models.php` e cobre todos os fabricantes 
 | --- | --- | --- |
 | A10 Networks | Firewall, Roteador | Thunder; fim de venda verificado para as linhas movidas para anteriores. Variantes e datas dependem do SKU. |
 | C-DATA | OLT | Mini, pizza-box, combo, modular e externa do catálogo global. Módulos ópticos OLT não são equipamentos sugeridos. |
-| Cisco | Switch, Roteador | Catalyst e Nexus em Switch; ASR 1000 em Roteador. Os ASR 1000 listados já têm aviso de fim de venda. |
+| Cisco | Switch, Roteador | Catalyst e Nexus em Switch; ASR 1000 e parte da série ASR 9000 em Roteador. Os ASR 1000 listados já têm aviso de fim de venda. |
 | Datacom | OLT, Switch | Famílias GPON/XGS-PON e switches de acesso, agregação e EDD; variantes específicas podem faltar. |
 | FiberHome | OLT | AN6000 atuais e AN5000/AN5xxx anteriores; ciclo de vida varia por placa e variante. |
 | Hillstone | Firewall | Modelos E/E-Pro listados em anteriores devido ao aviso de fim de venda da série. |
-| Huawei | OLT, Roteador, Switch | MA5800/MA5600, NE8000 e S5732/S6720/S6730; seleção curada, sem promessa de cobrir todas as famílias. |
+| Huawei | OLT, Roteador, Switch | MA5800/MA5600; NetEngine 8000/8000E, NE40E e NE20E; S5732/S6720/S6730. Seleção curada por tipo. |
 | Intelbras | OLT | 8820 I, 4840 E e 8820 G anterior; conferir disponibilidade comercial regional. |
-| Juniper | Roteador | Apenas linha MX, conforme pedido; MX301 adicionado, modelos EOL mantidos em anteriores. |
-| MikroTik | Roteador, Firewall, Switch | CCR/RB/hEX e CRS; nenhum CRS3xx foi classificado como descontinuado sem aviso oficial. |
+| Juniper | Roteador | Apenas linha MX, conforme pedido; inclui MX301 e chassis MX2008/2010/2020. Modelos EOL ficam em anteriores. |
+| MikroTik | Roteador, Firewall, Switch | CCR/RB/hEX/L009 e CRS; nenhum CRS3xx foi classificado como descontinuado sem aviso oficial. |
 | Parks | OLT | 30028, 40016, 50028 e 50048; 30024 em anteriores. |
 | VSOL | OLT | Catálogos China/global e Brasil comparados separadamente abaixo. |
 | ZTE | OLT, Switch | C350M/C6xx, inclusive 50G PON e externas; switches históricos Multilaser PRO em anteriores. |
@@ -45,6 +45,10 @@ Os switches EDD **DM2104** (G1, G2 e variantes E1) e DM2106 foram incluídos em 
 Em **Cisco + Switch**, o Nexus 3064PQ aparece em **Linhas anteriores**, conforme o [aviso de fim de venda da Cisco](https://www.cisco.com/c/en/us/products/collateral/switches/nexus-3000-series-switches/eol_c51-713679.html). Em **Cisco + Roteador**, o painel sugere ASR e exclui os Catalyst C9xxx e Nexus. O JavaScript usa o Tipo e o Fabricante do mesmo formulário para filtrar as opções.
 
 Em **Huawei + OLT**, a série MA5800 inclui X2, X7, X15 e X17; as OLTs MA5608T, MA5680T e MA5683T aparecem em **Linhas anteriores**. Em **Huawei + Switch**, constam variantes das linhas S5732, S6720 e S6730. A família OLT FiberHome AN5xxx inclui AN5116 e AN5516; AN6000 permanece na lista de modelos atuais. ONUs/ONTs não entram na lista de OLTs.
+
+Em **Huawei + Roteador**, aparecem as variantes M1, F, M4/M6/M8/M14 e X4/X8 da [NetEngine 8000](https://e.huawei.com/en/products/routers/ne8000), M4/M6/M8/M14 da [8000E](https://e.huawei.com/en/products/routers/ne8000e) e X3A/X8A/X16A da [NE40E](https://e.huawei.com/en/products/routers/ne40e). As NE40E sem sufixo A e as NE20E-S2E/S2F/S4/S8/S8A/S16/S16A aparecem em **Linhas anteriores**, com base no [datasheet NE40E](https://e.huawei.com/marketingcloud/pep/asset/20000001/Material/f2ad8c26cc134fa88cadcb25a19f2c01/M2T1A590N952295118785925206/NE40E%20Series%20Universal%20Service%20Routers%20Datasheet.pdf) e no [material NE20E da Huawei](https://enterprise.huawei.com/ucmf/groups/entpublic/documents/enterprise_webasset/hw_204021.pdf). **Linhas anteriores** aqui indica documentação de geração anterior; não afirma fim de venda ou suporte de cada SKU.
+
+Na revisão adicional dos fabricantes, a [lista oficial MX](https://support.juniper.net/support/downloads/?f=mx) revelou os MX2008/2010/2020 ausentes, agora sugeridos. A [documentação de roteadores MikroTik](https://manual.mikrotik.com/hardware/ethernet-routers/) confirmou o L009 e os CCR1016/1072; os CCR antigos foram agrupados em **Linhas anteriores**, sem inferir data de fim de suporte. A [documentação Cisco ASR 9000](https://www.cisco.com/c/en/us/td/docs/routers/asr9000/software/26xx/system-setup/configuration/guide/b-system-setup-cg-asr9000-26xx.pdf) confirmou os chassis 9903/9904/9906/9910/9912/9922 em **Roteador**. A revisão não transforma a lista em inventário completo de SKUs de cada fabricante: o campo Modelo continua livre e sugestões não comprovam que um driver de backup funcione em cada equipamento.
 
 Para **Juniper**, o catálogo oferece sugestões apenas em **Roteador** (família MX). MX5, MX10, MX40, MX80, MX104, MX150, MX10003 e MX10016 aparecem em **Linhas anteriores**, conforme a [lista de downloads da Juniper](https://support.juniper.net/support/downloads/?f=mx), que os identifica como EOL. Outros tipos e modelos continuam aceitos por digitação livre, sem sugestões automáticas.
 

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.8 — 05/12/2026
+
+O catálogo de modelos foi revisto nos 13 fabricantes. Foram acrescentados roteadores Huawei NE8000/8000E, NE40E e NE20E, Juniper MX2008/2010/2020, Cisco ASR 9000 selecionados e MikroTik L009/CCR anteriores. A revisão e os limites das sugestões estão em [catálogo de modelos](MODEL_CATALOG.md). Não há migration nem mudança em políticas, drivers ou backups existentes.
+
 ## Código v2.6.7 — 05/12/2026
 
 O botão **Entrar** do login foi centralizado, recebeu largura intermediária e deixou de exibir a seta decorativa. Não há migration nesta atualização.

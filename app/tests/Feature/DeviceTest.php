@@ -37,6 +37,8 @@ class DeviceTest extends TestCase
         $this->assertContains('RB750Gr3 (hEX)', $catalog['MikroTik']['router']['current']);
         $this->assertContains('RB3011UiAS-RM', $catalog['MikroTik']['router']['legacy']);
         $this->assertContains('RB4011iGS+RM', $catalog['MikroTik']['router']['current']);
+        $this->assertContains('L009UiGS-RM', $catalog['MikroTik']['router']['current']);
+        $this->assertContains('CCR1072-1G-8S+', $catalog['MikroTik']['router']['legacy']);
         $this->assertContains('RB450Gx4', $catalog['MikroTik']['router']['current']);
         $this->assertContains('RB450', $catalog['MikroTik']['router']['legacy']);
         $this->assertContains('RB450G', $catalog['MikroTik']['firewall']['legacy']);
@@ -48,12 +50,20 @@ class DeviceTest extends TestCase
         $this->assertNotContains('RB450G', $catalog['MikroTik']['switch']['current']);
         $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['legacy']);
         $this->assertContains('ASR1009-X', $catalog['Cisco']['router']['legacy']);
+        $this->assertContains('ASR 9903', $catalog['Cisco']['router']['current']);
+        $this->assertNotContains('ASR 9903', $catalog['Cisco']['switch']['current']);
         $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['legacy']);
         $this->assertEmpty($catalog['Hillstone']['firewall']['current']);
         $this->assertContains('MA5800-X17', $catalog['Huawei']['olt']['current']);
         $this->assertContains('MA5680T', $catalog['Huawei']['olt']['legacy']);
         $this->assertContains('MA5608T', $catalog['Huawei']['olt']['legacy']);
         $this->assertNotContains('S5732-H24S6Q', $catalog['Huawei']['olt']['current']);
+        $this->assertContains('NE8000 M4', $catalog['Huawei']['router']['current']);
+        $this->assertContains('NE8000 M14', $catalog['Huawei']['router']['current']);
+        $this->assertContains('NE40E-X8A', $catalog['Huawei']['router']['current']);
+        $this->assertContains('NE20E-S2E', $catalog['Huawei']['router']['legacy']);
+        $this->assertContains('NE20E-S16A', $catalog['Huawei']['router']['legacy']);
+        $this->assertNotContains('NE20E-S2E', $catalog['Huawei']['switch']['current']);
         $this->assertContains('S6720-30C-EI-24S-AC', $catalog['Huawei']['switch']['current']);
         $this->assertContains('S6730-H24X6C', $catalog['Huawei']['switch']['current']);
         $this->assertContains('S5732-H48S6Q', $catalog['Huawei']['switch']['current']);
@@ -85,6 +95,7 @@ class DeviceTest extends TestCase
         $this->assertContains('MX80', $catalog['Juniper']['router']['legacy']);
         $this->assertContains('MX104', $catalog['Juniper']['router']['legacy']);
         $this->assertContains('MX301', $catalog['Juniper']['router']['current']);
+        $this->assertContains('MX2020', $catalog['Juniper']['router']['current']);
         $this->assertContains('OLT 50048', $catalog['Parks']['olt']['current']);
         $this->assertArrayNotHasKey('switch', $catalog['Hillstone']);
     }

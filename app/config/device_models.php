@@ -8,8 +8,8 @@ $a10 = [
 ];
 
 $mikrotik = [
-    'current' => ['CCR2004-1G-12S+2XS', 'CCR2004-16G-2S+', 'CCR2116-12G-4S+', 'CCR2216-1G-12XS-2XQ', 'RB5009UG+S+IN', 'RB5009UPr+S+IN', 'RB450Gx4', 'RB750Gr3 (hEX)', 'E50UG (hEX refresh)', 'E60iUGS (hEX S 2025)', 'RB760iGS (hEX S)', 'RB4011iGS+RM'],
-    'legacy' => ['CCR1009-7G-1C-1S+', 'CCR1036-8G-2S+', 'CCR1036-8G-2S+EM', 'CCR1036-12G-4S', 'CCR1036-12G-4S-EM', '1036 8G 2S+', 'RB450', 'RB450G', 'RB750', 'RB750G', 'RB750GL', 'RB750Gr2 (hEX)', 'RB750r2 (hEX lite)', 'RB750UPr2 (hEX PoE lite)', 'RB3011UiAS-RM', 'RB2011UiAS-RM', 'RB2011UiAS-IN', 'RB1100AHx4'],
+    'current' => ['CCR2004-1G-12S+2XS', 'CCR2004-16G-2S+', 'CCR2116-12G-4S+', 'CCR2216-1G-12XS-2XQ', 'RB5009UG+S+IN', 'RB5009UPr+S+IN', 'L009UiGS-RM', 'RB450Gx4', 'RB750Gr3 (hEX)', 'E50UG (hEX refresh)', 'E60iUGS (hEX S 2025)', 'RB760iGS (hEX S)', 'RB4011iGS+RM'],
+    'legacy' => ['CCR1009-7G-1C-1S+', 'CCR1016-12G', 'CCR1016-12S-1S+', 'CCR1036-8G-2S+', 'CCR1036-8G-2S+EM', 'CCR1036-12G-4S', 'CCR1036-12G-4S-EM', 'CCR1072-1G-8S+', '1036 8G 2S+', 'RB450', 'RB450G', 'RB750', 'RB750G', 'RB750GL', 'RB750Gr2 (hEX)', 'RB750r2 (hEX lite)', 'RB750UPr2 (hEX PoE lite)', 'RB3011UiAS-RM', 'RB2011UiAS-RM', 'RB2011UiAS-IN', 'RB1100AHx4'],
 ];
 
 $mikrotikSwitches = [
@@ -29,7 +29,7 @@ return [
             'legacy' => ['C2960X-24TS-L', 'C2960X-48TS-L', 'C3650', 'C3850', 'Nexus 3064PQ', 'N3K-C3064PQ'],
         ],
         'router' => [
-            'current' => [],
+            'current' => ['ASR 9903', 'ASR 9904', 'ASR 9906', 'ASR 9910', 'ASR 9912', 'ASR 9922'],
             'legacy' => ['ASR1001', 'ASR1001-X', 'ASR1001-HX', 'ASR1002', 'ASR1002-F', 'ASR1002-X', 'ASR1002-HX', 'ASR1004', 'ASR1006', 'ASR1006-X', 'ASR1009-X', 'ASR1013'],
         ],
     ],
@@ -53,7 +53,10 @@ return [
     ]],
     'Huawei' => [
         'olt' => ['current' => ['MA5800-X2', 'MA5800-X7', 'MA5800-X15', 'MA5800-X17', 'MA5801', 'MA5801S'], 'legacy' => ['MA5608T', 'MA5680T', 'MA5683T']],
-        'router' => ['current' => ['NE8000 M8'], 'legacy' => []],
+        'router' => [
+            'current' => ['NE8000 M1A', 'NE8000 M1C', 'NE8000 M1D', 'NE8000 M1D-B', 'NE8000 F1A', 'NE8000 F8', 'NE8000 M4', 'NE8000 M6', 'NE8000 M8', 'NE8000 M14', 'NE8000 X4', 'NE8000 X8', 'NE8000E M4', 'NE8000E M6', 'NE8000E M8', 'NE8000E M14', 'NE40E-X3A', 'NE40E-X8A', 'NE40E-X16A'],
+            'legacy' => ['NE40E-X3', 'NE40E-X8', 'NE40E-X16', 'NE20E-S2E', 'NE20E-S2F', 'NE20E-S4', 'NE20E-S8', 'NE20E-S8A', 'NE20E-S16', 'NE20E-S16A'],
+        ],
         'switch' => ['current' => ['S5732-H24S6Q', 'S5732-H48S6Q', 'S6720-30C-EI-24S-AC', 'S6720-54C-EI-48S-AC', 'S6730-H24X6C', 'S6730-H48X6C'], 'legacy' => []],
     ],
     'Intelbras' => ['olt' => [
@@ -61,7 +64,7 @@ return [
         'legacy' => ['OLT 8820 G'],
     ]],
     'Juniper' => ['router' => [
-        'current' => ['MX204', 'MX240', 'MX301', 'MX304', 'MX480', 'MX960', 'MX10004', 'MX10008'],
+        'current' => ['MX204', 'MX240', 'MX301', 'MX304', 'MX480', 'MX960', 'MX2008', 'MX2010', 'MX2020', 'MX10004', 'MX10008'],
         'legacy' => ['MX5', 'MX10', 'MX40', 'MX80', 'MX104', 'MX150', 'MX10003', 'MX10016'],
     ]],
     'MikroTik' => ['router' => $mikrotik, 'firewall' => $mikrotik, 'switch' => $mikrotikSwitches],
