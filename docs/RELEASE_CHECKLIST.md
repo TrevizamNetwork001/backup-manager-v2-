@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.4 — 05/12/2026
+
+O catálogo MikroTik adiciona os roteadores RB450 e RB450G em Linhas anteriores e RB450Gx4 em Modelos atuais. A lista de switches CRS3xx foi ampliada com as variantes faltantes do catálogo atual, incluindo FiberBox Plus, netFiber 9 e netPower 15FR/16P pelos respectivos códigos CRS. O catálogo VSOL inclui as OLTs GPON, EPON, 10G/Combo PON, chassis e externa listadas pelo fabricante, além da V3600D8 em Linhas anteriores. Não há migration nesta atualização.
+
 ## Código v2.5.3 — 05/12/2026
 
 O seletor de modelos passou a buscar Tipo e Fabricante no próprio formulário, com teste da separação entre Cisco ASR e Catalyst. O exemplo fixo CCR no campo Modelo foi substituído por texto neutro, evitando exibi-lo ao cadastrar um switch MikroTik. O catálogo acrescenta Cisco Nexus 3064PQ, Datacom EDD DM2104 e DM2106, Huawei OLTs MA5680T/MA5683T, switches S5732/S6720/S6730, OLTs FiberHome AN5116/AN5516 e roteadores Juniper MX anteriores. Ubiquiti saiu das opções de novos cadastros e do catálogo de modelos; registros anteriores continuam editáveis. Consulte [catálogo de modelos](MODEL_CATALOG.md). Não há migration nesta atualização.

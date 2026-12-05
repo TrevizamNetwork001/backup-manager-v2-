@@ -33,8 +33,15 @@ class DeviceTest extends TestCase
         $this->assertContains('RB750Gr3 (hEX)', $catalog['MikroTik']['router']['current']);
         $this->assertContains('RB3011UiAS-RM', $catalog['MikroTik']['router']['legacy']);
         $this->assertContains('RB4011iGS+RM', $catalog['MikroTik']['router']['current']);
+        $this->assertContains('RB450Gx4', $catalog['MikroTik']['router']['current']);
+        $this->assertContains('RB450', $catalog['MikroTik']['router']['legacy']);
+        $this->assertContains('RB450G', $catalog['MikroTik']['firewall']['legacy']);
         $this->assertContains('CRS326-24G-2S+RM', $catalog['MikroTik']['switch']['current']);
+        $this->assertContains('CRS304-4XG-IN', $catalog['MikroTik']['switch']['current']);
+        $this->assertContains('CRS318-16P-2S+OUT', $catalog['MikroTik']['switch']['current']);
+        $this->assertContains('CRS354-48P-4S+2Q+RM', $catalog['MikroTik']['switch']['current']);
         $this->assertNotContains('CCR1036-8G-2S+', $catalog['MikroTik']['switch']['legacy']);
+        $this->assertNotContains('RB450G', $catalog['MikroTik']['switch']['current']);
         $this->assertContains('ASR1001-X', $catalog['Cisco']['router']['current']);
         $this->assertContains('SG-6000-E1600', $catalog['Hillstone']['firewall']['current']);
         $this->assertContains('MA5800-X17', $catalog['Huawei']['olt']['current']);
@@ -51,6 +58,11 @@ class DeviceTest extends TestCase
         $this->assertContains('V1600G1', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('V1600D4-L', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('V1600D8', $catalog['VSOL']['olt']['current']);
+        $this->assertContains('V1600XG02', $catalog['VSOL']['olt']['current']);
+        $this->assertContains('V1600G1WEO-B', $catalog['VSOL']['olt']['current']);
+        $this->assertContains('V3600G1-C', $catalog['VSOL']['olt']['current']);
+        $this->assertContains('V5600X7', $catalog['VSOL']['olt']['current']);
+        $this->assertContains('V3600D8', $catalog['VSOL']['olt']['legacy']);
         $this->assertContains('ZXA10 C320', $catalog['ZTE']['olt']['legacy']);
         $this->assertContains('ZXA10 C350', $catalog['ZTE']['olt']['legacy']);
         $this->assertContains('ZXR10 5960-32DL', $catalog['ZTE']['switch']['legacy']);
