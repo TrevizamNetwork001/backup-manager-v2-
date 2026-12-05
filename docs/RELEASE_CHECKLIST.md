@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.6 — 05/12/2026
+
+O formulário **Nova política** não exibe mais modelos pré-definidos nem preenche nome, método, artefato, agendamento, horário ou retenção automaticamente. Os campos obrigatórios passam a exigir seleção ou preenchimento explícito. A edição preserva os valores salvos; escolher FTP ou A10 ainda aplica as restrições técnicas correspondentes. Não há migration nesta atualização.
+
 ## Código v2.5.5 — 05/12/2026
 
 O catálogo foi revisado nos 13 fabricantes e ampliado com variantes C-DATA, ZTE, Parks 50048 e Juniper MX301. Avisos oficiais de fim de venda corrigem as etiquetas de A10, Cisco ASR 1000 e Hillstone E/E-Pro. A comparação VSOL China/global e Brasil está documentada em [catálogo de modelos](MODEL_CATALOG.md); não houve classificação de CRS3xx como descontinuado sem fonte oficial. No cadastro, o intervalo esperado do FTP começa preenchido com 24 horas; valores de equipamentos existentes permanecem preservados e Huawei de envio por mudança de configuração continua sem prazo forçado. Na tela de exclusão, o botão mostra “Excluir” e os cinco indicadores de impacto usam ícones do painel. Em Credenciais, o botão “Segurança SSH” saiu da coluna Ações; o diálogo continua acessível pelo resultado do teste SSH quando for preciso aprovar a chave observada. Não há migration nesta atualização.

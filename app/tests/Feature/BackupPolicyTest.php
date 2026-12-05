@@ -87,6 +87,25 @@ class BackupPolicyTest extends TestCase
         $this->post("/backup-policies/{$policy->id}/associations", $this->attach($policy, $device, $credential))->assertRedirect('/login');
     }
 
+    public function test_new_policy_form_starts_blank_without_preset(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        foreach (['/backup-policies/create', '/backup-policies'] as $url) {
+            $response = $this->get($url)->assertOk()->assertDontSee('Modelo pré-definido');
+            $document = new \DOMDocument;
+            @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
+            $html = new \DOMXPath($document);
+
+            foreach (['name', 'schedule_time', 'retention_days', 'retention_count'] as $field) {
+                $this->assertSame('', $html->evaluate('string(//input[@name="'.$field.'"]/@value)'));
+            }
+            foreach (['method', 'artifact_mode', 'schedule_type'] as $field) {
+                $this->assertSame(1, $html->query('//select[@name="'.$field.'"]/option[@value=""][@selected]')->length);
+            }
+        }
+    }
+
     public function test_authenticated_user_can_view_create_edit_and_delete_unassigned_policy(): void
     {
         // Destroy is admin-only (backup_policies.delete) since ADMIN-3.

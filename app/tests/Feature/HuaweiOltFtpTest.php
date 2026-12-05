@@ -921,8 +921,8 @@ class HuaweiOltFtpTest extends TestCase
         $payload = ['name' => 'OLT manual', 'method' => 'ftp_push', 'artifact_mode' => 'config',
             'schedule_type' => 'manual', 'retention_count' => 2, 'is_active' => 1];
         $this->get(route('backup-policies.create'))->assertOk()
-            ->assertSee('Modelo pré-definido')
-            ->assertSee('Configuração via FTP · envio pelo equipamento · 90 dias')
+            ->assertDontSee('Modelo pré-definido')
+            ->assertSee('Envio via FTP')
             ->assertSee('Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não agenda o envio. MikroTik aceita export textual .rsc; ZTE ainda aguarda homologação. O teste da OLT continua manual.');
         $this->post(route('backup-policies.store'), $payload)->assertSessionHasNoErrors();
         $policy = BackupPolicy::firstOrFail();
