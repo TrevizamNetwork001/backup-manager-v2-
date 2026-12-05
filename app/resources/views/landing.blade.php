@@ -88,7 +88,7 @@
             <article><x-icon name="dashboard-artifacts" /><h3>Arquivos e histórico</h3><p>Localize backups disponíveis e consulte registros de execuções e remoções.</p></article>
             <article><x-icon name="report" /><h3>Alertas e relatórios</h3><p>Veja equipamentos com atenção, configure avisos no Telegram e exporte relatórios.</p></article>
             <article><x-icon name="shield" /><h3>Acesso controlado</h3><p>Permissões de operador, auditoria de ações e credenciais protegidas na instalação.</p></article>
-            <article><x-icon name="terminal" /><h3>API de leitura</h3><p>Consulte informações operacionais por integração com token e origens permitidas.</p></article>
+            <article><x-icon name="api" /><h3>API de leitura</h3><p>Consulte informações operacionais por integração com token e origens permitidas.</p></article>
         </div>
     </section>
 

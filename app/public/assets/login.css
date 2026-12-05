@@ -55,6 +55,7 @@
 .access-card__top { display: flex; align-items: center; justify-content: space-between; }
 .access-card__eyebrow { color: #70d8ee; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
 .access-card__mark { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #3b6c81; border-radius: 7px; color: #77daf0; }
+.access-card__mark svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .access-card h2 { margin: 22px 0 7px; font-size: 31px; letter-spacing: -.04em; }
 .access-card__description { margin: 0 0 31px; color: #9ab7c8; font-size: 14px; }
 .access-message { margin: 0 0 22px; padding: 11px 13px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
@@ -98,10 +99,10 @@
 .access-password svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .access-remember { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; color: #c4d9e5; font-size: 13px; cursor: pointer; }
 .access-remember input { width: 16px; height: 16px; margin: 0; accent-color: #48ccec; cursor: pointer; }
-.access-submit { width: 100%; margin-top: 29px; justify-content: space-between; border: 0; cursor: pointer; font: inherit; font-weight: 750; }
+.access-submit { width: auto; min-width: 156px; min-height: 46px; justify-content: center; gap: 24px; margin-top: 29px; padding-inline: 20px; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 750; }
 .access-submit:disabled { opacity: .75; cursor: wait; transform: none; }
 .access-card__foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #29485b; color: #82a5b8; font-size: 11px; }
-.access-card__foot span { color: #68dbec; font-size: 17px; }
+.access-card__foot svg { width: 17px; height: 17px; fill: none; stroke: #68dbec; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 900px) {
     .access-main { grid-template-columns: 1fr; gap: 43px; padding-block: 65px 78px; }
     .access-intro { max-width: 650px; }

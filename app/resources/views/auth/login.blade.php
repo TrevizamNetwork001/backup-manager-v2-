@@ -35,7 +35,7 @@
     </section>
 
     <section class="access-card" aria-labelledby="login-title">
-        <div class="access-card__top"><span class="access-card__eyebrow">ÁREA RESTRITA</span><span class="access-card__mark" aria-hidden="true">↗</span></div>
+        <div class="access-card__top"><span class="access-card__eyebrow">ÁREA RESTRITA</span><span class="access-card__mark"><x-icon name="key" /></span></div>
         <h2 id="login-title">Entrar no painel</h2>
         <p class="access-card__description">Use as credenciais da sua instalação.</p>
         @if (session('success')) <p class="access-message access-message--success" role="status">{{ session('success') }}</p> @endif
@@ -59,7 +59,7 @@
             <label class="access-remember"><input type="checkbox" name="remember" value="1" @checked(old('remember'))><span>Lembrar-me</span></label>
             <button type="submit" class="button access-submit"><span>Entrar</span><span aria-hidden="true">→</span></button>
         </form>
-        <div class="access-card__foot"><span aria-hidden="true">◇</span> Acesso protegido à sua instância</div>
+        <div class="access-card__foot"><x-icon name="shield" /> Acesso protegido à sua instância</div>
     </section>
 </main>
 
