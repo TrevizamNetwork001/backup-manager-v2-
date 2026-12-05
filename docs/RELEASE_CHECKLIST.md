@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.5.9 — 05/12/2026
+
+Ao abrir a edição de uma política pela lista, fechar o modal pelo X, por Cancelar, por Esc ou pela área externa retorna à lista de políticas na página de origem. A edição aberta diretamente continua na página de detalhes ao fechar o modal. Não há migration nesta atualização.
+
 ## Código v2.5.8 — 05/12/2026
 
 Políticas de coleta SSH e envio FTP aceitam apenas artefato de configuração, conforme os fluxos implementados. O formulário orienta a escolha e o servidor rejeita combinações incompatíveis; o backup completo A10 continua binário. A política FTP da ZTE pode ter qualquer nome: a compatibilidade depende do método, do tipo de artefato, do agendamento e do equipamento. Não há migration nesta atualização.
