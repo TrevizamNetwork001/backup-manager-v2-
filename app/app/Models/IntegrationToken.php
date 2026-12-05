@@ -8,6 +8,10 @@ class IntegrationToken extends Model
 {
     public const SCOPE_READ = 'read';
 
+    public const SCOPE_READ_EXTENDED = 'read_extended';
+
+    public const SCOPE_READ_ADMIN = 'read_admin';
+
     protected $fillable = ['name', 'token_hash', 'scope', 'expires_at', 'revoked_at'];
 
     protected $hidden = ['token_hash'];
@@ -18,13 +22,17 @@ class IntegrationToken extends Model
     }
 
     /** @return array{0: string, 1: self} */
-    public static function issue(string $name, int $days = 90): array
+    public static function issue(string $name, int $days = 90, string $scope = self::SCOPE_READ): array
     {
-        $plain = 'bmiv1_'.bin2hex(random_bytes(32));
+        if (! in_array($scope, [self::SCOPE_READ, self::SCOPE_READ_EXTENDED, self::SCOPE_READ_ADMIN], true)) {
+            throw new \InvalidArgumentException('Escopo de integração inválido.');
+        }
+
+        $plain = ($scope === self::SCOPE_READ ? 'bmiv1_' : 'bmiv2_').bin2hex(random_bytes(32));
         $record = self::create([
             'name' => $name,
             'token_hash' => hash('sha256', $plain),
-            'scope' => self::SCOPE_READ,
+            'scope' => $scope,
             'expires_at' => now()->addDays($days),
         ]);
 

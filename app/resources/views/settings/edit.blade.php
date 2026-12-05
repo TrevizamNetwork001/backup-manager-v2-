@@ -153,7 +153,7 @@
                         <small class="form-help">Um IPv4 ou bloco CIDR por linha. Informe o IP público que o servidor vê após o NAT. Lista vazia bloqueia todas as origens.</small>
                     </div>
                     @can('settings.manage')
-                        <label class="switch-row"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $integrationApi['enabled']))><span><strong>Ativar API de integração</strong><small>Libera apenas os cinco endpoints de leitura para tokens válidos e IPs permitidos.</small></span></label>
+                        <label class="switch-row"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $integrationApi['enabled']))><span><strong>Ativar API de integração</strong><small>Libera os endpoints de leitura conforme o escopo de cada token e os IPs permitidos.</small></span></label>
                         <div class="settings-form__actions"><button class="btn btn--primary" type="submit">Salvar configuração da API</button></div>
                     @endcan
                 </form>
@@ -175,6 +175,15 @@
                             <input class="form-control" id="integration_token_days" name="days" type="number" min="1" max="365" value="{{ old('days', 90) }}" required>
                             @error('days') <span class="form-error">{{ $message }}</span> @enderror
                         </div>
+                        <div class="form-field">
+                            <label class="form-label" for="integration_token_scope">Acesso do token</label>
+                            <select class="form-control" id="integration_token_scope" name="scope">
+                                <option value="read" @selected(old('scope', 'read') === 'read')>API v1 · resumo operacional</option>
+                                <option value="read_extended" @selected(old('scope') === 'read_extended')>API v2 · leitura operacional completa</option>
+                                <option value="read_admin" @selected(old('scope') === 'read_admin')>API v2 · leitura administrativa e operacional</option>
+                            </select>
+                            <small class="form-help">Tokens antigos continuam limitados à v1. O escopo administrativo inclui usuários, auditoria e configurações sem segredos.</small>
+                        </div>
                         <div class="settings-form__actions"><button class="btn btn--secondary" type="submit">Criar token de leitura</button></div>
                     </form>
                 @endcan
@@ -182,7 +191,7 @@
                     <div class="integration-token-list">
                         @foreach($integrationTokens as $token)
                             <div class="integration-token-list__item">
-                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at->isPast() ? 'Expirado' : 'Ativo') }} · válido até {{ $token->expires_at->format('d/m/Y H:i') }} · ID {{ $token->id }}</p></div>
+                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope }} · válido até {{ $token->expires_at->format('d/m/Y H:i') }} · ID {{ $token->id }}</p></div>
                                 @can('settings.manage')
                                     @if(!$token->revoked_at)
                                         <form method="POST" action="{{ route('settings.integration-api.tokens.revoke', $token) }}">

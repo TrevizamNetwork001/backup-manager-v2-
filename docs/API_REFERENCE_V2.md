@@ -1,0 +1,126 @@
+# API de integração v2 — referência de leitura
+
+Esta é a referência da API REST do Backup Manager. A API consulta o mesmo banco usado pelo painel; nenhuma rota v2 cria, altera ou exclui dados. Ela não entrega o conteúdo dos backups. A [API v1](API_INTEGRATION_V1.md) continua disponível para integrações existentes.
+
+## Começar
+
+1. No painel, abra **Configurações → API de integração** com uma conta administradora.
+2. Cadastre o IPv4 ou CIDR do servidor consumidor. Use a menor faixa necessária. A lista vazia bloqueia todas as origens.
+3. Crie um token com **API v2 · leitura operacional completa** (`read_extended`). Escolha **leitura administrativa e operacional** (`read_admin`) somente se também precisar das rotas `/admin`.
+4. Copie o token exibido uma única vez para um cofre de segredos. Ative a API. Guarde o token fora do código, de URLs e de logs.
+5. Faça uma chamada HTTPS a partir de um IP autorizado:
+
+```bash
+export BM_API_TOKEN='cole-o-token-aqui'
+curl --fail-with-body --silent --show-error \
+  --header "Authorization: Bearer $BM_API_TOKEN" \
+  --header 'Accept: application/json' \
+  'https://backup.exemplo.com:8443/api/v2/capabilities'
+```
+
+Use um certificado TLS confiável no cliente. Nunca use `curl -k` na integração. Tokens antigos `bmiv1_` têm escopo `read` e não abrem a v2. Tokens v2 começam com `bmiv2_`; o banco guarda apenas o hash. A revogação no painel tem efeito na chamada seguinte.
+
+## Segurança e escopos
+
+| Escopo | Acesso |
+| --- | --- |
+| `read` | Somente `/api/v1/*`. |
+| `read_extended` | `/api/v2/*`, exceto `/api/v2/admin/*`; também aceita consultas v1. |
+| `read_admin` | Todas as consultas v2, inclusive `/admin`; também aceita consultas v1. |
+
+Todas as rotas exigem `Authorization: Bearer`, HTTPS, API ativada e IP autorizado. Sessão web não substitui o token. O limite é 30 chamadas por minuto por IP e 120 por minuto por token. As respostas usam `Cache-Control: private, no-store`. A auditoria registra rota, resultado, IP e ID do token, sem registrar o valor do token nem o corpo. Restrinja também a origem no firewall/proxy de borda e proteja o cofre onde o token foi salvo.
+
+As consultas retornam apenas campos selecionados explicitamente. Não são expostos: senhas e usuários de credenciais/FTP, `APP_KEY`, bot do Telegram, endereços de gestão, IPs permitidos, notas livres, mensagens de erro livres, metadados brutos da auditoria, caminhos, nomes originais, hashes nem conteúdo de arquivos de backup. Nomes de equipamentos, locais e contagens ainda são dados operacionais: conceda cada escopo apenas a quem precisa.
+
+## Convenções
+
+- Base: `/api/v2`. Todas as rotas usam `GET` e JSON. `POST`, `PUT`, `PATCH` e `DELETE` não fazem parte desta API.
+- Resposta única: `{"data": {...}}`. Listas: `{"data": [...], "links": {...}, "meta": {...}}`.
+- Listas usam `page` a partir de 1 e `per_page` de 1 a 100 (padrão 25). `meta` contém `current_page`, `per_page`, `total`, `last_page`. `links` contém `first`, `last`, `prev`, `next`; links incluem apenas filtros validados, nunca parâmetros arbitrários da URL.
+- Filtros `is_active` aceitam `0` ou `1`; datas de filtro usam `AAAA-MM-DD`. Horários de resposta são ISO 8601 com fuso. Campos sem valor são `null`.
+- IDs são inteiros internos. O cliente deve usar `id` para relacionar recursos, sem assumir continuidade da sequência.
+
+Exemplo de lista:
+
+```json
+{
+  "data": [{"id": 12, "site_id": 3, "name": "OLT-Centro", "vendor": "Huawei", "platform": "olt", "device_kind": "olt", "device_function": null, "model": null, "is_active": 1, "expected_ftp_interval_hours": 24, "created_at": "2026-12-05T10:00:00+00:00"}],
+  "links": {"first": "https://backup.exemplo.com/api/v2/devices?page=1", "last": "https://backup.exemplo.com/api/v2/devices?page=1", "prev": null, "next": null},
+  "meta": {"current_page": 1, "per_page": 25, "total": 1, "last_page": 1}
+}
+```
+
+Booleanos vindos de tabelas podem aparecer como `0`/`1`; normalize no consumidor. O exemplo é ilustrativo, não representa uma instalação real.
+
+## Rotas operacionais
+
+| GET | O que retorna | Filtros além de `page`, `per_page` |
+| --- | --- | --- |
+| `/capabilities` | Versão, métodos, módulos e caminho da documentação. | Nenhum. |
+| `/health` | Estado geral do serviço (`status`, `checked_at`). | Nenhum. |
+| `/summary` | Contagens gerais, saúde dos equipamentos e backups de hoje; contrato da v1. | Nenhum. |
+| `/backup-health` | `counts` por estado, `problem_devices`, `problem_devices_total` e horário de geração. | Nenhum. |
+| `/reports/summary` | Contagens de locais, equipamentos, políticas e FTP ativos, artefatos disponíveis, execuções com sucesso/falha nas últimas 24 h. | Nenhum. |
+| `/sites` | Lista de locais. | `is_active`. |
+| `/sites/{id}` | Um local. | Nenhum. |
+| `/devices` | Lista de equipamentos. | `site_id`, `vendor`, `is_active`. |
+| `/devices/{id}` | Um equipamento. | Nenhum. |
+| `/credentials` | Metadados das credenciais, sem usuário ou segredo. | `device_id`. |
+| `/ftp/accounts` | Metadados das contas FTP, sem usuário ou senha. | `device_id`. |
+| `/ftp/receipts` | Recebimentos FTP e resultado da validação. | `ftp_account_id`, `status`. |
+| `/policies` | Políticas de backup e agendamento. | `method`, `is_active`. |
+| `/associations` | Associação entre equipamento, política e credencial por ID. | `device_id`, `backup_policy_id`. |
+| `/executions` | Execuções, incluindo status e código de erro. | `device_id`, `backup_policy_id`, `status`, `date_from`, `date_to`. |
+| `/executions/{id}` | Uma execução. | Nenhum. |
+| `/artifacts` | Metadados dos artefatos, sem acesso ao arquivo. | `device_id`, `status`. |
+| `/artifacts/{id}` | Um artefato. | Nenhum. |
+
+### Campos dos recursos
+
+| Recurso | Campos em cada item |
+| --- | --- |
+| `sites` | `id`, `name`, `code`, `location`, `is_active`, `created_at` |
+| `devices` | `id`, `site_id`, `name`, `vendor`, `platform`, `device_kind`, `device_function`, `model`, `is_active`, `expected_ftp_interval_hours`, `created_at` |
+| `credentials` | `id`, `device_id`, `name`, `type`, `port`, `is_active`, `created_at` |
+| `ftp/accounts` | `id`, `device_id`, `purpose`, `is_active`, `provisioned_at`, `mikrotik_setup_status`, `mikrotik_schedule_time`, `created_at` |
+| `ftp/receipts` | `id`, `ftp_account_id`, `size_bytes`, `status`, `error_code`, `received_at` |
+| `policies` | `id`, `name`, `method`, `artifact_mode`, `schedule_type`, `schedule_time`, `schedule_weekday`, `retention_days`, `retention_count`, `is_active`, `archived_at`, `created_at` |
+| `associations` | `id`, `device_id`, `backup_policy_id`, `credential_id`, `is_active`, `archived_at`, `created_at` |
+| `executions` | `id`, `device_id`, `backup_policy_id`, `device_backup_policy_id`, `origin`, `status`, `attempt`, `max_attempts`, `error_code`, `scheduled_for`, `started_at`, `finished_at`, `created_at` |
+| `artifacts` | `id`, `device_id`, `backup_policy_id`, `backup_execution_id`, `type`, `status`, `size_bytes`, `validated_at`, `created_at` |
+
+`/backup-health` reaproveita a classificação do painel: cada problema traz `device_id`, `name`, `status`, `reason` e `last_ftp_success_at`. `/summary` conserva o [contrato v1](API_INTEGRATION_V1.md#contratos). `status` e `error_code` são identificadores estáveis para automação; apresente textos próprios no cliente se necessário.
+
+## Rotas administrativas
+
+Estas rotas exigem `read_admin`. Crie esse token apenas para um consumidor que precisa consultar governança da instância.
+
+| GET | Campos retornados |
+| --- | --- |
+| `/admin/users` | `id`, `name`, `role`, `is_active`, `created_at`. Sem e-mail, senha ou permissões privadas. |
+| `/admin/audit` | `id`, `actor_user_id`, `action`, `resource_type`, `result`, `created_at`. Sem IP, metadados ou rótulo livre. |
+| `/admin/alerts` | `condition_key`, `active`, `last_notified_at`, `updated_at`. Sem mensagens do Telegram. |
+| `/admin/settings` | `timezone`, `retention_enabled`, `ftp_acl_revision`, `ftp_acl_applied_revision`, `integration_api_enabled`. Sem chaves ou listas de IP. |
+
+As três listas aceitam `page` e `per_page`. A rota de configurações retorna um único objeto.
+
+## Exemplos de fluxos
+
+**Consultar falha de backup de um equipamento:** obtenha o `id` em `/devices?site_id=3`; consulte `/backup-health` para a classificação; liste `/executions?device_id=12&status=failed&per_page=20`; verifique `error_code` e `finished_at`; compare com `/ftp/receipts?ftp_account_id=7` se o método da política for FTP.
+
+**Inventário e política aplicada:** `/sites` → `/devices?site_id=3` → `/associations?device_id=12` → `/policies`. `credential_id` identifica a credencial cadastrada; `/credentials?device_id=12` fornece apenas metadados.
+
+**Relatório periódico:** consulte `/reports/summary`, depois percorra as páginas de `/executions` com `date_from` e `date_to`. Use o campo `links.next` até ele ser `null`; defina um `per_page` moderado para não atingir o limite de chamadas.
+
+## Erros e operação
+
+| HTTP | Significado |
+| --- | --- |
+| `401` | Token ausente, inválido, expirado ou revogado (`unauthorized`). |
+| `403` | HTTPS obrigatório, IP fora da lista ou escopo insuficiente (`https_required`, `ip_not_allowed`, `forbidden`). |
+| `404` | API desativada ou ID de recurso inexistente. |
+| `405` | Método HTTP não disponível. |
+| `422` | Paginação ou filtro inválido. |
+| `429` | Limite de chamadas atingido; aguarde antes de repetir. |
+
+Para `401`/`403`, o formato é `{"error":{"code":"forbidden","message":"Escopo insuficiente."}}`. Não use token em parâmetros da URL para diagnosticar falhas. Se o painel estiver acessível e a API retornar `404`, confira primeiro o interruptor de ativação e a lista de IPs. Ao trocar o consumidor, crie um novo token, valide a integração e revogue o antigo no painel.

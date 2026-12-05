@@ -1,5 +1,7 @@
 # API de integração v1
 
+Para novos consumidores que precisam consultar mais fluxos do painel, consulte a [referência da API v2](API_REFERENCE_V2.md). Tokens v1 existentes continuam válidos para as rotas v1.
+
 **Estado inicial:** a API fica desativada após a instalação ou atualização do banco. O código pode estar no servidor sem liberar os endpoints. A Provider Ops Suite não foi alterada.
 
 ## Acesso e operação
