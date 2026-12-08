@@ -26,9 +26,10 @@
 @section('content')
 <div class="backup-artifacts-page artifact-show-page stack">
 @php
-    $bytes = $backupArtifact->size_bytes;
-    $formattedSize = $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB'
+    $formatSize = static fn (int $bytes) => $bytes >= 1048576
+        ? number_format($bytes / 1048576, 1, ',', '.').' MB'
         : ($bytes >= 1024 ? number_format($bytes / 1024, 1, ',', '.').' KB' : number_format($bytes, 0, ',', '.').' bytes');
+    $formattedSize = $formatSize($backupArtifact->size_bytes);
 @endphp
 @if(session('success'))
     <div class="alert alert--success" role="status">{{ session('success') }}</div>
@@ -92,7 +93,7 @@
                         <div><dt>Arquivo</dt> <dd>{{ $preview->resourceLabel }}</dd></div>
                         <div><dt>Equipamento</dt> <dd>{{ $backupArtifact->device->name }}</dd></div>
                         <div><dt>Execução</dt> <dd>#{{ $backupArtifact->backup_execution_id }} ({{ \App\Support\OperationalLabels::EXECUTION_STATUSES[$backupArtifact->backupExecution?->status ?? ''] ?? 'Desconhecido' }})</dd></div>
-                        <div><dt>Tamanho</dt> <dd>{{ number_format($preview->filesBytes ?? 0) }} bytes</dd></div>
+                        <div><dt>Tamanho</dt> <dd>{{ $formatSize((int) ($preview->filesBytes ?? 0)) }}</dd></div>
                         <div><dt>Arquivo físico</dt> <dd>{{ $preview->filesCount > 0 ? 'Existe' : 'Ausente' }}</dd></div>
                         @foreach($preview->preserved as $item)
                             <div><dt>Preservado</dt> <dd>{{ $item }}</dd></div>

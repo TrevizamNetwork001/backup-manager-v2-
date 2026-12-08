@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.20 — 08/12/2026
+
+Os tamanhos da lista de recebimentos da conta FTP e das prévias de exclusão de conta e artefato usam MB a partir de 1 MiB, KB a partir de 1 KiB e bytes para arquivos menores. As demais listas de backups já aplicavam esse limiar; exportações CSV conservam bytes como unidade explícita de dados. `9618110` bytes aparecem como `9,2 MB`. Passaram 66 testes focados (484 asserções). Não há migration.
+
 ## Código v2.6.19 — 08/12/2026
 
 As consultas automáticas de execução de backup e integração FTP MikroTik redirecionam ao login quando a autenticação expira. O aviso geral de sessão já é incluído pelo layout de todas as páginas internas e fica acima dos diálogos. Passaram 29 testes focados (204 asserções). O comportamento ainda precisa ser observado em navegador real com sessão expirada. Não há migration.

@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.20 · 08/12/2026
+
+- A página da conta FTP mostra recebimentos e totais em MB a partir de 1 MiB, KB a partir de 1 KiB e bytes abaixo disso. As prévias de exclusão da conta FTP e de artefatos seguem a mesma regra. Não há migration.
+
 ## v2.6.19 · 08/12/2026
 
 - As páginas de andamento de backup e integração FTP MikroTik detectam sessão expirada nas consultas automáticas e voltam ao login. O aviso de sessão compartilhado continua cobrindo todas as páginas internas. Não há migration.
