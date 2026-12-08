@@ -9,6 +9,7 @@ use App\Services\A10ConfigurationViewer;
 use App\Services\ArtifactDeletionService;
 use App\Services\ArtifactStorage;
 use App\Services\ConfigurationVersions;
+use App\Services\ZteBackupBundle;
 use App\Support\DestructiveMode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -124,7 +125,7 @@ class BackupArtifactController extends Controller
      * reading `relative_path` directly — a missing/tampered/renamed-device
      * artifact never reaches the filesystem call.
      */
-    public function download(BackupArtifact $backupArtifact, ArtifactStorage $storage): BinaryFileResponse
+    public function download(BackupArtifact $backupArtifact, ArtifactStorage $storage, ZteBackupBundle $zteBundle): BinaryFileResponse
     {
         $this->authorize('backup_artifacts.download');
         $backupArtifact->load('backupExecution.device');
@@ -132,6 +133,21 @@ class BackupArtifactController extends Controller
         $check = $storage->verify($backupArtifact);
         if ($check['result'] !== 'valid') {
             abort(404, 'Arquivo do artifact não está disponível.');
+        }
+
+        $members = $zteBundle->members($backupArtifact);
+        if ($members->count() === 3) {
+            $archive = $zteBundle->archive($members, $storage);
+            abort_if($archive === null, 404, 'Conjunto da OLT não está disponível.');
+            $response = response()->download($archive, $zteBundle->filename($backupArtifact), [
+                'Content-Type' => 'application/zip',
+                'Pragma' => 'no-cache',
+                'X-Content-Type-Options' => 'nosniff',
+            ])->deleteFileAfterSend(true);
+            $response->setPrivate();
+            $response->headers->set('Cache-Control', 'no-store, private');
+
+            return $response;
         }
 
         $extension = $backupArtifact->type === 'binary' && str_ends_with($backupArtifact->relative_path, '.tar.gz')

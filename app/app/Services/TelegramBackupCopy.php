@@ -31,6 +31,7 @@ class TelegramBackupCopy
         private readonly NotificationSettings $settings,
         private readonly ArtifactStorage $storage,
         private readonly InstanceTimezone $timezone,
+        private readonly ZteBackupBundle $zteBundle,
     ) {}
 
     public function ready(): bool
@@ -58,16 +59,40 @@ class TelegramBackupCopy
         }
         $artifacts = BackupArtifact::query()->where('status', 'available')->where('validated_at', '>=', $since)
             ->whereNotIn('id', DB::table('telegram_backup_sends')->select('backup_artifact_id'))
-            ->orderBy('id')->limit(200)->get(['id', 'size_bytes']);
+            ->with(['device', 'backupExecution'])->orderBy('id')->limit(200)->get();
 
+        $queued = 0;
         foreach ($artifacts as $artifact) {
+            if (DB::table('telegram_backup_sends')->where('backup_artifact_id', $artifact->id)->exists()) {
+                continue;
+            }
+            $isZtePart = strtolower(trim((string) $artifact->device?->vendor)) === 'zte'
+                && $artifact->device?->platform === 'olt' && $artifact->backupExecution?->origin === 'ftp_received'
+                && in_array(strtolower($artifact->original_filename), ['startrun.dat', 'startrun.sav', 'patch.cfg'], true);
+            if ($isZtePart && $artifact->backupExecution->received_at?->greaterThan(now()->subMinutes(5))) {
+                continue;
+            }
+            $members = $isZtePart ? $this->zteBundle->members($artifact) : collect();
+            if ($members->count() === 3 && $members->every(fn ($member) => $member->validated_at >= $since)
+                && ! DB::table('telegram_backup_sends')->whereIn('backup_artifact_id', $members->pluck('id'))->exists()) {
+                foreach ($members as $member) {
+                    DB::table('telegram_backup_sends')->insertOrIgnore([
+                        'backup_artifact_id' => $member->id, 'status' => $member->id === $members->first()->id ? 'pending' : 'skipped',
+                        'next_attempt_at' => now(), 'bytes' => $member->size_bytes, 'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+                $queued++;
+
+                continue;
+            }
             DB::table('telegram_backup_sends')->insertOrIgnore([
                 'backup_artifact_id' => $artifact->id, 'status' => 'pending', 'next_attempt_at' => now(),
                 'bytes' => $artifact->size_bytes, 'created_at' => now(), 'updated_at' => now(),
             ]);
+            $queued++;
         }
 
-        return $artifacts->count();
+        return $queued;
     }
 
     /** @return array{sent:int,failed:int} */
@@ -90,11 +115,26 @@ class TelegramBackupCopy
                 continue;
             }
 
-            [$sendPath, $sendName, $temporary] = $this->prepare($check['path'], $artifact);
+            $members = $this->zteBundle->members($artifact);
+            $isBundle = $members->count() === 3 && DB::table('telegram_backup_sends')
+                ->whereIn('backup_artifact_id', $members->pluck('id'))->where('status', 'skipped')->count() === 2;
+            if ($isBundle) {
+                $sendPath = $this->zteBundle->archive($members, $this->storage);
+                if ($sendPath === null) {
+                    $this->finish($item, 'failed', 'ARTIFACT_UNAVAILABLE');
+                    $result['failed']++;
+
+                    continue;
+                }
+                $sendName = $this->zteBundle->filename($artifact);
+                $temporary = true;
+            } else {
+                [$sendPath, $sendName, $temporary] = $this->prepare($check['path'], $artifact);
+            }
             $retryAfter = null;
             try {
                 $error = filesize($sendPath) > (int) config('backup.telegram_max_bytes') ? 'TELEGRAM_FILE_TOO_LARGE'
-                    : $this->send($sendPath, $sendName, $this->caption($artifact, $temporary), $retryAfter);
+                    : $this->send($sendPath, $sendName, $this->caption($artifact, $temporary, $isBundle), $retryAfter);
             } finally {
                 if ($temporary) {
                     @unlink($sendPath);
@@ -194,7 +234,7 @@ class TelegramBackupCopy
         return [$temporary, $name.'.zip', true];
     }
 
-    public function caption(BackupArtifact $artifact, bool $zipped = false): string
+    public function caption(BackupArtifact $artifact, bool $zipped = false, bool $bundle = false): string
     {
         $when = $this->timezone->format($artifact->validated_at, 'd/m/Y H:i');
         $lines = ['✅ Backup concluído'];
@@ -202,8 +242,9 @@ class TelegramBackupCopy
             $lines[] = '📍 POP: '.e($site);
         }
         $lines[] = '🖥️ Equipamento: '.e($artifact->device?->name ?? '—');
-        $lines[] = '📄 Arquivo: '.e($artifact->original_filename);
-        $lines[] = '📦 Tamanho: '.$this->size((int) $artifact->size_bytes).($zipped ? ' (enviado em ZIP)' : '');
+        $lines[] = $bundle ? '📄 Arquivos: startrun.dat, startrun.sav, patch.cfg' : '📄 Arquivo: '.e($artifact->original_filename);
+        $bytes = $bundle ? (int) $this->zteBundle->members($artifact)->sum('size_bytes') : (int) $artifact->size_bytes;
+        $lines[] = '📦 Tamanho: '.$this->size($bytes).($zipped ? ' (enviado em ZIP)' : '');
         $lines[] = "🕒 {$when}";
 
         return implode("\n", $lines);

@@ -17,6 +17,7 @@ use App\Services\NotificationManager;
 use App\Services\NotificationSettings;
 use App\Services\NotificationSummary;
 use App\Services\TelegramBackupCopy;
+use App\Services\ZteBackupBundle;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -107,6 +108,86 @@ class TelegramBackupCopyTest extends TestCase
             'backup_policy_id' => $policy->id, 'type' => 'config', 'storage' => 'local', 'relative_path' => $relative,
             'original_filename' => basename($relative), 'size_bytes' => strlen($content), 'sha256' => hash('sha256', $content),
             'validated_at' => $validatedAt ?? CarbonImmutable::now('UTC')])->fresh();
+    }
+
+    /** @return array<int, BackupArtifact> */
+    private function zteTrio(): array
+    {
+        $first = $this->artifact('OLT Teste');
+        $first->device->update(['vendor' => 'ZTE', 'platform' => 'olt']);
+        $receivedAt = now()->subMinutes(10);
+        $artifacts = [];
+        foreach (['startrun.dat', 'startrun.sav', 'patch.cfg'] as $index => $name) {
+            $artifact = $index === 0 ? $first : null;
+            $job = $index === 0 ? $first->backupExecution : BackupExecution::create([
+                'device_backup_policy_id' => $first->backupExecution->device_backup_policy_id,
+                'backup_policy_id' => $first->backup_policy_id, 'device_id' => $first->device_id,
+                'origin' => 'ftp_received', 'status' => 'succeeded', 'attempt' => 1,
+            ]);
+            $job->update(['origin' => 'ftp_received', 'received_filename' => $name, 'received_at' => $receivedAt->copy()->addSeconds($index)]);
+            if ($artifact === null) {
+                $relative = app(EngineJobService::class)->relativePath($job);
+                $relative = preg_replace('/\.(dat|sav|cfg)$/', '-exec-'.$job->id.'.$1', $relative);
+                $path = $this->root.'/'.$relative;
+                file_put_contents($path, "contents {$name}\n");
+                $content = file_get_contents($path);
+                $artifact = BackupArtifact::create([
+                    'backup_execution_id' => $job->id, 'device_id' => $job->device_id,
+                    'backup_policy_id' => $job->backup_policy_id, 'type' => 'config', 'storage' => 'local',
+                    'relative_path' => $relative, 'original_filename' => $name,
+                    'size_bytes' => strlen($content), 'sha256' => hash('sha256', $content), 'validated_at' => now(),
+                ]);
+            } else {
+                $artifact->update(['original_filename' => $name]);
+            }
+            $artifacts[] = $artifact->fresh();
+        }
+
+        return $artifacts;
+    }
+
+    public function test_zte_ftp_trio_is_sent_once_and_downloaded_as_one_zip(): void
+    {
+        $this->enable();
+        $artifacts = $this->zteTrio();
+        $bundle = app(ZteBackupBundle::class);
+        $members = $bundle->members($artifacts[0]);
+        $this->assertCount(3, $members);
+        $archive = $bundle->archive($members, app(ArtifactStorage::class));
+        $this->assertNotNull($archive);
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($archive));
+        foreach (['startrun.dat', 'startrun.sav', 'patch.cfg'] as $name) {
+            $this->assertNotFalse($zip->getFromName($name));
+        }
+        $zip->close();
+        unlink($archive);
+
+        $result = app(TelegramBackupCopy::class)->run();
+        $this->assertSame(['queued' => 1, 'sent' => 1, 'failed' => 0], $result);
+        $this->assertSame(1, DB::table('telegram_backup_sends')->where('status', 'sent')->count());
+        $this->assertSame(2, DB::table('telegram_backup_sends')->where('status', 'skipped')->count());
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request->hasFile('document', null, $bundle->filename($artifacts[0]))
+            && str_contains($this->field($request, 'caption'), 'startrun.dat, startrun.sav, patch.cfg'));
+
+        $this->actingAs(User::factory()->create(['role' => 'viewer']));
+        $this->get(route('backup-artifacts.download', $artifacts[1]))->assertOk()
+            ->assertDownload($bundle->filename($artifacts[1]));
+    }
+
+    public function test_incomplete_zte_ftp_transfer_waits_then_sends_its_existing_file(): void
+    {
+        $this->enable();
+        $artifact = $this->zteTrio()[0];
+        BackupArtifact::query()->where('device_id', $artifact->device_id)->where('id', '!=', $artifact->id)->delete();
+        $artifact->backupExecution->update(['received_at' => now()]);
+
+        $copy = app(TelegramBackupCopy::class);
+        $this->assertSame(0, $copy->enqueueNew());
+        $artifact->backupExecution->update(['received_at' => now()->subMinutes(10)]);
+        $this->assertSame(['queued' => 1, 'sent' => 1, 'failed' => 0], $copy->run());
+        Http::assertSentCount(1);
     }
 
     public function test_only_backups_validated_after_enabling_are_queued_once(): void
