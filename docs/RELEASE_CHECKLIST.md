@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.19 — 08/12/2026
+
+As consultas automáticas de execução de backup e integração FTP MikroTik redirecionam ao login quando a autenticação expira. O aviso geral de sessão já é incluído pelo layout de todas as páginas internas e fica acima dos diálogos. Passaram 29 testes focados (204 asserções). O comportamento ainda precisa ser observado em navegador real com sessão expirada. Não há migration.
+
 ## Código v2.6.18 — 08/12/2026
 
 O aviso de sessão usa o diálogo nativo para ficar visível sobre as janelas da página de equipamentos. O prazo é conferido ao voltar à aba e na próxima interação; se o navegador suspender o temporizador do logout, a próxima verificação retoma o redirecionamento. O assistente FTP leva ao login quando sua consulta de estado detecta sessão expirada. Passaram 46 testes focados (536 asserções). A expiração em navegador real ainda precisa ser observada após esta correção. Não há migration.

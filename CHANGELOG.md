@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.19 · 08/12/2026
+
+- As páginas de andamento de backup e integração FTP MikroTik detectam sessão expirada nas consultas automáticas e voltam ao login. O aviso de sessão compartilhado continua cobrindo todas as páginas internas. Não há migration.
+
 ## v2.6.18 · 08/12/2026
 
 - O aviso de expiração da sessão aparece acima das janelas da página de equipamentos. Ao voltar à aba ou interagir após a expiração, a página leva ao login mesmo quando o navegador havia suspendido os temporizadores. O assistente FTP também volta ao login se a consulta de estado receber sessão expirada. Não há migration.

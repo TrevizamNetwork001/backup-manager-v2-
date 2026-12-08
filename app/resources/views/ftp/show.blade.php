@@ -133,8 +133,13 @@
     const status = document.getElementById('ftp-mikrotik-status');
     const headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest',
         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content };
+    const loginUrl = @json(route('login'));
     const request = async (url, formData = null) => {
         const response = await fetch(url, { method: 'POST', credentials: 'same-origin', headers, body: formData });
+        if (response.status === 401 || response.status === 419 || (response.redirected && new URL(response.url).pathname === new URL(loginUrl, location.origin).pathname)) {
+            location.replace(loginUrl);
+            throw new Error('Sessão expirada. Redirecionando para o login.');
+        }
         if (!response.ok) {
             const data = await response.json().catch(() => ({}));
             throw new Error(data.errors?.schedule_time?.[0] || data.errors?.integration?.[0] || data.message || 'Não foi possível completar a solicitação.');

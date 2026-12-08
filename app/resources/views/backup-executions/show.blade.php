@@ -154,11 +154,16 @@
     (() => {
         const statusBadge = document.querySelector('[data-execution-status][data-status-url]');
         if (!statusBadge) return;
+    const loginUrl = @json(route('login'));
     const poll = async () => {
         try {
                 const response = await fetch(statusBadge.dataset.statusUrl, {
                     cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json' },
             });
+            if (response.status === 401 || response.status === 419 || (response.redirected && new URL(response.url).pathname === new URL(loginUrl, location.origin).pathname)) {
+                window.location.replace(loginUrl);
+                return;
+            }
             if (!response.ok) throw new Error('Status indisponível');
             const current = await response.json();
             if (typeof current.status !== 'string') throw new Error('Resposta de status inválida');
