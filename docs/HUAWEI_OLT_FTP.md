@@ -94,6 +94,8 @@ O Pure-FTPd desta fase usa `-r` (autorename). [O projeto upstream documenta](htt
 
 Arquivos com prefixo `.pureftpd-upload.` são nomes temporários do próprio servidor FTP e não comprovam a conclusão da transferência. O coletor os ignora mesmo se ficarem estáveis; o aplicativo também rejeita esse nome antes de criar uma execução. Registros históricos com esse prefixo são sinalizados como **Upload FTP incompleto**, não são oferecidos para download nem contam como backup válido na saúde do equipamento ou na cópia pelo Telegram. O nome final desses uploads não pode ser recuperado do registro temporário. Os arquivos históricos são preservados até a retenção normal, sem renomeação artificial.
 
+Quando a OLT envia `CONFIGURATION_<host>-<data>-<hora>-<id>.txt` e `DB_<host>-<data>-<hora>-<id>.dat` para a mesma conta FTP, os dois artefatos disponíveis da mesma data são oferecidos no painel como um único ZIP no download de qualquer um deles. O pacote recebe o nome do equipamento e a data, por exemplo `OLT-huawei-IPE-2026-12-08.zip`; os nomes originais ficam dentro do ZIP. Com a cópia de backups no Telegram ativada, o par gera um único documento e uma única notificação. Se um dos arquivos não chegar, o outro aguarda até seis horas antes de seguir sozinho. Os arquivos locais originais e suas verificações de integridade permanecem separados. Cópias já enviadas ao Telegram não são reenviadas retroativamente.
+
 ## Diagnóstico manual temporário
 
 O wizard e o teste homologado com `bm-exec-<execution-id>.cfg` continuam operando. Nesse caminho a execução é criada antes do comando manual e o engine espera o nome exato. Os parágrafos históricos abaixo descrevem esse caminho de diagnóstico; o fluxo operacional espontâneo é o descrito acima.

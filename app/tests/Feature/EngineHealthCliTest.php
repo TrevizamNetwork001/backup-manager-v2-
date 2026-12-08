@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class EngineHealthCliTest extends TestCase
@@ -11,16 +12,17 @@ class EngineHealthCliTest extends TestCase
 
     public function test_human_output_lists_every_check(): void
     {
-        $this->artisan('engine:health')
-            ->expectsOutputToContain('Status geral:')
-            ->expectsOutputToContain('database')
-            ->expectsOutputToContain('storage');
+        Artisan::call('engine:health');
+        $output = Artisan::output();
+        $this->assertStringContainsString('Status geral:', $output);
+        $this->assertStringContainsString('database', $output);
+        $this->assertStringContainsString('storage', $output);
     }
 
     public function test_json_output_is_valid_and_matches_the_service_report(): void
     {
-        $exitCode = \Illuminate\Support\Facades\Artisan::call('engine:health', ['--json' => true]);
-        $output = \Illuminate\Support\Facades\Artisan::output();
+        $exitCode = Artisan::call('engine:health', ['--json' => true]);
+        $output = Artisan::output();
         $decoded = json_decode(trim($output), true, flags: JSON_THROW_ON_ERROR);
         $this->assertArrayHasKey('overall_status', $decoded);
         $this->assertArrayHasKey('checks', $decoded);
@@ -31,14 +33,14 @@ class EngineHealthCliTest extends TestCase
     {
         // Fresh SQLite test DB: storage_root default won't exist -> critical -> exit 2.
         config()->set('backup.storage_root', '/definitely/not/a/real/path');
-        $exitCode = \Illuminate\Support\Facades\Artisan::call('engine:health', ['--json' => true]);
+        $exitCode = Artisan::call('engine:health', ['--json' => true]);
         $this->assertSame(2, $exitCode);
     }
 
     public function test_diagnose_json_output_never_contains_secrets(): void
     {
-        \Illuminate\Support\Facades\Artisan::call('engine:diagnose', ['--json' => true]);
-        $output = \Illuminate\Support\Facades\Artisan::output();
+        Artisan::call('engine:diagnose', ['--json' => true]);
+        $output = Artisan::output();
         $decoded = json_decode(trim($output), true, flags: JSON_THROW_ON_ERROR);
         $this->assertArrayHasKey('timestamp', $decoded);
         $this->assertArrayHasKey('php_version', $decoded);

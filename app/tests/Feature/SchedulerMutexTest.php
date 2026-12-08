@@ -48,6 +48,6 @@ class SchedulerMutexTest extends TestCase
         Artisan::call('schedule:resume');
         $this->assertFalse(Cache::store('database')->has('illuminate:schedule:paused'));
         Artisan::call('schedule:interrupt');
-        $this->assertTrue(Cache::store('database')->get('illuminate:schedule:interrupt'));
+        $this->assertTrue((bool) Cache::store('database')->get('illuminate:schedule:interrupt'));
     }
 }

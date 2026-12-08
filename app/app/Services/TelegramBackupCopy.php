@@ -32,6 +32,7 @@ class TelegramBackupCopy
         private readonly ArtifactStorage $storage,
         private readonly InstanceTimezone $timezone,
         private readonly ZteBackupBundle $zteBundle,
+        private readonly HuaweiBackupBundle $huaweiBundle,
     ) {}
 
     public function ready(): bool
@@ -73,8 +74,13 @@ class TelegramBackupCopy
             if ($isZtePart && $artifact->backupExecution->received_at?->greaterThan(now()->subMinutes(5))) {
                 continue;
             }
-            $members = $isZtePart ? $this->zteBundle->members($artifact) : collect();
-            if ($members->count() === 3 && $members->every(fn ($member) => $member->validated_at >= $since)
+            $isHuaweiPart = $this->huaweiBundle->isPart($artifact);
+            $members = $isZtePart ? $this->zteBundle->members($artifact)
+                : ($isHuaweiPart ? $this->huaweiBundle->members($artifact) : collect());
+            if ($isHuaweiPart && $members->isEmpty() && $artifact->backupExecution->received_at?->greaterThan(now()->subHours(6))) {
+                continue;
+            }
+            if ($members->isNotEmpty() && $members->every(fn ($member) => $member->validated_at >= $since)
                 && ! DB::table('telegram_backup_sends')->whereIn('backup_artifact_id', $members->pluck('id'))->exists()) {
                 foreach ($members as $member) {
                     DB::table('telegram_backup_sends')->insertOrIgnore([
@@ -122,18 +128,24 @@ class TelegramBackupCopy
                 continue;
             }
 
-            $members = $this->zteBundle->members($artifact);
-            $isBundle = $members->count() === 3 && DB::table('telegram_backup_sends')
-                ->whereIn('backup_artifact_id', $members->pluck('id'))->where('status', 'skipped')->count() === 2;
+            $zteMembers = $this->zteBundle->members($artifact);
+            $huaweiMembers = $zteMembers->isEmpty() ? $this->huaweiBundle->members($artifact) : collect();
+            $members = $zteMembers->isNotEmpty() ? $zteMembers : $huaweiMembers;
+            $skipped = $members->isEmpty() ? 0 : DB::table('telegram_backup_sends')
+                ->whereIn('backup_artifact_id', $members->pluck('id'))->where('status', 'skipped')->count();
+            $isZteBundle = $zteMembers->count() === 3 && $skipped === 2;
+            $isHuaweiBundle = $huaweiMembers->count() === 2 && $skipped === 1;
+            $isBundle = $isZteBundle || $isHuaweiBundle;
             if ($isBundle) {
-                $sendPath = $this->zteBundle->archive($members, $this->storage);
+                $bundle = $isZteBundle ? $this->zteBundle : $this->huaweiBundle;
+                $sendPath = $bundle->archive($members, $this->storage);
                 if ($sendPath === null) {
                     $this->finish($item, 'failed', 'ARTIFACT_UNAVAILABLE');
                     $result['failed']++;
 
                     continue;
                 }
-                $sendName = $this->zteBundle->filename($artifact);
+                $sendName = $bundle->filename($artifact);
                 $temporary = true;
             } else {
                 [$sendPath, $sendName, $temporary] = $this->prepare($check['path'], $artifact);
@@ -141,7 +153,7 @@ class TelegramBackupCopy
             $retryAfter = null;
             try {
                 $error = filesize($sendPath) > (int) config('backup.telegram_max_bytes') ? 'TELEGRAM_FILE_TOO_LARGE'
-                    : $this->send($sendPath, $sendName, $this->caption($artifact, $temporary, $isBundle), $retryAfter);
+                    : $this->send($sendPath, $sendName, $this->caption($artifact, $temporary, $isZteBundle, $isHuaweiBundle), $retryAfter);
             } finally {
                 if ($temporary) {
                     @unlink($sendPath);
@@ -241,7 +253,7 @@ class TelegramBackupCopy
         return [$temporary, $name.'.zip', true];
     }
 
-    public function caption(BackupArtifact $artifact, bool $zipped = false, bool $bundle = false): string
+    public function caption(BackupArtifact $artifact, bool $zipped = false, bool $zteBundle = false, bool $huaweiBundle = false): string
     {
         $when = $this->timezone->format($artifact->validated_at, 'd/m/Y H:i');
         $lines = ['✅ Backup concluído'];
@@ -249,8 +261,11 @@ class TelegramBackupCopy
             $lines[] = '📍 POP: '.e($site);
         }
         $lines[] = '🖥️ Equipamento: '.e($artifact->device?->name ?? '—');
-        $lines[] = $bundle ? '📄 Arquivos: startrun.dat, startrun.sav, patch.cfg' : '📄 Arquivo: '.e($artifact->original_filename);
-        $bytes = $bundle ? (int) $this->zteBundle->members($artifact)->sum('size_bytes') : (int) $artifact->size_bytes;
+        $lines[] = $zteBundle ? '📄 Arquivos: startrun.dat, startrun.sav, patch.cfg'
+            : ($huaweiBundle ? '📄 Arquivos: configuração e dados da OLT'
+                : '📄 Arquivo: '.e($artifact->original_filename));
+        $bytes = $zteBundle ? (int) $this->zteBundle->members($artifact)->sum('size_bytes')
+            : ($huaweiBundle ? (int) $this->huaweiBundle->members($artifact)->sum('size_bytes') : (int) $artifact->size_bytes);
         $lines[] = '📦 Tamanho: '.$this->size($bytes).($zipped ? ' (enviado em ZIP)' : '');
         $lines[] = "🕒 {$when}";
 

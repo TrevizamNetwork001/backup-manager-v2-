@@ -58,8 +58,9 @@ class RecoveryKeyDownloadTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->create());
         $this->withServerVariables(['HTTPS' => 'off', 'SERVER_PORT' => 80, 'HTTP_X_FORWARDED_PROTO' => 'http']);
-        $this->post('/settings/recovery/app-key/download', ['current_password' => 'password'])
-            ->assertForbidden();
+        $this->call('POST', 'http://backup.trevizamnetwork.com.br/settings/recovery/app-key/download',
+            ['current_password' => 'password'], [], [], ['HTTPS' => 'off', 'SERVER_PORT' => 80,
+                'HTTP_X_FORWARDED_PROTO' => 'http'])->assertForbidden();
         $this->assertSame(0, DB::table('audit_events')->where('action', 'settings.recovery.app_key_downloaded')->count());
     }
 }

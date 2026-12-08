@@ -54,7 +54,7 @@ class ProductionHttpTest extends TestCase
 
         $this->call('POST', 'http://backup.trevizamnetwork.com.br/login', [
             'email' => $user->email, 'password' => 'ValidPassword123!',
-        ], [], [], $this->proxyHeaders())->assertRedirect('https://backup.trevizamnetwork.com.br:8443');
+        ], [], [], $this->proxyHeaders())->assertRedirect('https://backup.trevizamnetwork.com.br:8443/dashboard');
         $this->assertAuthenticatedAs($user);
 
         $this->call('POST', 'http://backup.trevizamnetwork.com.br/logout', [], [], [], $this->proxyHeaders())
@@ -74,7 +74,7 @@ class ProductionHttpTest extends TestCase
             $this->assertGuest();
             $this->withSession(['_token' => 'release-synthetic-csrf']);
             $this->call('POST', 'http://backup.trevizamnetwork.com.br/login', $credentials + ['_token' => 'release-synthetic-csrf'], [], [], $this->proxyHeaders())
-                ->assertRedirect('https://backup.trevizamnetwork.com.br:8443');
+                ->assertRedirect('https://backup.trevizamnetwork.com.br:8443/dashboard');
             $this->assertAuthenticatedAs($user);
         } finally {
             app()->detectEnvironment(fn () => 'testing');

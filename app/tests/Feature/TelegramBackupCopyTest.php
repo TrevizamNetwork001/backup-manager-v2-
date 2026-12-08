@@ -12,6 +12,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\ArtifactStorage;
 use App\Services\EngineJobService;
+use App\Services\HuaweiBackupBundle;
 use App\Services\InstanceTimezone;
 use App\Services\NotificationManager;
 use App\Services\NotificationSettings;
@@ -144,6 +145,103 @@ class TelegramBackupCopyTest extends TestCase
         }
 
         return $artifacts;
+    }
+
+    /** @return array<int, BackupArtifact> */
+    private function huaweiPair(): array
+    {
+        $first = $this->artifact('OLT Huawei IPE');
+        $first->device->update(['vendor' => 'Huawei', 'platform' => 'olt']);
+        $names = [
+            'CONFIGURATION_192.0.2.1-2026-12-08-010000-111.txt',
+            'DB_192.0.2.1-2026-12-08-050000-222.dat',
+        ];
+        $artifacts = [];
+        foreach ($names as $index => $name) {
+            $job = $index === 0 ? $first->backupExecution : BackupExecution::create([
+                'device_backup_policy_id' => $first->backupExecution->device_backup_policy_id,
+                'backup_policy_id' => $first->backup_policy_id, 'device_id' => $first->device_id,
+                'origin' => 'ftp_received', 'status' => 'succeeded', 'attempt' => 1,
+            ]);
+            $job->update(['origin' => 'ftp_received', 'received_filename' => $name,
+                'received_at' => now()->subHours($index === 0 ? 4 : 0)->subMinutes(10)]);
+            if ($index === 0) {
+                $first->update(['original_filename' => $name]);
+                $artifacts[] = $first->fresh();
+
+                continue;
+            }
+            $relative = app(EngineJobService::class)->relativePath($job);
+            $relative = substr($relative, 0, -4).'-exec-'.$job->id.'.cfg';
+            $path = $this->root.'/'.$relative;
+            $content = "contents {$name}\n";
+            file_put_contents($path, $content);
+            $artifacts[] = BackupArtifact::create([
+                'backup_execution_id' => $job->id, 'device_id' => $job->device_id,
+                'backup_policy_id' => $job->backup_policy_id, 'type' => 'config', 'storage' => 'local',
+                'relative_path' => $relative, 'original_filename' => $name,
+                'size_bytes' => strlen($content), 'sha256' => hash('sha256', $content), 'validated_at' => now(),
+            ])->fresh();
+        }
+
+        return $artifacts;
+    }
+
+    public function test_huawei_configuration_and_data_share_one_named_zip(): void
+    {
+        $this->enable();
+        $artifacts = $this->huaweiPair();
+        $bundle = app(HuaweiBackupBundle::class);
+        $members = $bundle->members($artifacts[0]);
+        $this->assertCount(2, $members);
+        $this->assertSame('OLT-Huawei-IPE-2026-12-08.zip', $bundle->filename($artifacts[0]));
+        $archive = $bundle->archive($members, app(ArtifactStorage::class));
+        $this->assertNotNull($archive);
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($archive));
+        foreach ($artifacts as $artifact) {
+            $this->assertNotFalse($zip->getFromName($artifact->original_filename));
+        }
+        $zip->close();
+        unlink($archive);
+
+        $this->assertSame(['queued' => 1, 'sent' => 1, 'failed' => 0], app(TelegramBackupCopy::class)->run());
+        $this->assertSame(1, DB::table('telegram_backup_sends')->where('status', 'sent')->count());
+        $this->assertSame(1, DB::table('telegram_backup_sends')->where('status', 'skipped')->count());
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request->hasFile('document', null, $bundle->filename($artifacts[0]))
+            && str_contains($this->field($request, 'caption'), 'configuração e dados da OLT'));
+
+        $this->actingAs(User::factory()->viewer()->create());
+        $this->get(route('backup-artifacts.download', $artifacts[1]))->assertOk()
+            ->assertDownload($bundle->filename($artifacts[1]));
+    }
+
+    public function test_huawei_configuration_waits_for_data_before_single_file_fallback(): void
+    {
+        $this->enable();
+        [$configuration, $data] = $this->huaweiPair();
+        $data->delete();
+        $copy = app(TelegramBackupCopy::class);
+        $this->assertSame(0, $copy->enqueueNew());
+
+        $configuration->backupExecution->update(['received_at' => now()->subHours(7)]);
+        $this->assertSame(['queued' => 1, 'sent' => 1, 'failed' => 0], $copy->run());
+    }
+
+    public function test_huawei_zip_rejects_other_dates_and_changed_files(): void
+    {
+        [$configuration, $data] = $this->huaweiPair();
+        $bundle = app(HuaweiBackupBundle::class);
+        $originalName = $data->original_filename;
+        $data->update(['original_filename' => str_replace('2026-12-08', '2026-12-09', $originalName)]);
+        $this->assertCount(0, $bundle->members($configuration));
+
+        $data->update(['original_filename' => $originalName]);
+        $members = $bundle->members($configuration);
+        $this->assertCount(2, $members);
+        file_put_contents($this->root.'/'.$data->relative_path, 'changed backup');
+        $this->assertNull($bundle->archive($members, app(ArtifactStorage::class)));
     }
 
     public function test_zte_ftp_trio_is_sent_once_and_downloaded_as_one_zip(): void

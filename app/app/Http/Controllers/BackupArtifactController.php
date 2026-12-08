@@ -9,6 +9,7 @@ use App\Services\A10ConfigurationViewer;
 use App\Services\ArtifactDeletionService;
 use App\Services\ArtifactStorage;
 use App\Services\ConfigurationVersions;
+use App\Services\HuaweiBackupBundle;
 use App\Services\ZteBackupBundle;
 use App\Support\DestructiveMode;
 use Illuminate\Http\RedirectResponse;
@@ -125,7 +126,7 @@ class BackupArtifactController extends Controller
      * reading `relative_path` directly — a missing/tampered/renamed-device
      * artifact never reaches the filesystem call.
      */
-    public function download(BackupArtifact $backupArtifact, ArtifactStorage $storage, ZteBackupBundle $zteBundle): BinaryFileResponse
+    public function download(BackupArtifact $backupArtifact, ArtifactStorage $storage, ZteBackupBundle $zteBundle, HuaweiBackupBundle $huaweiBundle): BinaryFileResponse
     {
         $this->authorize('backup_artifacts.download');
         abort_if($backupArtifact->isTemporaryFtpUpload(), 404);
@@ -141,6 +142,21 @@ class BackupArtifactController extends Controller
             $archive = $zteBundle->archive($members, $storage);
             abort_if($archive === null, 404, 'Conjunto da OLT não está disponível.');
             $response = response()->download($archive, $zteBundle->filename($backupArtifact), [
+                'Content-Type' => 'application/zip',
+                'Pragma' => 'no-cache',
+                'X-Content-Type-Options' => 'nosniff',
+            ])->deleteFileAfterSend(true);
+            $response->setPrivate();
+            $response->headers->set('Cache-Control', 'no-store, private');
+
+            return $response;
+        }
+
+        $members = $huaweiBundle->members($backupArtifact);
+        if ($members->count() === 2) {
+            $archive = $huaweiBundle->archive($members, $storage);
+            abort_if($archive === null, 404, 'Conjunto da OLT não está disponível.');
+            $response = response()->download($archive, $huaweiBundle->filename($backupArtifact), [
                 'Content-Type' => 'application/zip',
                 'Pragma' => 'no-cache',
                 'X-Content-Type-Options' => 'nosniff',
