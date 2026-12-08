@@ -1,8 +1,7 @@
-<div
+<dialog
     id="session-timeout-modal"
     class="session-timeout-overlay"
     data-session-lifetime-seconds="{{ config('session.lifetime') * 60 }}"
-    hidden
 >
     <div class="session-timeout-box" role="alertdialog" aria-modal="true" aria-labelledby="session-timeout-title" aria-describedby="session-timeout-desc">
         <div class="session-timeout-icon" aria-hidden="true">!</div>
@@ -16,16 +15,19 @@
             <button type="button" id="session-timeout-leave" class="btn btn--danger">Sair Agora</button>
         </div>
     </div>
-</div>
+</dialog>
 
 <style>
     .session-timeout-overlay {
         position: fixed; inset: 0; z-index: 9999;
+        width: 100%; height: 100%; max-width: none; max-height: none;
+        margin: 0; border: 0; box-sizing: border-box;
         background: rgba(15, 18, 26, .55);
         display: flex; align-items: center; justify-content: center;
         padding: 1rem;
     }
-    .session-timeout-overlay[hidden] { display: none; }
+    .session-timeout-overlay:not([open]) { display: none; }
+    .session-timeout-overlay::backdrop { background: transparent; }
     .session-timeout-box {
         background: var(--color-surface, #fff);
         color: var(--color-text, #1a1a1a);
@@ -73,19 +75,24 @@
     let lastKeepAliveAttemptAt = Date.now();
     let keepAlivePending = false;
     let loggingOut = false;
+    let logoutStartedAt = 0;
 
     function expiryAt() {
         return Math.min(lastActivityAt, lastServerContactAt) + lifetimeSeconds * 1000;
     }
 
     function forceLogout() {
-        if (loggingOut) return;
-        loggingOut = true;
-        if (!logoutForm) {
-            window.location.replace(loginUrl);
+        const redirectToLogin = () => window.location.replace(loginUrl);
+        if (loggingOut) {
+            if (Date.now() - logoutStartedAt >= 5000) redirectToLogin();
             return;
         }
-        const redirectToLogin = () => window.location.replace(loginUrl);
+        loggingOut = true;
+        logoutStartedAt = Date.now();
+        if (!logoutForm) {
+            redirectToLogin();
+            return;
+        }
         const fallback = window.setTimeout(redirectToLogin, 5000);
         fetch(logoutForm.action, {
             method: 'POST',
@@ -109,7 +116,7 @@
     function showWarning() {
         if (warningShown) return;
         warningShown = true;
-        overlay.hidden = false;
+        overlay.showModal();
         updateCountdown();
         countdownTimer = window.setInterval(updateCountdown, 1000);
     }
@@ -121,7 +128,10 @@
     }
 
     function checkExpiry() {
-        if (loggingOut) return;
+        if (loggingOut) {
+            forceLogout();
+            return;
+        }
         if (Date.now() >= expiryAt()) {
             forceLogout();
         } else if (Date.now() >= expiryAt() - warningSeconds * 1000) {
@@ -156,17 +166,19 @@
     stayButton.addEventListener('click', async () => {
         if (!await keepAlive()) return;
         window.clearInterval(countdownTimer);
-        overlay.hidden = true;
+        overlay.close();
         warningShown = false;
         lastActivityAt = Date.now();
         scheduleWarning();
     });
 
     leaveButton.addEventListener('click', forceLogout);
+    overlay.addEventListener('cancel', event => event.preventDefault());
 
     ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(evt => {
         document.addEventListener(evt, () => {
-            if (warningShown || Date.now() - lastActivityAt < 1000) return;
+            checkExpiry();
+            if (loggingOut || warningShown || Date.now() - lastActivityAt < 1000) return;
             lastActivityAt = Date.now();
             if (Date.now() - lastKeepAliveAttemptAt >= 5 * 60 * 1000) keepAlive();
             scheduleWarning();

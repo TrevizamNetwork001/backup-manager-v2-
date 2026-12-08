@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.18 · 08/12/2026
+
+- O aviso de expiração da sessão aparece acima das janelas da página de equipamentos. Ao voltar à aba ou interagir após a expiração, a página leva ao login mesmo quando o navegador havia suspendido os temporizadores. O assistente FTP também volta ao login se a consulta de estado receber sessão expirada. Não há migration.
+
 ## v2.6.17 · 08/12/2026
 
 - OLTs ZTE enviam seus três arquivos como um ZIP. Na Huawei, configuração (`.txt`, `.cfg` ou `.zip`) e dados (`.dat`) do mesmo envio formam um ZIP com nome do equipamento, tanto no painel quanto no Telegram. Arquivos temporários do Pure-FTPd não viram backups; tamanhos acima de 1 MiB são exibidos em MB.

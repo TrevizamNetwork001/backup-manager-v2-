@@ -370,10 +370,15 @@ set save-configuration interval 30</code></pre>
                 dialog.querySelector('[data-account-form]').hidden = false;
             });
             const current = [dialog.dataset.state, dialog.dataset.currentStep, dialog.dataset.executionId, dialog.dataset.executionStatus].join(':');
+            const loginUrl = @json(route('login'));
             const poll = async () => {
                 if (! dialog.open || {{ ($ftpSecret ?? false) ? 'true' : 'false' }}) return;
                 try {
                     const response = await fetch(@json(route('devices.olt-ftp.status', $device)), {headers: {'Accept': 'application/json'}, cache: 'no-store'});
+                    if (response.status === 401 || response.status === 419 || (response.redirected && new URL(response.url).pathname === new URL(loginUrl, location.origin).pathname)) {
+                        location.replace(loginUrl);
+                        return;
+                    }
                     if (! response.ok) return;
                     const status = await response.json();
                     if ([status.state, status.current_step, status.execution_id || '', status.execution_status || ''].join(':') !== current) {

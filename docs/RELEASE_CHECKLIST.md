@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.18 — 08/12/2026
+
+O aviso de sessão usa o diálogo nativo para ficar visível sobre as janelas da página de equipamentos. O prazo é conferido ao voltar à aba e na próxima interação; se o navegador suspender o temporizador do logout, a próxima verificação retoma o redirecionamento. O assistente FTP leva ao login quando sua consulta de estado detecta sessão expirada. Passaram 46 testes focados (536 asserções). A expiração em navegador real ainda precisa ser observada após esta correção. Não há migration.
+
 ## Código v2.6.17 — 08/12/2026
 
 O FTP da Huawei foi homologado novamente na OLT-huawei-base/POP-BATISTINI com configuração e dados recebidos, ambos disponíveis e reunidos em `OLT-huawei-base-2026-12-08.zip` (dois arquivos, um envio no Telegram). O primeiro `.dat` de 8 MiB havia sido interrompido pela OLT no limite anterior; o artefato #960 foi marcado como inválido e não entra no ZIP. O teto FTP passou para 1 GiB, com leitura em partes no engine e hash em fluxo no Laravel para backups Huawei grandes. Repetições no mesmo dia são pareadas pelo horário mais próximo, dentro de seis horas, na mesma conta FTP. ZTE reúne seus três arquivos no mesmo ZIP; nomes temporários `.pureftpd-upload.*` são excluídos do fluxo de backup. A janela de sessão confere expiração ao recuperar foco.
