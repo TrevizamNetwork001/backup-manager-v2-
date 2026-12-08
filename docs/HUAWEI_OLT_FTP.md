@@ -92,6 +92,8 @@ Quarentena ocorre por conta/dispositivo/policy inválidos, nome ou caminho inseg
 
 O Pure-FTPd desta fase usa `-r` (autorename). [O projeto upstream documenta](https://github.com/jedisct1/pure-ftpd/blob/master/README) que `-K` sozinho ainda permite sobrescrita e que `-r` grava um segundo upload como `nome.1`, `nome.2` etc. O engine preserva em `original_filename` o nome efetivamente gravado pelo servidor; o nome solicitado antes do autorename não é observável. O padrão `bm-exec-<ID>.cfg` e suas variantes autorenomeadas ficam reservados temporariamente ao diagnóstico manual, descrito abaixo, e uploads tardios desse padrão sem execução ativa vão à quarentena.
 
+Arquivos com prefixo `.pureftpd-upload.` são nomes temporários do próprio servidor FTP e não comprovam a conclusão da transferência. O coletor os ignora mesmo se ficarem estáveis; o aplicativo também rejeita esse nome antes de criar uma execução. Registros históricos com esse prefixo são sinalizados como **Upload FTP incompleto**, não são oferecidos para download nem contam como backup válido na saúde do equipamento ou na cópia pelo Telegram. O nome final desses uploads não pode ser recuperado do registro temporário. Os arquivos históricos são preservados até a retenção normal, sem renomeação artificial.
+
 ## Diagnóstico manual temporário
 
 O wizard e o teste homologado com `bm-exec-<execution-id>.cfg` continuam operando. Nesse caminho a execução é criada antes do comando manual e o engine espera o nome exato. Os parágrafos históricos abaixo descrevem esse caminho de diagnóstico; o fluxo operacional espontâneo é o descrito acima.

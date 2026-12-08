@@ -58,6 +58,7 @@ class TelegramBackupCopy
             return 0;
         }
         $artifacts = BackupArtifact::query()->where('status', 'available')->where('validated_at', '>=', $since)
+            ->where('original_filename', 'not like', '.pureftpd-upload.%')
             ->whereNotIn('id', DB::table('telegram_backup_sends')->select('backup_artifact_id'))
             ->with(['device', 'backupExecution'])->orderBy('id')->limit(200)->get();
 
@@ -107,6 +108,12 @@ class TelegramBackupCopy
 
         foreach ($items as $item) {
             $artifact = BackupArtifact::query()->with('device.site')->find($item->backup_artifact_id);
+            if ($artifact?->isTemporaryFtpUpload()) {
+                $this->finish($item, 'failed', 'ARTIFACT_UNAVAILABLE');
+                $result['failed']++;
+
+                continue;
+            }
             $check = $artifact ? $this->storage->verify($artifact) : ['result' => 'missing'];
             if (($check['result'] ?? '') !== 'valid') {
                 $this->finish($item, 'failed', 'ARTIFACT_UNAVAILABLE');

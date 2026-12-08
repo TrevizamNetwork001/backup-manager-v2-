@@ -215,7 +215,7 @@ class IntegrationApiV2Controller extends Controller
 
     public function downloadArtifact(BackupArtifact $artifact, ArtifactStorage $storage): BinaryFileResponse
     {
-        abort_unless($artifact->status === 'available', 404);
+        abort_unless($artifact->status === 'available' && ! $artifact->isTemporaryFtpUpload(), 404);
         $check = $storage->verify($artifact);
         abort_unless($check['result'] === 'valid', 404);
 

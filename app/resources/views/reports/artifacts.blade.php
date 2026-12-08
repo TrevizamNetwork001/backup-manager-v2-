@@ -54,10 +54,10 @@
                             <td data-label="Site">{{ $artifact->device?->site?->name }}</td>
                             <td data-label="Equipamento">{{ $artifact->device?->name }}</td>
                             <td data-label="Arquivo">{{ $artifact->original_filename }}</td>
-                            <td data-label="Tamanho">{{ number_format($artifact->size_bytes / 1024, 1) }} KB</td>
+                            <td data-label="Tamanho">{{ $artifact->size_bytes >= 1048576 ? number_format($artifact->size_bytes / 1048576, 1, ',', '.').' MB' : number_format($artifact->size_bytes / 1024, 1, ',', '.').' KB' }}</td>
                             <td data-label="SHA256"><code>{{ substr($artifact->sha256, 0, 12) }}…</code></td>
                             <td data-label="Criado em">{{ app(\App\Services\InstanceTimezone::class)->format($artifact->created_at) }}</td>
-                            <td data-label="Status"><span class="badge badge--{{ $artifact->status === 'available' ? 'success' : 'neutral' }}">{{ $artifact->statusLabel() }}</span></td>
+                            <td data-label="Status"><span class="badge badge--{{ $artifact->isTemporaryFtpUpload() ? 'warning' : ($artifact->status === 'available' ? 'success' : 'neutral') }}">{{ $artifact->statusLabel() }}</span></td>
                             <td data-label="Removido em">{{ $artifact->deleted_at ? app(\App\Services\InstanceTimezone::class)->format($artifact->deleted_at, 'd/m/Y H:i') : '—' }}</td>
                             <td data-label="Motivo">{{ $artifact->deletionReasonLabel() ?? '—' }}</td>
                         </tr>

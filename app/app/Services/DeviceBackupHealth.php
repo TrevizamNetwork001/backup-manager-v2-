@@ -49,7 +49,9 @@ class DeviceBackupHealth
         $latestResult = DB::table('backup_executions')
             ->select(['device_id', 'status'])
             ->selectRaw('ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY id DESC) AS result_rank')
-            ->whereIn('status', ['succeeded', 'failed', 'timed_out', 'retry_wait', 'cancelled']);
+            ->whereIn('status', ['succeeded', 'failed', 'timed_out', 'retry_wait', 'cancelled'])
+            ->whereNotIn('id', DB::table('backup_artifacts')->where('original_filename', 'like', '.pureftpd-upload.%')
+                ->select('backup_execution_id'));
 
         return DB::query()->fromSub($latestResult, 'latest_result')
             ->join('devices', 'devices.id', '=', 'latest_result.device_id')
@@ -85,10 +87,15 @@ class DeviceBackupHealth
         }
 
         $latestSuccess = DB::table('backup_executions')->select('device_id', DB::raw('MAX(created_at) as at'))
-            ->where('status', 'succeeded')->groupBy('device_id')->pluck('at', 'device_id');
+            ->where('status', 'succeeded')
+            ->whereNotIn('id', DB::table('backup_artifacts')->where('original_filename', 'like', '.pureftpd-upload.%')
+                ->select('backup_execution_id'))
+            ->groupBy('device_id')->pluck('at', 'device_id');
         $latestFtpSuccess = DB::table('backup_executions')
             ->join('backup_policies', 'backup_policies.id', '=', 'backup_executions.backup_policy_id')
             ->where('backup_executions.status', 'succeeded')
+            ->whereNotIn('backup_executions.id', DB::table('backup_artifacts')->where('original_filename', 'like', '.pureftpd-upload.%')
+                ->select('backup_execution_id'))
             ->where('backup_policies.method', 'ftp_push')
             ->groupBy('backup_executions.device_id')
             ->select('backup_executions.device_id', DB::raw('MAX(backup_executions.created_at) as at'))
@@ -106,7 +113,7 @@ class DeviceBackupHealth
             SELECT device_id, size_bytes FROM (
                 SELECT device_id, size_bytes,
                        ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY id DESC) AS rn
-                FROM backup_artifacts WHERE status = 'available'
+                FROM backup_artifacts WHERE status = 'available' AND original_filename NOT LIKE '.pureftpd-upload.%'
             ) ranked WHERE rn = 1
         "))->keyBy('device_id');
 
@@ -117,6 +124,7 @@ class DeviceBackupHealth
                        ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY id DESC) AS rn
                 FROM backup_executions
                 WHERE status IN (\'succeeded\', \'failed\', \'timed_out\', \'retry_wait\', \'cancelled\')
+                  AND id NOT IN (SELECT backup_execution_id FROM backup_artifacts WHERE original_filename LIKE \'.pureftpd-upload.%\')
             ) ranked WHERE rn <= ?
             ORDER BY device_id, rn
         ', [$sample]))->groupBy('device_id');

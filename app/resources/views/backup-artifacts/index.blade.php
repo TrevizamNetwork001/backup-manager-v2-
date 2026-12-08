@@ -20,6 +20,11 @@
 @endsection
 
 @section('content')
+@php
+    $formatSize = static fn (int $bytes) => $bytes >= 1048576
+        ? number_format($bytes / 1048576, 1, ',', '.').' MB'
+        : ($bytes >= 1024 ? number_format($bytes / 1024, 1, ',', '.').' KB' : number_format($bytes, 0, ',', '.').' bytes');
+@endphp
 <div class="backup-artifacts-page artifact-index">
 
     <form method="GET" action="{{ route('backup-artifacts.index') }}" class="artifact-filter-bar" aria-label="Filtrar artefatos">
@@ -49,12 +54,12 @@
                                     <td data-label="Fabricante"><span class="vendor-cell"><span>{{ $artifact->device?->vendor ?? '—' }}</span></span></td>
                                     <td data-label="Tipo"><span class="artifact-type">{{ $artifact->type }}</span></td>
                                     <td data-label="Arquivo" class="artifact-filename" title="{{ $artifact->original_filename }}">{{ $artifact->original_filename ?: 'Artefato #'.$artifact->id }}</td>
-                                    <td data-label="Tamanho">{{ number_format($artifact->size_bytes / 1024, 1, ',', '.') }} KB</td>
-                                    <td data-label="Status"><span class="badge badge--{{ $artifact->status === 'available' ? 'success' : ($artifact->status === 'missing' ? 'danger' : 'warning') }}">{{ $artifact->statusLabel() }}</span></td>
+                                    <td data-label="Tamanho">{{ $formatSize($artifact->size_bytes) }}</td>
+                                    <td data-label="Status"><span class="badge badge--{{ $artifact->isTemporaryFtpUpload() ? 'warning' : ($artifact->status === 'available' ? 'success' : ($artifact->status === 'missing' ? 'danger' : 'warning')) }}">{{ $artifact->statusLabel() }}</span></td>
                                     <td data-label="Ações">
                                         <div class="artifact-row-actions">
                                             @can('backup_artifacts.download')
-                                                @if($artifact->status === 'available')
+                                                @if($artifact->status === 'available' && ! $artifact->isTemporaryFtpUpload())
                                                     <a href="{{ route('backup-artifacts.download', $artifact) }}" aria-label="Baixar {{ $artifact->original_filename }}" title="Baixar"><x-icon name="backup" size="sm" /><span>Baixar</span></a>
                                                 @endif
                                             @endcan
@@ -73,14 +78,15 @@
             <summary class="artifact-detail-panel__header"><h2>Detalhes do artefato</h2><x-icon name="chevron-down" size="sm" /></summary>
             @if($selectedArtifact)
                 <div class="artifact-detail-panel__body">
-                    <div class="artifact-detail-panel__identity"><strong>{{ $selectedArtifact->device?->name ?? 'Equipamento removido' }}</strong><span class="badge badge--{{ $selectedArtifact->status === 'available' ? 'success' : ($selectedArtifact->status === 'missing' ? 'danger' : 'warning') }}">{{ $selectedArtifact->statusLabel() }}</span></div>
+                    <div class="artifact-detail-panel__identity"><strong>{{ $selectedArtifact->device?->name ?? 'Equipamento removido' }}</strong><span class="badge badge--{{ $selectedArtifact->isTemporaryFtpUpload() ? 'warning' : ($selectedArtifact->status === 'available' ? 'success' : ($selectedArtifact->status === 'missing' ? 'danger' : 'warning')) }}">{{ $selectedArtifact->statusLabel() }}</span></div>
+                    @if($selectedArtifact->isTemporaryFtpUpload())<p class="muted-text">Arquivo temporário do FTP. A transferência final não foi confirmada; não use para restauração.</p>@endif
                     <p class="artifact-detail-panel__device"><span class="vendor-cell"><span>{{ $selectedArtifact->device?->vendor ?? 'Fabricante desconhecido' }}</span></span> · {{ $selectedArtifact->device?->model ?: ($selectedArtifact->device?->platform ?? $selectedArtifact->type) }}</p>
                     <dl class="artifact-detail-list">
                         <div><dt>Data e hora</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($selectedArtifact->created_at, 'd/m/Y H:i:s') }}</dd></div>
                         <div><dt>Equipamento</dt><dd>{{ $selectedArtifact->device?->name ?? '—' }}</dd></div>
                         <div><dt>Site / POP</dt><dd>{{ $selectedArtifact->device?->site?->name ?? '—' }}</dd></div>
                         <div><dt>Arquivo</dt><dd>{{ $selectedArtifact->original_filename ?: 'Artefato #'.$selectedArtifact->id }}</dd></div>
-                        <div><dt>Tamanho</dt><dd>{{ number_format($selectedArtifact->size_bytes / 1024, 1, ',', '.') }} KB ({{ number_format($selectedArtifact->size_bytes, 0, ',', '.') }} bytes)</dd></div>
+                        <div><dt>Tamanho</dt><dd>{{ $formatSize($selectedArtifact->size_bytes) }}</dd></div>
                         <div><dt>SHA256</dt><dd class="text-technical">{{ $selectedArtifact->sha256 }}</dd></div>
                         <div><dt>Política</dt><dd>{{ $selectedArtifact->backupPolicy?->name ?? '—' }}</dd></div>
                         <div><dt>Execução</dt><dd>#{{ $selectedArtifact->backup_execution_id }}</dd></div>
@@ -89,7 +95,7 @@
                     </dl>
                     <div class="artifact-detail-actions">
                         @can('backup_artifacts.download')
-                            @if($selectedArtifact->status === 'available')
+                            @if($selectedArtifact->status === 'available' && ! $selectedArtifact->isTemporaryFtpUpload())
                                 <a class="btn btn--primary" href="{{ route('backup-artifacts.download', $selectedArtifact) }}"><x-icon name="backup" size="sm" /> Baixar</a>
                             @endif
                             @if($selectedArtifact->type === 'config' || ($selectedArtifact->type === 'binary' && $selectedArtifact->backupPolicy?->method === 'a10_system'))

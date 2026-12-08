@@ -69,6 +69,10 @@ class EngineJobService
         }
 
         return DB::transaction(function () use ($deviceId, $token, $filename, $receivedAt, $workerId) {
+            if (str_starts_with(strtolower($filename), '.pureftpd-upload.')) {
+                return ['status' => 'rejected', 'error_code' => 'invalid_file',
+                    'ftp_account_id' => FtpAccount::query()->where('device_id', $deviceId)->value('id')];
+            }
             $existing = BackupExecution::query()->where('ftp_claim_token', $token)->lockForUpdate()->first();
             if ($existing) {
                 if ($existing->device_id !== $deviceId || $existing->received_filename !== $filename) {

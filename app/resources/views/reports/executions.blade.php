@@ -76,7 +76,7 @@
                             <td data-label="Política">{{ $execution->backupPolicy?->name }}</td>
                             <td data-label="Status"><span class="badge badge--{{ in_array($execution->status, ['succeeded'], true) ? 'success' : (in_array($execution->status, ['failed', 'timed_out'], true) ? 'danger' : 'neutral') }}">{{ \App\Support\OperationalLabels::EXECUTION_STATUSES[$execution->status] ?? $execution->status }}</span></td>
                             <td data-label="Tentativa">{{ $execution->attempt }}</td>
-                            <td data-label="Tamanho">{{ $execution->artifact?->size_bytes ? number_format($execution->artifact->size_bytes / 1024, 1).' KB' : '—' }}</td>
+                            <td data-label="Tamanho">{{ $execution->artifact?->size_bytes ? ($execution->artifact->size_bytes >= 1048576 ? number_format($execution->artifact->size_bytes / 1048576, 1, ',', '.').' MB' : number_format($execution->artifact->size_bytes / 1024, 1, ',', '.').' KB') : '—' }}</td>
                             <td data-label="Erro">{{ $execution->error_code }}</td>
                         </tr>
                     @empty

@@ -30,6 +30,12 @@ TOKEN = re.compile(r'[a-f0-9]{32}\.json\Z')
 # suffixes is simply never considered until (if ever) it's renamed away from
 # it, exactly like a dotfile is already skipped by RESERVED/safe_name.
 IN_PROGRESS_SUFFIXES = ('.part', '.tmp', '.partial', '.filepart', '.upload')
+PURE_FTPD_UPLOAD_PREFIX = '.pureftpd-upload.'
+
+
+def in_progress_name(name):
+    lowered = name.lower()
+    return lowered.startswith(PURE_FTPD_UPLOAD_PREFIX) or lowered.endswith(IN_PROGRESS_SUFFIXES)
 
 
 def safe_name(name):
@@ -350,7 +356,7 @@ def _scan(root_name, storage_root, stable_seconds, observed, expected, receive, 
             key = (str(path.parent), path.name)
             if account.get('purpose') == 'backup' and RESERVED.fullmatch(path.name):
                 continue  # Reserved for the manual diagnostic receiver.
-            if path.name.lower().endswith(IN_PROGRESS_SUFFIXES):
+            if in_progress_name(path.name):
                 continue  # Still transferring — never tracked/claimed by name alone.
             try:
                 info = path.lstat()
@@ -419,7 +425,7 @@ def scan(root_name, storage_root, stable_seconds, observed, expected, receive, c
         if workers > 1:
             count = sum(1 for metadata in stage.iterdir() if TOKEN.fullmatch(metadata.name))
             count += sum(1 for account, home in homes for path in incoming_files(home, account.get('purpose') == 'backup')
-                         if not path.name.lower().endswith(IN_PROGRESS_SUFFIXES)
+                         if not in_progress_name(path.name)
                          and not (account.get('purpose') == 'backup' and RESERVED.fullmatch(path.name)))
             parallel_sources = any(a.get('purpose') == 'file_server' for a, _ in homes) or len(homes) > 1
             if count < 256 or not parallel_sources:

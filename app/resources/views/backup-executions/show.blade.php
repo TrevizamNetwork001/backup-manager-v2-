@@ -113,7 +113,7 @@
                 @endcan
                 <dl class="execution-detail-grid execution-detail-grid--compact">
                     <div class="execution-detail-field"><dt>Tipo</dt><dd><a class="link" href="{{ route('backup-artifacts.show', $backupExecution->artifact) }}">{{ $backupExecution->artifact->type === 'binary' ? 'Binário' : 'Configuração' }}</a></dd></div>
-                    <div class="execution-detail-field"><dt>Tamanho</dt><dd>{{ number_format($backupExecution->artifact->size_bytes / 1024, 1, ',', '.') }} KB</dd></div>
+                    <div class="execution-detail-field"><dt>Tamanho</dt><dd>{{ $backupExecution->artifact->size_bytes >= 1048576 ? number_format($backupExecution->artifact->size_bytes / 1048576, 1, ',', '.').' MB' : number_format($backupExecution->artifact->size_bytes / 1024, 1, ',', '.').' KB' }}</dd></div>
                     <div class="execution-detail-field execution-detail-field--wide"><dt>SHA256</dt><dd class="text-technical">{{ $backupExecution->artifact->sha256 }}</dd></div>
                     @if($backupExecution->backupPolicy->method === 'ftp_push')
                         <div class="execution-detail-field"><dt>Armazenamento</dt><dd>OK</dd></div>

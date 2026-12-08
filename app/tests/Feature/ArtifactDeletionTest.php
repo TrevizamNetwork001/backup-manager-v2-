@@ -110,6 +110,19 @@ class ArtifactDeletionTest extends TestCase
         $this->assertFileExists($this->path($artifact));
     }
 
+    public function test_temporary_ftp_artifact_is_flagged_and_cannot_be_downloaded(): void
+    {
+        $artifact = $this->artifact($this->source());
+        $artifact->update(['original_filename' => '.pureftpd-upload.6b17b9b2.15.21cef.5aef0efc',
+            'size_bytes' => 7168000]);
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        $this->get(route('backup-artifacts.index'))->assertOk()->assertSee('Upload FTP incompleto');
+        $this->get(route('backup-artifacts.show', $artifact))->assertOk()
+            ->assertSee('não use este artefato para restauração')->assertSee('6,8 MB');
+        $this->get(route('backup-artifacts.download', $artifact))->assertNotFound();
+    }
+
     public function test_a10_binary_archive_is_completed_verified_and_downloaded_with_full_extension(): void
     {
         config()->set('backup.a10_enabled', true);

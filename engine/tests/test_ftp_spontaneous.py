@@ -158,12 +158,18 @@ class SpontaneousTests(unittest.TestCase):
         # window — otherwise a stalled transfer could go stable mid-upload.
         for suffix in ('.part', '.tmp', '.partial', '.filepart', '.upload'):
             (self.home / ('stuck' + suffix)).write_bytes(FIXTURE.read_bytes())
+        temporary = self.home / '.pureftpd-upload.6b17b9b2.15.21cef.5aef0efc'
+        temporary.write_bytes(FIXTURE.read_bytes())
         self.settle()
         self.assertEqual([], self.completed)
         self.assertEqual([], self.failed)
         self.assertEqual({}, self.receipts)
-        self.assertEqual(5, len(list(self.home.iterdir())))
+        self.assertEqual(6, len(list(self.home.iterdir())))
         self.assertEqual([], list(Path(self.ftp.name, 'processing').iterdir()))
+
+        temporary.rename(self.home / 'olt-backup.zip')
+        self.settle()
+        self.assertEqual(['olt-backup.zip'], [item['name'] for item in self.receipts.values()])
 
     def test_restart_recovers_claim_after_completion_failure(self):
         (self.home / 'restart.cfg').write_bytes(FIXTURE.read_bytes())

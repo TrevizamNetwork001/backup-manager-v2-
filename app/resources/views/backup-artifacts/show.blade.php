@@ -18,13 +18,18 @@
             @if($backupArtifact->type === 'binary' && $backupArtifact->backupPolicy?->method === 'a10_system' && $backupArtifact->status === 'available')
                 <a href="{{ route('backup-artifacts.a10-configuration', [$backupArtifact, 'slot' => 'pri']) }}" class="btn btn--secondary">Ver configuração A10</a>
             @endif
-            @if($backupArtifact->status === 'available')<a href="{{ route('backup-artifacts.download', $backupArtifact) }}" class="btn btn--primary">Baixar arquivo</a>@endif
+            @if($backupArtifact->status === 'available' && ! $backupArtifact->isTemporaryFtpUpload())<a href="{{ route('backup-artifacts.download', $backupArtifact) }}" class="btn btn--primary">Baixar arquivo</a>@endif
         @endcan
     </div>
 </header>
 @endsection
 @section('content')
 <div class="backup-artifacts-page artifact-show-page stack">
+@php
+    $bytes = $backupArtifact->size_bytes;
+    $formattedSize = $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB'
+        : ($bytes >= 1024 ? number_format($bytes / 1024, 1, ',', '.').' KB' : number_format($bytes, 0, ',', '.').' bytes');
+@endphp
 @if(session('success'))
     <div class="alert alert--success" role="status">{{ session('success') }}</div>
 @endif
@@ -35,8 +40,11 @@
         <h2>{{ $backupArtifact->original_filename ?: 'Arquivo de backup' }}</h2>
         <span>{{ $backupArtifact->device->name }} @if($backupArtifact->device->site)· {{ $backupArtifact->device->site->name }}@endif</span>
     </div>
-    <span class="badge badge--{{ $backupArtifact->status === 'available' ? 'success' : ($backupArtifact->status === 'deleted' ? 'neutral' : 'warning') }}">{{ $backupArtifact->statusLabel() }}</span>
+    <span class="badge badge--{{ $backupArtifact->status === 'available' && $backupArtifact->isTemporaryFtpUpload() ? 'warning' : ($backupArtifact->status === 'available' ? 'success' : ($backupArtifact->status === 'deleted' ? 'neutral' : 'warning')) }}">{{ $backupArtifact->statusLabel() }}</span>
 </section>
+@if($backupArtifact->isTemporaryFtpUpload() && $backupArtifact->status === 'available')
+    <div class="alert alert--warning" role="alert">Este arquivo foi capturado com o nome temporário do Pure-FTPd. A transferência final não foi confirmada; não use este artefato para restauração.</div>
+@endif
 <article class="card artifact-show-card">
     <div class="card__header"><div><h2 class="card__title">Informações do artefato</h2><p class="card__description">Metadados, origem e verificação de integridade.</p></div></div>
     <div class="card__body">
@@ -48,7 +56,7 @@
             <div><dt>Política</dt><dd>{{ $backupArtifact->backupPolicy->name }}</dd></div>
             <div><dt>Execução</dt><dd><a class="link" href="{{ route('backup-executions.show', $backupArtifact->backup_execution_id) }}">Execução #{{ $backupArtifact->backup_execution_id }}</a></dd></div>
             <div><dt>Tipo / armazenamento</dt><dd>{{ $backupArtifact->type }} · {{ $backupArtifact->storage }}</dd></div>
-            <div><dt>Tamanho</dt><dd>{{ number_format($backupArtifact->size_bytes, 0, ',', '.') }} bytes ({{ number_format($backupArtifact->size_bytes / 1024, 1, ',', '.') }} KB)</dd></div>
+            <div><dt>Tamanho</dt><dd>{{ $formattedSize }}</dd></div>
             <div><dt>SHA256</dt><dd class="text-technical">{{ $backupArtifact->sha256 }}</dd></div>
             <div><dt>Validado em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupArtifact->validated_at) }}</dd></div>
             <div class="artifact-show-details__wide"><dt>Path relativo</dt><dd class="text-technical">{{ $backupArtifact->relative_path }}</dd></div>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BackupArtifact;
 use App\Models\BackupExecution;
 use App\Models\BackupPolicy;
 use App\Models\Credential;
@@ -65,6 +66,25 @@ class DeviceBackupHealthTest extends TestCase
         $summary = app(DeviceBackupHealth::class)->summary();
         $this->assertSame(1, $summary['counts']['healthy']);
         $this->assertSame([], $summary['problem_devices']);
+    }
+
+    public function test_temporary_ftp_artifact_does_not_count_as_a_successful_backup(): void
+    {
+        $device = $this->deviceWithPolicy('1', 'daily');
+        $this->succeed($device, now()->subDays(4));
+        $this->succeed($device, now());
+        $execution = BackupExecution::query()->where('device_id', $device->id)->latest('id')->firstOrFail();
+        BackupArtifact::create([
+            'backup_execution_id' => $execution->id, 'device_id' => $device->id,
+            'backup_policy_id' => $execution->backup_policy_id, 'type' => 'config', 'storage' => 'local',
+            'relative_path' => 'Backup Manager/LAB/DEVICE/08-12-2026/DEVICE_20261208050313.cfg',
+            'original_filename' => '.pureftpd-upload.6b17b9b2.15.21cef.5aef0efc',
+            'size_bytes' => 7168000, 'sha256' => str_repeat('a', 64), 'validated_at' => now(),
+        ]);
+
+        $row = collect(app(DeviceBackupHealth::class)->rows())->firstWhere('device_id', $device->id);
+        $this->assertSame('critical', $row['status']);
+        $this->assertNull($row['latest_artifact_size']);
     }
 
     public function test_delayed_daily_backup_is_warning(): void

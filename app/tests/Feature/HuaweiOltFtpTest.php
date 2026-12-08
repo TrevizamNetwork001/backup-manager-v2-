@@ -28,6 +28,20 @@ class HuaweiOltFtpTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_pure_ftpd_temporary_name_cannot_create_a_backup_execution(): void
+    {
+        [$device, $policy] = $this->fixture();
+        DeviceBackupPolicy::create(['device_id' => $device->id, 'backup_policy_id' => $policy->id,
+            'credential_id' => null, 'is_active' => true]);
+
+        $result = app(EngineJobService::class)->receiveFtp($device->id, bin2hex(random_bytes(16)),
+            '.pureftpd-upload.6b17b9b2.15.21cef.5aef0efc', time(), bin2hex(random_bytes(16)));
+
+        $this->assertSame('rejected', $result['status']);
+        $this->assertSame('invalid_file', $result['error_code']);
+        $this->assertDatabaseCount('backup_executions', 0);
+    }
+
     public function test_received_r19_and_unknown_content_are_stored_with_analysis(): void
     {
         [$device, $policy] = $this->fixture();
