@@ -243,6 +243,22 @@ class TelegramBackupCopyTest extends TestCase
         $this->get(route('backup-artifacts.download', $data))->assertNotFound();
     }
 
+    public function test_huawei_later_data_sends_zip_when_configuration_was_already_sent(): void
+    {
+        $this->enable();
+        [$configuration, $data] = $this->huaweiPair(['OLT-huawei-base.txt', 'OLT-huawei-base.dat']);
+        DB::table('telegram_backup_sends')->insert([
+            'backup_artifact_id' => $configuration->id, 'status' => 'sent', 'attempts' => 1,
+            'sent_at' => now()->subHour(), 'bytes' => $configuration->size_bytes,
+            'created_at' => now()->subHour(), 'updated_at' => now()->subHour(),
+        ]);
+
+        $this->assertSame(['queued' => 1, 'sent' => 1, 'failed' => 0], app(TelegramBackupCopy::class)->run());
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request->hasFile('document', null,
+            app(HuaweiBackupBundle::class)->filename($data)));
+    }
+
     public function test_huawei_configuration_waits_for_data_before_single_file_fallback(): void
     {
         $this->enable();

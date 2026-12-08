@@ -133,8 +133,10 @@ class TelegramBackupCopy
             $members = $zteMembers->isNotEmpty() ? $zteMembers : $huaweiMembers;
             $skipped = $members->isEmpty() ? 0 : DB::table('telegram_backup_sends')
                 ->whereIn('backup_artifact_id', $members->pluck('id'))->where('status', 'skipped')->count();
+            $alreadySent = $huaweiMembers->isEmpty() ? 0 : DB::table('telegram_backup_sends')
+                ->whereIn('backup_artifact_id', $huaweiMembers->pluck('id'))->where('status', 'sent')->count();
             $isZteBundle = $zteMembers->count() === 3 && $skipped === 2;
-            $isHuaweiBundle = $huaweiMembers->count() === 2 && $skipped === 1;
+            $isHuaweiBundle = $huaweiMembers->count() === 2 && ($skipped === 1 || $alreadySent === 1);
             $isBundle = $isZteBundle || $isHuaweiBundle;
             if ($isBundle) {
                 $bundle = $isZteBundle ? $this->zteBundle : $this->huaweiBundle;
