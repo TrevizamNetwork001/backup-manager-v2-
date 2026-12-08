@@ -148,11 +148,11 @@ class TelegramBackupCopyTest extends TestCase
     }
 
     /** @return array<int, BackupArtifact> */
-    private function huaweiPair(): array
+    private function huaweiPair(?array $names = null, string $deviceName = 'OLT Huawei IPE'): array
     {
-        $first = $this->artifact('OLT Huawei IPE');
+        $first = $this->artifact($deviceName);
         $first->device->update(['vendor' => 'Huawei', 'platform' => 'olt']);
-        $names = [
+        $names ??= [
             'CONFIGURATION_192.0.2.1-2026-12-08-010000-111.txt',
             'DB_192.0.2.1-2026-12-08-050000-222.dat',
         ];
@@ -215,6 +215,32 @@ class TelegramBackupCopyTest extends TestCase
         $this->actingAs(User::factory()->viewer()->create());
         $this->get(route('backup-artifacts.download', $artifacts[1]))->assertOk()
             ->assertDownload($bundle->filename($artifacts[1]));
+    }
+
+    public function test_huawei_manual_names_and_cfg_extension_share_one_zip(): void
+    {
+        $this->enable();
+        foreach (['txt', 'cfg', 'zip'] as $extension) {
+            $deviceName = 'OLT Huawei IPE '.$extension;
+            $artifacts = $this->huaweiPair([
+                'OLT-huawei-base.'.$extension, 'OLT-huawei-base.dat',
+            ], $deviceName);
+            $bundle = app(HuaweiBackupBundle::class);
+            $this->assertCount(2, $bundle->members($artifacts[0]));
+            $this->assertSame(str_replace(' ', '-', $deviceName).'-'.now()->subHours(4)->format('Y-m-d').'.zip',
+                $bundle->filename($artifacts[0]));
+        }
+        $this->assertSame(['queued' => 3, 'sent' => 3, 'failed' => 0], app(TelegramBackupCopy::class)->run());
+        Http::assertSentCount(3);
+    }
+
+    public function test_huawei_invalid_data_cannot_be_bundled_or_downloaded(): void
+    {
+        [$configuration, $data] = $this->huaweiPair(['OLT-huawei-base.txt', 'OLT-huawei-base.dat']);
+        $data->update(['status' => 'invalid']);
+        $this->assertCount(0, app(HuaweiBackupBundle::class)->members($configuration));
+        $this->actingAs(User::factory()->viewer()->create());
+        $this->get(route('backup-artifacts.download', $data))->assertNotFound();
     }
 
     public function test_huawei_configuration_waits_for_data_before_single_file_fallback(): void

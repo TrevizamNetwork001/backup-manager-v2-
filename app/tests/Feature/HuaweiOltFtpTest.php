@@ -902,7 +902,8 @@ class HuaweiOltFtpTest extends TestCase
                 $this->assertSame('running', $job->fresh()->status);
             }
             config()->set('backup.ftp_max_bytes', $ftpMaxBytes);
-            $valid = str_replace('[global-config]', str_repeat(" board add 0/2 H901X\n", 300).'[global-config]', $valid);
+            $valid = str_replace('[global-config]', str_repeat(" board add 0/2 H901X\n", 450000).'[global-config]', $valid);
+            config()->set('backup.ftp_max_bytes', 16 * 1024 * 1024);
             file_put_contents($path, $valid);
             $artifact = $engine->complete($job->id, $relative);
             $this->assertSame(hash('sha256', $valid), $artifact->sha256);

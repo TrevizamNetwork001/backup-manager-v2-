@@ -14,7 +14,7 @@ class OperationalLabels
 
     public const METHODS = ['ssh_pull' => 'Coleta via SSH', 'ftp_push' => 'Envio via FTP', 'a10_system' => 'Backup completo A10'];
 
-    public const ARTIFACT_STATUSES = ['available' => 'Disponível', 'deleted' => 'Removido', 'missing' => 'Ausente'];
+    public const ARTIFACT_STATUSES = ['available' => 'Disponível', 'deleted' => 'Removido', 'missing' => 'Ausente', 'invalid' => 'Inválido'];
 
     public const FTP_STATUSES = [
         'received' => 'Recebido', 'pending' => 'Pendente', 'processing' => 'Em processamento',

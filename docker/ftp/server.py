@@ -23,7 +23,7 @@ _known_cache = {'mtime': None, 'users': frozenset()}
 
 
 def file_limit():
-    return max(1, min(64 * 1024 * 1024, int(os.environ.get('BACKUP_FTP_MAX_BYTES', '8388608'))))
+    return max(1, min(1024 * 1024 * 1024, int(os.environ.get('BACKUP_FTP_MAX_BYTES', '1073741824'))))
 
 
 def passive_address(environment=None):

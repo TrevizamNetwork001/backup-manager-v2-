@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 
 from drivers.mikrotik_ssh import BackupError
-from storage import store, ftp_max_bytes, validate_received_file_integrity, analyze_content
+from storage import store_file, ftp_max_bytes, hash_received_file, analyze_huawei_content_stream
 
 
 NAME = re.compile(r'bm-exec-[1-9][0-9]*\.cfg\Z')
@@ -144,19 +144,19 @@ def receive(root_name, device_id, expected, storage_root, relative, timeout, sta
                 observed.pop(path.name, None)
                 continue
             limit = ftp_max_bytes()
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not 0 < info.st_size <= limit:
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not 0 < info.st_size < limit:
                 quarantine(root_name, path, 'invalid_file', device_id=device_id)
                 raise BackupError('FTP_FILE_INVALID')
             try:
-                data, _ = validate_received_file_integrity(path, identity)
+                hash_received_file(path, identity)
                 if path.lstat().st_mtime_ns != info.st_mtime_ns or path.lstat().st_size != info.st_size:
                     observed.pop(path.name, None)
                     continue
-                final_relative = store(storage_root, relative, data, 'ftp',
-                                       int(expected[len('bm-exec-'):-len('.cfg')]))
+                final_relative, _, _ = store_file(storage_root, relative, path, identity,
+                                                  int(expected[len('bm-exec-'):-len('.cfg')]))
                 complete(final_relative)
                 try:
-                    analysis = analyze_content(data, 'huawei_olt')
+                    analysis = analyze_huawei_content_stream(path)
                     logging.info(json.dumps({'event': 'ftp_manual_content_analysis', 'device_id': device_id,
                                              'status': analysis['status'], 'message': analysis['message']}))
                 except Exception:

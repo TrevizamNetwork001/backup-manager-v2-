@@ -19,7 +19,7 @@ return [
     // (BACKUP_TELEGRAM_API_BASE) permite mais, até 2 GB.
     'telegram_max_bytes' => (int) env('BACKUP_TELEGRAM_MAX_BYTES', 52428800),
     'telegram_api_base' => env('BACKUP_TELEGRAM_API_BASE', 'https://api.telegram.org'),
-    'ftp_max_bytes' => (int) env('BACKUP_FTP_MAX_BYTES', 8 * 1024 * 1024),
+    'ftp_max_bytes' => (int) env('BACKUP_FTP_MAX_BYTES', 1024 * 1024 * 1024),
     'engine_stale_seconds' => (int) env('BACKUP_ENGINE_STALE_SECONDS', 300),
     // Overall wall-clock budget for a single execution, independent of heartbeat
     // freshness — catches a worker that keeps heartbeating but is stuck in a

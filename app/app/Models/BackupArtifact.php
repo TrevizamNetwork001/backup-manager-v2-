@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BackupArtifact extends Model
 {
-    public const STATUSES = ['available', 'deleted', 'missing'];
+    public const STATUSES = ['available', 'deleted', 'missing', 'invalid'];
 
     public const DELETION_REASONS = ['retention_days', 'retention_count', 'retention_days_and_count', 'manual'];
 
@@ -18,7 +18,7 @@ class BackupArtifact extends Model
         }
 
         return match ($this->status) {
-            'deleted' => 'Removido', 'missing' => 'Ausente', default => 'Disponível',
+            'deleted' => 'Removido', 'missing' => 'Ausente', 'invalid' => 'Inválido', default => 'Disponível',
         };
     }
 

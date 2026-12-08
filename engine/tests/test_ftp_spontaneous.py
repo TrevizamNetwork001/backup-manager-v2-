@@ -108,6 +108,22 @@ class SpontaneousTests(unittest.TestCase):
         self.assertEqual({'invalid_file'}, {item['reason'] for item in self.sidecars()})
         self.assertEqual([], self.completed)
 
+    def test_file_at_exact_ftp_limit_is_rejected_as_possibly_truncated(self):
+        (self.home / 'OLT-huawei-base.dat').write_bytes(b'x' * 64)
+        with patch.dict(os.environ, {'BACKUP_FTP_MAX_BYTES': '64'}):
+            self.settle()
+        self.assertEqual([], self.completed)
+        self.assertEqual({'invalid_file'}, {item['reason'] for item in self.sidecars()})
+
+    def test_large_huawei_upload_is_stored_with_streaming_hash(self):
+        data = b'[global-config]\n' + b'x' * (9 * 1024 * 1024)
+        (self.home / 'OLT-huawei-base.dat').write_bytes(data)
+        with patch.dict(os.environ, {'BACKUP_FTP_MAX_BYTES': str(16 * 1024 * 1024)}):
+            self.settle()
+        self.assertEqual(1, len(self.completed))
+        stored = next(Path(self.storage.name).rglob('*.cfg'))
+        self.assertEqual(hashlib.sha256(data).hexdigest(), hashlib.sha256(stored.read_bytes()).hexdigest())
+
     def test_processing_retry_is_quarantined_after_exhausting_max_attempts(self):
         # V1 lesson (backup_manager/ftp_importer.py): nothing there ever gave
         # up on a stuck 'processing' row — it retried forever. Here it must

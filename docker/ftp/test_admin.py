@@ -76,7 +76,7 @@ class FtpAdminTests(unittest.TestCase):
         self.assertNotIn('-P', ftp_server.arguments(ftp_server.passive_address({})))
 
     def test_upload_file_limit_matches_engine_boundaries(self):
-        for value, expected in [('1', 1), ('8388608', 8388608), ('999999999', 67108864)]:
+        for value, expected in [('1', 1), ('8388608', 8388608), ('9999999999', 1073741824)]:
             with patch.dict(os.environ, {'BACKUP_FTP_MAX_BYTES': value}):
                 self.assertEqual(expected, ftp_server.file_limit())
 

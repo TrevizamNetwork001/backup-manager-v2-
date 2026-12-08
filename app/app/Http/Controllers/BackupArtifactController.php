@@ -129,6 +129,7 @@ class BackupArtifactController extends Controller
     public function download(BackupArtifact $backupArtifact, ArtifactStorage $storage, ZteBackupBundle $zteBundle, HuaweiBackupBundle $huaweiBundle): BinaryFileResponse
     {
         $this->authorize('backup_artifacts.download');
+        abort_unless($backupArtifact->status === 'available', 404);
         abort_if($backupArtifact->isTemporaryFtpUpload(), 404);
         $backupArtifact->load('backupExecution.device');
 

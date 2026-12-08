@@ -120,6 +120,15 @@
         inactivityTimer = window.setTimeout(showWarning, Math.max(0, warningAt - Date.now()));
     }
 
+    function checkExpiry() {
+        if (loggingOut) return;
+        if (Date.now() >= expiryAt()) {
+            forceLogout();
+        } else if (Date.now() >= expiryAt() - warningSeconds * 1000) {
+            showWarning();
+        }
+    }
+
     async function keepAlive() {
         if (keepAlivePending) return false;
         keepAlivePending = true;
@@ -166,8 +175,12 @@
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) return;
-        if (Date.now() >= expiryAt() - warningSeconds * 1000) showWarning();
+        checkExpiry();
     });
+
+    window.addEventListener('focus', checkExpiry);
+    window.addEventListener('pageshow', checkExpiry);
+    window.setInterval(checkExpiry, 15000);
 
     scheduleWarning();
 })();

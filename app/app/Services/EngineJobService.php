@@ -521,7 +521,8 @@ class EngineJobService
         $analysisVendor = null;
         $analysisPlatform = null;
         $analysisFilename = null;
-        $artifact = DB::transaction(function () use ($id, $relative, $workerId, &$analysisData, &$analysisVendor, &$analysisPlatform, &$analysisFilename) {
+        $analysisPath = null;
+        $artifact = DB::transaction(function () use ($id, $relative, $workerId, &$analysisData, &$analysisVendor, &$analysisPlatform, &$analysisFilename, &$analysisPath) {
             $job = BackupExecution::query()->lockForUpdate()->findOrFail($id);
             if ($job->status !== 'running' || ($workerId !== null && $job->worker_id !== $workerId) ||
                 ! $this->matchesFinalPath($job, $relative) || $job->artifact()->exists()) {
@@ -548,11 +549,16 @@ class EngineJobService
             $before = lstat($path);
             $size = $before['size'] ?? 0;
             $limit = $a10System ? config('backup.a10_max_bytes')
-                : ($payload['method'] === 'ftp_push' ? min(64 * 1024 * 1024, max(1, (int) config('backup.ftp_max_bytes'))) : config('backup.max_artifact_bytes'));
-            if (! $size || $size > $limit || ! is_file($path) || is_link($path) || ($before['nlink'] ?? 0) !== 1) {
+                : ($payload['method'] === 'ftp_push' ? min($vendor === 'huawei' ? 1024 * 1024 * 1024 : 64 * 1024 * 1024,
+                    max(1, (int) config('backup.ftp_max_bytes'))) : config('backup.max_artifact_bytes'));
+            $tooLarge = $payload['method'] === 'ftp_push' ? $size >= $limit : $size > $limit;
+            if (! $size || $tooLarge || ($payload['method'] === 'ftp_push' && $vendor === 'mikrotik' && $size > 8 * 1024 * 1024)
+                || ! is_file($path) || is_link($path) || ($before['nlink'] ?? 0) !== 1) {
                 throw ValidationException::withMessages(['artifact' => 'Tamanho inválido.']);
             }
-            $contents = file_get_contents($path);
+            $contents = $payload['method'] === 'ftp_push' && $vendor === 'huawei' && $size > 8 * 1024 * 1024
+                ? null : file_get_contents($path);
+            $digest = $contents === null ? hash_file('sha256', $path) : hash('sha256', $contents);
             clearstatcache(true, $path);
             $after = lstat($path);
             foreach (['dev', 'ino', 'size', 'mtime', 'nlink', 'mode'] as $field) {
@@ -560,7 +566,7 @@ class EngineJobService
                     throw ValidationException::withMessages(['artifact' => 'Arquivo mudou durante a leitura.']);
                 }
             }
-            if ($contents === false || strlen($contents) !== $size) {
+            if ($digest === false || $contents === false || ($contents !== null && strlen($contents) !== $size)) {
                 throw ValidationException::withMessages(['artifact' => 'Leitura incompleta.']);
             }
             if ($payload['method'] === 'ftp_push' && $vendor === 'mikrotik' &&
@@ -576,13 +582,15 @@ class EngineJobService
                 'backup_execution_id' => $job->id, 'device_id' => $job->device_id,
                 'backup_policy_id' => $job->backup_policy_id, 'type' => $a10System ? 'binary' : 'config', 'storage' => 'local',
                 'relative_path' => $relative, 'original_filename' => $job->origin === 'ftp_received' ? $job->received_filename : basename($relative),
-                'size_bytes' => $size, 'sha256' => hash('sha256', $contents), 'validated_at' => now(),
+                'size_bytes' => $size, 'sha256' => $digest, 'validated_at' => now(),
             ]);
-            if ($payload['method'] === 'ftp_push' || ($vendor === 'mikrotik' && $payload['platform'] === 'network')) {
+            if ($contents !== null && ($payload['method'] === 'ftp_push' || ($vendor === 'mikrotik' && $payload['platform'] === 'network'))) {
                 $analysisData = $contents;
                 $analysisVendor = $vendor;
                 $analysisPlatform = $payload['platform'];
                 $analysisFilename = $artifact->original_filename;
+            } elseif ($payload['method'] === 'ftp_push' && $vendor === 'huawei') {
+                $analysisPath = $path;
             }
             $job->status = 'succeeded';
             $job->finished_at = now();
@@ -592,9 +600,10 @@ class EngineJobService
             return $artifact;
         });
         $this->audit('backup_execution.succeeded', $id, 'success', []);
-        if ($analysisData !== null) {
+        if ($analysisData !== null || $analysisPath !== null) {
             try {
-                $analysis = $this->analyzeContent($analysisData, $analysisVendor, $analysisPlatform, $analysisFilename);
+                $analysis = $analysisPath !== null ? $this->analyzeHuaweiContentStream($analysisPath)
+                    : $this->analyzeContent($analysisData, $analysisVendor, $analysisPlatform, $analysisFilename);
                 if (Schema::hasTable('audit_events')) {
                     app(AuditEvents::class)->record('backup.content_analyzed', 'backup_execution', (string) $id,
                         null, $analysis['status'], $analysis);
@@ -637,6 +646,40 @@ class EngineJobService
         }
 
         return ['status' => 'unknown', 'message' => 'unrecognized_format'];
+    }
+
+    private function analyzeHuaweiContentStream(string $path): array
+    {
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return ['status' => 'unknown', 'message' => 'unrecognized_format'];
+        }
+        $markers = ['[!Software Version MA5800', '[Saving time:', '[global-config]', '<global-config>'];
+        $found = [];
+        $tail = '';
+        $sysname = false;
+        try {
+            while (($line = fgets($handle, 8192)) !== false) {
+                if (! mb_check_encoding($line, 'UTF-8')) {
+                    return ['status' => 'unknown', 'message' => 'unrecognized_format'];
+                }
+                $window = $tail.$line;
+                foreach ($markers as $marker) {
+                    if (str_contains($window, $marker)) {
+                        $found[$marker] = true;
+                    }
+                }
+                $sysname = $sysname || (bool) preg_match('/^\s*sysname\s+\S+/i', $line);
+                $tail = substr($window, -64);
+            }
+        } finally {
+            fclose($handle);
+        }
+
+        return count($found) === count($markers)
+            ? ['status' => $sysname ? 'recognized' : 'warning',
+                'message' => $sysname ? 'ma5800_config' : 'ma5800_without_sysname']
+            : ['status' => 'unknown', 'message' => 'unrecognized_format'];
     }
 
     private function analyzeZteOltContent(string $contents, ?string $filename): array

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from drivers.mikrotik_ssh import BackupError
 from ftp_incoming import RESERVED, directory, quarantine
-from storage import analyze_content, store, validate_received_file_integrity
+from storage import analyze_huawei_content_stream, hash_received_file, store, store_file, validate_received_file_integrity
 
 
 TOKEN = re.compile(r'[a-f0-9]{32}\.json\Z')
@@ -139,6 +139,24 @@ def store_claimed(storage_root, base_relative, data, job_id):
     return store(storage_root, relative, data, 'ftp')
 
 
+def store_claimed_stream(storage_root, base_relative, staged, expected_identity, job_id):
+    base = Path(base_relative)
+    relative = str(base.with_name(f'{base.stem}-exec-{job_id}{base.suffix}'))
+    root = Path(storage_root).resolve(strict=True)
+    target = root / relative
+    size, digest = hash_received_file(staged, expected_identity)
+    if target.exists():
+        cleanup_publication_link(target, '.partial-')
+        existing_size, existing_digest = hash_received_file(target, identity(target.lstat()))
+        if (existing_size, existing_digest) != (size, digest):
+            raise BackupError('FTP_STORAGE_FAILED')
+        return relative, digest, size
+    stored_relative, stored_digest, stored_size = store_file(storage_root, relative, staged, expected_identity)
+    if (stored_digest, stored_size) != (digest, size):
+        raise BackupError('FTP_FILE_INVALID')
+    return stored_relative, digest, size
+
+
 def cleanup_publication_link(target, prefix):
     """Recover a crash between exclusive link publication and temp unlink."""
     published = target.lstat()
@@ -225,8 +243,8 @@ def process(root_name, storage_root, staged, metadata, record, receive, complete
     account_id = response.get('ftp_account_id') or account_id
     if response['status'] == 'succeeded':
         if receipt and account_id:
-            data, digest = validate_received_file_integrity(staged, record['identity'])
-            receipt(account_id, token, filename, record['received_at'], 'stored', len(data), digest,
+            size, digest = hash_received_file(staged, record['identity'])
+            receipt(account_id, token, filename, record['received_at'], 'stored', size, digest,
                     record.get('relative_path', response['relative_path']), '-')
         staged.unlink()
         metadata.unlink()
@@ -239,13 +257,12 @@ def process(root_name, storage_root, staged, metadata, record, receive, complete
         metadata.unlink()
         return
     try:
-        data, digest = validate_received_file_integrity(staged, record['identity'])
-        relative = store_claimed(storage_root, response['relative_path'], data, job_id)
+        relative, digest, size = store_claimed_stream(storage_root, response['relative_path'], staged, record['identity'], job_id)
         record['relative_path'] = relative
         save_record(metadata, record)
         complete(job_id, relative)
         if receipt and account_id:
-            receipt(account_id, token, filename, record['received_at'], 'stored', len(data), digest, relative, '-')
+            receipt(account_id, token, filename, record['received_at'], 'stored', size, digest, relative, '-')
     except BackupError as error:
         reason = 'invalid_file' if error.code in ('FTP_FILE_INVALID', 'ARTIFACT_INVALID') else 'processing_failed'
         quarantine(root_name, staged, reason, device_id=device_id,
@@ -256,14 +273,14 @@ def process(root_name, storage_root, staged, metadata, record, receive, complete
             receipt(account_id, token, filename, record['received_at'], 'quarantined', info.st_size if 'info' in locals() else 0, '-', '-', reason)
         return
     # If DB completion fails, leave the stage and claim token for restart/retry.
-    staged.unlink()
-    metadata.unlink()
     try:
-        analysis = analyze_content(data, 'huawei_olt')
+        analysis = analyze_huawei_content_stream(staged)
         logging.info(json.dumps({'event': 'ftp_received', 'execution_id': job_id, 'device_id': device_id,
                                  'content_analysis_status': analysis['status'], 'content_analysis_message': analysis['message']}))
     except Exception:
         logging.warning(json.dumps({'event': 'ftp_content_analysis_unavailable', 'execution_id': job_id}))
+    staged.unlink()
+    metadata.unlink()
 
 
 def process_file_server(root_name, storage_root, staged, metadata, record, receipt):
@@ -276,7 +293,7 @@ def process_file_server(root_name, storage_root, staged, metadata, record, recei
         raise BackupError('FTP_STORAGE_FAILED')
     receipt(account_id, token, filename, record['received_at'], 'processing', record['identity'][2], '-', '-', '-')
     try:
-        data, digest = validate_received_file_integrity(staged, record['identity'])
+        size, digest = hash_received_file(staged, record['identity'])
         root = Path(storage_root).resolve(strict=True)
         target_dir = root / 'ftp-files' / record['account_uuid']
         if target_dir.parent.is_symlink() or target_dir.is_symlink():
@@ -286,36 +303,16 @@ def process_file_server(root_name, storage_root, staged, metadata, record, recei
             raise BackupError('FTP_STORAGE_FAILED')
         relative = 'ftp-files/' + record['account_uuid'] + '/' + token
         target = root / relative
-        temporary = target_dir / ('.' + token + '.tmp')
         if target.exists() or target.is_symlink():
-            cleanup_publication_link(target, temporary.name)
-            previous = target.lstat()
-            if not stat.S_ISREG(previous.st_mode) or previous.st_nlink != 1 or previous.st_size != len(data):
+            cleanup_publication_link(target, '.partial-')
+            stored_size, stored_digest = hash_received_file(target, identity(target.lstat()))
+            if (stored_size, stored_digest) != (size, digest):
                 raise BackupError('FTP_STORAGE_FAILED')
-            existing_fd = os.open(target, os.O_RDONLY | os.O_NOFOLLOW)
-            try:
-                if identity(os.fstat(existing_fd)) != identity(previous) or os.read(existing_fd, len(data) + 1) != data:
-                    raise BackupError('FTP_STORAGE_FAILED')
-            finally:
-                os.close(existing_fd)
         else:
-            # Only this claim's private temporary file may be discarded. A
-            # restart rewrites a partial upload from the intact staged source.
-            if temporary.exists() or temporary.is_symlink():
-                previous = temporary.lstat()
-                if not stat.S_ISREG(previous.st_mode) or previous.st_nlink != 1:
-                    raise BackupError('FTP_STORAGE_FAILED')
-                temporary.unlink()
-            out = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-            try:
-                with os.fdopen(out, 'wb') as handle:
-                    handle.write(data)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                os.link(temporary, target, follow_symlinks=False)
-            finally:
-                temporary.unlink(missing_ok=True)
-        receipt(account_id, token, filename, record['received_at'], 'stored', len(data), digest, relative, '-')
+            _, stored_digest, stored_size = store_file(storage_root, relative, staged, record['identity'])
+            if (stored_size, stored_digest) != (size, digest):
+                raise BackupError('FTP_FILE_INVALID')
+        receipt(account_id, token, filename, record['received_at'], 'stored', size, digest, relative, '-')
     except BackupError as error:
         receipt(account_id, token, filename, record['received_at'], 'quarantined', 0, '-', '-', error.code)
         quarantine(root_name, staged, 'invalid_file' if error.code == 'FTP_FILE_INVALID' else 'processing_failed', ftp_account_id=account_id, original_filename=filename)
