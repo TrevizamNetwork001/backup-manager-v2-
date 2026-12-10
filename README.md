@@ -54,11 +54,29 @@ Os comandos, limitações e critérios de sucesso estão na [wiki por equipament
 | Permissões de usuários e auditoria | [Permissões](docs/RBAC.md) · [Auditoria](docs/AUDIT.md) |
 | Relatórios, notificações e operação | [Relatórios](docs/REPORTS.md) · [Telegram](docs/TELEGRAM_NOTIFICATIONS.md) · [Saúde da engine](docs/ENGINE_HEALTH.md) |
 | Integrações de leitura | [Referência da API v2](docs/API_REFERENCE_V2.md) · [Exemplo com Hermes Agent](docs/HERMES_INTEGRATION.md) |
-| Instalação, atualização e recuperação | [Instalação abaixo](#instalacao) · [Atualização](docs/UPGRADE.md) · [Recuperação](docs/DISASTER_RECOVERY.md) |
+| Instalação, atualização e recuperação | [Guia passo a passo](docs/INSTALL.md) · [Instalação abaixo](#instalacao) · [Atualização](docs/UPGRADE.md) · [Recuperação](docs/DISASTER_RECOVERY.md) |
 | Exclusão completa e espaço dos arquivos | [Exclusão de equipamento](docs/DEVICE_PURGE.md) |
 
 <a id="instalacao"></a>
 ## 🚀 Guia de instalação
+
+### Caminho rápido: servidor Linux novo
+
+Veja o [guia de instalação passo a passo](docs/INSTALL.md) para saber o que preparar, o que responder ao assistente e como entrar no painel.
+
+Em Debian ou Ubuntu, com acesso administrativo e internet, rode:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git
+sudo git clone https://github.com/TrevizamNetwork001/backup-manager-v2-.git /opt/backup-manager-v2
+cd /opt/backup-manager-v2
+sudo bash setup.sh
+```
+
+O `setup.sh` é o instalador guiado: pede o endereço HTTPS do painel e confirma os endereços de rede, depois chama `install.sh` para instalar Docker e Compose, configurar os serviços, iniciar os contêineres e preparar o banco. Ao final, mostra o endereço do painel e a senha inicial. Para retomar uma instalação interrompida **na mesma VM**, rode `sudo bash setup.sh --resume`. Não copie os arquivos `.env` de outra instalação.
+
+O receptor FTP fica desligado até você cadastrar as origens permitidas no painel. Os requisitos de rede e as opções avançadas estão abaixo.
 
 O painel pode ser acessado por domínio ou IPv4, sempre por HTTPS. Sem certificado fornecido, o instalador gera um certificado local. As etapas abaixo são para uma **instalação nova**; para uma instância existente, siga o [guia de atualização](docs/UPGRADE.md).
 
@@ -67,16 +85,16 @@ O painel pode ser acessado por domínio ou IPv4, sempre por HTTPS. Sem certifica
 - Use Debian ou Ubuntu com systemd, apt, acesso administrativo e acesso à internet para os pacotes e imagens. O instalador instala os programas do host que faltarem e, em servidor novo, configura o repositório oficial do Docker para instalar Engine e Compose.
 - Se já houver Docker instalado sem Compose, ou pacotes Docker conflitantes, o instalador interrompe a operação para preservar os outros serviços do host.
 - Opcionalmente, forneça certificado TLS e chave privada. Sem eles, o instalador gera um certificado local para o domínio ou IP informado. O navegador avisará que esse certificado não tem autoridade confiável; confira o endereço e a impressão digital antes de aceitá-lo, ou instale sua CA interna nos computadores que abrirão o painel.
-- Defina a interface de entrada do FTP, o IPv4 de destino visto pelo servidor após NAT e pelo menos um CIDR de origem autorizado. Abra no firewall externo apenas as portas necessárias: HTTPS e, para as origens autorizadas, FTP TCP 21 e 30000–30009.
+- Defina a interface de entrada do FTP e o IPv4 de destino visto pelo servidor após NAT. No modo guiado, cadastre os CIDRs de origem autorizados no painel após o primeiro acesso. Abra no firewall externo apenas as portas necessárias: HTTPS e, para as origens autorizadas, FTP TCP 21 e 30000–30009.
 
-O instalador exige o checkout em `/opt/backup-manager-v2`. A equipe deve ter acesso ao repositório pelo GitHub:
+O instalador exige o checkout em `/opt/backup-manager-v2`:
 
 ```bash
-sudo git clone git@github.com:TrevizamNetwork001/backup-manager-v2-.git /opt/backup-manager-v2
+sudo git clone https://github.com/TrevizamNetwork001/backup-manager-v2-.git /opt/backup-manager-v2
 cd /opt/backup-manager-v2
 ```
 
-O usuário que executa o clone precisa de uma chave com acesso de leitura ao repositório. Para instalar uma versão publicada específica, selecione sua tag antes de executar o instalador. Por exemplo, para a v2.5.13:
+Para instalar uma versão publicada específica, selecione sua tag antes de executar o instalador. Por exemplo, para a v2.5.13:
 
 ```bash
 sudo git checkout v2.5.13
@@ -92,7 +110,7 @@ Na VM limpa, o modo guiado pede a URL HTTPS e confirma a interface e o IPv4 rece
 sudo bash setup.sh
 ```
 
-Se a conexão cair, execute `sudo bash setup.sh` novamente; o assistente detecta a instalação pendente e a retoma. Use o comando completo abaixo para opções avançadas, como TLS próprio, GeoIP ou A10 SFTP.
+Se a conexão cair durante a instalação, execute `sudo bash setup.sh --resume` na mesma VM; o assistente preserva os segredos existentes. Use o comando completo abaixo para opções avançadas, como TLS próprio, GeoIP ou A10 SFTP.
 
 Exemplo com IPs reservados para documentação; substitua todos os endereços pela rede real:
 
