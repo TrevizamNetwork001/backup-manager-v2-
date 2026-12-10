@@ -76,7 +76,10 @@ arguments=(--url "$url" --ftp-interface "$ftp_interface" --ftp-destination "$ftp
     --ftp-passive-address "$ftp_passive_address")
 if [[ "$RESUME" == true ]]; then
     arguments+=(--resume)
-    if [[ ! -f /etc/backup-manager-v2/ftp-deferred ]]; then
+    if [[ -f /etc/backup-manager-v2/ftp-deferred ||
+          ! -e /etc/backup-manager-v2/ftp-acl.env && ! -e /etc/backup-manager-v2/ftp-acl.json ]]; then
+        arguments+=(--defer-ftp)
+    else
         mapfile -t existing_cidrs < <(python3 -c 'import json; print("\n".join(json.load(open("/etc/backup-manager-v2/ftp-acl.json"))["cidrs"]))')
         for cidr in "${existing_cidrs[@]}"; do
             arguments+=(--ftp-allow-cidr "$cidr")
