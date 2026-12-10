@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply Backup Manager FTP source changes promptly
+
+[Path]
+PathChanged=/opt/backup-manager-v2/app/storage/app/ftp-acl-request
+Unit=backup-manager-ftp-acl.service
+
+[Install]
+WantedBy=multi-user.target

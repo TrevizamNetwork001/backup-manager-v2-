@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
@@ -61,7 +62,7 @@ class FtpAccessSettings
     /** @param list<string> $cidrs */
     public function set(array $cidrs): int
     {
-        return DB::transaction(function () use ($cidrs): int {
+        $revision = DB::transaction(function () use ($cidrs): int {
             $row = DB::table('application_settings')->where('id', 1)->lockForUpdate()->first();
             $revision = (int) $row->ftp_acl_revision + 1;
             DB::table('application_settings')->where('id', 1)->update([
@@ -72,6 +73,12 @@ class FtpAccessSettings
 
             return $revision;
         });
+
+        if (@file_put_contents(storage_path('app/ftp-acl-request'), (string) $revision) === false) {
+            Log::warning('Não foi possível solicitar a aplicação imediata das origens FTP; o timer fará nova tentativa.');
+        }
+
+        return $revision;
     }
 
     public function markApplied(int $revision): void

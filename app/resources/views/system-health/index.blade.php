@@ -194,7 +194,7 @@
                         @foreach ($problemDevices as $device)
                             <tr>
                                 <td>{{ $device['name'] }}</td>
-                                <td><span class="badge badge--{{ $statusOf($device['status'])->badgeVariant() }}">{{ $statusOf($device['status'])->label() }}</span></td>
+                                <td><span class="badge badge--{{ $statusOf($device['status'])->badgeVariant() }}">{{ $device['status'] === 'unknown' ? 'Sem backup' : $statusOf($device['status'])->label() }}</span></td>
                                 <td>{{ $deviceReasons[$device['reason']] ?? $device['reason'] }}</td>
                             </tr>
                         @endforeach

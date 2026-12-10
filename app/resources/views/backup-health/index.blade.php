@@ -15,7 +15,7 @@
 @endsection
 @section('content')
 @php
-    $statuses = ['warning' => 'Atenção', 'critical' => 'Crítico', 'unknown' => 'Sem histórico'];
+    $statuses = ['warning' => 'Atenção', 'critical' => 'Crítico', 'unknown' => 'Sem backup'];
     $reasons = [
         'consecutive_failures' => 'Falhas consecutivas',
         'latest_backup_failed' => 'Última tentativa falhou',
@@ -30,12 +30,12 @@
 @endphp
 <div class="backup-health-page stack">
     <div class="backup-health-counts">
-        @foreach (['healthy' => 'Em dia', 'warning' => 'Atenção', 'critical' => 'Crítico', 'unknown' => 'Sem histórico'] as $status => $label)
+        @foreach (['healthy' => 'Em dia', 'warning' => 'Atenção', 'critical' => 'Crítico', 'unknown' => 'Sem backup'] as $status => $label)
             <div class="card backup-health-count backup-health-count--{{ $status }}"><span>{{ $label }}</span><strong>{{ $summary['counts'][$status] }}</strong></div>
         @endforeach
     </div>
     <section class="card" aria-labelledby="backup-health-devices-title">
-        <div class="card__header"><div><h2 class="card__title" id="backup-health-devices-title">Equipamentos para acompanhar</h2><p class="card__description">Equipamentos inativos não entram nesta avaliação. Um equipamento manual sem backup aparece como “Sem histórico”. Atraso FTP significa ausência de arquivo novo; o equipamento pode não enviar quando não houve alteração.</p></div></div>
+        <div class="card__header"><div><h2 class="card__title" id="backup-health-devices-title">Equipamentos para acompanhar</h2><p class="card__description">Equipamentos inativos não entram nesta avaliação. Um equipamento manual sem backup aparece como “Sem backup”. Atraso FTP significa ausência de arquivo novo; o equipamento pode não enviar quando não houve alteração.</p></div></div>
         @if ($devices->isEmpty())
             <div class="empty-state"><div class="empty-state__icon" aria-hidden="true"><x-icon name="check-circle" /></div><h3 class="empty-state__title">Nenhum equipamento precisa de acompanhamento.</h3></div>
         @else

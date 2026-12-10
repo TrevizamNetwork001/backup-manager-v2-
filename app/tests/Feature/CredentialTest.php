@@ -182,6 +182,25 @@ class CredentialTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('type');
     }
 
+    public function test_refused_ssh_connection_shows_the_target_address_and_port(): void
+    {
+        $device = $this->device();
+        $this->actingAs(User::factory()->create());
+        $this->mock(SshCredentialProbe::class, function ($mock) {
+            $mock->shouldReceive('test')->once()
+                ->andReturn(['success' => false, 'code' => 'SSH_CONNECTION_REFUSED', 'latency_ms' => null]);
+        });
+
+        $this->get(route('credentials.index'))->assertOk()
+            ->assertSee('Roteador Teste · 192.0.2.15');
+
+        $this->postJson(route('credentials.ssh-test'), [
+            'device_id' => $device->id, 'type' => 'ssh', 'username' => 'admin',
+            'secret' => 'senha', 'port' => 4822,
+        ])->assertOk()->assertJsonPath('message',
+            'Conexão SSH recusada em 192.0.2.15:4822. Confira o IP de gerenciamento, a porta e o serviço SSH do equipamento.');
+    }
+
     public function test_ssh_host_key_management_is_available_from_credentials(): void
     {
         $device = $this->device();

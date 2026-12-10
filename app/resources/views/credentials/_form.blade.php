@@ -19,7 +19,7 @@
         <select class="form-control" id="device_id" name="device_id" required>
             <option value="">Selecione...</option>
             @foreach($devices as $device)
-                <option value="{{ $device->id }}" @selected((string) old('device_id', $credential->device_id ?? '') === (string) $device->id)>{{ $device->name }}</option>
+                <option value="{{ $device->id }}" @selected((string) old('device_id', $credential->device_id ?? '') === (string) $device->id)>{{ $device->name }} · {{ $device->management_ip }}</option>
             @endforeach
         </select>
         @error('device_id') <span class="form-error">{{ $message }}</span> @enderror

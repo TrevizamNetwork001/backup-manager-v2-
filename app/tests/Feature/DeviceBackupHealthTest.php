@@ -262,7 +262,7 @@ class DeviceBackupHealthTest extends TestCase
             ->assertSee($scheduled->name)
             ->assertSee('Backup agendado nunca concluído')
             ->assertSee($manual->name)
-            ->assertSee('Sem histórico')
+            ->assertSee('Sem backup')
             ->assertDontSee($healthy->name)
             ->assertDontSee($inactive->name);
     }

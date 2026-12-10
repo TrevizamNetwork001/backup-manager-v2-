@@ -112,7 +112,7 @@
             </div>
             <div class="settings-collapsible__status">
                 @if($ftpAccessAvailable)
-                    <span class="badge badge--{{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'success' : 'warning' }}">
+                    <span id="ftp-access-status" class="badge badge--{{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'success' : 'warning' }}" data-pending-revision="{{ $ftpAccess['revision'] > $ftpAccess['applied_revision'] ? $ftpAccess['revision'] : 0 }}">
                         {{ $ftpAccess['revision'] > 0 && $ftpAccess['revision'] === $ftpAccess['applied_revision'] ? 'Aplicada no firewall' : 'Aguardando aplicação' }}
                     </span>
                 @endif
@@ -312,4 +312,32 @@
         </div>
     </details>
 </div>
+<script>
+    (() => {
+        const status = document.getElementById('ftp-access-status');
+        if (!status || Number(status.dataset.pendingRevision) === 0) return;
+        const pendingRevision = Number(status.dataset.pendingRevision);
+        const check = async () => {
+            try {
+                const response = await fetch(@json(route('settings.ftp-access.status')), {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                });
+                if (response.ok) {
+                    const current = await response.json();
+                    if (current.applied && current.revision === pendingRevision) {
+                        status.textContent = 'Aplicada no firewall';
+                        status.classList.replace('badge--warning', 'badge--success');
+                        return;
+                    }
+                }
+            } catch (_) {
+                // A próxima consulta tenta novamente.
+            }
+            window.setTimeout(check, 2000);
+        };
+        check();
+    })();
+</script>
 @endsection

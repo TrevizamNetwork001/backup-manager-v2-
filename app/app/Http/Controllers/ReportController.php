@@ -153,7 +153,7 @@ class ReportController extends Controller
             $timezone->format($row['last_backup_at'] ? CarbonImmutable::parse($row['last_backup_at']) : null),
             $timezone->format($row['last_success_at'] ? CarbonImmutable::parse($row['last_success_at']) : null),
             $timezone->format($row['last_failure_at'] ? CarbonImmutable::parse($row['last_failure_at']) : null),
-            HealthStatus::tryFrom($row['status'])?->label() ?? $row['status'], $row['consecutive_failures'], $row['latest_artifact_size'],
+            $row['status'] === 'unknown' ? 'Sem backup' : (HealthStatus::tryFrom($row['status'])?->label() ?? $row['status']), $row['consecutive_failures'], $row['latest_artifact_size'],
         ]);
 
         return $csv->stream('devices.csv',

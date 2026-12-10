@@ -101,7 +101,7 @@
                             <td data-label="Último backup" class="tech-value">{{ $health && $health['last_backup_at'] ? app(\App\Services\InstanceTimezone::class)->format(\Illuminate\Support\Carbon::parse($health['last_backup_at']), 'd/m/Y H:i') : '—' }}</td>
                             <td data-label="Saúde">
                                 @if($health)
-                                    <span class="badge badge--{{ \App\Support\HealthStatus::from($health['status'])->badgeVariant() }}">{{ \App\Support\HealthStatus::from($health['status'])->label() }}</span>
+                                    <span class="badge badge--{{ \App\Support\HealthStatus::from($health['status'])->badgeVariant() }}">{{ $health['status'] === 'unknown' ? 'Sem backup' : \App\Support\HealthStatus::from($health['status'])->label() }}</span>
                                 @else
                                     <span class="badge badge--neutral">Não avaliado</span>
                                 @endif

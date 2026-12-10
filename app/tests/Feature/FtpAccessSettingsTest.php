@@ -22,7 +22,14 @@ class FtpAccessSettingsTest extends TestCase
         $this->assertSame(['10.0.0.0/8', '45.239.156.0/22'], $settings['cidrs']);
         $this->assertSame(1, $settings['revision']);
         $this->assertSame(0, $settings['applied_revision']);
+        $this->assertSame('1', file_get_contents(storage_path('app/ftp-acl-request')));
         $this->get(route('settings.edit'))->assertOk()->assertSee('Aguardando aplicação');
+        $this->get(route('settings.ftp-access.status'))->assertOk()
+            ->assertJson(['applied' => false, 'revision' => 1]);
+
+        app(FtpAccessSettings::class)->markApplied(1);
+        $this->get(route('settings.ftp-access.status'))->assertOk()
+            ->assertJson(['applied' => true, 'revision' => 1]);
     }
 
     public function test_invalid_or_unrestricted_ranges_are_rejected(): void
@@ -40,5 +47,10 @@ class FtpAccessSettingsTest extends TestCase
         $this->actingAs(User::factory()->viewer()->create());
         $this->put(route('settings.ftp-access.update'), ['ftp_allowed_cidrs' => '10.0.0.0/8'])
             ->assertForbidden();
+    }
+
+    public function test_unauthenticated_user_cannot_read_ftp_access_status(): void
+    {
+        $this->get(route('settings.ftp-access.status'))->assertRedirect(route('login'));
     }
 }

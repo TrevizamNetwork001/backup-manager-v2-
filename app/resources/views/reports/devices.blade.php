@@ -24,7 +24,7 @@
                     <select class="form-control" id="status" name="status">
                         <option value="">Todas</option>
                         @foreach(['healthy', 'warning', 'critical', 'unknown'] as $status)
-                            <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ \App\Support\HealthStatus::from($status)->label() }}</option>
+                            <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status === 'unknown' ? 'Sem backup' : \App\Support\HealthStatus::from($status)->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -64,7 +64,7 @@
                             <td data-label="Política">{{ $row['policy_name'] ?? '—' }}</td>
                             <td data-label="Último backup">{{ $row['last_backup_at'] ? app(\App\Services\InstanceTimezone::class)->format(\Carbon\CarbonImmutable::parse($row['last_backup_at'])) : 'Nunca' }}</td>
                             <td data-label="Última falha">{{ $row['last_failure_at'] ? app(\App\Services\InstanceTimezone::class)->format(\Carbon\CarbonImmutable::parse($row['last_failure_at'])) : '—' }}</td>
-                            <td data-label="Saúde"><span class="badge badge--{{ \App\Support\HealthStatus::from($row['status'])->badgeVariant() }}">{{ \App\Support\HealthStatus::from($row['status'])->label() }}</span></td>
+                            <td data-label="Saúde"><span class="badge badge--{{ \App\Support\HealthStatus::from($row['status'])->badgeVariant() }}">{{ $row['status'] === 'unknown' ? 'Sem backup' : \App\Support\HealthStatus::from($row['status'])->label() }}</span></td>
                             <td data-label="Falhas seguidas">{{ $row['consecutive_failures'] }}</td>
                         </tr>
                     @empty

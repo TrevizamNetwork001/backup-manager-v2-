@@ -574,9 +574,10 @@ docker compose up -d --build engine scheduler ftp-admin nginx
 docker compose exec -u 65534:33 -T app php artisan view:cache --no-interaction
 docker compose exec -T app php artisan system:recovery-check
 
-install -m 0644 scripts/backup-manager-ftp-acl.service scripts/backup-manager-ftp-acl.timer /etc/systemd/system/
+install -m 0664 -o 65534 -g 33 /dev/null app/storage/app/ftp-acl-request
+install -m 0644 scripts/backup-manager-ftp-acl.service scripts/backup-manager-ftp-acl.timer scripts/backup-manager-ftp-acl.path /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now backup-manager-ftp-acl.timer
+systemctl enable --now backup-manager-ftp-acl.timer backup-manager-ftp-acl.path
 systemctl start backup-manager-ftp-acl.service
 if [[ "$DEFER_FTP" == true && -f "$FTP_DEFER_MARKER" ]]; then
     docker compose stop ftp

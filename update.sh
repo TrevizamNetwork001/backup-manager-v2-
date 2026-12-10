@@ -111,6 +111,10 @@ docker compose build
 docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PROJECT/app:/var/www/html" -w /var/www/html \
     --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 docker compose up -d
+install -m 0664 -o 65534 -g 33 /dev/null app/storage/app/ftp-acl-request
+install -m 0644 scripts/backup-manager-ftp-acl.service scripts/backup-manager-ftp-acl.timer scripts/backup-manager-ftp-acl.path /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now backup-manager-ftp-acl.timer backup-manager-ftp-acl.path
 MIGRATIONS_STARTED=true
 docker compose exec -T app php artisan migrate --force --no-interaction
 docker compose exec -T app php artisan system:recovery-check

@@ -11,6 +11,7 @@ use App\Services\IntegrationApiSettings;
 use App\Services\RetentionSettings;
 use App\Support\Rbac;
 use DateTimeZone;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -124,6 +125,18 @@ class InstanceSettingsController extends Controller
 
         return redirect()->to(route('settings.edit').'#ftp-access')
             ->with('success', 'Origens FTP salvas. A aplicação no firewall será confirmada nesta tela.');
+    }
+
+    public function ftpAccessStatus(FtpAccessSettings $ftpAccess): JsonResponse
+    {
+        $this->authorize('settings.view');
+
+        $current = $ftpAccess->get();
+
+        return response()->json([
+            'applied' => $current['revision'] > 0 && $current['revision'] === $current['applied_revision'],
+            'revision' => $current['revision'],
+        ]);
     }
 
     public function updateIntegrationApi(Request $request, IntegrationApiSettings $settings, AuditEvents $audit): RedirectResponse

@@ -22,7 +22,7 @@ class CredentialController extends Controller
             ->with('device:id,name,management_ip,ssh_host_key_algorithm,ssh_host_key_fingerprint,ssh_observed_algorithm,ssh_observed_fingerprint')
             ->orderBy('name')
             ->paginate(20);
-        $devices = Device::query()->orderBy('name')->get(['id', 'name']);
+        $devices = Device::query()->orderBy('name')->get(['id', 'name', 'management_ip']);
 
         return view('credentials.index', compact('credentials', 'devices'));
     }
@@ -30,7 +30,7 @@ class CredentialController extends Controller
     public function create(): View
     {
         $this->authorize('credentials.manage');
-        $devices = Device::query()->orderBy('name')->get(['id', 'name']);
+        $devices = Device::query()->orderBy('name')->get(['id', 'name', 'management_ip']);
 
         return view('credentials.create', compact('devices'));
     }
@@ -60,7 +60,7 @@ class CredentialController extends Controller
             ->with('device:id,name,management_ip,ssh_host_key_algorithm,ssh_host_key_fingerprint,ssh_observed_algorithm,ssh_observed_fingerprint')
             ->orderBy('name')
             ->paginate(20);
-        $devices = Device::query()->orderBy('name')->get(['id', 'name']);
+        $devices = Device::query()->orderBy('name')->get(['id', 'name', 'management_ip']);
 
         return view('credentials.index', ['credentials' => $credentials, 'devices' => $devices, 'editingCredential' => $credential]);
     }
@@ -123,12 +123,14 @@ class CredentialController extends Controller
             return response()->json(['success' => false, 'message' => 'Informe a senha SSH para executar o teste.'], 422);
         }
 
-        $result = $probe->test($device, trim($validated['username']), $secret, (int) ($validated['port'] ?? 22));
+        $port = (int) ($validated['port'] ?? 22);
+        $result = $probe->test($device, trim($validated['username']), $secret, $port);
+        $target = "{$device->management_ip}:{$port}";
         $messages = [
             'SSH_AUTH_FAILED' => 'Usuário ou senha SSH incorretos.',
-            'SSH_TIMEOUT' => 'O equipamento não respondeu dentro do tempo limite.',
-            'SSH_CONNECTION_REFUSED' => 'O equipamento recusou a conexão SSH.',
-            'SSH_CONNECT_FAILED' => 'Não foi possível conectar ao equipamento por SSH.',
+            'SSH_TIMEOUT' => "Sem resposta de {$target} dentro do tempo limite. Confira o IP de gerenciamento, a porta e a rede.",
+            'SSH_CONNECTION_REFUSED' => "Conexão SSH recusada em {$target}. Confira o IP de gerenciamento, a porta e o serviço SSH do equipamento.",
+            'SSH_CONNECT_FAILED' => "Não foi possível conectar a {$target} por SSH. Confira o IP de gerenciamento, a porta e a rede.",
             'SSH_NEGOTIATION_FAILED' => 'A negociação SSH falhou.',
             'SSH_HOST_KEY_UNKNOWN' => 'Chave SSH observada. Confira o fingerprint antes de autorizar.',
             'SSH_HOST_KEY_MISMATCH' => 'A chave SSH mudou. Confira o novo fingerprint antes de autorizar.',
