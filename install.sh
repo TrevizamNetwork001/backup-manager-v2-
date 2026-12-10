@@ -111,7 +111,8 @@ FTP_DEFER_MARKER=/etc/backup-manager-v2/ftp-deferred
 if [[ "$RESUME" == true ]]; then
     if [[ -f "$FTP_DEFER_MARKER" ]]; then
         DEFER_FTP=true
-    elif [[ "$DEFER_FTP" == true ]]; then
+    elif [[ "$DEFER_FTP" == true &&
+            ( -e /etc/backup-manager-v2/ftp-acl.env || -e /etc/backup-manager-v2/ftp-acl.json ) ]]; then
         echo 'O FTP já foi ativado; --resume não pode desativá-lo.' >&2; exit 1
     fi
 fi
@@ -516,7 +517,7 @@ if [[ "$A10_SFTP" == true ]]; then
 fi
 
 install -d -m 700 /etc/backup-manager-v2
-if [[ "$DEFER_FTP" == true && "$RESUME" != true ]]; then
+if [[ "$DEFER_FTP" == true && ! -f "$FTP_DEFER_MARKER" ]]; then
     install -m 0600 /dev/null "$FTP_DEFER_MARKER"
 fi
 if [[ ! -f /etc/backup-manager-v2/ftp-acl.env ]]; then
