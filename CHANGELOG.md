@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.28 · 11/12/2026
+
+- A página de credenciais não exibe mais o aviso de que todos os equipamentos já possuem credencial. O seletor de nova credencial continua mostrando apenas equipamentos sem credencial. Não há migration.
+
 ## v2.6.27 · 11/12/2026
 
 - O diagnóstico de saúde do motor informa alertas ao fim da atualização sem desfazer a troca de versão quando o aplicativo, banco, esquema e armazenamento já passaram na checagem de recuperação. Isso evita retorno indevido por indicadores históricos ou agendador momentaneamente atrasado. Não há migration.

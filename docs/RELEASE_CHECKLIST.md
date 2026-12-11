@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.28 — 11/12/2026
+
+Removido da lista de credenciais o aviso “Todos os equipamentos já possuem credencial cadastrada.” quando todos já estão vinculados. A lista existente e o filtro de equipamentos disponíveis para novo cadastro permanecem. A suíte de credenciais passou com 20 testes e 166 asserções. Não há migration.
+
 ## Código v2.6.27 — 11/12/2026
 
 Na tentativa do cliente com v2.6.26, o Composer, a descoberta de pacotes, o Compose e `system:recovery-check` passaram; não havia migrations pendentes. O diagnóstico `engine:health` retornou estado crítico por `scheduler_stale` e avisos históricos de taxa de backup e equipamentos, fazendo o shell disparar retorno automático. O diagnóstico agora é informativo após a checagem obrigatória de recuperação; alertas ficam visíveis para análise operacional sem desfazer uma atualização válida. O teste de instalação simulada força saída 1 nesse diagnóstico e exige conclusão da atualização. Os seis testes do atualizador e a checagem sintática Bash passaram. Não há migration. O alerta do agendador no cliente ainda precisa ser investigado separadamente.

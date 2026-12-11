@@ -317,7 +317,7 @@ class CredentialTest extends TestCase
         $this->credential($availableDevice);
 
         $this->get(route('credentials.index'))->assertOk()
-            ->assertSee('Todos os equipamentos já possuem credencial cadastrada.')
+            ->assertDontSee('Todos os equipamentos já possuem credencial cadastrada.')
             ->assertSee('data-open-credential-create disabled', false);
     }
 
