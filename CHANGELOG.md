@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.29 · 11/12/2026
+
+- O menu `upgrade.sh` aceita o número da opção ou a tag exibida, por exemplo `1` ou `v2.6.29`. O pedido de entrada mostra ambos os formatos. Não há migration.
+
 ## v2.6.28 · 11/12/2026
 
 - A página de credenciais não exibe mais o aviso de que todos os equipamentos já possuem credencial. O seletor de nova credencial continua mostrando apenas equipamentos sem credencial. Não há migration.

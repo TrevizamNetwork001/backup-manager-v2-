@@ -11,15 +11,15 @@ acesso ao Docker nem executa a atualização.
 Instalações anteriores à `v2.6.22` ainda não têm o menu de releases. A versão
 antiga do `update.sh` também pode falhar ao executar o Composer sem acesso à
 rede do PostgreSQL. Em uma sessão SSH como **root**, carregue o atualizador da
-release `v2.6.28` fora do checkout e execute-o diretamente:
+release `v2.6.29` fora do checkout e execute-o diretamente:
 
 ```bash
 cd /opt/backup-manager-v2
-git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.28:refs/tags/v2.6.28
-git show v2.6.28:update.sh > /root/backup-manager-update-v2.6.28.sh
-bash /root/backup-manager-update-v2.6.28.sh --tag v2.6.28 --preflight
-bash /root/backup-manager-update-v2.6.28.sh --tag v2.6.28
-rm -f /root/backup-manager-update-v2.6.28.sh
+git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.29:refs/tags/v2.6.29
+git show v2.6.29:update.sh > /root/backup-manager-update-v2.6.29.sh
+bash /root/backup-manager-update-v2.6.29.sh --tag v2.6.29 --preflight
+bash /root/backup-manager-update-v2.6.29.sh --tag v2.6.29
+rm -f /root/backup-manager-update-v2.6.29.sh
 ```
 
 O script externo só é aceito se seu conteúdo corresponder exatamente ao
@@ -38,7 +38,7 @@ sudo bash upgrade.sh
 ```
 
 O menu mostra as 20 releases mais recentes do repositório público do código.
-Escolha o número da versão desejada. O script baixa a tag escolhida, executa
+Digite o número da opção ou a tag exibida. O script baixa a tag escolhida, executa
 a pré-verificação e chama `update.sh`, que faz o backup e pede confirmação
 antes de trocar o código. Não é preciso token GitHub nos servidores dos
 clientes. O processo é manual; nenhum cliente atualiza sozinho.

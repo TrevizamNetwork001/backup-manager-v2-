@@ -139,6 +139,17 @@ class UpdateChannelTest(unittest.TestCase):
             "update.sh --tag v2.6.21 --preflight",
             "update.sh --tag v2.6.21",
         ], calls.read_text().splitlines())
+        calls.unlink()
+        by_tag = subprocess.run(
+            ["script", "-q", "-e", "-c", "/bin/bash upgrade.sh", "/dev/null"],
+            input="v2.6.21\n", cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertEqual(0, by_tag.returncode, by_tag.stdout + by_tag.stderr)
+        self.assertIn("1 ou v2.6.21", by_tag.stdout)
+        self.assertEqual([
+            "update.sh --tag v2.6.21 --preflight",
+            "update.sh --tag v2.6.21",
+        ], calls.read_text().splitlines())
 
     @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
     def test_update_runs_composer_without_scripts_before_starting_app(self):

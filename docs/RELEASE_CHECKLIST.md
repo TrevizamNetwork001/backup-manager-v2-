@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.29 — 11/12/2026
+
+O menu de atualização passou a aceitar tanto o número quanto a tag da release exibida. O teste em terminal simulado verificou os dois formatos e a ordem pré-verificação → atualização; a suíte do atualizador passou com seis testes, e a sintaxe Bash passou. Não há migration.
+
 ## Código v2.6.28 — 11/12/2026
 
 Removido da lista de credenciais o aviso “Todos os equipamentos já possuem credencial cadastrada.” quando todos já estão vinculados. A lista existente e o filtro de equipamentos disponíveis para novo cadastro permanecem. A suíte de credenciais passou com 20 testes e 166 asserções. Não há migration.

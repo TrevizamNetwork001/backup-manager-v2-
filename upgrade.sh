@@ -44,16 +44,30 @@ echo 'Releases disponíveis:'
 for index in "${!RELEASES[@]}"; do
     printf '  %2d) %s\n' "$((index + 1))" "${RELEASES[$index]}"
 done
-read -r -p 'Escolha o número da release (ou Enter para cancelar): ' CHOICE
+read -r -p "Digite o número ou a versão (ex.: 1 ou ${RELEASES[0]}; Enter cancela): " CHOICE
 if [[ -z "$CHOICE" ]]; then
     echo 'Atualização cancelada.'
     exit 0
 fi
-if [[ ! "$CHOICE" =~ ^[0-9]+$ ]] || ((10#$CHOICE < 1 || 10#$CHOICE > ${#RELEASES[@]})); then
-    echo 'Número de release inválido.' >&2
-    exit 2
+if [[ "$CHOICE" =~ ^[0-9]+$ ]]; then
+    if ((10#$CHOICE < 1 || 10#$CHOICE > ${#RELEASES[@]})); then
+        echo 'Escolha inválida. Digite o número ou a versão exibida.' >&2
+        exit 2
+    fi
+    TAG=${RELEASES[$((10#$CHOICE - 1))]}
+else
+    TAG=''
+    for release in "${RELEASES[@]}"; do
+        if [[ "$CHOICE" == "$release" ]]; then
+            TAG=$release
+            break
+        fi
+    done
+    if [[ -z "$TAG" ]]; then
+        echo 'Escolha inválida. Digite o número ou a versão exibida.' >&2
+        exit 2
+    fi
 fi
-TAG=${RELEASES[$((10#$CHOICE - 1))]}
 
 git fetch --no-tags "$SOURCE" "refs/tags/$TAG:refs/tags/$TAG"
 bash update.sh --tag "$TAG" --preflight
