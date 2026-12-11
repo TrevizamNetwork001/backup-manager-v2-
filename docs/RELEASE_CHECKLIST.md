@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.31 — 11/12/2026
+
+A página de Credenciais usa a mesma busca local das listas de Equipamentos e Sites / POPs. O campo “Buscar nesta página” filtra as linhas carregadas por nome da credencial, equipamento, IP de gerenciamento, tipo, usuário, porta e status, com aviso quando nada corresponde. A paginação permanece; a busca não consulta outras páginas. A suíte de credenciais passou com 20 testes e 166 asserções. Não há migration.
+
 ## Código v2.6.30 — 11/12/2026
 
 Na instalação local, o teste SSH da OLT-BADRA falhou com `SSH_TIMEOUT` em 60,11 segundos porque `docker compose up -d` manteve o processo `engine` existente, que ainda tinha o driver antigo importado. Uma leitura direta com o driver atual completou em 33–35 segundos. Após `docker compose restart engine`, a execução #2200 terminou em `succeeded` em 36 segundos e o artefato de 1.022.271 bytes passou na verificação de tamanho e SHA-256. O atualizador agora reinicia `app`, `scheduler` e `engine` após a instalação e no retorno automático; a suíte do atualizador passou com seis testes, incluindo a ordem do reinício. Não há migration. A instalação do cliente ainda precisa reiniciar o motor e testar sua OLT.

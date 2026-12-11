@@ -39,6 +39,9 @@
         <div class="toolbar__primary">
             <span class="toolbar__count"><strong>{{ $credentials->total() }}</strong> {{ $credentials->total() === 1 ? 'credencial cadastrada' : 'credenciais cadastradas' }}</span>
         </div>
+        @unless($credentials->isEmpty())
+            <label class="list-search">Buscar nesta página <input class="form-control" type="search" data-list-search="credentials-rows" placeholder="Credencial, equipamento, IP ou usuário"></label>
+        @endunless
     </div>
 
     @if($credentials->isEmpty())
@@ -68,7 +71,7 @@
                 </thead>
                 <tbody>
                     @foreach($credentials as $credential)
-                        <tr>
+                        <tr data-list-row="credentials-rows" data-search="{{ mb_strtolower($credential->name.' '.$credential->device->name.' '.$credential->device->management_ip.' '.$credential->type.' '.$credential->username.' '.$credential->port.' '.($credential->is_active ? 'ativa' : 'inativa')) }}">
                             <td data-label="Nome"><span class="entity-cell__title">{{ $credential->name }}</span></td>
                             <td data-label="Equipamento">{{ $credential->device->name }}</td>
                             <td data-label="Tipo"><span class="tech-value">{{ strtoupper($credential->type) }}</span></td>
@@ -93,6 +96,7 @@
                             </td>
                         </tr>
                     @endforeach
+                    <tr data-list-empty="credentials-rows" hidden><td colspan="7" class="empty-table">Nenhuma credencial nesta página corresponde à busca.</td></tr>
                 </tbody>
             </table>
         </div>

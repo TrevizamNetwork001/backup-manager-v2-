@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.31 · 11/12/2026
+
+- A lista de Credenciais ganhou “Buscar nesta página”, com filtro imediato por credencial, equipamento, IP, tipo, usuário, porta e status. A busca atua somente nas linhas da página atual da lista paginada. Não há migration.
+
 ## v2.6.30 · 11/12/2026
 
 - O atualizador reinicia aplicativo, agendador e motor após trocar o código, inclusive no retorno automático, para que processos persistentes carreguem a versão instalada. A OLT-BADRA concluiu o backup SSH após reiniciar o motor; o artefato passou na verificação de tamanho e SHA-256. Não há migration.
