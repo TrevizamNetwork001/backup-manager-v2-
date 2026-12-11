@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.34 — 11/12/2026
+
+O formulário de política explica nome, fabricante, tipo, método, artefato, agenda, observações e o vínculo posterior com o equipamento. A retenção em dias e quantidade ganhou exemplos e explica que qualquer limite pode selecionar um backup para limpeza, preservando o último válido de cada vínculo. Mudança apenas de texto; não há migration.
+
 ## Código v2.6.33 — 11/12/2026
 
 As políticas SSH agora aceitam “A cada 15 dias”, com data inicial escolhida no calendário e horário local. A rotina agenda na data inicial e a cada 15 dias corridos, inclusive ao cruzar meses. A saúde do equipamento usa uma janela coerente com essa frequência. A migration adiciona `schedule_start_date` como coluna opcional, sem alterar políticas existentes. A limpeza automática continua separada: a política define o prazo ou a quantidade e o administrador liga a retenção em Configurações após conferir a prévia. Passaram 67 testes focados, 395 asserções.
