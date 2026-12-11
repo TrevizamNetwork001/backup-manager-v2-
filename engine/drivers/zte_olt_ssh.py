@@ -18,11 +18,25 @@ from results import BackupResult
 PROMPT = re.compile(r'(?m)^[A-Za-z0-9_.:-]{1,64}#[ \t]*\Z')
 CLI_ERROR = re.compile(r'(?im)^\s*(?:%\s*(?:error|code|invalid|unknown)|error:|invalid command|unknown command|incomplete command)')
 PAGER = re.compile(r'(?i)(?:-{2,}\s*more\s*-{2,}|press\s+(?:any key|space)|\bmore\s*:)')
+IDLE_PAGE_ADVANCE_SECONDS = 0.2
 
 
-def _read_to_prompt(channel, timeout):
+def _terminal_text(text):
+    text = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', text).replace('\r', '')
+    rendered = []
+    for char in text:
+        if char == '\x08':
+            if rendered:
+                rendered.pop()
+        elif char != '\x00':
+            rendered.append(char)
+    return ''.join(rendered)
+
+
+def _read_to_prompt(channel, timeout, advance_on_idle=False):
     deadline = time.monotonic() + timeout
     idle_deadline = time.monotonic() + 30
+    next_advance = time.monotonic() + IDLE_PAGE_ADVANCE_SECONDS
     data = bytearray()
     previous_tail = b''
     while time.monotonic() < deadline and time.monotonic() < idle_deadline:
@@ -32,29 +46,34 @@ def _read_to_prompt(channel, timeout):
                 raise BackupError('EXPORT_FAILED')
             data.extend(chunk)
             idle_deadline = time.monotonic() + 30
+            next_advance = time.monotonic() + IDLE_PAGE_ADVANCE_SECONDS
             if len(data) > MAX_BYTES:
                 raise BackupError('ARTIFACT_INVALID')
             recent = (previous_tail + chunk).decode('latin-1')
-            recent = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', recent).replace('\r', '')
-            previous_tail = bytes(data[-64:])
-            if PAGER.search(recent):
-                raise BackupError('EXPORT_FAILED')
-            if PROMPT.search(recent[-1024:].rstrip('\n')):
+            pager_count = sum(match.end() > len(previous_tail) for match in PAGER.finditer(recent))
+            previous_tail = bytes(data[-128:])
+            if pager_count:
+                channel.sendall(b' ' * pager_count)
+            if PROMPT.search(_terminal_text(recent)[-1024:].rstrip('\n')):
                 try:
                     output = data.decode('utf-8')
                 except UnicodeDecodeError:
                     raise BackupError('ARTIFACT_INVALID') from None
-                return re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', output).replace('\r', '').rstrip('\n')
+                output = _terminal_text(output).rstrip('\n')
+                return PAGER.sub('', output)
         elif channel.closed or channel.exit_status_ready():
             raise BackupError('EXPORT_FAILED')
+        elif advance_on_idle and data and time.monotonic() >= next_advance:
+            channel.sendall(b' ')
+            next_advance = time.monotonic() + IDLE_PAGE_ADVANCE_SECONDS
         else:
             time.sleep(0.05)
     raise BackupError('SSH_TIMEOUT')
 
 
-def _run(channel, command, timeout):
+def _run(channel, command, timeout, advance_on_idle=False):
     channel.sendall((command + '\n').encode('ascii'))
-    output = _read_to_prompt(channel, timeout)
+    output = _read_to_prompt(channel, timeout, advance_on_idle=advance_on_idle)
     lines = output.splitlines()
     while lines and not lines[0].strip():
         lines.pop(0)
@@ -93,7 +112,7 @@ def export_config(context, secret, observe):
             paging = _run(channel, 'terminal length 0', 30)
             if CLI_ERROR.search(paging):
                 raise BackupError('EXPORT_FAILED')
-            output = _run(channel, 'show running-config', 300)
+            output = _run(channel, 'show running-config', 300, advance_on_idle=True)
             if CLI_ERROR.search(output) or len(output.encode('utf-8')) < 100:
                 raise BackupError('ARTIFACT_INVALID')
             return output.encode('utf-8')

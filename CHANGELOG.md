@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.25 · 11/12/2026
+
+- A coleta SSH de OLT ZTE avança automaticamente quando `show running-config` para à espera de espaço, mesmo se `terminal length 0` estiver ativo e nenhum marcador de paginação aparecer. O backup só é aceito após o retorno do prompt da OLT. Não há migration.
+
 ## v2.6.24 · 11/12/2026
 
 - Ao associar uma política de backup pela janela do equipamento, a janela reabre após salvar e mostra o vínculo e a ação de testar o backup SSH. Não há migration.

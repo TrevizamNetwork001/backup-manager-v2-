@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from drivers.zte_olt_ssh import ZteOltSshDriver, _read_to_prompt, export_config
+from drivers.zte_olt_ssh import ZteOltSshDriver, _read_to_prompt, _run, export_config
 from errors import BackupError
 from registry_setup import registry
 
@@ -59,16 +59,39 @@ class ZteOltSshTests(unittest.TestCase):
         self.assertTrue(payload.endswith(b'!\n'))
         self.assertNotIn(b'OLT-CENTRO#', payload)
 
-    def test_pager_and_missing_final_prompt_are_rejected(self):
-        with self.assertRaises(BackupError) as paged:
-            _read_to_prompt(Channel(b'Building configuration...\r\n--More--'), 0.02)
-        self.assertEqual('EXPORT_FAILED', paged.exception.code)
+    def test_pager_is_advanced_and_removed_from_complete_output(self):
+        channel = Channel(b'Building configuration...\r\nfirst line\r\n--More--',
+                          b'\x08' * 8 + b'        ' + b'\x08' * 8 + b'\r\nsecond line\r\nZXAN#')
+        output = _read_to_prompt(channel, 0.2)
+        self.assertEqual([b' '], channel.sent)
+        self.assertIn('second line', output)
+        self.assertNotIn('--More--', output)
+
+    def test_missing_final_prompt_is_rejected(self):
         with self.assertRaises(BackupError) as incomplete:
             _read_to_prompt(Channel(b'Building configuration...\r\ninterface gpon-olt_1/1/1'), 0.02)
         self.assertEqual('SSH_TIMEOUT', incomplete.exception.code)
-        with self.assertRaises(BackupError) as split_pager:
-            _read_to_prompt(Channel(b'Building configuration...\r\n--Mo', b're--'), 0.02)
-        self.assertEqual('EXPORT_FAILED', split_pager.exception.code)
+
+    def test_split_pager_is_advanced_once(self):
+        channel = Channel(b'Building configuration...\r\n--Mo', b're--', b'\r\nend\r\nZXAN#')
+        self.assertIn('end', _read_to_prompt(channel, 0.2))
+        self.assertEqual([b' '], channel.sent)
+
+    def test_running_config_advances_when_pager_has_no_visible_marker(self):
+        class PausedChannel(Channel):
+            def __init__(self):
+                super().__init__(b'ZXAN#show running-config\r\nBuilding configuration...\r\nfirst line\r\n')
+
+            def sendall(self, value):
+                super().sendall(value)
+                if value == b' ':
+                    self.chunks.append(b'second line\r\nZXAN#')
+
+        channel = PausedChannel()
+        with patch('drivers.zte_olt_ssh.IDLE_PAGE_ADVANCE_SECONDS', 0.01):
+            output = _run(channel, 'show running-config', 0.2, advance_on_idle=True)
+        self.assertEqual([b'show running-config\n', b' '], channel.sent)
+        self.assertEqual('Building configuration...\nfirst line\nsecond line\n', output)
 
 
 if __name__ == '__main__':

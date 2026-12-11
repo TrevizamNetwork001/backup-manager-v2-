@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.25 — 11/12/2026
+
+Em uma ZTE cadastrada como C350M, a conexão SSH e `terminal length 0` funcionaram, e `show terminal` informou `Length: 0 lines`; ainda assim, `show running-config` parou até receber espaço. O driver agora avança páginas com marcador visível e, somente durante a leitura da configuração, envia espaço após uma pausa sem marcador. Continua exigindo o prompt final e os limites de tamanho e tempo antes de salvar. Os seis testes do driver ZTE passaram. A suíte completa do motor teve uma falha isolada em `test_a10_scp_server` por `EOFError` na sessão SSH local; os outros 145 testes passaram. A correção ainda precisa ser validada por backup real na OLT do cliente. Não há migration.
+
 ## Código v2.6.24 — 11/12/2026
 
 O vínculo de política criado pela janela do equipamento retorna à mesma janela para continuar o fluxo, inclusive o teste SSH. A suíte de políticas passou com 30 testes (246 asserções), e o Pint passou. Não há migration.
