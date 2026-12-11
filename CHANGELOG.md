@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.27 · 11/12/2026
+
+- O diagnóstico de saúde do motor informa alertas ao fim da atualização sem desfazer a troca de versão quando o aplicativo, banco, esquema e armazenamento já passaram na checagem de recuperação. Isso evita retorno indevido por indicadores históricos ou agendador momentaneamente atrasado. Não há migration.
+
 ## v2.6.26 · 11/12/2026
 
 - O atualizador instala as dependências sem executar scripts Laravel no contêiner temporário e faz a descoberta de pacotes depois que o aplicativo e o PostgreSQL estão na rede do Compose. Também preserva a leitura dos arquivos de código durante a troca de versão e no retorno automático. Não há migration.

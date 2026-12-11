@@ -145,6 +145,7 @@ class UpdateChannelTest(unittest.TestCase):
         calls = self.base / "docker-calls"
         (self.bin / "docker").write_text(
             "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$UPDATE_CALLS\"\n"
+            "case \"$*\" in *'php artisan engine:health'*) exit 1;; esac\n"
         )
         (self.bin / "install").write_text("#!/bin/sh\nexit 0\n")
         (self.bin / "systemctl").write_text("#!/bin/sh\nexit 0\n")
@@ -159,6 +160,7 @@ class UpdateChannelTest(unittest.TestCase):
             input="ATUALIZAR\n", cwd=self.project, env=env, text=True, capture_output=True,
         )
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("Atualização para v2.6.21 concluída", result.stdout)
         commands = calls.read_text().splitlines()
         composer = next(index for index, command in enumerate(commands)
                         if "--entrypoint composer" in command and " install " in command)

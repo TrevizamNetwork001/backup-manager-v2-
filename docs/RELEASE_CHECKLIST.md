@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.27 — 11/12/2026
+
+Na tentativa do cliente com v2.6.26, o Composer, a descoberta de pacotes, o Compose e `system:recovery-check` passaram; não havia migrations pendentes. O diagnóstico `engine:health` retornou estado crítico por `scheduler_stale` e avisos históricos de taxa de backup e equipamentos, fazendo o shell disparar retorno automático. O diagnóstico agora é informativo após a checagem obrigatória de recuperação; alertas ficam visíveis para análise operacional sem desfazer uma atualização válida. O teste de instalação simulada força saída 1 nesse diagnóstico e exige conclusão da atualização. Os seis testes do atualizador e a checagem sintática Bash passaram. Não há migration. O alerta do agendador no cliente ainda precisa ser investigado separadamente.
+
 ## Código v2.6.26 — 11/12/2026
 
 Uma atualização de cliente para v2.6.25 falhou porque o Composer executou `artisan package:discover` em `docker run` sem a rede do PostgreSQL. O retorno automático também falhou no mesmo ponto; o código anterior foi restaurado, mas arquivos criados com `umask 077` ficaram ilegíveis para o PHP e causaram HTTP 500. O atualizador agora usa `composer install --no-scripts`, sobe o Compose e só então executa `artisan package:discover` no contêiner `app`; aplica a mesma ordem no retorno automático. O dump do banco continua com permissão restrita, e os arquivos versionados voltam a ser legíveis pelo aplicativo. O script pode ser carregado fora do checkout, desde que seu conteúdo corresponda exatamente ao da tag de destino, para recuperar instalações anteriores. Passaram seis testes do atualizador, inclusive a ordem completa de instalação simulada e a validação do script externo, além da checagem sintática Bash. Não há migration. A instalação do cliente precisa ser recuperada e a atualização real repetida.

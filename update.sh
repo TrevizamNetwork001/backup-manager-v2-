@@ -178,6 +178,8 @@ systemctl enable --now backup-manager-ftp-acl.timer backup-manager-ftp-acl.path
 MIGRATIONS_STARTED=true
 docker compose exec -T app php artisan migrate --force --no-interaction
 docker compose exec -T app php artisan system:recovery-check
-docker compose exec -T app php artisan engine:health
+if ! docker compose exec -T app php artisan engine:health; then
+    echo 'O diagnóstico do motor apresentou alertas; revise-os após a atualização.' >&2
+fi
 trap - ERR
 echo "Atualização para $TAG concluída ($TARGET_SHA)."
