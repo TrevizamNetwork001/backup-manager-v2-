@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.24 · 11/12/2026
+
+- Ao associar uma política de backup pela janela do equipamento, a janela reabre após salvar e mostra o vínculo e a ação de testar o backup SSH. Não há migration.
+
 ## v2.6.23 · 11/12/2026
 
 - As sugestões de OLT ZTE ficam limitadas aos modelos ZXA10 C300, C320, C350, C600, C610 e C650 documentados pela Multilaser PRO. A C600 aparece pelo nome completo **ZXA10 C600**. O campo continua aceitando digitação livre e modelos já cadastrados permanecem disponíveis. Não há migration.

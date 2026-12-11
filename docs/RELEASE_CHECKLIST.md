@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.24 — 11/12/2026
+
+O vínculo de política criado pela janela do equipamento retorna à mesma janela para continuar o fluxo, inclusive o teste SSH. A suíte de políticas passou com 30 testes (246 asserções), e o Pint passou. Não há migration.
+
 ## Código v2.6.23 — 11/12/2026
 
 O catálogo ZTE + OLT sugere apenas as seis OLTs documentadas pela Multilaser PRO, com nomes ZXA10 completos. O teste do catálogo passou com 94 asserções e o teste de preservação da digitação livre e de modelos já cadastrados passou com cinco. O Pint passou. Não há migration nem alteração de dispositivos existentes.

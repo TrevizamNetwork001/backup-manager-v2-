@@ -222,10 +222,13 @@ class BackupPolicyTest extends TestCase
             ->assertDontSee('Associar equipamento');
 
         $this->post(route('backup-policies.associations.store', $policy), $this->attach($policy, $device, $credential) + ['return_to' => 'devices'])
-            ->assertRedirect($returnUrl)->assertSessionHas('success', "Política {$policy->name} associada ao equipamento {$device->name}.");
+            ->assertRedirect($returnUrl.'#device-policy-'.$device->id)
+            ->assertSessionHas('policy_device_id', $device->id)
+            ->assertSessionHas('success', "Política {$policy->name} associada ao equipamento {$device->name}.");
         $association = $policy->deviceBackupPolicies()->firstOrFail();
         $this->policy(['name' => 'Outra política SSH']);
         $this->get(route('devices.index'))->assertOk()->assertSee('Políticas vinculadas')->assertSee('Desativar')
+            ->assertSee('Testar backup SSH')
             ->assertDontSee('Adicionar outra política');
 
         $this->patch(route('backup-policies.associations.update', [$policy, $association]), ['is_active' => '0', 'return_to' => 'devices'])

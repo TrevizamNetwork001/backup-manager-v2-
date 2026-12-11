@@ -69,7 +69,7 @@ class DeviceBackupPolicyController extends Controller
             $backupPolicy->deviceBackupPolicies()->create($validated);
         });
 
-        return $this->returnAfterChange($request, $backupPolicy, $device->id)
+        return $this->returnAfterChange($request, $backupPolicy, $device->id, true)
             ->with('success', "Política {$backupPolicy->name} associada ao equipamento {$device->name}.");
     }
 
