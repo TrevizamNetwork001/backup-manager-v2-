@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.30 — 11/12/2026
+
+Na instalação local, o teste SSH da OLT-BADRA falhou com `SSH_TIMEOUT` em 60,11 segundos porque `docker compose up -d` manteve o processo `engine` existente, que ainda tinha o driver antigo importado. Uma leitura direta com o driver atual completou em 33–35 segundos. Após `docker compose restart engine`, a execução #2200 terminou em `succeeded` em 36 segundos e o artefato de 1.022.271 bytes passou na verificação de tamanho e SHA-256. O atualizador agora reinicia `app`, `scheduler` e `engine` após a instalação e no retorno automático; a suíte do atualizador passou com seis testes, incluindo a ordem do reinício. Não há migration. A instalação do cliente ainda precisa reiniciar o motor e testar sua OLT.
+
 ## Código v2.6.29 — 11/12/2026
 
 O menu de atualização passou a aceitar tanto o número quanto a tag da release exibida. O teste em terminal simulado verificou os dois formatos e a ordem pré-verificação → atualização; a suíte do atualizador passou com seis testes, e a sintaxe Bash passou. Não há migration.

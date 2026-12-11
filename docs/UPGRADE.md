@@ -11,15 +11,15 @@ acesso ao Docker nem executa a atualização.
 Instalações anteriores à `v2.6.22` ainda não têm o menu de releases. A versão
 antiga do `update.sh` também pode falhar ao executar o Composer sem acesso à
 rede do PostgreSQL. Em uma sessão SSH como **root**, carregue o atualizador da
-release `v2.6.29` fora do checkout e execute-o diretamente:
+release `v2.6.30` fora do checkout e execute-o diretamente:
 
 ```bash
 cd /opt/backup-manager-v2
-git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.29:refs/tags/v2.6.29
-git show v2.6.29:update.sh > /root/backup-manager-update-v2.6.29.sh
-bash /root/backup-manager-update-v2.6.29.sh --tag v2.6.29 --preflight
-bash /root/backup-manager-update-v2.6.29.sh --tag v2.6.29
-rm -f /root/backup-manager-update-v2.6.29.sh
+git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.30:refs/tags/v2.6.30
+git show v2.6.30:update.sh > /root/backup-manager-update-v2.6.30.sh
+bash /root/backup-manager-update-v2.6.30.sh --tag v2.6.30 --preflight
+bash /root/backup-manager-update-v2.6.30.sh --tag v2.6.30
+rm -f /root/backup-manager-update-v2.6.30.sh
 ```
 
 O script externo só é aceito se seu conteúdo corresponder exatamente ao

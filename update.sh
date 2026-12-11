@@ -127,6 +127,7 @@ restore_code() {
     chmod -R g+rX app/bootstrap/cache || return 1
     docker compose up -d || return 1
     docker compose exec -T app php artisan package:discover --ansi || return 1
+    docker compose restart app scheduler engine || return 1
     docker compose exec -T app php artisan system:recovery-check
 }
 
@@ -171,6 +172,7 @@ chown -R 65534:33 app/bootstrap/cache
 chmod -R g+rX app/bootstrap/cache
 docker compose up -d
 docker compose exec -T app php artisan package:discover --ansi
+docker compose restart app scheduler engine
 install -m 0664 -o 65534 -g 33 /dev/null app/storage/app/ftp-acl-request
 install -m 0644 scripts/backup-manager-ftp-acl.service scripts/backup-manager-ftp-acl.timer scripts/backup-manager-ftp-acl.path /etc/systemd/system/
 systemctl daemon-reload

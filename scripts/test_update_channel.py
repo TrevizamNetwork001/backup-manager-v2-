@@ -177,9 +177,14 @@ class UpdateChannelTest(unittest.TestCase):
                         if "--entrypoint composer" in command and " install " in command)
         startup = next(index for index, command in enumerate(commands) if command == "compose up -d")
         discovery = next(index for index, command in enumerate(commands) if "php artisan package:discover" in command)
+        restart = next(index for index, command in enumerate(commands)
+                       if command == "compose restart app scheduler engine")
+        migration = next(index for index, command in enumerate(commands) if "php artisan migrate" in command)
         self.assertIn("--no-scripts", commands[composer])
         self.assertLess(composer, startup)
         self.assertLess(startup, discovery)
+        self.assertLess(discovery, restart)
+        self.assertLess(restart, migration)
 
 
 if __name__ == "__main__":
