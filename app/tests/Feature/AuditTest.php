@@ -99,12 +99,10 @@ class AuditTest extends TestCase
         $this->get(route('audit.index'))->assertOk()
             ->assertSee('assets/flags/us.svg', false)
             ->assertSeeText('Estados Unidos')
-            ->assertSeeText('15169')
-            ->assertDontSeeText('Google LLC');
+            ->assertSeeText('AS15169 · Google LLC');
         $this->get(route('audit.show', $eventId))->assertOk()
             ->assertSee('assets/flags/us.svg', false)
-            ->assertSeeText('15169')
-            ->assertDontSeeText('Google LLC');
+            ->assertSeeText('AS15169 · Google LLC');
     }
 
     public function test_authentication_events_still_render_when_geoip_databases_are_missing(): void

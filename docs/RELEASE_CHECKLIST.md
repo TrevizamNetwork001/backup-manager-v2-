@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.32 — 11/12/2026
+
+A Auditoria voltou a exibir o nome da organização do ASN junto ao número nos resumos e detalhes de autenticação. Os ícones de bandeira já são versionados; país, bandeira e organização dependem das bases locais GeoLite2 Country e ASN, que não são distribuídas no repositório. O guia de Auditoria agora inclui recuperação de bases ausentes após a instalação. A suíte de Auditoria passou com 31 testes e 83 asserções. Não há migration.
+
 ## Código v2.6.31 — 11/12/2026
 
 A página de Credenciais usa a mesma busca local das listas de Equipamentos e Sites / POPs. O campo “Buscar nesta página” filtra as linhas carregadas por nome da credencial, equipamento, IP de gerenciamento, tipo, usuário, porta e status, com aviso quando nada corresponde. A paginação permanece; a busca não consulta outras páginas. A suíte de credenciais passou com 20 testes e 166 asserções. Não há migration.

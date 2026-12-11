@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.32 · 11/12/2026
+
+- A Auditoria mostra `ASnúmero · nome da organização` quando a base GeoIP ASN identifica o IP. O guia explica como instalar as bases Country e ASN em uma instalação já concluída para exibir país, bandeira e organização. Não há migration.
+
 ## v2.6.31 · 11/12/2026
 
 - A lista de Credenciais ganhou “Buscar nesta página”, com filtro imediato por credencial, equipamento, IP, tipo, usuário, porta e status. A busca atua somente nas linhas da página atual da lista paginada. Não há migration.

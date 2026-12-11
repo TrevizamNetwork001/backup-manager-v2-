@@ -6,6 +6,24 @@ A central de segurança apresenta país e ASN dos IPs dos logins válidos, falha
 
 O instalador reutiliza `/usr/share/GeoIP/GeoLite2-Country.mmdb` e `/usr/share/GeoIP/GeoLite2-ASN.mmdb` ou recebe arquivos próprios pelos argumentos `--geoip-country-db` e `--geoip-asn-db`. Também aceita `--geoip-archive`, ZIP privado com os dois arquivos na raiz. As bases não são versionadas no repositório. Os ícones de bandeira são do projeto flag-icons, sob licença MIT, com atribuição em `app/public/assets/flags/LICENSE.flag-icons.txt`. Os dados GeoLite2 são criados por [MaxMind](https://www.maxmind.com) e devem ser mantidos atualizados conforme a licença aplicável.
 
+### Bases ausentes em uma instalação já concluída
+
+Na página **Auditoria**, o aviso “Bases GeoIP indisponíveis” indica que o aplicativo não consegue ler os dois arquivos locais. Confira no servidor como `root`:
+
+```bash
+ls -lh /usr/share/GeoIP/GeoLite2-Country.mmdb /usr/share/GeoIP/GeoLite2-ASN.mmdb
+```
+
+Obtenha as duas bases de uma origem autorizada e copie-as para o servidor. Se já estiverem em um diretório local, instale-as sem refazer a instalação do Backup Manager:
+
+```bash
+install -d -m 0755 /usr/share/GeoIP
+install -m 0644 /caminho/GeoLite2-Country.mmdb /usr/share/GeoIP/GeoLite2-Country.mmdb
+install -m 0644 /caminho/GeoLite2-ASN.mmdb /usr/share/GeoIP/GeoLite2-ASN.mmdb
+```
+
+Depois, recarregue a Auditoria. O volume `/usr/share/GeoIP` já está montado em modo leitura no aplicativo; não é necessário reiniciar os contêineres. A bandeira é exibida a partir do país identificado, e a coluna ASN mostra número e nome da organização quando a base ASN contém esses dados. IPs privados continuam exibidos como rede local.
+
 > Este documento registra a implementação inicial de ADMIN-1. O fluxo atual, incluindo Central de segurança, eventos de autenticação, RBAC e a correção para PostgreSQL, está descrito em [CHANGES_2026-09-26.md](CHANGES_2026-09-26.md). As referências abaixo a `is_admin` e à ausência de `audit.view` são históricas; atualmente o acesso usa a permissão `audit.view`.
 
 ## Propósito
