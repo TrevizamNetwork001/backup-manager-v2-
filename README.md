@@ -157,7 +157,25 @@ Confirme login e certificado HTTPS. Depois de salvar as origens FTP pela web e v
 
 O código publicado é identificado por uma [tag de versão](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags). Veja a versão do checkout em [`VERSION`](VERSION), o resumo no [histórico de versões](CHANGELOG.md) e os detalhes no [checklist de produção](docs/RELEASE_CHECKLIST.md). Uma tag identifica o código; cada instalação precisa ser atualizada separadamente.
 
-Após a primeira atualização por tag, entre por SSH e execute `sudo bash upgrade.sh` para escolher uma release no menu, sem token GitHub. O procedimento inicial, o canal `backup-manager-updates`, as exigências de custódia e os limites do retorno automático estão em [atualização](docs/UPGRADE.md).
+### Primeira atualização de uma instalação anterior à v2.6.22
+
+Entre por SSH no servidor da instalação e execute:
+
+```bash
+cd /opt/backup-manager-v2
+sudo git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.22:refs/tags/v2.6.22
+sudo bash update.sh --tag v2.6.22 --preflight
+sudo bash update.sh --tag v2.6.22
+```
+
+### Próximas atualizações
+
+```bash
+cd /opt/backup-manager-v2
+sudo bash upgrade.sh
+```
+
+O menu lista as releases, permite escolher uma versão e executa a pré-verificação antes da atualização. Não exige token GitHub nos servidores dos clientes. O atualizador cria um backup do banco e pede confirmação antes de trocar o código. Preserve a `APP_KEY` e os arquivos de backup dos equipamentos separadamente: eles não entram no dump do banco. O repositório privado `backup-manager-updates` registra a release recomendada, mas não é necessário para usar o menu. Consulte o [procedimento completo](docs/UPGRADE.md) antes de atualizar uma instalação em produção.
 
 <a id="bugs"></a>
 ## 🐛 Relatar um bug

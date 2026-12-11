@@ -13,7 +13,7 @@ primeira atualização por tag, em uma sessão SSH interativa:
 
 ```bash
 cd /opt/backup-manager-v2
-git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.22:refs/tags/v2.6.22
+sudo git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.22:refs/tags/v2.6.22
 sudo bash update.sh --tag v2.6.22 --preflight
 sudo bash update.sh --tag v2.6.22
 ```
@@ -59,7 +59,7 @@ repositório de updates com `schema_version: 1`, `source_repository`, `version`,
 `tag` e o SHA completo de `commit`. O formato é:
 
 ```json
-{"schema_version":1,"source_repository":"TrevizamNetwork001/backup-manager-v2-","version":"2.6.21","tag":"v2.6.21","commit":"<SHA de 40 caracteres da tag>"}
+{"schema_version":1,"source_repository":"TrevizamNetwork001/backup-manager-v2-","version":"2.6.22","tag":"v2.6.22","commit":"890b160300aba7581b6f0ee39fa4f32efe5616ad"}
 ```
 
 O canal indica uma release; ele não executa atualizações automaticamente.
@@ -73,13 +73,13 @@ busca tags nem publica releases por conta própria.
 
 ```bash
 cd /opt/backup-manager-v2
-git fetch origin tag v2.0.3
-git show --stat v2.0.3
-sudo bash update.sh --tag v2.0.3 --preflight
-sudo bash update.sh --tag v2.0.3
+sudo git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.22:refs/tags/v2.6.22
+git show --stat v2.6.22
+sudo bash update.sh --tag v2.6.22 --preflight
+sudo bash update.sh --tag v2.6.22
 ```
 
-Substitua `v2.0.3` pela release publicada e aprovada. A pré-verificação lê o
+Substitua `v2.6.22` pela release publicada e aprovada. A pré-verificação lê o
 checkout e a configuração, sem alterar a instância. A execução exige checkout
 limpo e terminal interativo. Primeiro cria um dump com manifesto; só troca o
 código após o operador confirmar que a APP_KEY e os artefatos estão protegidos
@@ -91,7 +91,7 @@ automaticamente**; se o schema novo for incompatível com o código antigo, o
 operador precisa analisar e restaurar de acordo com o procedimento de
 [recuperação](DISASTER_RECOVERY.md). O dump não contém APP_KEY nem artefatos.
 
-`VERSION` é `2.0.3` na release `v2.0.3`. A tag identifica o código publicado;
+`VERSION` é `2.6.22` na release `v2.6.22`. A tag identifica o código publicado;
 cada instalação ainda precisa cumprir as verificações operacionais e a custódia
 dos dados descritas no [checklist de produção](RELEASE_CHECKLIST.md).
 
