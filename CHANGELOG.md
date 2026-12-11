@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.22 · 11/12/2026
+
+- `upgrade.sh` mostra as releases disponíveis em um menu SSH e executa a pré-verificação e a atualização após a escolha. Consulta as tags públicas do código, sem token nos servidores de clientes.
+- O canal `--latest` consulta o manifesto sem autenticação; exige que `backup-manager-updates` seja público. O procedimento inicial por tag e os cuidados com os dados estão documentados. Não há migration.
+
 ## v2.6.21 · 11/12/2026
 
 - O repositório privado `backup-manager-updates` indica a release disponível; `update.sh --latest` confere a tag e o commit antes do backup e da atualização interativa. Instalações com acesso ao canal precisam de um token de leitura local. O procedimento por tag continua disponível.

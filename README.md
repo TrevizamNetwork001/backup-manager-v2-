@@ -157,7 +157,7 @@ Confirme login e certificado HTTPS. Depois de salvar as origens FTP pela web e v
 
 O código publicado é identificado por uma [tag de versão](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags). Veja a versão do checkout em [`VERSION`](VERSION), o resumo no [histórico de versões](CHANGELOG.md) e os detalhes no [checklist de produção](docs/RELEASE_CHECKLIST.md). Uma tag identifica o código; cada instalação precisa ser atualizada separadamente.
 
-Após publicar e revisar uma release, o repositório `backup-manager-updates` indica a versão disponível. No servidor, execute `sudo bash update.sh --latest --preflight` e, para aplicar, `sudo bash update.sh --latest`. O procedimento por tag continua disponível. A configuração de acesso ao canal, as exigências de custódia e os limites do retorno automático estão em [atualização](docs/UPGRADE.md).
+Após a primeira atualização por tag, entre por SSH e execute `sudo bash upgrade.sh` para escolher uma release no menu, sem token GitHub. O procedimento inicial, o canal `backup-manager-updates`, as exigências de custódia e os limites do retorno automático estão em [atualização](docs/UPGRADE.md).
 
 <a id="bugs"></a>
 ## 🐛 Relatar um bug

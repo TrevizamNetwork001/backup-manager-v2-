@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.22 — 11/12/2026
+
+O menu `upgrade.sh` lista releases do repositório público do código para escolha via SSH, sem token. Executa a pré-verificação antes do fluxo de backup e atualização existente. Quatro testes do atualizador passaram, incluindo a escolha pelo menu em um terminal simulado. O canal `--latest` passa a consultar o manifesto sem credenciais e só funciona se `backup-manager-updates` estiver público; enquanto estiver privado, o menu por tags continua disponível. Não há migration.
+
 ## Código v2.6.21 — 11/12/2026
 
 O canal privado `backup-manager-updates` informa a versão disponível. O atualizador compara o SHA anunciado com a tag do repositório principal antes de trocar o código e preserva o backup, a confirmação interativa e os diagnósticos existentes. O canal exige token de leitura configurado separadamente em cada servidor. A suíte de credenciais passou com 20 testes (166 asserções), e os testes isolados do canal verificaram pré-verificação válida, rejeição de SHA divergente e proteção do token. Não há migration; a atualização em instalações de clientes ainda depende dos backups e da validação operacional de cada ambiente.

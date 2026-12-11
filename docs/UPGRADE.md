@@ -6,25 +6,52 @@ acesso ao Docker nem executa a atualização.
 
 ## Atualização por release
 
-O repositório `TrevizamNetwork001/backup-manager-updates` publica `latest.json`
-com a versão, a tag e o commit da release aprovada. O código continua vindo
-do repositório principal. Para consultar o canal e atualizar para a release
-indicada por ele:
+### Primeira atualização de uma instalação existente
+
+Instalações anteriores à `v2.6.22` ainda não têm o menu de releases. Faça a
+primeira atualização por tag, em uma sessão SSH interativa:
 
 ```bash
 cd /opt/backup-manager-v2
+git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.22:refs/tags/v2.6.22
+sudo bash update.sh --tag v2.6.22 --preflight
+sudo bash update.sh --tag v2.6.22
+```
+
+O comando `--preflight` confere o checkout, a tag e a configuração sem trocar
+o código nem os dados. A execução cria um dump do PostgreSQL antes de pedir a
+confirmação `ATUALIZAR`. Preserve também a `APP_KEY` e os artefatos de backup
+fora do servidor; o dump não inclui esses dois itens.
+
+### Próximas atualizações pelo menu SSH
+
+```bash
+cd /opt/backup-manager-v2
+sudo bash upgrade.sh
+```
+
+O menu mostra as 20 releases mais recentes do repositório público do código.
+Escolha o número da versão desejada. O script baixa a tag escolhida, executa
+a pré-verificação e chama `update.sh`, que faz o backup e pede confirmação
+antes de trocar o código. Não é preciso token GitHub nos servidores dos
+clientes. O processo é manual; nenhum cliente atualiza sozinho.
+
+### Canal da release recomendada
+
+O repositório `TrevizamNetwork001/backup-manager-updates` publica `latest.json`
+com a versão, a tag e o commit da release recomendada. O código continua
+vindo do repositório principal. **Para usar o canal sem token, esse repositório
+precisa estar público.** Enquanto estiver privado, use o menu `upgrade.sh`
+ou uma tag específica. Depois de torná-lo público, também será possível:
+
+```bash
 sudo bash update.sh --latest --preflight
 sudo bash update.sh --latest
 ```
 
-Se o repositório de updates for privado, cada servidor precisa de um token
-GitHub com acesso **somente leitura de Contents** nesse repositório. Salve o
-token em `/etc/backup-manager-v2/updates-token`, pertencente a `root` e com
-permissão `600`; não o coloque em `.env`, no Git nem no comando de atualização.
-Se o repositório for público, o token não é necessário. O atualizador confere
-que a tag do código aponta exatamente para o commit anunciado e que `VERSION`
-corresponde à versão publicada. Um erro de acesso ou uma divergência interrompe
-a atualização antes de trocar o código.
+O atualizador confere que a tag do código aponta exatamente para o commit
+anunciado e que `VERSION` corresponde à versão publicada. Um erro de acesso
+ou uma divergência interrompe a atualização antes de trocar o código.
 
 Para publicar uma atualização, publique primeiro uma tag no repositório
 principal com `VERSION` correspondente; depois atualize `latest.json` no

@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -31,11 +32,15 @@ class UpdateChannelTest(unittest.TestCase):
         (self.project / "VERSION").write_text("2.6.20\n")
         script = (ROOT / "update.sh").read_text().replace(
             "PROJECT=/opt/backup-manager-v2", f"PROJECT={self.project}"
-        ).replace(
-            "UPDATES_TOKEN_FILE=/etc/backup-manager-v2/updates-token",
-            f"UPDATES_TOKEN_FILE={self.base / 'updates-token'}",
         )
         (self.project / "update.sh").write_text(script)
+        menu = (ROOT / "upgrade.sh").read_text().replace(
+            "PROJECT=/opt/backup-manager-v2", f"PROJECT={self.project}"
+        ).replace(
+            "SOURCE=https://github.com/TrevizamNetwork001/backup-manager-v2-.git",
+            f"SOURCE={self.base / 'remote.git'}",
+        )
+        (self.project / "upgrade.sh").write_text(menu)
         run("git", "add", ".", cwd=self.project)
         run("git", "commit", "-qm", "installed", cwd=self.project)
         self.installed = run("git", "rev-parse", "HEAD", cwd=self.project)
@@ -87,15 +92,31 @@ class UpdateChannelTest(unittest.TestCase):
         self.assertIn("não corresponde", result.stderr)
         self.assertEqual(self.installed, run("git", "rev-parse", "HEAD", cwd=self.project))
 
-    def test_private_channel_token_requires_owner_only_permissions(self):
-        token = self.base / "updates-token"
-        token.write_text("github_pat_test\n")
-        token.chmod(0o644)
+    def test_unavailable_public_channel_blocks_update(self):
+        (self.bin / "curl").write_text("#!/bin/sh\nexit 22\n")
+        (self.bin / "curl").chmod(0o755)
         result = self.preflight()
         self.assertNotEqual(0, result.returncode)
-        self.assertIn("permissão 600", result.stderr)
-        token.chmod(0o600)
-        self.assertEqual(0, self.preflight().returncode)
+        self.assertIn("precisa estar público", result.stderr)
+        self.assertEqual(self.installed, run("git", "rev-parse", "HEAD", cwd=self.project))
+
+    @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
+    def test_ssh_menu_selects_release_and_runs_preflight_first(self):
+        calls = self.base / "update-calls"
+        (self.bin / "bash").write_text(f"#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{calls}'\n")
+        (self.bin / "bash").chmod(0o755)
+        env = os.environ.copy()
+        env["PATH"] = f"{self.bin}:{env['PATH']}"
+        result = subprocess.run(
+            ["script", "-q", "-e", "-c", "/bin/bash upgrade.sh", "/dev/null"],
+            input="1\n", cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("v2.6.21", result.stdout)
+        self.assertEqual([
+            "update.sh --tag v2.6.21 --preflight",
+            "update.sh --tag v2.6.21",
+        ], calls.read_text().splitlines())
 
 
 if __name__ == "__main__":

@@ -9,7 +9,6 @@ LATEST=false
 PREFLIGHT=false
 UPDATES_REPOSITORY=TrevizamNetwork001/backup-manager-updates
 SOURCE_REPOSITORY=TrevizamNetwork001/backup-manager-v2-
-UPDATES_TOKEN_FILE=/etc/backup-manager-v2/updates-token
 
 usage() {
     echo 'Uso: sudo bash update.sh (--tag vMAJOR.MINOR.PATCH | --latest) [--preflight]' >&2
@@ -51,21 +50,10 @@ if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
     echo 'Checkout contém alterações locais. Preserve-as antes de atualizar.' >&2; exit 1
 fi
 if [[ "$LATEST" == true ]]; then
-    AUTH_HEADER=''
-    if [[ -f "$UPDATES_TOKEN_FILE" ]]; then
-        if [[ "$(stat -c %a "$UPDATES_TOKEN_FILE")" != 600 || "$(stat -c %u "$UPDATES_TOKEN_FILE")" != 0 ]]; then
-            echo "Proteja $UPDATES_TOKEN_FILE com proprietário root e permissão 600." >&2; exit 1
-        fi
-        TOKEN=$(tr -d '\r\n' < "$UPDATES_TOKEN_FILE")
-        if [[ ! "$TOKEN" =~ ^[A-Za-z0-9_-]+$ ]]; then
-            echo 'Token de atualizações inválido.' >&2; exit 1
-        fi
-        AUTH_HEADER="header = \"Authorization: Bearer $TOKEN\""
-    fi
-    MANIFEST=$(printf '%s\n' "$AUTH_HEADER" | curl --config - --fail --silent --show-error \
+    MANIFEST=$(curl --fail --silent --show-error \
         --header 'Accept: application/vnd.github.raw+json' \
         "https://api.github.com/repos/$UPDATES_REPOSITORY/contents/latest.json") || {
-        echo 'Não foi possível consultar o canal de atualizações. Confira o acesso ao repositório.' >&2
+        echo 'Não foi possível consultar o canal de atualizações. O repositório precisa estar público e acessível.' >&2
         exit 1
     }
     read -r TAG EXPECTED_SHA < <(python3 -c '
