@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.21 · 11/12/2026
+
+- O repositório privado `backup-manager-updates` indica a release disponível; `update.sh --latest` confere a tag e o commit antes do backup e da atualização interativa. Instalações com acesso ao canal precisam de um token de leitura local. O procedimento por tag continua disponível.
+- No cadastro de credenciais, equipamentos que já têm credencial deixam de aparecer nas opções; a edição conserva o equipamento vinculado. A listagem de credenciais mostra o IP de gerenciamento e o teste SSH informa o endereço e a porta da falha.
+- O painel usa “Sem backup” para equipamentos sem execução, e alterações nas origens FTP solicitam aplicação imediata ao firewall. O instalador retoma corretamente a configuração de FTP adiada. Não há migration nesta release.
+
 ## v2.6.20 · 08/12/2026
 
 - A página da conta FTP mostra recebimentos e totais em MB a partir de 1 MiB, KB a partir de 1 KiB e bytes abaixo disso. As prévias de exclusão da conta FTP e de artefatos seguem a mesma regra. Não há migration.

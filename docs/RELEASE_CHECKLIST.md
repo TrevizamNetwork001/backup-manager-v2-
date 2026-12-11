@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.21 — 11/12/2026
+
+O canal privado `backup-manager-updates` informa a versão disponível. O atualizador compara o SHA anunciado com a tag do repositório principal antes de trocar o código e preserva o backup, a confirmação interativa e os diagnósticos existentes. O canal exige token de leitura configurado separadamente em cada servidor. A suíte de credenciais passou com 20 testes (166 asserções), e os testes isolados do canal verificaram pré-verificação válida, rejeição de SHA divergente e proteção do token. Não há migration; a atualização em instalações de clientes ainda depende dos backups e da validação operacional de cada ambiente.
+
 ## Código v2.6.20 — 08/12/2026
 
 Os tamanhos da lista de recebimentos da conta FTP e das prévias de exclusão de conta e artefato usam MB a partir de 1 MiB, KB a partir de 1 KiB e bytes para arquivos menores. As demais listas de backups já aplicavam esse limiar; exportações CSV conservam bytes como unidade explícita de dados. `9618110` bytes aparecem como `9,2 MB`. Passaram 66 testes focados (484 asserções). Não há migration.

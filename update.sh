@@ -5,10 +5,14 @@ umask 077
 
 PROJECT=/opt/backup-manager-v2
 TAG=''
+LATEST=false
 PREFLIGHT=false
+UPDATES_REPOSITORY=TrevizamNetwork001/backup-manager-updates
+SOURCE_REPOSITORY=TrevizamNetwork001/backup-manager-v2-
+UPDATES_TOKEN_FILE=/etc/backup-manager-v2/updates-token
 
 usage() {
-    echo 'Uso: sudo bash update.sh --tag vMAJOR.MINOR.PATCH [--preflight]' >&2
+    echo 'Uso: sudo bash update.sh (--tag vMAJOR.MINOR.PATCH | --latest) [--preflight]' >&2
 }
 
 while (($#)); do
@@ -17,13 +21,14 @@ while (($#)); do
             if (($# < 2)); then usage; exit 2; fi
             TAG=$2
             shift 2 ;;
+        --latest) LATEST=true; shift ;;
         --preflight) PREFLIGHT=true; shift ;;
         --help|-h) usage; exit 0 ;;
         *) usage; exit 2 ;;
     esac
 done
 
-if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+if [[ "$LATEST" == true && -n "$TAG" || "$LATEST" == false && -z "$TAG" ]]; then
     usage
     exit 2
 fi
@@ -35,6 +40,9 @@ cd "$PROJECT"
 for program in git docker python3; do
     if ! command -v "$program" >/dev/null 2>&1; then echo "Falta $program." >&2; exit 1; fi
 done
+if [[ "$LATEST" == true ]] && ! command -v curl >/dev/null 2>&1; then
+    echo 'Falta curl para consultar o canal de atualizações.' >&2; exit 1
+fi
 docker compose version >/dev/null
 if [[ ! -f .env || ! -f app/.env ]]; then
     echo 'Instalação incompleta: arquivos .env ausentes.' >&2; exit 1
@@ -42,10 +50,57 @@ fi
 if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
     echo 'Checkout contém alterações locais. Preserve-as antes de atualizar.' >&2; exit 1
 fi
+if [[ "$LATEST" == true ]]; then
+    AUTH_HEADER=''
+    if [[ -f "$UPDATES_TOKEN_FILE" ]]; then
+        if [[ "$(stat -c %a "$UPDATES_TOKEN_FILE")" != 600 || "$(stat -c %u "$UPDATES_TOKEN_FILE")" != 0 ]]; then
+            echo "Proteja $UPDATES_TOKEN_FILE com proprietário root e permissão 600." >&2; exit 1
+        fi
+        TOKEN=$(tr -d '\r\n' < "$UPDATES_TOKEN_FILE")
+        if [[ ! "$TOKEN" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo 'Token de atualizações inválido.' >&2; exit 1
+        fi
+        AUTH_HEADER="header = \"Authorization: Bearer $TOKEN\""
+    fi
+    MANIFEST=$(printf '%s\n' "$AUTH_HEADER" | curl --config - --fail --silent --show-error \
+        --header 'Accept: application/vnd.github.raw+json' \
+        "https://api.github.com/repos/$UPDATES_REPOSITORY/contents/latest.json") || {
+        echo 'Não foi possível consultar o canal de atualizações. Confira o acesso ao repositório.' >&2
+        exit 1
+    }
+    read -r TAG EXPECTED_SHA < <(python3 -c '
+import json, re, sys
+try:
+    data = json.load(sys.stdin)
+    version = data["version"]
+    tag = data["tag"]
+    sha = data["commit"]
+    if data.get("schema_version") != 1 or data.get("source_repository") != sys.argv[1]:
+        raise ValueError("invalid release source")
+    if not isinstance(version, str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
+        raise ValueError("invalid version")
+    if tag != "v" + version or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("invalid release identity")
+    print(tag, sha)
+except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+    sys.exit("Canal de atualizações inválido.")
+' "$SOURCE_REPOSITORY" <<< "$MANIFEST")
+    if [[ -z "$TAG" || -z "$EXPECTED_SHA" ]]; then
+        echo 'Canal de atualizações inválido.' >&2; exit 1
+    fi
+    git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
+fi
+if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+    usage
+    exit 2
+fi
 if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
     echo "Tag $TAG ausente. Busque e revise a release antes de executar este script." >&2; exit 1
 fi
 TARGET_SHA=$(git rev-parse "refs/tags/$TAG^{commit}")
+if [[ "$LATEST" == true && "$TARGET_SHA" != "$EXPECTED_SHA" ]]; then
+    echo 'O commit da tag não corresponde ao canal de atualizações.' >&2; exit 1
+fi
 CURRENT_SHA=$(git rev-parse HEAD)
 TARGET_VERSION=$(git show "$TARGET_SHA:VERSION" 2>/dev/null | tr -d '\r\n')
 if [[ "$TARGET_VERSION" != "${TAG#v}" ]]; then
@@ -60,7 +115,7 @@ if ! git merge-base --is-ancestor "$CURRENT_SHA" "$TARGET_SHA"; then
 fi
 docker compose config --quiet
 if [[ "$PREFLIGHT" == true ]]; then
-    echo "Pré-verificação aprovada: $CURRENT_SHA → $TARGET_SHA ($TAG). Nenhuma alteração feita."
+    echo "Pré-verificação aprovada: $CURRENT_SHA → $TARGET_SHA ($TAG). Código e dados não alterados."
     exit 0
 fi
 if [[ ! -t 0 || ! -t 1 ]]; then

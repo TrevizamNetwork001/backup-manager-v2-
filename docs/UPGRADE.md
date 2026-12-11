@@ -6,6 +6,39 @@ acesso ao Docker nem executa a atualização.
 
 ## Atualização por release
 
+O repositório `TrevizamNetwork001/backup-manager-updates` publica `latest.json`
+com a versão, a tag e o commit da release aprovada. O código continua vindo
+do repositório principal. Para consultar o canal e atualizar para a release
+indicada por ele:
+
+```bash
+cd /opt/backup-manager-v2
+sudo bash update.sh --latest --preflight
+sudo bash update.sh --latest
+```
+
+Se o repositório de updates for privado, cada servidor precisa de um token
+GitHub com acesso **somente leitura de Contents** nesse repositório. Salve o
+token em `/etc/backup-manager-v2/updates-token`, pertencente a `root` e com
+permissão `600`; não o coloque em `.env`, no Git nem no comando de atualização.
+Se o repositório for público, o token não é necessário. O atualizador confere
+que a tag do código aponta exatamente para o commit anunciado e que `VERSION`
+corresponde à versão publicada. Um erro de acesso ou uma divergência interrompe
+a atualização antes de trocar o código.
+
+Para publicar uma atualização, publique primeiro uma tag no repositório
+principal com `VERSION` correspondente; depois atualize `latest.json` no
+repositório de updates com `schema_version: 1`, `source_repository`, `version`,
+`tag` e o SHA completo de `commit`. O formato é:
+
+```json
+{"schema_version":1,"source_repository":"TrevizamNetwork001/backup-manager-v2-","version":"2.6.21","tag":"v2.6.21","commit":"<SHA de 40 caracteres da tag>"}
+```
+
+O canal indica uma release; ele não executa atualizações automaticamente.
+Cada servidor ainda passa pela pré-verificação, pelo backup e pela confirmação
+interativa do script.
+
 A release precisa existir como tag local `vMAJOR.MINOR.PATCH`, apontar para um
 commit descendente do instalado e conter `VERSION` com o mesmo número, sem o
 prefixo `v`. Busque e revise a tag da origem antes de executar. O script não
