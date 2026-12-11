@@ -4,7 +4,7 @@ O campo **Modelo** aceita digitação livre. Selecione **Tipo** e **Fabricante**
 
 O catálogo fica em `app/config/device_models.php` e cobre todos os fabricantes oferecidos no painel. Modelos já cadastrados na instância aparecem em **Já cadastrados** quando pertencem a uma combinação de fabricante e tipo presente no catálogo, sem criar uma tela pública de manutenção. A sugestão não altera o método de backup, a compatibilidade ou a validação do fabricante.
 
-## Panorama dos 13 fabricantes — 05/12/2026
+## Panorama dos 13 fabricantes — atualizado em 11/12/2026
 
 | Fabricante | Tipos com sugestões | Referência e limite da revisão |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ O catálogo fica em `app/config/device_models.php` e cobre todos os fabricantes 
 | MikroTik | Roteador, Firewall, Switch | CCR/RB/hEX/L009 e CRS; nenhum CRS3xx foi classificado como descontinuado sem aviso oficial. |
 | Parks | OLT | 30028, 40016, 50028 e 50048; 30024 em anteriores. |
 | VSOL | OLT | Catálogos China/global e Brasil comparados separadamente abaixo. |
-| ZTE | OLT, Switch | C350M/C6xx, inclusive 50G PON e externas; switches históricos Multilaser PRO em anteriores. |
+| ZTE | OLT, Switch | Sugestões de OLT limitadas às ZXA10 C300, C320, C350, C600, C610 e C650 documentadas pela Multilaser PRO; switches históricos em anteriores. |
 
 Esta revisão verifica tipos, exemplos e lacunas confirmadas nas fontes públicas. Não certifica todos os SKUs históricos, homologações, suporte nem disponibilidade em todos os países.
 
@@ -37,6 +37,8 @@ O [catálogo VSOL Brasil de OLTs](https://www.vsolbr.com.br/categoria-produto/ol
 Na revisão geral, os avisos oficiais de fim de venda levaram as famílias Thunder 4440/5440/5840/6440/7440 e 14045 da A10, os ASR 1000 selecionados da Cisco e os E/E-Pro da Hillstone para **Linhas anteriores**. Fim de venda não significa fim de suporte: a data de suporte é própria de cada aviso. Também foram incluídas variantes OLT [C-DATA](https://www.cdatatec.com/products/cdata-olt/), [ZTE](https://www.zte.com.cn/global/product_index/optical_access_en/pon-olt/zxa10/zxa10-c600h.html) e [Parks 50048](https://www.parks.com.br/download-datasheets-produtos-parks), além do Juniper MX301 presente na [lista de downloads MX](https://support.juniper.net/support/downloads/?f=mx).
 
 Para a linha **Multilaser PRO by ZTE**, cadastre o fabricante **ZTE**. O catálogo Multilaser PRO de 2020 relaciona as OLTs ZXA10 C320 (código comercial RE884), C350 (RE896) e C300 (RE887), além dos switches ZXR10 5960-32DL (RE950) e 5960-64DL (RE951). As OLTs aparecem ao selecionar **Tipo: OLT**; os ZXR10, em **Tipo: Switch**. Esses itens estão em **Linhas anteriores** por virem de catálogo histórico, sem declaração de fim de suporte ou de venda para cada modelo. A escolha do modelo não altera o mecanismo de backup.
+
+Em **ZTE + OLT**, as sugestões são as seis OLTs encontradas no material da Multilaser PRO: ZXA10 C300, C320 e C350 no [catálogo de 2020](https://mkt.multilaser.com.br/emkt/mkt/2020/INSTITUCIONAL/catalogos/catalogo_multilaser_pro.pdf), [ZXA10 C600 (RE924)](https://mkt.multilaser.com.br/emkt/mkt/2020/multilaser_pro/RE924/re924_lamina.pdf), [ZXA10 C610 (RE915)](https://mkt.multilaser.com.br/emkt/mkt/2020/multilaser_pro/RE915/RE915.pdf) e [ZXA10 C650 (RE918)](https://mkt.multilaser.com.br/emkt/mkt/2020/multilaser_pro/RE918/re918_lamina.pdf). O prefixo ZXA10 aparece no nome sugerido. Outros modelos ZTE já cadastrados continuam válidos; o campo Modelo também aceita digitação livre.
 
 Para **Datacom**, o tipo **OLT** oferece as linhas DM4610, DM4611, DM4612, DM4615, DM4616 (XGS-PON) e DM4618, incluindo variantes de portas. O tipo **Switch** oferece as famílias de acesso, agregação e LAN listadas no catálogo público da Datacom, incluindo DM4350, DM4372, DM4770 e DM4780. O nome do modelo serve para identificação; funções de switching de uma OLT não a transformam em equipamento do tipo Switch no cadastro.
 
@@ -58,7 +60,7 @@ Na revisão adicional dos fabricantes, a [lista oficial MX](https://support.juni
 
 Para **Juniper**, o catálogo oferece sugestões apenas em **Roteador** (família MX). MX5, MX10, MX40, MX80, MX104, MX150, MX10003 e MX10016 aparecem em **Linhas anteriores**, conforme a [lista de downloads da Juniper](https://support.juniper.net/support/downloads/?f=mx), que os identifica como EOL. Outros tipos e modelos continuam aceitos por digitação livre, sem sugestões automáticas.
 
-**Modelos atuais** significa que a linha foi encontrada em documentação ou catálogo público consultado em 05/12/2026. **Linhas anteriores** reúne famílias mais antigas e modelos com fim de venda conhecido. Essas etiquetas não comprovam disponibilidade comercial, suporte ou fim de vida de cada SKU e país; confirme esses pontos com o fabricante antes de comprar ou substituir equipamento.
+**Modelos atuais** significa que a linha foi encontrada em documentação ou catálogo público consultado até 11/12/2026. **Linhas anteriores** reúne famílias mais antigas e modelos com fim de venda conhecido. Essas etiquetas não comprovam disponibilidade comercial, suporte ou fim de vida de cada SKU e país; confirme esses pontos com o fabricante antes de comprar ou substituir equipamento.
 
 ## Referências do catálogo inicial
 
@@ -76,6 +78,6 @@ Para **Juniper**, o catálogo oferece sugestões apenas em **Roteador** (famíli
 | MikroTik | [Roteadores Ethernet](https://manual.mikrotik.com/hardware/ethernet-routers/), [Switches CRS](https://manual.mikrotik.com/hardware/switches/), [catálogo de switches](https://mikrotik.com/products/group/switches), [RB450](https://mikrotik.com/product/RB450), [RB450G](https://mikrotik.com/product/RB450G), [RB450Gx4](https://mikrotik.com/product/rb450gx4), [hEX/750](https://mikrotik.com/product/RB750Gr3), [RB3011](https://mikrotik.com/product/RB3011UiAS-RM), [RB4011](https://mikrotik.com/product/rb4011igs_rm) |
 | Parks | [Guia de OLTs](https://www.parks.com.br/es/guia-instalacao-olt-gpon-fiberlink-parks), [datasheets e 50048](https://www.parks.com.br/download-datasheets-produtos-parks) |
 | VSOL | [Catálogo global de OLTs](https://www.vsolcn.com/products/olt), [catálogo Brasil](https://www.vsolbr.com.br/categoria-produto/olt/), [descontinuados no Brasil](https://www.vsolbr.com.br/categoria-produto/descontinuados/), [V5600X2/X7](https://www.vsolcn.com/products/chassis-olt), [datasheet V1600D4-L](https://www.vsolcn.com/wp-content/uploads/2023/03/V1600D4-L-Datasheet-V1.3-EN.pdf), [datasheet V1600D16](https://es.vsolcn.com/wp-content/uploads/2023/03/V1600D16-Datasheet-V1.3-EN-1.pdf), [firmware V3600D8](https://www.vsolcn.com/down/v3600d8-epon-olt-firmware) |
-| ZTE | [ZXA10 C650](https://www.zte.com.cn/global/home_and_enterprise/campus_network/zxa10_c650.html), [ZXA10 C600](https://www.zte.com.cn/global/home_and_enterprise/campus_network/zxa10_c600.html), [catálogo Multilaser PRO by ZTE (2020)](https://mkt.multilaser.com.br/emkt/mkt/2020/INSTITUCIONAL/catalogos/catalogo_multilaser_pro.pdf), [ZXR10 5960](https://www.zte.com.cn/global/product_index/ip_network_en/item03_en/zxr10-5960/zxr10_5960.html) |
+| ZTE | [Catálogo Multilaser PRO (C300/C320/C350)](https://mkt.multilaser.com.br/emkt/mkt/2020/INSTITUCIONAL/catalogos/catalogo_multilaser_pro.pdf), [C600](https://mkt.multilaser.com.br/emkt/mkt/2020/multilaser_pro/RE924/re924_lamina.pdf), [C610](https://mkt.multilaser.com.br/emkt/mkt/2020/multilaser_pro/RE915/RE915.pdf), [C650](https://mkt.multilaser.com.br/emkt/mkt/2020/multilaser_pro/RE918/re918_lamina.pdf), [ZXR10 5960](https://www.zte.com.cn/global/product_index/ip_network_en/item03_en/zxr10-5960/zxr10_5960.html) |
 
 O catálogo é uma lista inicial de sugestões, não um inventário exaustivo de todos os SKUs. Para ampliar ou corrigir uma linha, edite `app/config/device_models.php`, revise a fonte e publique uma nova versão. Modelos personalizados continuam aceitos no formulário.

@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.23 · 11/12/2026
+
+- As sugestões de OLT ZTE ficam limitadas aos modelos ZXA10 C300, C320, C350, C600, C610 e C650 documentados pela Multilaser PRO. A C600 aparece pelo nome completo **ZXA10 C600**. O campo continua aceitando digitação livre e modelos já cadastrados permanecem disponíveis. Não há migration.
+
 ## v2.6.22 · 11/12/2026
 
 - `upgrade.sh` mostra as releases disponíveis em um menu SSH e executa a pré-verificação e a atualização após a escolha. Consulta as tags públicas do código, sem token nos servidores de clientes.

@@ -81,8 +81,8 @@ return [
     ]],
     'ZTE' => [
         'olt' => [
-            'current' => ['C350M', 'C600', 'C600H', 'C610', 'C610Z', 'C620', 'C650', 'C650H', 'C604L', 'C604Z', 'C608Z'],
-            'legacy' => ['C300', 'C320', 'C350', 'ZXA10 C300', 'ZXA10 C320', 'ZXA10 C350'],
+            'current' => ['ZXA10 C600', 'ZXA10 C610', 'ZXA10 C650'],
+            'legacy' => ['ZXA10 C300', 'ZXA10 C320', 'ZXA10 C350'],
         ],
         'switch' => [
             'current' => [],

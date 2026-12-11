@@ -89,12 +89,10 @@ class DeviceTest extends TestCase
         $this->assertContains('V3600G1-C', $catalog['VSOL']['olt']['current']);
         $this->assertContains('V5600X7', $catalog['VSOL']['olt']['current']);
         $this->assertContains('V3600D8', $catalog['VSOL']['olt']['legacy']);
-        $this->assertContains('ZXA10 C320', $catalog['ZTE']['olt']['legacy']);
-        $this->assertContains('ZXA10 C350', $catalog['ZTE']['olt']['legacy']);
+        $this->assertSame(['ZXA10 C600', 'ZXA10 C610', 'ZXA10 C650'], $catalog['ZTE']['olt']['current']);
+        $this->assertSame(['ZXA10 C300', 'ZXA10 C320', 'ZXA10 C350'], $catalog['ZTE']['olt']['legacy']);
         $this->assertContains('ZXR10 5960-32DL', $catalog['ZTE']['switch']['legacy']);
         $this->assertNotContains('ZXR10 5960-32DL', $catalog['ZTE']['olt']['legacy']);
-        $this->assertContains('C600H', $catalog['ZTE']['olt']['current']);
-        $this->assertContains('C604Z', $catalog['ZTE']['olt']['current']);
         $this->assertContains('DM4610 4GPON', $catalog['Datacom']['olt']['current']);
         $this->assertContains('DM4616 4XGSPON', $catalog['Datacom']['olt']['current']);
         $this->assertContains('DM4350', $catalog['Datacom']['switch']['current']);
