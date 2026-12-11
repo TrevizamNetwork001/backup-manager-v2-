@@ -284,6 +284,43 @@ class CredentialTest extends TestCase
         $this->assertCount(1, $device->credentials);
     }
 
+    public function test_new_credential_forms_only_list_devices_without_credentials(): void
+    {
+        $linkedDevice = $this->device();
+        $availableDevice = Device::create([
+            'site_id' => $linkedDevice->site_id,
+            'name' => 'Switch disponível',
+            'management_ip' => '192.0.2.16',
+            'vendor' => 'Generic',
+            'is_active' => true,
+        ]);
+        $linkedOption = '<option value="'.$linkedDevice->id.'"';
+        $availableOption = '<option value="'.$availableDevice->id.'"';
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('credentials.index'))->assertOk()
+            ->assertSee($linkedOption, false)
+            ->assertSee($availableOption, false);
+
+        $credential = $this->credential($linkedDevice);
+
+        $this->get(route('credentials.index'))->assertOk()
+            ->assertDontSee($linkedOption, false)
+            ->assertSee($availableOption, false);
+        $this->get(route('credentials.create'))->assertOk()
+            ->assertDontSee($linkedOption, false)
+            ->assertSee($availableOption, false);
+        $this->get(route('credentials.edit', $credential))->assertOk()
+            ->assertSee($linkedOption, false)
+            ->assertSee($availableOption, false);
+
+        $this->credential($availableDevice);
+
+        $this->get(route('credentials.index'))->assertOk()
+            ->assertSee('Todos os equipamentos já possuem credencial cadastrada.')
+            ->assertSee('data-open-credential-create disabled', false);
+    }
+
     public function test_new_credentials_offer_ssh_and_telnet_only(): void
     {
         $device = $this->device();

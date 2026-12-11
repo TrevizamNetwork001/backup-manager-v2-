@@ -12,7 +12,7 @@
         </div>
 
         @if($devices->isEmpty())
-            <div class="alert-warning">Nenhum equipamento está disponível. Cadastre um equipamento antes de adicionar credenciais.</div>
+            <div class="alert-warning">Nenhum equipamento sem credencial está disponível para cadastro.</div>
         @endif
 
         <form class="card__body" method="POST" action="{{ route('credentials.store') }}">

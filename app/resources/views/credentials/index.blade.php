@@ -30,8 +30,12 @@
     @endif
     @if($devices->isEmpty())
         <div class="alert alert--warning" role="status">
-            Nenhum equipamento está disponível.
-            @can('devices.manage') <a class="link" href="{{ route('devices.index') }}">Cadastre um equipamento</a> antes de adicionar credenciais. @else Cadastre um equipamento antes de adicionar credenciais. @endcan
+            @if($credentials->total() > 0)
+                Todos os equipamentos já possuem credencial cadastrada.
+            @else
+                Nenhum equipamento está disponível.
+                @can('devices.manage') <a class="link" href="{{ route('devices.index') }}">Cadastre um equipamento</a> antes de adicionar credenciais. @else Cadastre um equipamento antes de adicionar credenciais. @endcan
+            @endif
         </div>
     @endif
 

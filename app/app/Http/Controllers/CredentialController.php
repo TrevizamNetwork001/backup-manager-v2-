@@ -22,7 +22,7 @@ class CredentialController extends Controller
             ->with('device:id,name,management_ip,ssh_host_key_algorithm,ssh_host_key_fingerprint,ssh_observed_algorithm,ssh_observed_fingerprint')
             ->orderBy('name')
             ->paginate(20);
-        $devices = Device::query()->orderBy('name')->get(['id', 'name', 'management_ip']);
+        $devices = Device::query()->whereDoesntHave('credentials')->orderBy('name')->get(['id', 'name', 'management_ip']);
 
         return view('credentials.index', compact('credentials', 'devices'));
     }
@@ -30,7 +30,7 @@ class CredentialController extends Controller
     public function create(): View
     {
         $this->authorize('credentials.manage');
-        $devices = Device::query()->orderBy('name')->get(['id', 'name', 'management_ip']);
+        $devices = Device::query()->whereDoesntHave('credentials')->orderBy('name')->get(['id', 'name', 'management_ip']);
 
         return view('credentials.create', compact('devices'));
     }
@@ -60,7 +60,9 @@ class CredentialController extends Controller
             ->with('device:id,name,management_ip,ssh_host_key_algorithm,ssh_host_key_fingerprint,ssh_observed_algorithm,ssh_observed_fingerprint')
             ->orderBy('name')
             ->paginate(20);
-        $devices = Device::query()->orderBy('name')->get(['id', 'name', 'management_ip']);
+        $devices = Device::query()
+            ->where(fn ($query) => $query->whereDoesntHave('credentials')->orWhereKey($credential->device_id))
+            ->orderBy('name')->get(['id', 'name', 'management_ip']);
 
         return view('credentials.index', ['credentials' => $credentials, 'devices' => $devices, 'editingCredential' => $credential]);
     }
