@@ -61,7 +61,8 @@
                                 @if($policy->method === 'ftp_push') Envio pelo equipamento
                                 @elseif($policy->schedule_type === 'manual') Manual
                                 @elseif($policy->schedule_type === 'daily') Todos os dias às {{ substr($policy->schedule_time, 0, 5) }}
-                                @else {{ \App\Models\BackupPolicy::WEEKDAYS[$policy->schedule_weekday] }} {{ substr($policy->schedule_time, 0, 5) }}
+                                @elseif($policy->schedule_type === 'weekly') {{ \App\Models\BackupPolicy::WEEKDAYS[$policy->schedule_weekday] }} {{ substr($policy->schedule_time, 0, 5) }}
+                                @elseif($policy->schedule_type === 'every_15_days') A cada 15 dias desde {{ \Carbon\CarbonImmutable::parse($policy->schedule_start_date)->format('d/m/Y') }} às {{ substr($policy->schedule_time, 0, 5) }}
                                 @endif
                             </td>
                             <td data-label="Retenção">

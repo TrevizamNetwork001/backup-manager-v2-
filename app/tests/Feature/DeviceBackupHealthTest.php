@@ -236,6 +236,14 @@ class DeviceBackupHealthTest extends TestCase
         $this->assertSame(1, $summary['counts']['healthy']);
     }
 
+    public function test_every_15_days_uses_a_longer_freshness_window(): void
+    {
+        $device = $this->deviceWithPolicy('1', 'every_15_days');
+        $this->succeed($device, now()->subDays(14));
+        $summary = app(DeviceBackupHealth::class)->summary();
+        $this->assertSame(1, $summary['counts']['healthy']);
+    }
+
     public function test_no_active_devices_returns_empty_summary(): void
     {
         $summary = app(DeviceBackupHealth::class)->summary();

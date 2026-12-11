@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.33 · 11/12/2026
+
+- Políticas SSH podem agendar o backup a cada 15 dias. O operador escolhe a primeira data no calendário e o horário local; o intervalo continua atravessando os meses sem mudar. A retenção por dias ou quantidade já existente permanece configurável na política e precisa ser ativada em Configurações → Retenção de backups após conferir a prévia. Uma migration adiciona a data inicial opcional às políticas sem modificar os agendamentos atuais nem os backups existentes.
+
 ## v2.6.32 · 11/12/2026
 
 - A Auditoria mostra `ASnúmero · nome da organização` quando a base GeoIP ASN identifica o IP. O guia explica como instalar as bases Country e ASN em uma instalação já concluída para exibir país, bandeira e organização. Não há migration.

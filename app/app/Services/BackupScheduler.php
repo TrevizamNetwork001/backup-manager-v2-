@@ -26,7 +26,7 @@ class BackupScheduler
             ->where('is_active', true)
             ->whereHas('backupPolicy', fn ($q) => $q->where('is_active', true)
                 ->whereIn('method', config('backup.a10_enabled') ? ['ssh_pull', 'a10_system'] : ['ssh_pull'])
-                ->whereIn('schedule_type', ['daily', 'weekly']))
+                ->whereIn('schedule_type', ['daily', 'weekly', 'every_15_days']))
             ->whereHas('device', fn ($q) => $q->where('is_active', true))
             ->orderBy('id')->chunkById(100, function ($associations) use ($localNow, $nowUtc, $grace, &$created) {
                 foreach ($associations as $association) {
@@ -48,6 +48,15 @@ class BackupScheduler
                     foreach ([$localNow, $localNow->subDay()] as $localDate) {
                         if ($policy->schedule_type === 'weekly' && $policy->schedule_weekday !== $localDate->dayOfWeekIso) {
                             continue;
+                        }
+                        if ($policy->schedule_type === 'every_15_days') {
+                            if (! $policy->schedule_start_date) {
+                                continue;
+                            }
+                            $start = CarbonImmutable::parse($policy->schedule_start_date, $localNow->timezone)->startOfDay();
+                            if ($localDate->startOfDay()->lt($start) || $start->diff($localDate->startOfDay())->days % 15 !== 0) {
+                                continue;
+                            }
                         }
                         $dateTime = $localDate->format('Y-m-d').' '.$time;
                         $occurrence = CarbonImmutable::parse($dateTime, $localNow->timezone);

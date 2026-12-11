@@ -182,6 +182,9 @@ class DeviceBackupHealth
         if (in_array('weekly', $types, true)) {
             return 'weekly';
         }
+        if (in_array('every_15_days', $types, true)) {
+            return 'every_15_days';
+        }
 
         return null;
     }

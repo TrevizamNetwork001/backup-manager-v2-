@@ -137,6 +137,27 @@ class BackupSchedulerTest extends TestCase
         $this->assertDatabaseCount('backup_executions', 1);
     }
 
+    public function test_every_15_days_starts_on_selected_local_date_and_repeats_across_months(): void
+    {
+        $association = $this->association('every_15_days');
+        $association->backupPolicy->update(['schedule_start_date' => '2026-09-23']);
+
+        $this->assertSame(0, $this->runAt('2026-09-22 06:02:00'));
+        $this->assertSame(1, $this->runAt('2026-09-23 06:02:00'));
+        $this->assertSame(0, $this->runAt('2026-09-24 06:02:00'));
+        BackupExecution::query()->update(['status' => 'succeeded']);
+        $this->assertSame(1, $this->runAt('2026-10-08 06:02:00'));
+        BackupExecution::query()->update(['status' => 'succeeded']);
+        $this->assertSame(1, $this->runAt('2026-10-23 06:02:00'));
+        $this->assertDatabaseCount('backup_executions', 3);
+    }
+
+    public function test_every_15_days_requires_a_start_date_before_scheduling(): void
+    {
+        $this->association('every_15_days');
+        $this->assertSame(0, $this->runAt('2026-09-23 06:02:00'));
+    }
+
     public function test_grace_window_crosses_local_midnight_for_daily_and_weekly(): void
     {
         $daily = $this->association();

@@ -134,6 +134,30 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseMissing('backup_policies', ['id' => $policy->id]);
     }
 
+    public function test_every_15_days_requires_date_and_time_and_clears_date_when_changed_to_weekly(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get('/backup-policies/create')->assertOk()->assertSee('A cada 15 dias')->assertSee('name="schedule_start_date"', false);
+
+        $this->post('/backup-policies', $this->payload([
+            'schedule_type' => 'every_15_days', 'schedule_start_date' => null,
+        ]))->assertSessionHasErrors('schedule_start_date');
+        $this->post('/backup-policies', $this->payload([
+            'schedule_type' => 'every_15_days', 'schedule_time' => null, 'schedule_start_date' => '2026-12-12',
+        ]))->assertSessionHasErrors('schedule_time');
+        $this->post('/backup-policies', $this->payload([
+            'schedule_type' => 'every_15_days', 'schedule_start_date' => '2026-12-12',
+        ]))->assertRedirect();
+        $policy = BackupPolicy::firstOrFail();
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'schedule_start_date' => '2026-12-12']);
+        $this->get('/backup-policies')->assertSee('A cada 15 dias desde 12/12/2026 às 03:00');
+
+        $this->put("/backup-policies/{$policy->id}", $this->payload([
+            'schedule_type' => 'weekly', 'schedule_weekday' => 2, 'schedule_start_date' => '2026-12-12',
+        ]))->assertRedirect();
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'schedule_start_date' => null]);
+    }
+
     public function test_a10_policy_requires_opt_in_binary_artifact_and_a10_ssh_device(): void
     {
         config()->set('backup.a10_enabled', false);

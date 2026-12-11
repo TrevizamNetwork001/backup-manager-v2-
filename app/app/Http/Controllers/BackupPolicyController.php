@@ -170,6 +170,7 @@ class BackupPolicyController extends Controller
             'notes' => trim((string) $request->input('notes')) ?: null,
             'schedule_time' => $request->input('schedule_time') ?: null,
             'schedule_weekday' => $request->input('schedule_weekday') ?: null,
+            'schedule_start_date' => $request->input('schedule_start_date') ?: null,
             'retention_days' => $request->input('retention_days') ?: null,
             'retention_count' => $request->input('retention_count') ?: null,
             'is_active' => $request->boolean('is_active'),
@@ -182,8 +183,9 @@ class BackupPolicyController extends Controller
             'method' => ['required', Rule::in(BackupPolicy::METHODS)],
             'artifact_mode' => ['required', Rule::in(BackupPolicy::ARTIFACT_MODES)],
             'schedule_type' => ['required', Rule::in(BackupPolicy::SCHEDULE_TYPES)],
-            'schedule_time' => ['nullable', 'required_if:schedule_type,daily,weekly', 'date_format:H:i'],
+            'schedule_time' => ['nullable', 'required_if:schedule_type,daily,weekly,every_15_days', 'date_format:H:i'],
             'schedule_weekday' => ['nullable', 'required_if:schedule_type,weekly', 'integer', 'between:1,7'],
+            'schedule_start_date' => ['nullable', 'required_if:schedule_type,every_15_days', 'date_format:Y-m-d'],
             'retention_days' => ['nullable', 'integer', 'min:1'],
             'retention_count' => ['nullable', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -212,6 +214,9 @@ class BackupPolicyController extends Controller
 
         if ($validated['schedule_type'] !== 'weekly') {
             $validated['schedule_weekday'] = null;
+        }
+        if ($validated['schedule_type'] !== 'every_15_days') {
+            $validated['schedule_start_date'] = null;
         }
         if ($validated['schedule_type'] === 'manual') {
             $validated['schedule_time'] = null;

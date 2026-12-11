@@ -28,11 +28,13 @@ return [
     // Device backup freshness: how long after the expected cadence a device
     // is still considered 'healthy' before sliding to 'warning'/'critical'.
     // Manual-only devices are never judged on freshness (see
-    // DeviceBackupHealth) — only these two scheduled cadences use it.
+    // DeviceBackupHealth) — scheduled cadences use separate limits.
     'device_daily_warning_hours' => (int) env('HEALTH_DEVICE_DAILY_WARNING_HOURS', 30),
     'device_daily_critical_hours' => (int) env('HEALTH_DEVICE_DAILY_CRITICAL_HOURS', 48),
     'device_weekly_warning_hours' => (int) env('HEALTH_DEVICE_WEEKLY_WARNING_HOURS', 192),  // 8 days
     'device_weekly_critical_hours' => (int) env('HEALTH_DEVICE_WEEKLY_CRITICAL_HOURS', 240), // 10 days
+    'device_every_15_days_warning_hours' => (int) env('HEALTH_DEVICE_15_DAYS_WARNING_HOURS', 384), // 16 days
+    'device_every_15_days_critical_hours' => (int) env('HEALTH_DEVICE_15_DAYS_CRITICAL_HOURS', 432), // 18 days
 
     'device_ftp_warning_grace_hours' => (int) env('HEALTH_DEVICE_FTP_WARNING_GRACE_HOURS', 6),
     'device_ftp_critical_grace_hours' => (int) env('HEALTH_DEVICE_FTP_CRITICAL_GRACE_HOURS', 24),

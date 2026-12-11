@@ -42,11 +42,13 @@
         <option value="manual" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'manual')>{{ old('method', $backupPolicy->method ?? '') === 'ftp_push' ? 'Envio pelo equipamento' : 'Manual' }}</option>
         <option value="daily" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'daily')>Diário</option>
         <option value="weekly" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'weekly')>Semanal</option>
+        <option value="every_15_days" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'every_15_days')>A cada 15 dias</option>
     </select>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div id="ftp-manual-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif><small>Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não agenda o envio. MikroTik aceita export textual .rsc; ZTE ainda aguarda homologação. O teste da OLT continua manual.</small></div>
     <div id="a10-scp-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'a10_system') hidden @endif><small>Backup system do A10: conexão SSH de controle, envio do arquivo binário .tar.gz ao servidor. A execução só termina quando o arquivo é recebido e validado.</small></div>
     <div id="daily-schedule-note" class="form-field form-span-2" @if(old('schedule_type', $backupPolicy->schedule_type ?? '') !== 'daily') hidden @endif><small>Diário: o backup é programado todos os dias, de domingo a sábado, no horário escolhido.</small></div>
-    <div class="form-field"><label class="form-label" for="schedule_time">Horário (diário/semanal)</label><input class="form-control" id="schedule_time" name="schedule_time" type="time" value="{{ old('schedule_time', isset($backupPolicy) ? substr($backupPolicy->schedule_time ?? '', 0, 5) : '') }}">@error('schedule_time') <span class="form-error">{{ $message }}</span> @enderror</div>
+    <div class="form-field"><label class="form-label" for="schedule_time">Horário do backup</label><input class="form-control" id="schedule_time" name="schedule_time" type="time" value="{{ old('schedule_time', isset($backupPolicy) ? substr($backupPolicy->schedule_time ?? '', 0, 5) : '') }}">@error('schedule_time') <span class="form-error">{{ $message }}</span> @enderror</div>
+    <div class="form-field"><label class="form-label" for="schedule_start_date">Primeira data (a cada 15 dias)</label><input class="form-control" id="schedule_start_date" name="schedule_start_date" type="date" value="{{ old('schedule_start_date', $backupPolicy->schedule_start_date ?? '') }}"><small class="form-help">Escolha no calendário. O backup se repetirá a cada 15 dias a partir desta data.</small>@error('schedule_start_date') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="schedule_weekday">Dia da semana (somente semanal)</label><select class="form-control" id="schedule_weekday" name="schedule_weekday">
         <option value="">Selecione...</option>
         @foreach(\App\Models\BackupPolicy::WEEKDAYS as $day => $label)
@@ -79,10 +81,13 @@ function syncPolicyScheduleFields() {
     const schedule = document.getElementById('schedule_type').value;
     const time = document.getElementById('schedule_time');
     const weekday = document.getElementById('schedule_weekday');
-    time.closest('.form-field').hidden = !['daily', 'weekly'].includes(schedule);
-    time.disabled = !['daily', 'weekly'].includes(schedule);
+    const startDate = document.getElementById('schedule_start_date');
+    time.closest('.form-field').hidden = !['daily', 'weekly', 'every_15_days'].includes(schedule);
+    time.disabled = !['daily', 'weekly', 'every_15_days'].includes(schedule);
     weekday.closest('.form-field').hidden = schedule !== 'weekly';
     weekday.disabled = schedule !== 'weekly';
+    startDate.closest('.form-field').hidden = schedule !== 'every_15_days';
+    startDate.disabled = schedule !== 'every_15_days';
     document.getElementById('daily-schedule-note').hidden = schedule !== 'daily';
 }
 function syncPolicyMethodFields() {
@@ -91,7 +96,7 @@ function syncPolicyMethodFields() {
     const schedule = document.getElementById('schedule_type');
     document.getElementById('artifact_mode').value = a10 ? 'binary' : (document.getElementById('method').value ? 'config' : document.getElementById('artifact_mode').value);
     schedule.querySelector('[value="manual"]').textContent = ftp ? 'Envio pelo equipamento' : 'Manual';
-    for (const value of ['daily', 'weekly']) {
+    for (const value of ['daily', 'weekly', 'every_15_days']) {
         const option = schedule.querySelector(`[value="${value}"]`);
         option.hidden = ftp;
         option.disabled = ftp;

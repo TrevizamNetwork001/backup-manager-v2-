@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.33 — 11/12/2026
+
+As políticas SSH agora aceitam “A cada 15 dias”, com data inicial escolhida no calendário e horário local. A rotina agenda na data inicial e a cada 15 dias corridos, inclusive ao cruzar meses. A saúde do equipamento usa uma janela coerente com essa frequência. A migration adiciona `schedule_start_date` como coluna opcional, sem alterar políticas existentes. A limpeza automática continua separada: a política define o prazo ou a quantidade e o administrador liga a retenção em Configurações após conferir a prévia. Passaram 67 testes focados, 395 asserções.
+
 ## Código v2.6.32 — 11/12/2026
 
 A Auditoria voltou a exibir o nome da organização do ASN junto ao número nos resumos e detalhes de autenticação. Os ícones de bandeira já são versionados; país, bandeira e organização dependem das bases locais GeoLite2 Country e ASN, que não são distribuídas no repositório. O guia de Auditoria agora inclui recuperação de bases ausentes após a instalação. A suíte de Auditoria passou com 31 testes e 83 asserções. Não há migration.
