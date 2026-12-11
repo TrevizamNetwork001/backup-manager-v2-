@@ -27,9 +27,13 @@ class UpdateChannelTest(unittest.TestCase):
         run("git", "config", "user.email", "test@example.invalid", cwd=self.project)
         run("git", "config", "user.name", "Update test", cwd=self.project)
         (self.project / "app").mkdir()
+        (self.project / "app" / "vendor").mkdir()
+        (self.project / "app" / "bootstrap" / "cache").mkdir(parents=True)
         (self.project / ".env").write_text("test\n")
         (self.project / "app" / ".env").write_text("test\n")
         (self.project / "VERSION").write_text("2.6.20\n")
+        (self.project / "scripts").mkdir()
+        (self.project / "scripts" / "system-backup.sh").write_text("#!/bin/sh\nexit 0\n")
         script = (ROOT / "update.sh").read_text().replace(
             "PROJECT=/opt/backup-manager-v2", f"PROJECT={self.project}"
         )
@@ -100,6 +104,24 @@ class UpdateChannelTest(unittest.TestCase):
         self.assertIn("precisa estar público", result.stderr)
         self.assertEqual(self.installed, run("git", "rev-parse", "HEAD", cwd=self.project))
 
+    def test_bootstrap_accepts_exact_script_from_release_tag(self):
+        bootstrap = self.base / "update-bootstrap.sh"
+        bootstrap.write_text((self.project / "update.sh").read_text())
+        env = os.environ.copy()
+        env["PATH"] = f"{self.bin}:{env['PATH']}"
+        result = subprocess.run(
+            ["bash", str(bootstrap), "--tag", "v2.6.21", "--preflight"],
+            cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        bootstrap.write_text(bootstrap.read_text() + "# modified\n")
+        rejected = subprocess.run(
+            ["bash", str(bootstrap), "--tag", "v2.6.21", "--preflight"],
+            cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertNotEqual(0, rejected.returncode)
+        self.assertIn("não corresponde", rejected.stderr)
+
     @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
     def test_ssh_menu_selects_release_and_runs_preflight_first(self):
         calls = self.base / "update-calls"
@@ -117,6 +139,34 @@ class UpdateChannelTest(unittest.TestCase):
             "update.sh --tag v2.6.21 --preflight",
             "update.sh --tag v2.6.21",
         ], calls.read_text().splitlines())
+
+    @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
+    def test_update_runs_composer_without_scripts_before_starting_app(self):
+        calls = self.base / "docker-calls"
+        (self.bin / "docker").write_text(
+            "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$UPDATE_CALLS\"\n"
+        )
+        (self.bin / "install").write_text("#!/bin/sh\nexit 0\n")
+        (self.bin / "systemctl").write_text("#!/bin/sh\nexit 0\n")
+        (self.bin / "chown").write_text("#!/bin/sh\nexit 0\n")
+        for binary in self.bin.iterdir():
+            binary.chmod(0o755)
+        env = os.environ.copy()
+        env["PATH"] = f"{self.bin}:{env['PATH']}"
+        env["UPDATE_CALLS"] = str(calls)
+        result = subprocess.run(
+            ["script", "-q", "-e", "-c", "/bin/bash update.sh --tag v2.6.21", "/dev/null"],
+            input="ATUALIZAR\n", cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        commands = calls.read_text().splitlines()
+        composer = next(index for index, command in enumerate(commands)
+                        if "--entrypoint composer" in command and " install " in command)
+        startup = next(index for index, command in enumerate(commands) if command == "compose up -d")
+        discovery = next(index for index, command in enumerate(commands) if "php artisan package:discover" in command)
+        self.assertIn("--no-scripts", commands[composer])
+        self.assertLess(composer, startup)
+        self.assertLess(startup, discovery)
 
 
 if __name__ == "__main__":

@@ -8,20 +8,27 @@ acesso ao Docker nem executa a atualização.
 
 ### Primeira atualização de uma instalação existente
 
-Instalações anteriores à `v2.6.22` ainda não têm o menu de releases. Faça a
-primeira atualização por tag, em uma sessão SSH interativa:
+Instalações anteriores à `v2.6.22` ainda não têm o menu de releases. A versão
+antiga do `update.sh` também pode falhar ao executar o Composer sem acesso à
+rede do PostgreSQL. Em uma sessão SSH como **root**, carregue o atualizador da
+release `v2.6.26` fora do checkout e execute-o diretamente:
 
 ```bash
 cd /opt/backup-manager-v2
-sudo git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.22:refs/tags/v2.6.22
-sudo bash update.sh --tag v2.6.22 --preflight
-sudo bash update.sh --tag v2.6.22
+git fetch https://github.com/TrevizamNetwork001/backup-manager-v2-.git refs/tags/v2.6.26:refs/tags/v2.6.26
+git show v2.6.26:update.sh > /root/backup-manager-update-v2.6.26.sh
+bash /root/backup-manager-update-v2.6.26.sh --tag v2.6.26 --preflight
+bash /root/backup-manager-update-v2.6.26.sh --tag v2.6.26
+rm -f /root/backup-manager-update-v2.6.26.sh
 ```
 
-O comando `--preflight` confere o checkout, a tag e a configuração sem trocar
-o código nem os dados. A execução cria um dump do PostgreSQL antes de pedir a
-confirmação `ATUALIZAR`. Preserve também a `APP_KEY` e os artefatos de backup
-fora do servidor; o dump não inclui esses dois itens.
+O script externo só é aceito se seu conteúdo corresponder exatamente ao
+`update.sh` da tag. O comando `--preflight` confere o checkout, a tag e a
+configuração sem trocar o código nem os dados. A execução cria um dump do
+PostgreSQL antes de pedir a confirmação `ATUALIZAR`. Preserve também a
+`APP_KEY` e os artefatos de backup fora do servidor; o dump não inclui esses
+dois itens. Se alguma etapa falhar, interrompa a sequência antes de executar
+o próximo comando.
 
 ### Próximas atualizações pelo menu SSH
 

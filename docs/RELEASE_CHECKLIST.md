@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.26 — 11/12/2026
+
+Uma atualização de cliente para v2.6.25 falhou porque o Composer executou `artisan package:discover` em `docker run` sem a rede do PostgreSQL. O retorno automático também falhou no mesmo ponto; o código anterior foi restaurado, mas arquivos criados com `umask 077` ficaram ilegíveis para o PHP e causaram HTTP 500. O atualizador agora usa `composer install --no-scripts`, sobe o Compose e só então executa `artisan package:discover` no contêiner `app`; aplica a mesma ordem no retorno automático. O dump do banco continua com permissão restrita, e os arquivos versionados voltam a ser legíveis pelo aplicativo. O script pode ser carregado fora do checkout, desde que seu conteúdo corresponda exatamente ao da tag de destino, para recuperar instalações anteriores. Passaram seis testes do atualizador, inclusive a ordem completa de instalação simulada e a validação do script externo, além da checagem sintática Bash. Não há migration. A instalação do cliente precisa ser recuperada e a atualização real repetida.
+
 ## Código v2.6.25 — 11/12/2026
 
 Em uma ZTE cadastrada como C350M, a conexão SSH e `terminal length 0` funcionaram, e `show terminal` informou `Length: 0 lines`; ainda assim, `show running-config` parou até receber espaço. O driver agora avança páginas com marcador visível e, somente durante a leitura da configuração, envia espaço após uma pausa sem marcador. Continua exigindo o prompt final e os limites de tamanho e tempo antes de salvar. Os seis testes do driver ZTE passaram. A suíte completa do motor teve uma falha isolada em `test_a10_scp_server` por `EOFError` na sessão SSH local; os outros 145 testes passaram. A correção ainda precisa ser validada por backup real na OLT do cliente. Não há migration.

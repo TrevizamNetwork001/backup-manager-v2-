@@ -32,9 +32,6 @@ if [[ "$LATEST" == true && -n "$TAG" || "$LATEST" == false && -z "$TAG" ]]; then
     exit 2
 fi
 if ((EUID != 0)); then echo 'Execute como root.' >&2; exit 1; fi
-if [[ "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" != "$PROJECT" ]]; then
-    echo "O checkout precisa estar em $PROJECT." >&2; exit 1
-fi
 cd "$PROJECT"
 for program in git docker python3; do
     if ! command -v "$program" >/dev/null 2>&1; then echo "Falta $program." >&2; exit 1; fi
@@ -85,6 +82,14 @@ fi
 if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
     echo "Tag $TAG ausente. Busque e revise a release antes de executar este script." >&2; exit 1
 fi
+if [[ "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)" != "$PROJECT" ]]; then
+    RELEASE_SCRIPT_SHA=$(git rev-parse "refs/tags/$TAG:update.sh" 2>/dev/null) || {
+        echo 'O script de atualização não está na release solicitada.' >&2; exit 1;
+    }
+    if [[ "$(git hash-object "${BASH_SOURCE[0]}")" != "$RELEASE_SCRIPT_SHA" ]]; then
+        echo 'O script externo não corresponde ao da release solicitada.' >&2; exit 1
+    fi
+fi
 TARGET_SHA=$(git rev-parse "refs/tags/$TAG^{commit}")
 if [[ "$LATEST" == true && "$TARGET_SHA" != "$EXPECTED_SHA" ]]; then
     echo 'O commit da tag não corresponde ao canal de atualizações.' >&2; exit 1
@@ -112,11 +117,16 @@ fi
 
 restore_code() {
     echo "Falha na atualização. Restaurando código e containers do commit $CURRENT_SHA." >&2
-    git -c advice.detachedHead=false switch --detach "$CURRENT_SHA" || return 1
+    (umask 022; git -c advice.detachedHead=false switch --detach "$CURRENT_SHA") || return 1
+    git ls-files -z | xargs -0 -r chmod a+r || return 1
     docker compose build || return 1
     docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PROJECT/app:/var/www/html" -w /var/www/html \
-        --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader || return 1
+        --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts || return 1
+    chmod -R a+rX app/vendor || return 1
+    chown -R 65534:33 app/bootstrap/cache || return 1
+    chmod -R g+rX app/bootstrap/cache || return 1
     docker compose up -d || return 1
+    docker compose exec -T app php artisan package:discover --ansi || return 1
     docker compose exec -T app php artisan system:recovery-check
 }
 
@@ -148,12 +158,19 @@ if [[ "$CONFIRMATION" != ATUALIZAR ]]; then
 fi
 
 SWITCHED=true
-git -c advice.detachedHead=false switch --detach "$TARGET_SHA"
+# Keep the private umask for backups while making checked-out source readable
+# by the app container, which runs as a different user.
+(umask 022; git -c advice.detachedHead=false switch --detach "$TARGET_SHA")
+git ls-files -z | xargs -0 -r chmod a+r
 docker compose config --quiet
 docker compose build
 docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PROJECT/app:/var/www/html" -w /var/www/html \
-    --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+    --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
+chmod -R a+rX app/vendor
+chown -R 65534:33 app/bootstrap/cache
+chmod -R g+rX app/bootstrap/cache
 docker compose up -d
+docker compose exec -T app php artisan package:discover --ansi
 install -m 0664 -o 65534 -g 33 /dev/null app/storage/app/ftp-acl-request
 install -m 0644 scripts/backup-manager-ftp-acl.service scripts/backup-manager-ftp-acl.timer scripts/backup-manager-ftp-acl.path /etc/systemd/system/
 systemctl daemon-reload
