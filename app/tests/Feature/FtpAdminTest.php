@@ -169,6 +169,8 @@ class FtpAdminTest extends TestCase
             ->assertSee(route('devices.index').'#device-policy-'.$device->id)
             ->assertSee('Falta vincular uma política de backup FTP ao equipamento.')
             ->assertDontSee('Conta apta para receber backups.');
+        $this->post(route('ftp.reprocess', $account))->assertSessionHasErrors('account');
+        $this->assertNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
 
         $policy = BackupPolicy::create(['name' => 'ZTE FTP', 'method' => 'ftp_push',
             'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
@@ -176,7 +178,26 @@ class FtpAdminTest extends TestCase
             'credential_id' => null, 'is_active' => true]);
         $this->get(route('ftp.show', $account))->assertOk()
             ->assertSee('Conta apta para receber backups.')
-            ->assertDontSee('Falta vincular uma política FTP Push ativa ao equipamento.');
+            ->assertDontSee('Falta vincular uma política FTP Push ativa ao equipamento.')
+            ->assertSee('Reprocessar arquivos')
+            ->assertSee('Falta vincular uma política de backup FTP ao equipamento.');
+        $this->post(route('ftp.reprocess', $account))->assertRedirect(route('ftp.show', $account));
+        $this->assertNotNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
+        Artisan::call('ftp:reprocess-requests');
+        $requests = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertCount(1, $requests);
+        $this->assertSame($account->id, $requests[0]['account_id']);
+        Artisan::call('ftp:reprocess-ack', ['id' => $requests[0]['id'], 'token' => $requests[0]['token']]);
+        $this->assertNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
+        Artisan::call('ftp:receipt', [
+            'account' => $account->id, 'token' => $requests[0]['token'],
+            'filename' => 'n'.rtrim(strtr(base64_encode('startrun.dat'), '+/', '-_'), '='),
+            'received' => $requests[0]['received_at'], 'status' => 'stored', 'size' => 1024,
+            'hash' => str_repeat('b', 64), 'path' => 'OLT/startrun.dat', 'error' => '-',
+        ]);
+        $this->assertDatabaseHas('ftp_received_files', [
+            'ftp_account_id' => $account->id, 'status' => 'stored', 'error_code' => null,
+        ]);
     }
 
     public function test_new_accounts_reject_automatic_username_and_missing_username(): void

@@ -317,6 +317,47 @@ class SpontaneousTests(unittest.TestCase):
         self.assertEqual(len(payload), events[0][5])
         self.assertEqual('missing_backup_policy', events[0][8])
 
+        request = {'id': 91, 'account_id': 12, 'device_id': 7, 'token': events[0][1],
+                   'filename': 'dados6.zip', 'received_at': events[0][3], 'size': len(payload)}
+        acknowledged = []
+        scan(self.ftp.name, self.storage.name, 1, self.observed, [], self.receive, self.complete,
+             lambda *args: self.failed.append(args), [account], lambda *args: events.append(args),
+             reprocess_requests=[request], reprocess_ack=lambda *args: acknowledged.append(args))
+        self.assertEqual([(91, events[0][1])], acknowledged)
+        self.assertEqual(1, len(self.completed))
+        self.assertEqual([], self.sidecars())
+        self.assertEqual('stored', events[-1][4])
+
+    def test_reprocess_rejects_ambiguous_quarantine_matches(self):
+        from ftp_spontaneous import reprocess_quarantined
+
+        quarantine_dir = Path(self.ftp.name, 'quarantine')
+        quarantine_dir.mkdir()
+        timestamp = int(time.time()) - 10
+        for token in ('a' * 32, 'b' * 32):
+            payload = quarantine_dir / (token + '.quarantine')
+            payload.write_bytes(b'same')
+            os.utime(payload, (timestamp, timestamp))
+            payload.with_suffix('.json').write_text(json.dumps({
+                'reason': 'missing_backup_policy', 'ftp_account_id': 12, 'device_id': 7,
+                'original_filename': 'startrun.dat',
+            }))
+        acknowledged = []
+        reprocess_quarantined(self.ftp.name, [{'id': 91, 'account_id': 12, 'device_id': 7,
+            'token': 'c' * 32, 'filename': 'startrun.dat', 'received_at': timestamp, 'size': 4}],
+            lambda *args: acknowledged.append(args))
+        self.assertEqual([], acknowledged)
+        self.assertEqual(2, len(list(quarantine_dir.glob('*.quarantine'))))
+
+        (quarantine_dir / ('b' * 32 + '.quarantine')).unlink()
+        (quarantine_dir / ('b' * 32 + '.json')).unlink()
+        requests = [{'id': number, 'account_id': 12, 'device_id': 7, 'token': token * 32,
+                     'filename': 'startrun.dat', 'received_at': timestamp, 'size': 4}
+                    for number, token in ((91, 'c'), (92, 'd'))]
+        reprocess_quarantined(self.ftp.name, requests, lambda *args: acknowledged.append(args))
+        self.assertEqual([], acknowledged)
+        self.assertEqual(1, len(list(quarantine_dir.glob('*.quarantine'))))
+
     def test_file_server_waits_for_readiness_and_retries_claim_with_context(self):
         account_uuid = '4a923771-0d3d-4cd2-b3af-bcdbf2036d20'
         home = Path(self.ftp.name, 'accounts', account_uuid, 'incoming')

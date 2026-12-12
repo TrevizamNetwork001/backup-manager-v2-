@@ -240,6 +240,7 @@ def scan_ftp(spontaneous_observed, orphan_observed, preserved_uploads):
         with ThreadSessions(ARTISAN) as session:
             expected = json.loads(session.command('ftp:expected'))
             accounts = json.loads(session.command('ftp:accounts'))
+            reprocess_requests = json.loads(session.command('ftp:reprocess-requests'))
             scan_spontaneous(os.environ['BACKUP_FTP_ROOT'], os.environ['BACKUP_STORAGE_ROOT'],
                              int(os.environ.get('BACKUP_FTP_STABLE_SECONDS', '5')),
                              spontaneous_observed, expected,
@@ -253,7 +254,9 @@ def scan_ftp(spontaneous_observed, orphan_observed, preserved_uploads):
                              lambda account, token, filename, received, status, size, digest, path, error: session.command(
                                  'ftp:receipt', account, token,
                                  'n' + base64.urlsafe_b64encode(filename.encode('utf-8')).decode('ascii'),
-                                 received, status, size, digest, path, error), workers=FTP_SCAN_WORKERS)
+                                 received, status, size, digest, path, error), workers=FTP_SCAN_WORKERS,
+                             reprocess_requests=reprocess_requests,
+                             reprocess_ack=lambda receipt_id, token: session.command('ftp:reprocess-ack', receipt_id, token))
             scan_orphans(os.environ['BACKUP_FTP_ROOT'], expected,
                          int(os.environ.get('BACKUP_FTP_STABLE_SECONDS', '5')), orphan_observed,
                          preserved_uploads, accounts)

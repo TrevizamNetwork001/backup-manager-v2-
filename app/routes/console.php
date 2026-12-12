@@ -10,6 +10,7 @@ use App\Services\EngineHealth;
 use App\Services\EngineJobService;
 use App\Services\FtpAccessSettings;
 use App\Services\FtpAccountDeletionService;
+use App\Services\HuaweiFtpBackupPolicy;
 use App\Services\InstanceTimezone;
 use App\Services\RecoveryCheck;
 use App\Services\RetentionSettings;
@@ -104,6 +105,37 @@ Artisan::command('ftp:expected', function () {
         ->values()->toJson());
 });
 
+Artisan::command('ftp:reprocess-requests', function () {
+    if (! Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')) {
+        $this->line('[]');
+
+        return;
+    }
+    $rows = DB::table('ftp_received_files')->whereNotNull('reprocess_requested_at')
+        ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
+        ->orderBy('id')->get();
+    $accounts = FtpAccount::query()->with('device')->whereIn('id', $rows->pluck('ftp_account_id'))->get()->keyBy('id');
+    $policy = app(HuaweiFtpBackupPolicy::class);
+    $this->line($rows->filter(function ($row) use ($accounts, $policy) {
+        $account = $accounts->get($row->ftp_account_id);
+
+        return $account && $account->purpose === 'backup' && $account->is_active && $account->provisioned_at &&
+            $account->sync_error === null && ! $account->deletion_mode && $account->device?->is_active &&
+            $account->device->isBackupFtpEligible() && $policy->active($account->device) !== null;
+    })->map(fn ($row) => [
+        'id' => $row->id, 'account_id' => $row->ftp_account_id,
+        'device_id' => $accounts->get($row->ftp_account_id)->device_id,
+        'token' => $row->claim_token, 'filename' => $row->original_filename,
+        'received_at' => CarbonImmutable::parse($row->received_at, 'UTC')->timestamp, 'size' => (int) $row->size_bytes,
+    ])->values()->toJson());
+});
+
+Artisan::command('ftp:reprocess-ack {id} {token}', function () {
+    DB::table('ftp_received_files')->where('id', (int) $this->argument('id'))
+        ->where('claim_token', $this->argument('token'))->where('status', 'quarantined')
+        ->where('error_code', 'missing_backup_policy')->update(['reprocess_requested_at' => null, 'updated_at' => now()]);
+});
+
 Artisan::command('ftp:receive {device} {token} {filename} {received} {worker}', function (EngineJobService $engine) {
     $encoded = $this->argument('filename');
     $filename = is_string($encoded) && str_starts_with($encoded, 'n')
@@ -140,6 +172,9 @@ Artisan::command('ftp:receipt {account} {token} {filename} {received} {status} {
         'error_code' => $this->argument('error') === '-' ? null : $this->argument('error'),
         'updated_at' => now(),
     ];
+    if (Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')) {
+        $values['reprocess_requested_at'] = null;
+    }
     DB::transaction(function () use ($account, $token, $filename, $status, $values, $receivedAt) {
         $table = DB::table('ftp_received_files');
         $existing = $table->where('claim_token', $token)->lockForUpdate()->first();

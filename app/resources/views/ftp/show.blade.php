@@ -81,6 +81,18 @@
 </section>
 @endif
 @if($ftpAccount->purpose === 'backup' && $ftpAccount->credential_changed_at && (!$lastReceipt || $lastReceipt->received_at <= $ftpAccount->credential_changed_at->toDateTimeString()))<p class="alert alert--warning">Credencial alterada; aguardando novo recebimento. Atualize a senha no equipamento.</p>@endif
+@if($recoverableCount > 0)
+<section class="alert alert--warning" role="status">
+    <strong>{{ $recoverableCount }} arquivo(s) recebido(s) antes de vincular a política FTP.</strong>
+    <p>Agora que a política está ativa, você pode solicitar o reprocessamento dos arquivos desta conta.</p>
+    @can('ftp.manage')
+        <form method="POST" action="{{ route('ftp.reprocess', $ftpAccount) }}">@csrf<button class="btn btn--secondary" type="submit">Reprocessar arquivos</button></form>
+    @endcan
+</section>
+@endif
+@if($requestedCount > 0)
+<p class="alert alert--info" role="status">{{ $requestedCount }} arquivo(s) aguardando reprocessamento pelo motor de backup.</p>
+@endif
 <section class="ftp-detail-receipts" aria-labelledby="ftp-receipts-title"><div class="ftp-detail-receipts__heading"><h2 id="ftp-receipts-title"><x-icon name="file" /> Recebimentos recentes</h2>@if($history->count() > 5)<button type="button" class="ftp-detail-history-toggle" aria-expanded="false" aria-controls="ftp-receipts-body" hidden>Ver todos <span aria-hidden="true">→</span></button>@endif</div>@if($history->isEmpty())<p class="ftp-detail-empty">Nenhum arquivo recebido.</p>@else<div class="table-shell" role="region" aria-label="Recebimentos recentes da conta FTP" tabindex="0"><table class="data-table ftp-detail-table"><thead><tr><th>Data e hora</th><th>Arquivo</th><th>Tamanho</th><th>Status</th><th>Destino / erro</th></tr></thead><tbody id="ftp-receipts-body">@foreach($history as $item)@php($receiptTone = match ($item->status) { 'stored' => 'success', 'quarantined' => 'warning', 'failed', 'error' => 'danger', default => 'neutral' })@php($receiptDestination = $item->relative_path ?? ($item->error_code ? (\App\Support\OperationalLabels::FTP_ERRORS[$item->error_code] ?? $item->error_code) : '—'))<tr><td data-label="Data e hora">{{ app(\App\Services\InstanceTimezone::class)->format(\Illuminate\Support\Carbon::parse($item->received_at), 'd/m/Y H:i:s') }}</td><td data-label="Arquivo">{{ $item->original_filename }}</td><td data-label="Tamanho">{{ $formatSize((int) $item->size_bytes) }}</td><td data-label="Status"><span class="ftp-receipt-status ftp-receipt-status--{{ $receiptTone }}">{{ \App\Support\OperationalLabels::FTP_STATUSES[$item->status] ?? $item->status }}</span></td><td data-label="Destino / erro"><span class="ftp-detail-destination" title="{{ $receiptDestination }}">{{ $receiptDestination }}</span></td></tr>@endforeach</tbody></table></div>@endif</section>
 <div class="ftp-detail-accordions">
 <details class="ftp-detail-accordion" id="ftp-account-details"><summary><x-icon name="user" /><strong>Detalhes da conta</strong><span>Usuário, finalidade, status e informações gerais.</span><x-icon name="chevron-down" class="ftp-detail-chevron" /></summary><div class="ftp-detail-accordion__body"><section class="ftp-detail-section"><h2>Identificação</h2><dl class="ftp-detail-list"><div><dt>Usuário</dt><dd><code>{{ $ftpAccount->username }}</code></dd></div><div><dt>Finalidade</dt><dd>{{ ($ftpAccount->purpose ?? 'backup') === 'backup' ? 'Backup' : 'Servidor de arquivos' }}</dd></div><div><dt>Equipamento</dt><dd>{{ $ftpAccount->device?->name ?? 'Nenhum' }}</dd></div><div><dt>Status</dt><dd>{{ $ftpAccount->is_active ? 'Ativa' : 'Desativada' }}</dd></div></dl></section>

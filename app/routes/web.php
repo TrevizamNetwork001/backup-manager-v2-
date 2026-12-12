@@ -51,6 +51,8 @@ Route::middleware(['auth', 'active', 'initial-setup'])->group(function () {
     Route::post('ftp/accounts/{ftpAccount}/mikrotik/status', [FtpAdminController::class, 'mikrotikStatus'])
         ->middleware('throttle:mikrotik-ftp-status')->name('ftp.mikrotik.status');
     Route::post('ftp/accounts/{ftpAccount}/prepare', [FtpAdminController::class, 'prepare'])->name('ftp.prepare');
+    Route::post('ftp/accounts/{ftpAccount}/reprocess', [FtpAdminController::class, 'reprocess'])
+        ->middleware('throttle:6,1')->name('ftp.reprocess');
     Route::post('ftp/accounts/{ftpAccount}/rotate', [FtpAdminController::class, 'rotate'])->name('ftp.rotate');
     Route::post('ftp/accounts/{ftpAccount}/secret/reveal', [FtpAdminController::class, 'revealSecret'])
         ->middleware('throttle:6,1')->name('ftp.secret.reveal');

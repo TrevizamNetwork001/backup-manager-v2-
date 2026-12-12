@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.38 — 12/12/2026
+
+A conta FTP agora exibe o motivo em português nos recebimentos rejeitados. Para arquivos recebidos antes de vincular a política, o botão **Reprocessar arquivos** registra um pedido por recebimento. O motor recupera somente arquivos retidos por `missing_backup_policy` cuja conta, equipamento, nome, horário e tamanho coincidam de forma única; os demais permanecem em quarentena. A migration adiciona `ftp_received_files.reprocess_requested_at`. Passaram 38 testes PHP (304 asserções) e 17 testes do motor Python. A instalação do cliente deve aplicar a migration pelo atualizador.
+
 ## Código v2.6.37 — 12/12/2026
 
 O diagnóstico `engine:health` apresenta nomes e estados em português. A ausência de backup em execução aparece como “Processador de backups · Ocioso — Nenhum backup está em execução. Isso é normal.” A saída JSON mantém os códigos anteriores para integrações. Passaram 31 testes focados, com 161 asserções. Não há migration.

@@ -221,6 +221,68 @@ def claim(root_name, path, info, device_id, account_id=None, purpose='backup', a
     return staged, metadata, record
 
 
+def reprocess_quarantined(root_name, requests, acknowledge):
+    """Return only explicitly requested, unambiguous policy rejections to processing."""
+    root = Path(root_name).resolve(strict=True)
+    quarantine_dir = root / 'quarantine'
+    if not quarantine_dir.is_dir() or quarantine_dir.is_symlink():
+        return
+    stage = stage_directory(root_name)
+    sidecars = list(quarantine_dir.glob('*.json'))
+    request_keys = [(item.get('account_id'), item.get('device_id'), item.get('filename'),
+                     item.get('received_at'), item.get('size')) for item in requests]
+    for request in requests:
+        token = request.get('token')
+        if not isinstance(token, str) or not re.fullmatch(r'[a-f0-9]{32}', token):
+            continue
+        filename = request.get('filename')
+        if not isinstance(filename, str) or not safe_name(filename) or (stage / token).exists():
+            continue
+        request_key = (request.get('account_id'), request.get('device_id'), filename,
+                       request.get('received_at'), request.get('size'))
+        if request_keys.count(request_key) != 1:
+            continue
+        matches = []
+        for sidecar in sidecars:
+            payload = sidecar.with_suffix('.quarantine')
+            try:
+                if sidecar.is_symlink():
+                    continue
+                info = payload.lstat()
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    continue
+                details = json.loads(sidecar.read_text(encoding='utf-8'))
+                if (details.get('reason') == 'missing_backup_policy' and
+                    details.get('ftp_account_id') == request.get('account_id') and
+                    details.get('device_id') == request.get('device_id') and
+                    details.get('original_filename') == filename and
+                    int(info.st_mtime) == request.get('received_at') and
+                    info.st_size == request.get('size')):
+                    matches.append((sidecar, payload, info))
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                continue
+        if len(matches) != 1:
+            logging.warning(json.dumps({'event': 'ftp_reprocess_unmatched', 'receipt_id': request.get('id'),
+                                        'matches': len(matches)}))
+            continue
+        sidecar, payload, info = matches[0]
+        metadata = stage / (token + '.json')
+        if metadata.exists() or metadata.is_symlink():
+            continue
+        record = {'device_id': request['device_id'], 'account_id': request['account_id'],
+                  'purpose': 'backup', 'original_filename': filename,
+                  'received_at': request['received_at'], 'identity': identity(info)}
+        save_record(metadata, record)
+        os.replace(payload, stage / token)
+        sync_directory(stage)
+        sync_directory(quarantine_dir)
+        sidecar.unlink()
+        acknowledge(request['id'], token)
+        sidecars.remove(sidecar)
+        logging.info(json.dumps({'event': 'ftp_reprocess_claimed', 'receipt_id': request['id'],
+                                 'account_id': request['account_id']}))
+
+
 def process(root_name, storage_root, staged, metadata, record, receive, complete, fail, receipt=None):
     token = staged.name
     device_id = record['device_id']
@@ -407,7 +469,7 @@ def account_homes(root_name, root, accounts):
 
 
 def scan(root_name, storage_root, stable_seconds, observed, expected, receive, complete, fail,
-         accounts=None, receipt=None, workers=1):
+         accounts=None, receipt=None, workers=1, reprocess_requests=None, reprocess_ack=None):
     root = Path(root_name).resolve(strict=True)
     stage = stage_directory(root_name)
     stage_fd = os.open(stage, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -416,6 +478,8 @@ def scan(root_name, storage_root, stable_seconds, observed, expected, receive, c
             fcntl.flock(stage_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return
+        if reprocess_requests and reprocess_ack:
+            reprocess_quarantined(root_name, reprocess_requests, reprocess_ack)
         homes = list(account_homes(root_name, root, accounts))
         workers = min(2, max(1, workers))
         # Small batches amortize PHP bootstrap better on one transport.

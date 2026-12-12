@@ -61,6 +61,13 @@ class FtpAdminController extends Controller
                 ->selectRaw("'stored' AS status, 0 AS size_bytes, NULL AS sha256, NULL AS relative_path, NULL AS error_code")
                 ->get();
         $lastReceipt = $history->first();
+        $recoverableCount = $policyReady && Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
+            ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
+                ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
+                ->whereNull('reprocess_requested_at')->count() : 0;
+        $requestedCount = Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
+            ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
+                ->whereNotNull('reprocess_requested_at')->count() : 0;
         $deletionPreview = $request->boolean('deletion_preview') || (bool) $ftpAccount->deletion_mode ||
             session('errors')?->has('mode') || session('errors')?->has('confirmation');
         if ($deletionPreview && $request->user()->can('ftp.delete')) {
@@ -72,7 +79,27 @@ class FtpAdminController extends Controller
         $mikrotikState = $isMikrotik ? $mikrotik->summary($ftpAccount) : null;
 
         return response()->view('ftp.show', compact('ftpAccount', 'lastReceipt', 'history', 'impact', 'confirmationPhrases',
-            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState'));
+            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount', 'requestedCount'));
+    }
+
+    public function reprocess(FtpAccount $ftpAccount): RedirectResponse
+    {
+        $this->authorize('ftp.manage');
+        abort_unless(Schema::hasColumn('ftp_received_files', 'reprocess_requested_at'), 503);
+        $ftpAccount->load('device');
+        if ($ftpAccount->purpose !== 'backup' || ! $ftpAccount->is_active || ! $ftpAccount->provisioned_at ||
+            $ftpAccount->sync_error || $ftpAccount->deletion_mode || ! $ftpAccount->device?->is_active ||
+            ! $ftpAccount->device->isBackupFtpEligible() ||
+            app(HuaweiFtpBackupPolicy::class)->active($ftpAccount->device) === null) {
+            throw ValidationException::withMessages(['account' => 'Ative a conta e vincule uma política FTP válida antes de reprocessar os arquivos.']);
+        }
+        $count = DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
+            ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
+            ->whereNull('reprocess_requested_at')->update(['reprocess_requested_at' => now(), 'updated_at' => now()]);
+
+        return redirect()->route('ftp.show', $ftpAccount)->with('status', $count > 0
+            ? "Reprocessamento solicitado para {$count} arquivo(s). Aguarde o processamento pelo motor de backup."
+            : 'Não há arquivos elegíveis para reprocessar.');
     }
 
     public function integrateMikrotik(Request $request, FtpAccount $ftpAccount, MikrotikFtpIntegration $integration): JsonResponse

@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.38 · 12/12/2026
+
+- A conta FTP mostra em português o motivo dos arquivos rejeitados. Após vincular uma política FTP, o operador pode solicitar o reprocessamento dos arquivos dessa conta retidos por falta de política; o motor só recupera arquivos cuja identificação física seja única. Uma migration adiciona o registro do pedido de reprocessamento aos recebimentos FTP.
+
 ## v2.6.37 · 12/12/2026
 
 - O diagnóstico `engine:health` agora mostra os nomes e estados em português. Quando não há backup em execução, exibe “Processador de backups · Ocioso — Nenhum backup está em execução. Isso é normal.” A saída JSON conserva os códigos usados por integrações. Não há migration.
