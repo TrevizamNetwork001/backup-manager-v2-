@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'MikroTik FTP', 'method' => 'ftp_push', 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'schedule_time' => null, 'retention_days' => 30, 'vendor_scope' => 'MikroTik', 'platform_scope' => 'network', 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
             ['name' => 'ZTE FTP', 'method' => 'ftp_push', 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'schedule_time' => null, 'retention_days' => 30, 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt', 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
             ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'schedule_time' => null, 'retention_days' => 30, 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network', 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['name' => 'A10 TH1040', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'schedule_type' => 'manual', 'schedule_time' => null, 'retention_days' => 30, 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => (bool) config('backup.a10_enabled'), 'created_at' => $now, 'updated_at' => $now],
             ['name' => 'ZTE SSH', 'method' => 'ssh_pull', 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'schedule_time' => null, 'retention_days' => 30, 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt', 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
         ]);
     }

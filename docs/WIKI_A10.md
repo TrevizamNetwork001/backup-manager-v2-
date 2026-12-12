@@ -5,7 +5,7 @@
 ## Preparar
 
 1. Cadastre `A10-EXEMPLO` como equipamento de rede com IP da interface **Management** e credencial SSH ativa. Substitua o nome pelo do equipamento real e confirme a chave de host. `192.0.2.20` é um IP ilustrativo; use o endereço real dessa interface.
-2. Associe a política A10 de método `a10_system`, formato binário e agenda **manual**. O servidor deve ter a integração A10 habilitada e o receptor SFTP restrito acessível a partir da interface Management do equipamento.
+2. Confirme a política padrão **A10 TH1040** (`a10_system`, formato binário, agenda **manual**). Ela aparece no catálogo mesmo sem equipamento A10 e fica inativa quando a integração está desligada. Depois de preparar e habilitar a integração, ative e associe a política ao equipamento. O receptor SFTP restrito deve estar acessível a partir da interface Management do equipamento.
 3. Confirme conectividade da origem Management até o destino SFTP do Backup Manager na porta TCP 22. O FTP da porta 21 é outro serviço e não participa desse fluxo.
 
 ## Executar no painel

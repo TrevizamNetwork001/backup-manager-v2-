@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.59 · 12/12/2026
+
+- A política **A10 TH1040** passa a constar do catálogo padrão mesmo sem equipamento A10 cadastrado. Em instalações novas, o seeder a cria; nas existentes, uma migration a adiciona somente se não houver política A10, preservando políticas e vínculos atuais. Ela fica inativa quando a integração A10 está desligada, sem habilitar transferência nem associar equipamentos. Quando a integração já está habilitada, a nova política pode nascer ativa. Há uma migration de dados.
+
 ## v2.6.58 · 12/12/2026
 
 - A wiki de equipamentos inclui o procedimento completo do Hillstone SG-6000-E5760P com StoneOS 5.5: preparação no painel, política e conta FTP, origem permitida, comandos de exportação manual e auto-backup, validação e diagnóstico. O envio automático real foi confirmado e armazenado às 17:15 no fuso do painel. O guia explica que o padrão sem `interval` verifica mudanças a cada hora e só envia quando a configuração mudou. Atualização apenas de documentação; não há migration.

@@ -20,8 +20,9 @@ class BackupPolicyTest extends TestCase
 
     public function test_default_policies_are_seeded_once_without_creating_a_user(): void
     {
+        config()->set('backup.a10_enabled', false);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 9);
+        $this->assertDatabaseCount('backup_policies', 10);
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei Roteadores e Switches SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
@@ -31,11 +32,63 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 TH1040', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => false]);
 
         BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 9);
+        $this->assertDatabaseCount('backup_policies', 10);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
+    }
+
+    public function test_update_adds_inactive_a10_policy_without_a10_device_or_duplicate(): void
+    {
+        config()->set('backup.a10_enabled', false);
+        $this->policy();
+        $migration = require database_path('migrations/2026_12_12_210718_add_default_a10_policy_to_existing_installations.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertDatabaseCount('backup_policies', 2);
+        $this->assertDatabaseHas('backup_policies', [
+            'name' => 'A10 TH1040', 'method' => 'a10_system', 'artifact_mode' => 'binary',
+            'schedule_type' => 'manual', 'retention_days' => 30,
+            'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => false,
+        ]);
+        $this->assertDatabaseCount('device_backup_policies', 0);
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get(route('backup-policies.index'))->assertOk()->assertSee('A10 TH1040');
+    }
+
+    public function test_default_a10_policy_is_active_when_integration_is_enabled(): void
+    {
+        config()->set('backup.a10_enabled', true);
+        $this->seed();
+
+        $this->assertDatabaseHas('backup_policies', [
+            'name' => 'A10 TH1040', 'method' => 'a10_system', 'is_active' => true,
+        ]);
+    }
+
+    public function test_update_preserves_existing_a10_policy_and_association(): void
+    {
+        config()->set('backup.a10_enabled', false);
+        $policy = $this->policy([
+            'name' => 'A10 personalizado', 'method' => 'a10_system', 'artifact_mode' => 'binary',
+            'schedule_type' => 'manual', 'is_active' => true,
+        ]);
+        $device = $this->device();
+        $device->update(['vendor' => 'A10 Networks', 'platform' => 'network']);
+        $credential = $this->credential($device);
+        $association = $policy->deviceBackupPolicies()->create([
+            'device_id' => $device->id, 'credential_id' => $credential->id, 'is_active' => true,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_12_210718_add_default_a10_policy_to_existing_installations.php');
+        $migration->up();
+
+        $this->assertDatabaseCount('backup_policies', 1);
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'name' => 'A10 personalizado', 'is_active' => true]);
+        $this->assertDatabaseHas('device_backup_policies', ['id' => $association->id, 'backup_policy_id' => $policy->id, 'is_active' => true]);
     }
 
     private function policy(array $changes = []): BackupPolicy
