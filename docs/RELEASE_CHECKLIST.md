@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.53 — 12/12/2026
+
+O botão **Testar conexão SSH** da credencial Hillstone de rede agora usa somente uma prova de autenticação e de chave SSH. Não abre shell nem executa backup; a validação do FTP continua exigindo um arquivo enviado pelo equipamento e um artefato íntegro no painel. Passaram 6 testes focados do motor. Não há migration.
+
 ## Código v2.6.52 — 12/12/2026
 
 Para receber configuração do Hillstone SG-6000-E5760P, crie uma política ativa `ftp_push/config/manual` com escopo Hillstone/rede, associe-a ao equipamento e crie uma conta FTP de backup exclusiva e provisionada. Configure no StoneOS o usuário dessa conta, o destino FTP e `path /`; o intervalo é definido no equipamento e a transferência automática ocorre quando a configuração muda. Teste primeiro a exportação manual na CLI e confira o recebimento, a execução e a integridade do artefato no painel antes de depender do automático. A recepção e o armazenamento passaram no teste sintético (1 teste, 14 asserções); o envio real do equipamento ainda depende da validação em campo. Não há migration.

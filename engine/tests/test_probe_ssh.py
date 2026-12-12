@@ -80,6 +80,20 @@ class HuaweiOltSshProbeTests(unittest.TestCase):
         self.assertTrue(json.loads(output.getvalue())['success'])
         auth.assert_called_once()
 
+    def test_credential_test_routes_hillstone_network_to_access_only_probe(self):
+        payload = {
+            'device_id': 8, 'host': '192.0.2.28', 'port': 22, 'username': 'hillstone-user',
+            'vendor': 'Hillstone', 'platform': 'network', 'secret': 'synthetic-secret',
+            'ssh_host_key_algorithm': None, 'ssh_host_key_fingerprint': None,
+        }
+        output = io.StringIO()
+        with patch.object(sys, 'stdin', io.StringIO(json.dumps(payload))), \
+             patch.object(sys, 'stdout', output), \
+             patch.object(probe_ssh, 'probe_olt_authentication', return_value=ProbeResult(success=True)) as auth:
+            probe_ssh.main()
+        self.assertTrue(json.loads(output.getvalue())['success'])
+        auth.assert_called_once()
+
 
 if __name__ == '__main__':
     unittest.main()

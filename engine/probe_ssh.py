@@ -24,12 +24,13 @@ def main():
             ssh_host_key_fingerprint=data.get('ssh_host_key_fingerprint'),
             metadata={'__secret': data['secret'], '__observe': observe},
         )
-        if data['vendor'].strip().casefold() in {'huawei', 'zte'} and data['platform'].strip().casefold() == 'olt':
-            # These OLTs send backups by FTP; SSH only checks access.
+        vendor = data['vendor'].strip().casefold()
+        platform = data['platform'].strip().casefold()
+        if (vendor in {'huawei', 'zte'} and platform == 'olt') or (vendor == 'hillstone' and platform == 'network'):
+            # These devices send backups by FTP; SSH only checks access.
             result = probe_olt_authentication(context)
         else:
-            vendor = data['vendor'].strip().casefold()
-            method = 'a10_system' if vendor == 'a10 networks' and data['platform'].strip().casefold() == 'network' else 'ssh_pull'
+            method = 'a10_system' if vendor == 'a10 networks' and platform == 'network' else 'ssh_pull'
             driver = registry.resolve(vendor, data['platform'], method)
             if PROBE not in driver.capabilities:
                 raise ValueError('unsupported_driver')

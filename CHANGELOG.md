@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.53 · 12/12/2026
+
+- O teste de credencial SSH do Hillstone de rede agora verifica conexão, autenticação e chave do servidor sem executar comandos no equipamento. Esse teste é independente do backup por FTP Push e não comprova recebimento de arquivo. Não há migration.
+
 ## v2.6.52 · 12/12/2026
 
 - Equipamentos Hillstone de rede podem receber backups de configuração por FTP Push com conta e política próprias. O catálogo inclui o SG-6000-E5760P; o artefato recebido é armazenado como `.cfg` e mantém o nome original. O painel orienta a criação da conta e informa que o StoneOS envia somente após mudança de configuração. A recepção foi verificada por teste sintético; o envio do equipamento do cliente ainda precisa ser validado em campo. Não há migration.
