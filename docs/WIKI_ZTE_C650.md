@@ -23,6 +23,19 @@ ZXAN#write
 
 Compare sempre `show clock` com uma referência confiável para o mesmo instante. Se a hora continuar incorreta depois de ajustar o fuso, confira `clock set ?` e acerte o relógio no modo privilegiado `ZXAN#` conforme a sintaxe do firmware; não use `clock set` apenas porque o rótulo anterior era UTC. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta. O agendamento `auto-write everyday 00:30:00` usa o relógio exibido pela OLT: com hora e fuso corretos, `00:30 BRT` corresponde a `03:30 UTC`. Após o ajuste, observe um novo recebimento no horário local programado para confirmar o ciclo automático.
 
+### Se a hora ou a data também estiver errada
+
+O comando de fuso acima não substitui o ajuste do relógio. Compare a hora exibida com uma referência confiável e, **somente se estiver errada**, execute `clock set` em `ZXAN#` (fora de `config`). Confira primeiro `clock set ?`, pois a forma da data pode variar entre versões. Uma [sintaxe documentada para a C600](https://semeoconsultoria.com.br/comandos-uteis-olt-zte-c600/) é:
+
+```text
+ZXAN#clock set ?
+ZXAN#clock set HH:MM:SS MM-DD-YYYY
+ZXAN#show clock
+ZXAN#write
+```
+
+Substitua `HH:MM:SS` pela hora local correta e `MM-DD-YYYY` por mês, dia e ano. Se a ajuda da sua versão pedir o mês por abreviação, siga essa forma em vez do exemplo. Confira novamente se `show clock` apresenta **a hora correta e BRT** antes de considerar o agendamento validado.
+
 ## 2. Configurar o destino e o horário diário
 
 Substitua o IP, o usuário e a senha no terminal da OLT pelos dados da conta no painel. A sintaxe corresponde à configuração observada na C650; confirme as opções com `?` se a versão for diferente. A opção `zip` faz a OLT enviar o arquivo compactado, que o Backup Manager aceita para ZTE.
