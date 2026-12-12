@@ -7,7 +7,7 @@ No inventário do lab, esse TH1040 está cadastrado como **Firewall**, função 
 ## Preparar
 
 1. Cadastre `A10-EXEMPLO` como equipamento de rede com IP da interface **Management** e credencial SSH ativa. Substitua o nome pelo do equipamento real e confirme a chave de host. `192.0.2.20` é um IP ilustrativo; use o endereço real dessa interface.
-2. Confirme a política padrão **A10 Backup Completo** (`a10_system`, formato binário, agenda **manual**). O nome é genérico para equipamentos A10 de rede; ele não homologa automaticamente todos os modelos e versões. A política aparece no catálogo mesmo sem equipamento A10 e fica inativa quando a integração está desligada. Depois de preparar e habilitar a integração, ative e associe a política ao equipamento validado. O receptor SFTP restrito deve estar acessível a partir da interface Management do equipamento.
+2. Confirme a política padrão **A10 Backup Completo** (`a10_system`, formato binário, agenda **manual**). O nome é genérico para equipamentos A10 de rede; ele não homologa automaticamente todos os modelos e versões. A política aparece **Ativa** no catálogo mesmo sem equipamento A10. Para vinculá-la e executar o backup, prepare e habilite a integração A10 antes; o receptor SFTP restrito deve estar acessível a partir da interface Management do equipamento validado.
 3. Confirme conectividade da origem Management até o destino SFTP do Backup Manager na porta TCP 22. O FTP da porta 21 é outro serviço e não participa desse fluxo.
 
 ## Executar no painel

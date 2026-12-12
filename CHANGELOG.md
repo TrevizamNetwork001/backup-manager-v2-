@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.62 · 12/12/2026
+
+- A política padrão **A10 Backup Completo** passa a ser criada **Ativa** no catálogo mesmo quando a integração A10 está desligada, como solicitado. Uma migration ativa a política padrão existente somente quando não há vínculos, preservando políticas personalizadas e decisões operacionais de equipamentos já vinculados. Ativar a política não habilita a integração: criar ou ativar vínculo A10 e executar backup continuam exigindo `BACKUP_A10_ENABLED=true`. Há uma migration de dados.
+
 ## v2.6.61 · 12/12/2026
 
 - A política padrão A10 passa a se chamar **A10 Backup Completo**, sem modelo no título. Uma migration renomeia somente a política padrão anterior **A10 TH1040**; nomes personalizados, vínculos e estado ativo permanecem. O catálogo de novas instalações usa o nome genérico. A política continua limitada ao fabricante A10 Networks e a equipamentos de rede; o driver segue homologado apenas para o fluxo testado no TH1040 com ACOS 4.1.4-GR1-P14. Há uma migration de dados.

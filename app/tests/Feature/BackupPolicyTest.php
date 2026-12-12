@@ -32,7 +32,7 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => false]);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
 
         BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
         $this->seed();
@@ -67,6 +67,27 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', [
             'name' => 'A10 Backup Completo', 'method' => 'a10_system', 'is_active' => true,
         ]);
+    }
+
+    public function test_update_activates_only_the_unlinked_default_a10_policy(): void
+    {
+        config()->set('backup.a10_enabled', false);
+        $stock = $this->policy([
+            'name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary',
+            'schedule_type' => 'manual', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+            'is_active' => false,
+        ]);
+        $custom = $this->policy([
+            'name' => 'A10 personalizado', 'method' => 'a10_system', 'artifact_mode' => 'binary',
+            'schedule_type' => 'manual', 'is_active' => false,
+        ]);
+        $migration = require database_path('migrations/2026_12_12_230000_activate_default_a10_policy.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertTrue($stock->fresh()->is_active);
+        $this->assertFalse($custom->fresh()->is_active);
+        $this->assertDatabaseCount('device_backup_policies', 0);
     }
 
     public function test_update_renames_only_the_stock_a10_policy(): void
@@ -231,15 +252,14 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'schedule_start_date' => null]);
     }
 
-    public function test_a10_policy_requires_opt_in_binary_artifact_and_a10_ssh_device(): void
+    public function test_a10_policy_can_be_active_in_catalog_but_association_requires_enabled_integration(): void
     {
         config()->set('backup.a10_enabled', false);
         $this->actingAs(User::factory()->admin()->create());
         $payload = $this->payload(['name' => 'A10 system', 'method' => 'a10_system', 'artifact_mode' => 'binary']);
-        $this->post('/backup-policies', $payload)->assertSessionHasErrors('method');
-        config()->set('backup.a10_enabled', true);
         $this->post('/backup-policies', $payload)->assertRedirect();
         $policy = BackupPolicy::firstOrFail();
+        $this->assertTrue($policy->is_active);
         $this->get(route('backup-policies.edit', $policy))->assertOk()
             ->assertSee('<option value="a10_system" selected', false);
         $device = $this->device();
@@ -247,6 +267,9 @@ class BackupPolicyTest extends TestCase
         $this->post("/backup-policies/{$policy->id}/associations", $this->attach($policy, $device, $credential))
             ->assertSessionHasErrors('device_id');
         $device->update(['vendor' => 'A10 Networks', 'platform' => 'network', 'a10_transfer_interface' => 'management']);
+        $this->post("/backup-policies/{$policy->id}/associations", $this->attach($policy, $device, $credential))
+            ->assertSessionHasErrors('device_id');
+        config()->set('backup.a10_enabled', true);
         $this->post("/backup-policies/{$policy->id}/associations", $this->attach($policy, $device, $credential))
             ->assertRedirect();
         $this->assertDatabaseHas('device_backup_policies', ['device_id' => $device->id, 'backup_policy_id' => $policy->id]);

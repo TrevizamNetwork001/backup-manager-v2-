@@ -208,8 +208,8 @@ class BackupPolicyController extends Controller
         if ($validated['method'] === 'ftp_push' && $validated['schedule_type'] !== 'manual') {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);
         }
-        if ($validated['method'] === 'a10_system' && ((! config('backup.a10_enabled') && $validated['is_active']) || $validated['artifact_mode'] !== 'binary')) {
-            throw ValidationException::withMessages(['method' => 'Backup A10 requer recepção habilitada e artefato binário.']);
+        if ($validated['method'] === 'a10_system' && $validated['artifact_mode'] !== 'binary') {
+            throw ValidationException::withMessages(['method' => 'Backup A10 requer artefato binário.']);
         }
 
         if ($validated['schedule_type'] !== 'weekly') {

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.62 — 12/12/2026
+
+O seeder cria a política padrão **A10 Backup Completo** como **Ativa** em banco novo. Nas instalações existentes, a migration ativa somente a política padrão que ainda está sem vínculo, inativa e não arquivada. Políticas personalizadas e políticas já vinculadas não são alteradas. O formulário permite manter uma política A10 ativa com a integração desligada, mas o servidor continua recusando vínculo e execução A10 até `BACKUP_A10_ENABLED=true` e a transferência estarem preparados. Passaram 36 testes de políticas (276 asserções) e 19 de execuções (141 asserções).
+
 ## Código v2.6.61 — 12/12/2026
 
 A política padrão A10 foi renomeada para **A10 Backup Completo** no seeder e, nas instalações existentes, por migration restrita ao nome anterior **A10 TH1040** e método `a10_system`. A migration é idempotente e preserva políticas com nome personalizado, vínculos, retenção e estado ativo. O nome genérico indica o tipo de backup, não valida compatibilidade com qualquer modelo ou versão; o driver atual exige ACOS 4.1.4-GR1-P14 e foi testado no TH1040. Antes de usar um 3030S, confirme versão, comandos e transferência em teste controlado. Passaram 35 testes de políticas (272 asserções).
