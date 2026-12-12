@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.40 · 12/12/2026
+
+- Quando uma política FTP válida passa a estar vinculada ao equipamento, o motor procura automaticamente os arquivos daquela conta retidos apenas por falta de política e tenta processá-los. Não é necessário clicar em “Reprocessar arquivos”. Arquivos sem identificação física única permanecem em quarentena. Não há migration.
+
 ## v2.6.39 · 12/12/2026
 
 - O motor agora aceita os comandos internos que buscam e confirmam pedidos de reprocessamento FTP; pedidos já registrados na v2.6.38 continuam disponíveis. O diagnóstico registra a causa quando a varredura FTP falha. O painel esclarece que “Crítico” significa ausência de backup FTP válido, mesmo quando arquivos foram recebidos e rejeitados. Não há migration.

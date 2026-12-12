@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.40 — 12/12/2026
+
+O comando de pedidos FTP agora inclui automaticamente todos os recebimentos em quarentena por `missing_backup_policy` quando a conta, o equipamento e uma política FTP compatível estão ativos. O motor usa a mesma conferência de conta, equipamento, nome, horário e tamanho da v2.6.38 antes de recuperar o arquivo. A conta FTP informa que a recuperação é automática; o botão deixou de ser necessário. Pedidos já registrados continuam válidos. Passaram 22 testes PHP (154 asserções) e 17 testes Python. Não há migration.
+
 ## Código v2.6.39 — 12/12/2026
 
 Os comandos `ftp:reprocess-requests` e `ftp:reprocess-ack` foram incluídos na lista permitida da sessão persistente do motor. Na v2.6.38, o comando direto funcionava, mas a sessão recusava o pedido e a varredura FTP registrava apenas `ftp_orphan_scan_failed`; por isso os três arquivos da OLT-BADRA permaneceram “aguardando reprocessamento”. A atualização reinicia o motor e retoma os pedidos já registrados, sem novo clique. Falhas futuras de varredura incluem a exceção no log. O texto de saúde agora indica falta de backup FTP válido, não falta de recebimento. Passaram 42 testes PHP (218 asserções). Não há migration.

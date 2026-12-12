@@ -64,10 +64,7 @@ class FtpAdminController extends Controller
         $recoverableCount = $policyReady && Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
             ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
                 ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
-                ->whereNull('reprocess_requested_at')->count() : 0;
-        $requestedCount = Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
-            ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
-                ->whereNotNull('reprocess_requested_at')->count() : 0;
+                ->count() : 0;
         $deletionPreview = $request->boolean('deletion_preview') || (bool) $ftpAccount->deletion_mode ||
             session('errors')?->has('mode') || session('errors')?->has('confirmation');
         if ($deletionPreview && $request->user()->can('ftp.delete')) {
@@ -79,7 +76,7 @@ class FtpAdminController extends Controller
         $mikrotikState = $isMikrotik ? $mikrotik->summary($ftpAccount) : null;
 
         return response()->view('ftp.show', compact('ftpAccount', 'lastReceipt', 'history', 'impact', 'confirmationPhrases',
-            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount', 'requestedCount'));
+            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount'));
     }
 
     public function reprocess(FtpAccount $ftpAccount): RedirectResponse

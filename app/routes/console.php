@@ -111,8 +111,8 @@ Artisan::command('ftp:reprocess-requests', function () {
 
         return;
     }
-    $rows = DB::table('ftp_received_files')->whereNotNull('reprocess_requested_at')
-        ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
+    $rows = DB::table('ftp_received_files')->where('status', 'quarantined')
+        ->where('error_code', 'missing_backup_policy')
         ->orderBy('id')->get();
     $accounts = FtpAccount::query()->with('device')->whereIn('id', $rows->pluck('ftp_account_id'))->get()->keyBy('id');
     $policy = app(HuaweiFtpBackupPolicy::class);

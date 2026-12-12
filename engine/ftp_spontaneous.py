@@ -31,6 +31,7 @@ TOKEN = re.compile(r'[a-f0-9]{32}\.json\Z')
 # it, exactly like a dotfile is already skipped by RESERVED/safe_name.
 IN_PROGRESS_SUFFIXES = ('.part', '.tmp', '.partial', '.filepart', '.upload')
 PURE_FTPD_UPLOAD_PREFIX = '.pureftpd-upload.'
+UNMATCHED_REPROCESS_LOGGED = set()
 
 
 def in_progress_name(name):
@@ -262,8 +263,12 @@ def reprocess_quarantined(root_name, requests, acknowledge):
             except (OSError, ValueError, TypeError, json.JSONDecodeError):
                 continue
         if len(matches) != 1:
-            logging.warning(json.dumps({'event': 'ftp_reprocess_unmatched', 'receipt_id': request.get('id'),
-                                        'matches': len(matches)}))
+            if request.get('id') not in UNMATCHED_REPROCESS_LOGGED:
+                if len(UNMATCHED_REPROCESS_LOGGED) >= 1024:
+                    UNMATCHED_REPROCESS_LOGGED.clear()
+                UNMATCHED_REPROCESS_LOGGED.add(request.get('id'))
+                logging.warning(json.dumps({'event': 'ftp_reprocess_unmatched', 'receipt_id': request.get('id'),
+                                            'matches': len(matches)}))
             continue
         sidecar, payload, info = matches[0]
         metadata = stage / (token + '.json')
