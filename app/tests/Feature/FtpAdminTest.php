@@ -224,9 +224,34 @@ class FtpAdminTest extends TestCase
 
         $response = $this->get(route('ftp.show', $account))->assertOk()
             ->assertSee('Envios FTP da OLT')
-            ->assertSee('3 de 3 arquivos · Armazenado')
+            ->assertSee('3 arquivos · Armazenado')
             ->assertDontSee('Recebimentos recentes');
         $this->assertSame(2, substr_count($response->getContent(), '<strong>Envio de '));
+    }
+
+    public function test_zte_c600_single_file_sends_are_not_labeled_incomplete(): void
+    {
+        $this->admin();
+        $device = $this->device();
+        $device->update(['vendor' => 'ZTE', 'model' => 'ZXA10 C600']);
+        $this->post(route('ftp.store'), ['device_id' => $device->id, 'username' => 'ztecentro',
+            'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk();
+        $account = $device->ftpAccount()->firstOrFail();
+        foreach (['startrun.dat', 'startrun.sav', 'patch.cfg'] as $index => $filename) {
+            DB::table('ftp_received_files')->insert([
+                'ftp_account_id' => $account->id, 'claim_token' => bin2hex(random_bytes(16)),
+                'original_filename' => $filename, 'size_bytes' => 860694,
+                'status' => 'stored', 'relative_path' => 'OLT/'.$filename,
+                'received_at' => now()->subMinutes(15 - $index * 4),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $response = $this->get(route('ftp.show', $account))->assertOk()
+            ->assertSee('1 arquivo · Armazenado')
+            ->assertDontSee('Incompleto')
+            ->assertDontSee('de 3 arquivos');
+        $this->assertSame(3, substr_count($response->getContent(), '1 arquivo · Armazenado'));
     }
 
     public function test_new_accounts_reject_automatic_username_and_missing_username(): void

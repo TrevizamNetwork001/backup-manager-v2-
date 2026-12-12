@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.43 — 12/12/2026
+
+A lista de recebimentos da conta FTP ZTE deixou de exigir três arquivos para chamar um envio de armazenado. Na linha C600/C610/C650/Titan, cada arquivo recebido aparece como um envio; na C3xx, os três arquivos continuam agrupados por sequência. O rótulo resume quantidade realmente recebida e estado de armazenamento, evitando “1 de 3 arquivos · Incompleto” para um backup válido de um único arquivo da C600. Passaram 35 testes focados (258 asserções). Não há migration.
+
 ## Código v2.6.42 — 12/12/2026
 
 A wiki da ZTE C650/Titan incorpora o ajuste real de fuso na OLT-CENTRO: `show clock` exibia `11:00:38 utc` antes de `clock timezone BRT -3` e `11:06:40 BRT` após o comando; uma conferência posterior encontrou a hora da OLT próxima de 11:10 BRT quando a referência era 14:10 UTC. O texto orienta comparar o horário com uma referência confiável, usar `clock set` somente se a hora estiver errada e observar um novo envio no horário programado para validar o backup automático. O índice da wiki aponta explicitamente para Titan. Mudança apenas de documentação; não há migration.

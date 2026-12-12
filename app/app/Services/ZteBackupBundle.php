@@ -12,24 +12,30 @@ class ZteBackupBundle
     private const FILENAMES = ['patch.cfg', 'startrun.dat', 'startrun.sav'];
 
     /**
-     * Group consecutive receipts from one account into the three files sent by a ZTE configuration backup.
+     * Group C3xx trios; C6xx/Titan sends remain one item per received file.
      *
      * @param  Collection<int, object>  $receipts  Newest first.
-     * @return Collection<int, array{received_at:string, files:Collection<int, object>, complete:bool, stored:bool}>
+     * @return Collection<int, array{received_at:string, files:Collection<int, object>, stored:bool}>
      */
-    public function receiptGroups(Collection $receipts): Collection
+    public function receiptGroups(Collection $receipts, bool $singleFilePerSend = false): Collection
     {
+        if ($singleFilePerSend) {
+            return $receipts->map(fn ($receipt) => [
+                'received_at' => $receipt->received_at,
+                'files' => collect([$receipt]),
+                'stored' => $receipt->status === 'stored',
+            ])->values();
+        }
+
         $groups = collect();
         $current = collect();
         $finish = function () use (&$current, $groups): void {
             if ($current->isEmpty()) {
                 return;
             }
-            $names = $current->pluck('original_filename')->map(fn ($name) => strtolower($name))->sort()->values()->all();
             $groups->push([
                 'received_at' => $current->first()->received_at,
                 'files' => $current,
-                'complete' => $names === self::FILENAMES,
                 'stored' => $current->every(fn ($file) => $file->status === 'stored'),
             ]);
             $current = collect();

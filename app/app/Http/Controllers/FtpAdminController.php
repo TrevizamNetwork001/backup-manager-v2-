@@ -55,6 +55,7 @@ class FtpAdminController extends Controller
         $pureDbReady = $accountReady && $ftpAccount->provisioned_at !== null && $ftpAccount->sync_error === null;
         $isZteOlt = $ftpAccount->purpose === 'backup' && $ftpAccount->device?->platform === 'olt' &&
             mb_strtolower(trim($ftpAccount->device->vendor)) === 'zte';
+        $isZteSingleFile = $isZteOlt && (bool) preg_match('/\b(?:C600|C610|C650|Titan)\b/i', (string) $ftpAccount->device->model);
         $history = Schema::hasTable('ftp_received_files')
             ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
                 ->orderByDesc('received_at')->orderByDesc('id')->limit($isZteOlt ? 60 : 10)->get()
@@ -64,7 +65,7 @@ class FtpAdminController extends Controller
                 ->selectRaw("'stored' AS status, 0 AS size_bytes, NULL AS sha256, NULL AS relative_path, NULL AS error_code")
                 ->get();
         $lastReceipt = $history->first();
-        $zteReceiptGroups = $isZteOlt ? app(ZteBackupBundle::class)->receiptGroups($history)->take(10) : null;
+        $zteReceiptGroups = $isZteOlt ? app(ZteBackupBundle::class)->receiptGroups($history, $isZteSingleFile)->take(10) : null;
         $recoverableCount = $policyReady && Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
             ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
                 ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')

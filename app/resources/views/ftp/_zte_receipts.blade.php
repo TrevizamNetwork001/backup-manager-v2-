@@ -10,13 +10,13 @@
                         ? 'Em quarentena'
                         : ($group['files']->contains(fn ($file) => $file->status === 'processing')
                             ? 'Em processamento'
-                            : ($group['complete'] && $group['stored'] ? 'Armazenado' : 'Incompleto'));
+                            : ($group['stored'] ? 'Armazenado' : 'Atenção'));
                 @endphp
                 <details class="ftp-detail-accordion">
                     <summary>
                         <x-icon name="file" />
                         <strong>Envio de {{ app(\App\Services\InstanceTimezone::class)->format(\Illuminate\Support\Carbon::parse($group['received_at']), 'd/m/Y H:i:s') }}</strong>
-                        <span>{{ $group['files']->count() }} de 3 arquivos · {{ $groupStatus }} · {{ $formatSize((int) $group['files']->sum('size_bytes')) }}</span>
+                        <span>{{ $group['files']->count() }} {{ $group['files']->count() === 1 ? 'arquivo' : 'arquivos' }} · {{ $groupStatus }} · {{ $formatSize((int) $group['files']->sum('size_bytes')) }}</span>
                         <x-icon name="chevron-down" class="ftp-detail-chevron" />
                     </summary>
                     <div class="ftp-detail-accordion__body">
