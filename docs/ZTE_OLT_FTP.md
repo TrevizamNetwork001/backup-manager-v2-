@@ -27,10 +27,20 @@ ZXAN#configure terminal
 ZXAN(config)#clock timezone BRT -3
 ZXAN(config)#exit
 ZXAN#show clock
+```
+
+Na C320 observada, a mudança de UTC para BRT fez a **hora exibida recuar três horas**. O ajuste da hora local foi então aceito em `ZXAN#` com `clock set HH:MM:SS mês dia ano`; o `show clock` seguinte mostrou a hora corrigida e `BRT`. Portanto, compare o relógio com uma referência confiável **após** mudar o fuso e, se necessário, ajuste a hora no modo privilegiado:
+
+**Exemplo fictício após configurar BRT:**
+
+```text
+ZXAN#clock set 10:20:00 mar 15 2027
+ZXAN#show clock
+10:20:05  Mon  Mar 15  2027  BRT
 ZXAN#write
 ```
 
-Compare `show clock` com uma referência confiável **após** mudar o fuso: a hora exibida pode mudar. Se ela ficar errada, use `clock set HH:MM:SS mês dia ano` novamente com a hora local correta. O relógio deve mostrar a hora certa e `BRT` antes de validar o horário de backup automático.
+Substitua a hora e a data do exemplo pelos valores reais, usando o mês abreviado em inglês. Confirme que `show clock` apresenta a hora correta e `BRT` antes de validar o horário do backup automático.
 
 ## Estado da homologação C650 — OLT-VARAN, 22/10/2026
 
