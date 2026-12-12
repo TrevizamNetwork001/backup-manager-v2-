@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.48 — 12/12/2026
+
+O rótulo do trio ZTE na lista e nos detalhes foi simplificado para “Backup ZTE”. A composição e o download ZIP continuam iguais. Passou 1 teste focado (21 asserções). Não há migration.
+
 ## Código v2.6.47 — 12/12/2026
 
 A lista de Artefatos reúne o trio FTP de uma OLT ZTE em um item quando os três arquivos estão disponíveis na mesma conta e dentro da janela de cinco minutos. O item mostra o tamanho somado e lista os nomes internos nos detalhes; o download continua montando o ZIP. Filtros e paginação são aplicados aos itens exibidos. Passaram 3 testes focados (46 asserções), incluindo a lista de outros fabricantes. Não há migration.

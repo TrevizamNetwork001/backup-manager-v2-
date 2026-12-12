@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.48 · 12/12/2026
+
+- O item agrupado na lista de Artefatos agora se chama apenas “Backup ZTE”. Os nomes dos arquivos permanecem nos detalhes e dentro do ZIP. Não há migration.
+
 ## v2.6.47 · 12/12/2026
 
 - Na página Artefatos, o trio completo `startrun.dat`, `startrun.sav` e `patch.cfg` de um mesmo envio FTP ZTE aparece em uma linha “Backup ZTE (3 arquivos)”, com tamanho total e botão para baixar o ZIP. A paginação conta o trio como um item; os arquivos originais continuam preservados. Envios ZTE de arquivo único seguem em uma linha. Não há migration.
