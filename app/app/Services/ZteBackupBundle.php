@@ -3,12 +3,58 @@
 namespace App\Services;
 
 use App\Models\BackupArtifact;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use ZipArchive;
 
 class ZteBackupBundle
 {
     private const FILENAMES = ['patch.cfg', 'startrun.dat', 'startrun.sav'];
+
+    /**
+     * Group consecutive receipts from one account into the three files sent by a ZTE configuration backup.
+     *
+     * @param  Collection<int, object>  $receipts  Newest first.
+     * @return Collection<int, array{received_at:string, files:Collection<int, object>, complete:bool, stored:bool}>
+     */
+    public function receiptGroups(Collection $receipts): Collection
+    {
+        $groups = collect();
+        $current = collect();
+        $finish = function () use (&$current, $groups): void {
+            if ($current->isEmpty()) {
+                return;
+            }
+            $names = $current->pluck('original_filename')->map(fn ($name) => strtolower($name))->sort()->values()->all();
+            $groups->push([
+                'received_at' => $current->first()->received_at,
+                'files' => $current,
+                'complete' => $names === self::FILENAMES,
+                'stored' => $current->every(fn ($file) => $file->status === 'stored'),
+            ]);
+            $current = collect();
+        };
+
+        foreach ($receipts as $receipt) {
+            $name = strtolower((string) $receipt->original_filename);
+            $first = $current->first();
+            if ($first && (
+                ! in_array($name, self::FILENAMES, true) ||
+                $current->contains(fn ($file) => strtolower((string) $file->original_filename) === $name) ||
+                abs(CarbonImmutable::parse($first->received_at, 'UTC')->diffInSeconds(
+                    CarbonImmutable::parse($receipt->received_at, 'UTC'))) > 300
+            )) {
+                $finish();
+            }
+            $current->push($receipt);
+            if ($current->count() === 3 || ! in_array($name, self::FILENAMES, true)) {
+                $finish();
+            }
+        }
+        $finish();
+
+        return $groups;
+    }
 
     /** @return Collection<int, BackupArtifact> */
     public function members(BackupArtifact $artifact): Collection

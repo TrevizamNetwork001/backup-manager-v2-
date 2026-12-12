@@ -11,6 +11,7 @@ use App\Services\FtpAccountManager;
 use App\Services\FtpServerSettings;
 use App\Services\HuaweiFtpBackupPolicy;
 use App\Services\MikrotikFtpIntegration;
+use App\Services\ZteBackupBundle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,15 +53,18 @@ class FtpAdminController extends Controller
         $policyReady = $isFtpBackup && $huaweiPolicy->active($ftpAccount->device) !== null;
         $accountReady = $isFtpBackup && $ftpAccount->is_active && ! $ftpAccount->deletion_mode && $ftpAccount->device->is_active;
         $pureDbReady = $accountReady && $ftpAccount->provisioned_at !== null && $ftpAccount->sync_error === null;
+        $isZteOlt = $ftpAccount->purpose === 'backup' && $ftpAccount->device?->platform === 'olt' &&
+            mb_strtolower(trim($ftpAccount->device->vendor)) === 'zte';
         $history = Schema::hasTable('ftp_received_files')
             ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
-                ->orderByDesc('received_at')->limit(10)->get()
+                ->orderByDesc('received_at')->orderByDesc('id')->limit($isZteOlt ? 60 : 10)->get()
             : DB::table('backup_executions')->where('ftp_account_id', $ftpAccount->id)
                 ->whereNotNull('received_at')->orderByDesc('received_at')->limit(10)
                 ->select(['received_at', 'received_filename as original_filename'])
                 ->selectRaw("'stored' AS status, 0 AS size_bytes, NULL AS sha256, NULL AS relative_path, NULL AS error_code")
                 ->get();
         $lastReceipt = $history->first();
+        $zteReceiptGroups = $isZteOlt ? app(ZteBackupBundle::class)->receiptGroups($history)->take(10) : null;
         $recoverableCount = $policyReady && Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
             ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
                 ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
@@ -76,7 +80,7 @@ class FtpAdminController extends Controller
         $mikrotikState = $isMikrotik ? $mikrotik->summary($ftpAccount) : null;
 
         return response()->view('ftp.show', compact('ftpAccount', 'lastReceipt', 'history', 'impact', 'confirmationPhrases',
-            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount'));
+            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount', 'zteReceiptGroups'));
     }
 
     public function reprocess(FtpAccount $ftpAccount): RedirectResponse

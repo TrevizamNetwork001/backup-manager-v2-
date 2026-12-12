@@ -201,6 +201,34 @@ class FtpAdminTest extends TestCase
         ]);
     }
 
+    public function test_zte_receipts_show_two_backup_sends_as_two_collapsed_groups(): void
+    {
+        $this->admin();
+        $device = $this->device();
+        $device->update(['vendor' => 'ZTE']);
+        $this->post(route('ftp.store'), ['device_id' => $device->id, 'username' => 'ztegroups',
+            'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk();
+        $account = $device->ftpAccount()->firstOrFail();
+        $start = now()->subHour()->startOfSecond();
+        foreach ([0, 240] as $sendOffset) {
+            foreach (['startrun.dat', 'startrun.sav', 'patch.cfg'] as $index => $filename) {
+                DB::table('ftp_received_files')->insert([
+                    'ftp_account_id' => $account->id, 'claim_token' => bin2hex(random_bytes(16)),
+                    'original_filename' => $filename, 'size_bytes' => 1024,
+                    'status' => 'stored', 'relative_path' => 'OLT/'.$sendOffset.'/'.$filename,
+                    'received_at' => $start->copy()->addSeconds($sendOffset + $index * 4),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+        }
+
+        $response = $this->get(route('ftp.show', $account))->assertOk()
+            ->assertSee('Envios FTP da OLT')
+            ->assertSee('3 de 3 arquivos · Armazenado')
+            ->assertDontSee('Recebimentos recentes');
+        $this->assertSame(2, substr_count($response->getContent(), '<strong>Envio de '));
+    }
+
     public function test_new_accounts_reject_automatic_username_and_missing_username(): void
     {
         $this->admin();

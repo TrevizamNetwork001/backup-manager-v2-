@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.41 · 12/12/2026
+
+- A página da conta FTP de uma OLT ZTE agrupa os três arquivos de cada envio em um item recolhido, com horário, resultado e tamanho total. Ao abrir o item, os arquivos e seus destinos ou motivos continuam visíveis. Contas de outros fabricantes mantêm a lista atual. Não há migration.
+
 ## v2.6.40 · 12/12/2026
 
 - Quando uma política FTP válida passa a estar vinculada ao equipamento, o motor procura automaticamente os arquivos daquela conta retidos apenas por falta de política e tenta processá-los. Não é necessário clicar em “Reprocessar arquivos”. Arquivos sem identificação física única permanecem em quarentena. Não há migration.

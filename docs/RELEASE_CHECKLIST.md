@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.41 — 12/12/2026
+
+Em `/ftp/accounts/{id}`, contas de OLT ZTE exibem um item por envio de configuração, agrupando `startrun.dat`, `startrun.sav` e `patch.cfg` recebidos em sequência. Cada item mostra horário, quantidade, resultado e tamanho total; os arquivos individuais ficam disponíveis ao abrir o item. Envios incompletos permanecem identificados como tal. Contas FTP de outros equipamentos mantêm a apresentação anterior. Passaram 16 testes do fluxo FTP (149 asserções). Não há migration.
+
 ## Código v2.6.40 — 12/12/2026
 
 O comando de pedidos FTP agora inclui automaticamente todos os recebimentos em quarentena por `missing_backup_policy` quando a conta, o equipamento e uma política FTP compatível estão ativos. O motor usa a mesma conferência de conta, equipamento, nome, horário e tamanho da v2.6.38 antes de recuperar o arquivo. A conta FTP informa que a recuperação é automática; o botão deixou de ser necessário. Pedidos já registrados continuam válidos. Passaram 22 testes PHP (154 asserções) e 17 testes Python. Não há migration.
