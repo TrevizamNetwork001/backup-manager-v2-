@@ -43,9 +43,18 @@ class ZteBackupBundle
 
         foreach ($receipts as $receipt) {
             $name = strtolower((string) $receipt->original_filename);
+            if (! in_array($name, self::FILENAMES, true)) {
+                $groups->push([
+                    'received_at' => $receipt->received_at,
+                    'files' => collect([$receipt]),
+                    'stored' => $receipt->status === 'stored',
+                ]);
+
+                continue;
+            }
+
             $first = $current->first();
             if ($first && (
-                ! in_array($name, self::FILENAMES, true) ||
                 $current->contains(fn ($file) => strtolower((string) $file->original_filename) === $name) ||
                 abs(CarbonImmutable::parse($first->received_at, 'UTC')->diffInSeconds(
                     CarbonImmutable::parse($receipt->received_at, 'UTC'))) > 300
@@ -53,13 +62,13 @@ class ZteBackupBundle
                 $finish();
             }
             $current->push($receipt);
-            if ($current->count() === 3 || ! in_array($name, self::FILENAMES, true)) {
+            if ($current->count() === 3) {
                 $finish();
             }
         }
         $finish();
 
-        return $groups;
+        return $groups->sortByDesc('received_at')->values();
     }
 
     /** @return Collection<int, BackupArtifact> */

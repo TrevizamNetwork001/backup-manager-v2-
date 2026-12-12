@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.44 — 12/12/2026
+
+Na página da conta FTP de uma OLT ZTE C3xx, arquivos rejeitados que chegam entre `startrun.dat`, `startrun.sav` e `patch.cfg` não dividem o trio de backup. Os rejeitados continuam em quarentena e aparecem em itens próprios. Quando a extensão é incompatível com backup ZTE, a tela mostra as extensões aceitas. Passaram 3 testes focados (19 asserções). Não há migration. A transferência FTP da OLT pode terminar com sucesso mesmo que o Backup Manager rejeite um arquivo recebido; os dois estados devem ser conferidos separadamente.
+
 ## Código v2.6.43 — 12/12/2026
 
 A lista de recebimentos da conta FTP ZTE deixou de exigir três arquivos para chamar um envio de armazenado. Na linha C600/C610/C650/Titan, cada arquivo recebido aparece como um envio; na C3xx, os três arquivos continuam agrupados por sequência. O rótulo resume quantidade realmente recebida e estado de armazenamento, evitando “1 de 3 arquivos · Incompleto” para um backup válido de um único arquivo da C600. Passaram 35 testes focados (258 asserções). Não há migration.

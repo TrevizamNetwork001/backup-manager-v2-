@@ -229,6 +229,36 @@ class FtpAdminTest extends TestCase
         $this->assertSame(2, substr_count($response->getContent(), '<strong>Envio de '));
     }
 
+    public function test_zte_receipts_keep_backup_trio_together_when_rejected_text_files_arrive_between_them(): void
+    {
+        $this->admin();
+        $device = $this->device();
+        $device->update(['vendor' => 'ZTE']);
+        $this->post(route('ftp.store'), ['device_id' => $device->id, 'username' => 'zteinterleaved',
+            'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk();
+        $account = $device->ftpAccount()->firstOrFail();
+        $start = now()->subHour()->startOfSecond();
+        foreach (['startrun.dat', 'startrun.sav', 'cfg_patchCfgForOam.txt', 'cfg_patchcfgforoam.txt', 'patch.cfg'] as $index => $filename) {
+            $rejected = str_ends_with($filename, '.txt');
+            DB::table('ftp_received_files')->insert([
+                'ftp_account_id' => $account->id, 'claim_token' => bin2hex(random_bytes(16)),
+                'original_filename' => $filename, 'size_bytes' => $rejected ? 2 : 1024,
+                'status' => $rejected ? 'quarantined' : 'stored',
+                'relative_path' => $rejected ? null : 'OLT/'.$filename,
+                'error_code' => $rejected ? 'invalid_file' : null,
+                'received_at' => $start->copy()->addSeconds($index * 3),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $response = $this->get(route('ftp.show', $account))->assertOk()
+            ->assertSee('3 arquivos · Armazenado')
+            ->assertSee('1 arquivo · Em quarentena')
+            ->assertSee('Extensão não aceita para backup ZTE. Use .cfg, .dat, .sav ou .zip.');
+        $this->assertSame(3, substr_count($response->getContent(), '<strong>Envio de '));
+        $this->assertSame(2, substr_count($response->getContent(), '1 arquivo · Em quarentena'));
+    }
+
     public function test_zte_c600_single_file_sends_are_not_labeled_incomplete(): void
     {
         $this->admin();

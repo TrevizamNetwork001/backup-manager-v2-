@@ -25,7 +25,12 @@
                                 <thead><tr><th>Arquivo</th><th>Tamanho</th><th>Status</th><th>Destino / motivo</th></tr></thead>
                                 <tbody>
                                     @foreach($group['files'] as $item)
-                                        @php($destination = $item->relative_path ?? ($item->error_code ? (\App\Support\OperationalLabels::FTP_ERRORS[$item->error_code] ?? $item->error_code) : '—'))
+                                        @php
+                                            $destination = $item->relative_path ?? ($item->error_code ? (\App\Support\OperationalLabels::FTP_ERRORS[$item->error_code] ?? $item->error_code) : '—');
+                                            if ($item->error_code === 'invalid_file' && ! preg_match('/\.(?:sav|cfg|dat|zip)\z/i', (string) $item->original_filename)) {
+                                                $destination = 'Extensão não aceita para backup ZTE. Use .cfg, .dat, .sav ou .zip.';
+                                            }
+                                        @endphp
                                         <tr>
                                             <td data-label="Arquivo">{{ $item->original_filename }}</td>
                                             <td data-label="Tamanho">{{ $formatSize((int) $item->size_bytes) }}</td>

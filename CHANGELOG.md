@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.44 · 12/12/2026
+
+- Na conta FTP de uma OLT ZTE C3xx, arquivos extras rejeitados entre `startrun.dat`, `startrun.sav` e `patch.cfg` não dividem mais o trio em grupos separados. Os arquivos rejeitados continuam visíveis em quarentena. Para extensões não aceitas, a tela informa quais extensões de backup ZTE são permitidas. Não há migration.
+
 ## v2.6.43 · 12/12/2026
 
 - A lista de envios FTP de OLTs ZTE C600/C610/C650/Titan trata cada arquivo recebido como um envio e mostra o estado real de armazenamento. Um arquivo armazenado aparece como “1 arquivo · Armazenado”, sem aviso incorreto de conjunto incompleto. A apresentação dos trios da linha C3xx permanece agrupada. Não há migration.
