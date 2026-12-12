@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.57 · 12/12/2026
+
+- A revisão dos fluxos de horário do painel corrigiu dois pontos nos ZIPs de backup: o nome do ZIP ZTE agora usa o fuso configurado na instância, e os arquivos manuais Huawei são agrupados pela data local, inclusive quando o recebimento cruza a meia-noite UTC. Os horários armazenados em UTC e as datas das integrações API permanecem como antes. Não há migration.
+
 ## v2.6.56 · 12/12/2026
 
 - A lista **Todos FTP** mostra “Último recebimento” no fuso configurado no painel, como já fazia o detalhe da conta. O vencimento dos tokens de integração também usa esse fuso nas duas telas em que aparece. A tela de criação de conta FTP carrega o fabricante para que o gerador de senha reconheça Hillstone. Os horários armazenados no banco não mudam. Não há migration.

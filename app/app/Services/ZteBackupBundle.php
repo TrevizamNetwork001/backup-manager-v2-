@@ -185,6 +185,6 @@ class ZteBackupBundle
     {
         $device = trim(preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $artifact->device?->name), '-');
 
-        return ($device ?: 'OLT-ZTE').'-'.$artifact->backupExecution->received_at->format('Ymd-His').'.zip';
+        return ($device ?: 'OLT-ZTE').'-'.app(InstanceTimezone::class)->format($artifact->backupExecution->received_at, 'Ymd-His').'.zip';
     }
 }

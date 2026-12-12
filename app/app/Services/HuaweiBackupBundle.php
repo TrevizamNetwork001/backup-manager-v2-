@@ -34,7 +34,7 @@ class HuaweiBackupBundle
         }
 
         return ['kind' => strtolower($matches[2]) === 'dat' ? 'DB' : 'CONFIGURATION',
-            'host' => $matches[1], 'date' => $artifact->backupExecution->received_at->format('Y-m-d'), 'mode' => 'manual'];
+            'host' => $matches[1], 'date' => app(InstanceTimezone::class)->format($artifact->backupExecution->received_at, 'Y-m-d'), 'mode' => 'manual'];
     }
 
     public function isPart(BackupArtifact $artifact): bool

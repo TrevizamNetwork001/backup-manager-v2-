@@ -227,7 +227,7 @@ class TelegramBackupCopyTest extends TestCase
             ], $deviceName);
             $bundle = app(HuaweiBackupBundle::class);
             $this->assertCount(2, $bundle->members($artifacts[0]));
-            $this->assertSame(str_replace(' ', '-', $deviceName).'-'.now()->subHours(4)->format('Y-m-d').'.zip',
+            $this->assertSame(str_replace(' ', '-', $deviceName).'-'.app(InstanceTimezone::class)->format(now()->subHours(4), 'Y-m-d').'.zip',
                 $bundle->filename($artifacts[0]));
         }
         $this->assertSame(['queued' => 3, 'sent' => 3, 'failed' => 0], app(TelegramBackupCopy::class)->run());
@@ -241,6 +241,18 @@ class TelegramBackupCopyTest extends TestCase
         $this->assertCount(0, app(HuaweiBackupBundle::class)->members($configuration));
         $this->actingAs(User::factory()->viewer()->create());
         $this->get(route('backup-artifacts.download', $data))->assertNotFound();
+    }
+
+    public function test_huawei_manual_pair_uses_local_date_across_utc_midnight(): void
+    {
+        app(InstanceTimezone::class)->set('America/Sao_Paulo');
+        [$configuration, $data] = $this->huaweiPair(['OLT-huawei-base.cfg', 'OLT-huawei-base.dat']);
+        $configuration->backupExecution->update(['received_at' => '2026-12-12 23:30:00']);
+        $data->backupExecution->update(['received_at' => '2026-12-13 00:30:00']);
+
+        $bundle = app(HuaweiBackupBundle::class);
+        $this->assertCount(2, $bundle->members($configuration));
+        $this->assertSame('OLT-Huawei-IPE-2026-12-12.zip', $bundle->filename($configuration));
     }
 
     public function test_huawei_later_data_sends_zip_when_configuration_was_already_sent(): void
@@ -341,6 +353,15 @@ class TelegramBackupCopyTest extends TestCase
         $this->assertSame(1, $zip->numFiles);
         $this->assertNotFalse($zip->getFromName('startrun.dat'));
         $zip->close();
+    }
+
+    public function test_zte_zip_filename_uses_the_panel_timezone(): void
+    {
+        app(InstanceTimezone::class)->set('America/Manaus');
+        $artifact = $this->zteTrio()[0];
+        $artifact->backupExecution->update(['received_at' => '2026-12-13 00:04:00']);
+
+        $this->assertSame('OLT-Teste-20261212-200400.zip', app(ZteBackupBundle::class)->filename($artifact));
     }
 
     public function test_incomplete_zte_ftp_transfer_waits_then_sends_its_existing_file(): void

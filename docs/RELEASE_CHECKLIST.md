@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.57 — 12/12/2026
+
+A revisão das datas exibidas no painel confirmou o fuso da instância nas listas e detalhes de FTP, execuções, artefatos, relatórios, auditoria, saúde, usuários e tokens. Foram corrigidos dois usos restantes de UTC nos ZIPs: o nome do download ZTE e a data que identifica pares manuais de configuração e dados Huawei. Pares recebidos antes e depois da meia-noite UTC, mas no mesmo dia local, continuam juntos. Passaram 21 testes focados (125 asserções) e 46 testes dos fluxos de painel (176 asserções). Não há migration; atualizar o cliente pelo fluxo habitual.
+
 ## Código v2.6.56 — 12/12/2026
 
 Na lista **Todos FTP**, a coluna “Último recebimento” formatava diretamente o timestamp UTC do banco; por isso o recebimento Hillstone das 16:04 aparecia como 19:04, dando a impressão de um envio automático novo. A coluna agora usa `InstanceTimezone`, como o detalhe da conta. As telas de token de integração passam a usar o mesmo fuso para o vencimento. O formulário de nova conta FTP inclui o fabricante na consulta dos equipamentos, corrigindo o gerador de senha alfanumérica Hillstone da v2.6.55 nessa tela. Passaram 29 testes focados (278 asserções). Não há migration; a atualização não cria nem altera recebimentos ou backups.
