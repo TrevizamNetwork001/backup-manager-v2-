@@ -2,6 +2,8 @@
 
 **Modelo de campo:** Thunder TH1040, ACOS 4.1.4-GR1-P14 build 42. **Método homologado:** execução manual iniciada pelo Backup Manager, controle SSH e envio do pacote completo `.tar.gz` pelo A10 a um SFTP restrito. `A10-EXEMPLO` é um nome fictício usado nos passos.
 
+No inventário do lab, esse TH1040 está cadastrado como **Firewall**, função **CGNAT**. A política usa o escopo técnico **equipamentos de rede**, que também abrange firewalls. Esse escopo não valida outros modelos: o driver atual exige ACOS 4.1.4-GR1-P14 e o fluxo de backup foi homologado no TH1040. Um Thunder 3030S precisa ter versão, comandos e transferência testados antes de receber uma política de backup operacional.
+
 ## Preparar
 
 1. Cadastre `A10-EXEMPLO` como equipamento de rede com IP da interface **Management** e credencial SSH ativa. Substitua o nome pelo do equipamento real e confirme a chave de host. `192.0.2.20` é um IP ilustrativo; use o endereço real dessa interface.

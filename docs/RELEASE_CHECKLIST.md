@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.60 — 12/12/2026
+
+O escopo `network` nas Políticas agora aparece como **Equipamentos de rede (inclui firewalls)**, inclusive na política A10. O inventário do lab classifica o TH1040 como Firewall, função CGNAT; o escopo da política continua por fabricante e tipo técnico, não por modelo ou função. A wiki identifica o limite de homologação do driver A10: ACOS 4.1.4-GR1-P14 no TH1040. Mudança de texto e documentação, sem alteração no banco, nos vínculos ou no motor. Não há migration.
+
 ## Código v2.6.59 — 12/12/2026
 
 A política **A10 TH1040** agora vem no catálogo padrão (`a10_system/binary/manual`, escopo A10 Networks/rede, retenção de 30 dias) mesmo sem A10 cadastrado. Em bancos existentes sem política A10, a migration cria essa linha e a deixa inativa quando `BACKUP_A10_ENABLED=false`; não cria equipamentos, credenciais nem vínculos. Se já existir qualquer política de método A10, inclusive personalizada ou arquivada, a migration não a altera nem duplica. Em banco novo, a migration não insere nada antes do seeder, que cria o catálogo completo. A atualização do cliente ainda deve seguir o fluxo habitual; a política visível e inativa não habilita o backup A10. Passaram 34 testes de políticas (269 asserções).
