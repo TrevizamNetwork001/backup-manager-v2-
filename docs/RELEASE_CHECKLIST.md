@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.36 — 12/12/2026
+
+A descrição da API de integração deixou de mencionar a Provider Ops Suite. O acesso continua destinado a qualquer sistema externo com token, IP de origem autorizado e HTTPS. Mudança apenas de texto; não há migration.
+
 ## Código v2.6.35 — 12/12/2026
 
 Os avisos das políticas FTP e SSH agora acompanham fabricante e tipo de equipamento. O aviso ZTE FTP descreve o agendamento na OLT e o teste manual; Huawei FTP distingue roteadores e switches de OLTs. Na lista, FTP e SSH deixam de ser repetidos no nome exibido quando a coluna Método já informa o transporte, sem alterar os nomes armazenados. Os rótulos de abrangência foram esclarecidos. Passaram 74 testes focados, com 787 asserções. Não há migration.

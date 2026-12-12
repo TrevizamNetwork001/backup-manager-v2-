@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.36 · 12/12/2026
+
+- A descrição da API de integração não menciona uma aplicação específica; a API continua disponível para qualquer sistema externo autorizado por token, origem permitida e HTTPS. Mudança apenas de texto; não há migration.
+
 ## v2.6.35 · 12/12/2026
 
 - Os avisos das políticas FTP e SSH identificam o fabricante e o tipo de equipamento, incluindo o envio automático pela OLT ZTE e os fluxos distintos da Huawei FTP. Na lista, os nomes deixam de repetir FTP ou SSH quando a coluna Método já informa o transporte; os nomes cadastrados continuam intactos. Os rótulos de abrangência foram esclarecidos. Não há migration.

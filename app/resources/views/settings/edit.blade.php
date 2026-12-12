@@ -157,7 +157,7 @@
             @unless($integrationApiAvailable)
                 <p class="alert alert--warning" role="status">A configuração da API aguarda a atualização do banco.</p>
             @else
-                <p>A API permanece fechada até que um administrador crie um token, informe a origem da integração e a ative. O acesso exige HTTPS. A Provider Ops Suite não é alterada por esta configuração.</p>
+                <p>A API permanece fechada até que um administrador crie um token, informe a origem da integração e a ative. O acesso exige HTTPS.</p>
                 <form method="POST" action="{{ route('settings.integration-api.update') }}" class="settings-form">
                     @csrf @method('PUT')
                     <div class="form-field">
