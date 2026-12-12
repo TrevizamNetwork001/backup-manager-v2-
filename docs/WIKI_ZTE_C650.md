@@ -78,7 +78,7 @@ Na saída de `show running-config oam`, procure `auto-write everyday` com o hor�
 
 Em uma Titan conferida em 12/12/2026, uma captura de `show running-config oam` mostrava `auto-write everyday 01:00:00`, enquanto `show auto-write` listava execuções anteriores às **00:30** até 12/12. O operador descreveu a intenção de gravar localmente às **00:30** e enviar por FTP às **01:00**. Os comandos capturados não demonstram dois agendamentos independentes: `auto-write everyday` apresenta um horário de gravação, e `startrun backup-to` apresenta o destino FTP. O histórico de 00:30 registra execuções passadas. Confira a configuração atual e a ajuda do firmware antes de assumir um horário separado para o FTP. Os dois FTP `SUCCESS` às **11:17** e **11:21** foram testes iniciados manualmente pelo operador; um `copy ftp` manual posterior retornou `Put file successfully` e enviou 860.694 bytes. Esses resultados confirmam transferências FTP, mas não o próximo disparo automático. Para validar a agenda, procure um novo recebimento e um registro correspondente no histórico da OLT no horário que a configuração atual mostrar.
 
-Na C650 homologada, `show auto-backup` não forneceu o agendamento esperado. Os comandos `file-server` e `auto-backup period` do [procedimento C350](ZTE_OLT_FTP.md#procedimento-c350--exemplo) são de outra família de CLI.
+Na C650 homologada, `show auto-backup` não forneceu o agendamento esperado. Os comandos `file-server` e `auto-backup period` do [procedimento C3xx](ZTE_OLT_FTP.md#procedimento-ftp-da-linha-c3xx) são de outra família de CLI.
 
 ## 4. Teste manual de transporte
 
@@ -105,4 +105,17 @@ No próximo ciclo das **00:30 BRT**, compare o `show startrun-backup history` co
 | `invalid_file` | Confira extensão e nome; `.dat`, `.sav`, `.cfg` e `.zip` são aceitos para ZTE. |
 | `show auto-write` mostra `success`, sem recibo | A gravação local ocorreu; investigue a etapa FTP em `show startrun-backup history` e no servidor. |
 
-Evidências, IDs e histórico do primeiro ZIP rejeitado estão em [Backup FTP das OLTs ZTE](ZTE_OLT_FTP.md).
+## Evidências da homologação C650
+
+Os nomes **OLT-EXEMPLO-C650**, **POP-EXEMPLO** e `olt-exemplo-c650` abaixo são fictícios. Os IDs e resultados identificam os ensaios históricos.
+
+| Etapa | Evidência e resultado |
+| --- | --- |
+| Cadastro | OLT-EXEMPLO-C650, ZTE C650, POP-EXEMPLO, equipamento #15; conta FTP `olt-exemplo-c650` #18 ativa e provisionada; política **ZTE FTP** #11, método `ftp_push`, associação ativa #24. |
+| Relógio | Fuso BRT configurado, `clock set` executado em `ZXAN#` e `write` concluído. NTP não validado. |
+| Envio manual | `copy ftp` enviou `startrun.dat` (4.703.052 bytes). Recibo #206 `stored`, execução #660 `succeeded`, artefato #277 criado. |
+| ZIP da OLT | Após `write`, chegou um ZIP de 311.724 bytes. O recibo #207 entrou em quarentena com `invalid_file` porque `.zip` ainda não era aceito para ZTE. O original foi preservado e passou na verificação de CRC. |
+| Correção e recuperação | O receptor passou a aceitar `.zip`; uma cópia preservada foi reprocessada. Recibo #208 `stored`, execução #661 `succeeded`, artefato #278 com tamanho e SHA-256 válidos. O recibo #207 permanece no histórico. |
+| Novos envios | Recibos #209 e #210 `stored`, execuções #662 e #663 `succeeded`, artefatos #279 e #280 válidos. Os ZIPs chegaram fora do horário diário. |
+| Análise e restauração | A análise interna do `.dat` e do ZIP ficou `unknown`. Ainda não houve teste de restauração na OLT. |
+| Envio diário | `auto-write everyday 00:30:00` e `startrun backup-to` via FTP estavam salvos. O histórico de gravação local não comprova a transferência FTP no horário agendado. |

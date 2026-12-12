@@ -1,10 +1,10 @@
-# Backup FTP das OLTs ZTE C320, C350 e C650
+# Backup FTP das OLTs ZTE C3xx (C320, C350 e C350M)
 
-**Confirmação do operador em 05/12/2026:** o envio FTP também foi testado nos modelos **C350M** e **C600**. Em 12/12/2026, a **C320** teve envio manual confirmado e a sintaxe do relógio conferida na CLI. Para configurar a C350M ou C320, consulte a sequência de `file-server` e `auto-backup` do [procedimento C350](#procedimento-c350--exemplo) e confirme cada comando com `?` no firmware instalado. Para a C600, consulte a sequência de `startrun backup-to` e `auto-write` do [guia da linha C650/Titan](WIKI_ZTE_C650.md). Os recibos e artefatos citados abaixo identificam os ensaios documentados de C350 e C650; não atribua esses IDs aos testes dos outros modelos.
+O procedimento FTP da C350 foi validado em campo. O envio FTP também foi testado na C350M e na C320; confirme os comandos com `?` no firmware instalado. A C320 teve o envio manual e a sintaxe do relógio conferidos na CLI. Os IDs de recebimentos e artefatos abaixo pertencem aos ensaios da C350. Para C600, C650 e Titan, use o [guia da linha C6xx/Titan](WIKI_ZTE_C650.md), cuja CLI de agendamento é diferente.
 
-Procedimento C350 validado em 21/10/2026 na **OLT-LIBANESA**, com primeiro envio automático confirmado em 22/10/2026 e novo envio manual confirmado em 31/10/2026 após ajuste de NAT. A C650 **OLT-VARAN** teve envio manual e recebimento de ZIP validados em 22/10/2026; a execução diária no horário programado ainda aguarda confirmação. A referência da C350 foi a página 46 do PDF de treinamento ZTE guardado fora do repositório na pasta de Trevizam. Os comandos da C650 abaixo foram confirmados na CLI da própria OLT.
+O procedimento C350 foi validado em 21/10/2026 em uma OLT identificada aqui como **OLT-EXEMPLO-C350**, com primeiro envio automático confirmado em 22/10/2026 e novo envio manual confirmado em 31/10/2026 após ajuste de NAT. A referência foi a página 46 de um PDF de treinamento ZTE guardado fora do repositório. Todos os nomes de equipamento, POP e conta neste guia são fictícios; datas, resultados e IDs históricos descrevem os testes realizados.
 
-Para instalar a configuração em outra C650, siga o [guia passo a passo da wiki](WIKI_ZTE_C650.md). Para navegar entre os demais fabricantes, veja a [wiki de equipamentos](WIKI_EQUIPAMENTOS.md).
+Para navegar entre os demais fabricantes, veja a [wiki de equipamentos](WIKI_EQUIPAMENTOS.md).
 
 ## Ajustar data, hora e fuso na C320
 
@@ -42,33 +42,9 @@ ZXAN#write
 
 Substitua a hora e a data do exemplo pelos valores reais, usando o mês abreviado em inglês. Confirme que `show clock` apresenta a hora correta e `BRT` antes de validar o horário do backup automático.
 
-## Estado da homologação C650 — OLT-VARAN, 22/10/2026
+<a id="procedimento-c350--exemplo"></a>
 
-| Etapa | Evidência e resultado |
-| --- | --- |
-| Cadastro | OLT-VARAN, ZTE C650, POP-VARAN, equipamento #15; conta FTP `olt-varan` #18 ativa e provisionada; política **ZTE FTP** #11, método `ftp_push`, vinculada pela associação ativa #24. |
-| Relógio | Fuso BRT configurado, `clock set` executado no modo privilegiado e `write` retornou `[OK]`. A sincronização NTP não foi validada. |
-| Envio manual | `copy ftp` enviou `startrun.dat` (4.703.052 bytes). O recibo #206 ficou `stored`, a execução #660 `succeeded` e o artefato #277 foi criado. |
-| ZIP da OLT | Após `write`, chegou `ZXAN_20261022100305.zip` (311.724 bytes). O primeiro recibo #207 entrou em quarentena com `invalid_file` porque a lista de extensões ZTE não incluía `.zip`. O ZIP original foi preservado; contém `startrun_tmp.dat` e um arquivo auxiliar, com CRC válido. |
-| Correção e recuperação | O receptor passou a aceitar `.zip` de ZTE e preservar a extensão no artefato. Uma cópia do ZIP preservado foi reprocessada: recibo #208 `stored`, execução #661 `succeeded`, artefato #278, tamanho e SHA-256 válidos. O alerta de rejeição normalizou e a notificação de backup concluído chegou às 10:08 BRT. O recibo #207 permanece como histórico do incidente. |
-| Novos envios | Dois ZIPs adicionais chegaram sem quarentena: recibos #209 e #210 `stored`, execuções #662 e #663 `succeeded`, artefatos #279 e #280. Cada arquivo tem 311.665 bytes; `ArtifactStorage::verify()` retornou `valid` e a leitura dos ZIPs não encontrou erro de CRC. Esses envios ocorreram às 10:10 e 10:13 BRT, fora do horário diário. |
-| Análise e restauração | A análise semântica do `.dat` e do ZIP ficou `unknown`; isso não invalida a integridade física. Ainda não houve teste de restauração da configuração na OLT. |
-| Envio diário | `auto-write everyday 00:30:00` e `startrun backup-to` via FTP estavam salvos na OLT. O histórico de `auto-write` mostrou sucessos diários, mas isso comprova a gravação local, não a transferência FTP. O ZIP das 10:03 chegou após um `write`, fora do horário diário. A primeira execução automática no horário configurado continua pendente de observação. |
-
-Na C650, confira a configuração sem divulgar a linha de senha criptografada:
-
-```text
-ZXAN#show clock
-ZXAN#show auto-write
-ZXAN#show startrun-backup history
-ZXAN#show running-config
-```
-
-Na saída, confirme `auto-write everyday 00:30:00` e `startrun backup-to server <HOST_FTP> transport-type ftp username olt-varan ...`. Não copie a credencial, mesmo criptografada, para chamados ou documentação. Na C650 testada, `show auto-backup` não é um comando válido para esse fluxo; os comandos `file-server` e `auto-backup period` das seções seguintes pertencem ao procedimento da C350.
-
-Após o próximo horário diário, compare `show startrun-backup history` com um **novo** recibo `stored`, uma execução `succeeded` e um artefato íntegro na conta `olt-varan`. Se não houver novo recebimento, investigue a transferência FTP, a origem liberada, a credencial e o relógio da OLT. Não use apenas o `success` de `show auto-write` como prova de envio remoto.
-
-## Procedimento C350 — exemplo
+## Procedimento FTP da linha C3xx
 
 ### 1. Preparar o Backup Manager
 

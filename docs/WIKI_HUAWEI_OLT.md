@@ -1,5 +1,7 @@
 # Wiki: backup da OLT Huawei
 
+Os nomes de equipamentos usados nos testes abaixo, como `OLT-EXEMPLO-HUAWEI-A` e `OLT-EXEMPLO-HUAWEI-B`, são fictícios. Modelos, resultados e IDs das execuções descrevem os ensaios realizados.
+
 ## Coleta de configuração por SSH
 
 A política **Huawei OLT SSH** usa `ssh_pull/config` e começa como **manual**, sem associar automaticamente nenhuma OLT. Cadastre uma credencial SSH ativa, confirme a chave do host pelo fluxo de segurança SSH e associe a política ao equipamento. Em **Equipamentos → Ações → Política de backup**, use **Testar backup SSH** somente na OLT escolhida. Confira a execução concluída e a integridade do artefato antes de configurar agenda.
@@ -8,9 +10,9 @@ O motor executa `undo interactive`, `undo smart` e `scroll` na sessão, entra em
 
 Essa política é independente do modelo. A sintaxe de `scroll` existe na linha MA56xx, mas isso não confirma que a saída de `display current-configuration` de cada firmware dessa linha foi homologada. Faça um teste manual e verifique o arquivo antes de agendar. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
 
-**Teste real em 05/12/2026:** a MA5800-X17 OLT-huawei-IPE concluiu as execuções manuais SSH #2007 e #2008. Os artefatos #914 e #915 passaram na verificação de tamanho e SHA-256. A execução inicial #2006 falhou com `ARTIFACT_INVALID`, sem artefato e sem motivo específico registrado; por isso, acompanhe novas coletas antes de agendar. Esse teste não homologa a linha MA56xx.
+**Teste de campo em 05/12/2026:** a MA5800-X17 OLT-EXEMPLO-HUAWEI-B concluiu as execuções manuais SSH #2007 e #2008. Os artefatos #914 e #915 passaram na verificação de tamanho e SHA-256. A execução inicial #2006 falhou com `ARTIFACT_INVALID`, sem artefato e sem motivo específico registrado; por isso, acompanhe novas coletas antes de agendar. Esse teste não homologa a linha MA56xx.
 
-Na MA5800-X15 OLT-huawei-base, a primeira tentativa SSH #2009 ficou bloqueada pela chave do host ainda não aprovada. Depois da conferência e aprovação pelo operador, a execução #2010 concluiu e o artefato #916 (1.227.629 bytes) passou na verificação de tamanho e SHA-256. Esse teste também não homologa a linha MA56xx.
+Na MA5800-X15 OLT-EXEMPLO-HUAWEI-A, a primeira tentativa SSH #2009 ficou bloqueada pela chave do host ainda não aprovada. Depois da conferência e aprovação pelo operador, a execução #2010 concluiu e o artefato #916 (1.227.629 bytes) passou na verificação de tamanho e SHA-256. Esse teste também não homologa a linha MA56xx.
 
 ## Envio de configuração por FTP
 
