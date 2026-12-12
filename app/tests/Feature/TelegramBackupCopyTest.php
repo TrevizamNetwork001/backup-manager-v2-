@@ -312,6 +312,12 @@ class TelegramBackupCopyTest extends TestCase
             && str_contains($this->field($request, 'caption'), 'startrun.dat, startrun.sav, patch.cfg'));
 
         $this->actingAs(User::factory()->create(['role' => 'viewer']));
+        $listing = $this->get(route('backup-artifacts.index'))->assertOk()->assertSee('Backup ZTE (3 arquivos)');
+        $this->assertSame(1, $listing->viewData('artifacts')->total());
+        $siteListing = $this->get(route('backup-artifacts.index', ['site_id' => $artifacts[0]->device->site_id]))->assertOk();
+        $this->assertSame(1, $siteListing->viewData('artifacts')->total());
+        $filtered = $this->get(route('backup-artifacts.index', ['search' => 'startrun.dat']))->assertOk();
+        $this->assertSame(1, $filtered->viewData('artifacts')->total());
         $this->get(route('backup-artifacts.download', $artifacts[1]))->assertOk()
             ->assertDownload($bundle->filename($artifacts[1]));
     }

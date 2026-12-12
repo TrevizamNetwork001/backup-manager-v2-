@@ -23,6 +23,51 @@ class ZteBackupBundle
     }
 
     /**
+     * @param  Collection<int, object>  $candidates
+     * @return Collection<int, array{member_ids: array<int, int>, size_bytes: int, filenames: array<int, string>}>
+     */
+    public function listingBundles(Collection $candidates): Collection
+    {
+        $bundles = collect();
+        foreach ($candidates->groupBy('device_id') as $deviceCandidates) {
+            $ordered = $deviceCandidates->sortBy('received_at')->values();
+            foreach ($ordered as $index => $candidate) {
+                if (strtolower($candidate->original_filename) !== 'patch.cfg') {
+                    continue;
+                }
+
+                $timestamp = CarbonImmutable::parse($candidate->received_at, 'UTC')->timestamp;
+                $nearby = collect([$candidate]);
+                for ($position = $index - 1; $position >= 0; $position--) {
+                    $other = $ordered[$position];
+                    if ($timestamp - CarbonImmutable::parse($other->received_at, 'UTC')->timestamp > 300) {
+                        break;
+                    }
+                    $nearby->push($other);
+                }
+                for ($position = $index + 1; $position < $ordered->count(); $position++) {
+                    $other = $ordered[$position];
+                    if (CarbonImmutable::parse($other->received_at, 'UTC')->timestamp - $timestamp > 300) {
+                        break;
+                    }
+                    $nearby->push($other);
+                }
+
+                if ($nearby->count() === 3 && $nearby->pluck('original_filename')->sort()->values()->all() === self::FILENAMES
+                    && $nearby->pluck('ftp_account_id')->unique()->count() === 1) {
+                    $bundles->put($candidate->id, [
+                        'member_ids' => $nearby->where('id', '!=', $candidate->id)->pluck('id')->all(),
+                        'size_bytes' => (int) $nearby->sum('size_bytes'),
+                        'filenames' => $nearby->pluck('original_filename')->sort()->values()->all(),
+                    ]);
+                }
+            }
+        }
+
+        return $bundles;
+    }
+
+    /**
      * Group C3xx trios; C6xx/Titan sends remain one item per received file.
      *
      * @param  Collection<int, object>  $receipts  Newest first.

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.47 — 12/12/2026
+
+A lista de Artefatos reúne o trio FTP de uma OLT ZTE em um item quando os três arquivos estão disponíveis na mesma conta e dentro da janela de cinco minutos. O item mostra o tamanho somado e lista os nomes internos nos detalhes; o download continua montando o ZIP. Filtros e paginação são aplicados aos itens exibidos. Passaram 3 testes focados (46 asserções), incluindo a lista de outros fabricantes. Não há migration.
+
 ## Código v2.6.46 — 12/12/2026
 
 O botão de download das OLTs ZTE FTP entrega ZIP para o trio completo ou para um arquivo recebido isoladamente, com nome baseado no equipamento. ZIPs originais não são encapsulados novamente. Os artefatos originais permanecem armazenados e listados individualmente; a mudança é no formato de download e no rótulo do botão. Passaram 5 testes focados (55 asserções), incluindo downloads de outros fabricantes. Não há migration.

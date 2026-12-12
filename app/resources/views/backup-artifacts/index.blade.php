@@ -47,6 +47,7 @@
                         <tbody>
                             @foreach($artifacts as $artifact)
                                 @php($zteZip = app(\App\Services\ZteBackupBundle::class)->isFtpOlt($artifact))
+                                @php($zteBundle = $zteBundles->get($artifact->id))
                                 <tr @class(['is-selected' => $selectedArtifact?->id === $artifact->id])>
                                     <td data-label="Selecionar" class="artifact-select-cell"><input type="checkbox" class="form-control artifact-select-checkbox" data-artifact-select value="{{ $artifact->id }}" @checked($selectedArtifact?->id === $artifact->id) aria-label="Selecionar artefato {{ $artifact->original_filename }}"></td>
                                     <td data-label="Data/hora" class="artifact-date">{{ app(\App\Services\InstanceTimezone::class)->format($artifact->created_at, 'd/m/Y H:i') }}</td>
@@ -54,8 +55,8 @@
                                     <td data-label="Site / POP">{{ $artifact->device?->site?->name ?? '—' }}</td>
                                     <td data-label="Fabricante"><span class="vendor-cell"><span>{{ $artifact->device?->vendor ?? '—' }}</span></span></td>
                                     <td data-label="Tipo"><span class="artifact-type">{{ $artifact->type }}</span></td>
-                                    <td data-label="Arquivo" class="artifact-filename" title="{{ $artifact->original_filename }}">{{ $artifact->original_filename ?: 'Artefato #'.$artifact->id }}</td>
-                                    <td data-label="Tamanho">{{ $formatSize($artifact->size_bytes) }}</td>
+                                    <td data-label="Arquivo" class="artifact-filename" title="{{ $zteBundle ? implode(', ', $zteBundle['filenames']) : $artifact->original_filename }}">{{ $zteBundle ? 'Backup ZTE (3 arquivos)' : ($artifact->original_filename ?: 'Artefato #'.$artifact->id) }}</td>
+                                    <td data-label="Tamanho">{{ $formatSize($zteBundle['size_bytes'] ?? $artifact->size_bytes) }}</td>
                                     <td data-label="Status"><span class="badge badge--{{ $artifact->isTemporaryFtpUpload() ? 'warning' : ($artifact->status === 'available' ? 'success' : ($artifact->status === 'missing' ? 'danger' : 'warning')) }}">{{ $artifact->statusLabel() }}</span></td>
                                     <td data-label="Ações">
                                         <div class="artifact-row-actions">
@@ -86,9 +87,10 @@
                         <div><dt>Data e hora</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($selectedArtifact->created_at, 'd/m/Y H:i:s') }}</dd></div>
                         <div><dt>Equipamento</dt><dd>{{ $selectedArtifact->device?->name ?? '—' }}</dd></div>
                         <div><dt>Site / POP</dt><dd>{{ $selectedArtifact->device?->site?->name ?? '—' }}</dd></div>
-                        <div><dt>Arquivo</dt><dd>{{ $selectedArtifact->original_filename ?: 'Artefato #'.$selectedArtifact->id }}</dd></div>
-                        <div><dt>Tamanho</dt><dd>{{ $formatSize($selectedArtifact->size_bytes) }}</dd></div>
-                        <div><dt>SHA256</dt><dd class="text-technical">{{ $selectedArtifact->sha256 }}</dd></div>
+                        <div><dt>Arquivo</dt><dd>{{ $zteBundles->has($selectedArtifact->id) ? 'Backup ZTE (3 arquivos)' : ($selectedArtifact->original_filename ?: 'Artefato #'.$selectedArtifact->id) }}</dd></div>
+                        @if($zteBundles->has($selectedArtifact->id))<div><dt>Arquivos no ZIP</dt><dd>{{ implode(', ', $zteBundles->get($selectedArtifact->id)['filenames']) }}</dd></div>@endif
+                        <div><dt>Tamanho</dt><dd>{{ $formatSize($zteBundles->get($selectedArtifact->id)['size_bytes'] ?? $selectedArtifact->size_bytes) }}</dd></div>
+                        <div><dt>{{ $zteBundles->has($selectedArtifact->id) ? 'SHA256 do patch.cfg' : 'SHA256' }}</dt><dd class="text-technical">{{ $selectedArtifact->sha256 }}</dd></div>
                         <div><dt>Política</dt><dd>{{ $selectedArtifact->backupPolicy?->name ?? '—' }}</dd></div>
                         <div><dt>Execução</dt><dd>#{{ $selectedArtifact->backup_execution_id }}</dd></div>
                         <div><dt>Tipo</dt><dd>{{ $selectedArtifact->type }}</dd></div>

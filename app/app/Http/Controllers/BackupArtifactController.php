@@ -15,6 +15,7 @@ use App\Support\DestructiveMode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -58,13 +59,36 @@ class BackupArtifactController extends Controller
         if (! empty($filters['type'])) {
             $query->where('type', $filters['type']);
         }
+        $filteredIds = (clone $query)->select('backup_artifacts.id')->toBase();
+        $zteCandidates = DB::table('backup_artifacts as artifacts')
+            ->join('backup_executions as executions', 'executions.id', '=', 'artifacts.backup_execution_id')
+            ->join('devices', 'devices.id', '=', 'artifacts.device_id')
+            ->whereIn('artifacts.id', $filteredIds)
+            ->whereRaw('LOWER(TRIM(devices.vendor)) = ?', ['zte'])
+            ->where('devices.platform', 'olt')->where('executions.origin', 'ftp_received')
+            ->whereNotNull('executions.received_at')
+            ->whereIn('artifacts.original_filename', ['patch.cfg', 'startrun.dat', 'startrun.sav'])
+            ->get(['artifacts.id', 'artifacts.device_id', 'artifacts.original_filename', 'artifacts.size_bytes',
+                'executions.ftp_account_id', 'executions.received_at']);
+        $zteBundles = app(ZteBackupBundle::class)->listingBundles($zteCandidates);
+        $hiddenIds = $zteBundles->flatMap(fn ($bundle) => $bundle['member_ids'])->all();
+        if ($hiddenIds !== []) {
+            $query->whereNotIn('backup_artifacts.id', $hiddenIds);
+        }
         $artifacts = $query->latest('id')->paginate(10)->appends($request->except(['artifact', 'page', 'status']));
-        $selectedArtifact = $artifacts->getCollection()->firstWhere('id', (int) ($filters['artifact'] ?? 0));
+        $selectedId = (int) ($filters['artifact'] ?? 0);
+        foreach ($zteBundles as $representativeId => $bundle) {
+            if (in_array($selectedId, $bundle['member_ids'], true)) {
+                $selectedId = $representativeId;
+                break;
+            }
+        }
+        $selectedArtifact = $artifacts->getCollection()->firstWhere('id', $selectedId);
         $sites = Site::query()->orderBy('name')->get(['id', 'name']);
         $vendors = Device::query()->whereNotNull('vendor')->distinct()->orderBy('vendor')->pluck('vendor');
         $types = BackupArtifact::query()->distinct()->orderBy('type')->pluck('type');
 
-        return view('backup-artifacts.index', compact('artifacts', 'selectedArtifact', 'sites', 'vendors', 'types', 'filters'));
+        return view('backup-artifacts.index', compact('artifacts', 'selectedArtifact', 'sites', 'vendors', 'types', 'filters', 'zteBundles'));
     }
 
     public function show(BackupArtifact $backupArtifact, ArtifactDeletionService $service): View
