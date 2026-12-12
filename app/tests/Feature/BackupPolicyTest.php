@@ -21,7 +21,7 @@ class BackupPolicyTest extends TestCase
     public function test_default_policies_are_seeded_once_without_creating_a_user(): void
     {
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 8);
+        $this->assertDatabaseCount('backup_policies', 9);
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei Roteadores e Switches SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
@@ -30,10 +30,11 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network']);
 
         BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 8);
+        $this->assertDatabaseCount('backup_policies', 9);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
     }
 

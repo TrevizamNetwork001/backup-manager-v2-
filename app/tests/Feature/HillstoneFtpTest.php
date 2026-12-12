@@ -20,6 +20,58 @@ class HillstoneFtpTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_update_creates_and_links_hillstone_ftp_policy_once(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        $device = Device::create([
+            'site_id' => $site->id, 'name' => 'CGNAT-HILLSTONE', 'management_ip' => '192.0.2.10',
+            'vendor' => 'Hillstone', 'model' => 'SG-6000-E5760P', 'platform' => 'network', 'is_active' => true,
+        ]);
+        $migration = require database_path('migrations/2026_12_12_150000_create_hillstone_ftp_policy_for_existing_devices.php');
+        $migration->up();
+        $migration->up();
+
+        $policy = BackupPolicy::where('vendor_scope', 'Hillstone')->firstOrFail();
+        $this->assertSame('Hillstone FTP', $policy->name);
+        $this->assertSame('ftp_push', $policy->method);
+        $this->assertSame('config', $policy->artifact_mode);
+        $this->assertSame('manual', $policy->schedule_type);
+        $this->assertSame(30, $policy->retention_days);
+        $this->assertSame('network', $policy->platform_scope);
+        $this->assertDatabaseCount('backup_policies', 1);
+        $this->assertDatabaseHas('device_backup_policies', [
+            'device_id' => $device->id, 'backup_policy_id' => $policy->id,
+            'credential_id' => null, 'is_active' => true,
+        ]);
+        $this->assertDatabaseCount('device_backup_policies', 1);
+    }
+
+    public function test_update_keeps_an_existing_hillstone_ftp_link(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        $device = Device::create([
+            'site_id' => $site->id, 'name' => 'CGNAT-HILLSTONE', 'management_ip' => '192.0.2.10',
+            'vendor' => 'Hillstone', 'platform' => 'network', 'is_active' => true,
+        ]);
+        $policy = BackupPolicy::create([
+            'name' => 'Política do cliente', 'method' => 'ftp_push', 'artifact_mode' => 'config',
+            'schedule_type' => 'manual', 'retention_days' => 90, 'is_active' => true,
+        ]);
+        DeviceBackupPolicy::create([
+            'device_id' => $device->id, 'backup_policy_id' => $policy->id,
+            'credential_id' => null, 'is_active' => false,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_12_150000_create_hillstone_ftp_policy_for_existing_devices.php');
+        $migration->up();
+
+        $this->assertDatabaseCount('backup_policies', 1);
+        $this->assertDatabaseCount('device_backup_policies', 1);
+        $this->assertDatabaseHas('device_backup_policies', [
+            'device_id' => $device->id, 'backup_policy_id' => $policy->id, 'is_active' => false,
+        ]);
+    }
+
     public function test_stoneos_ftp_configuration_is_stored_for_its_own_device(): void
     {
         $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);

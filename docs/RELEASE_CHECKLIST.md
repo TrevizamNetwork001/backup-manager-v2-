@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.54 — 12/12/2026
+
+Ao atualizar uma instalação que já tenha Hillstone ativo de rede cadastrado sem vínculo FTP, a migration cria a política `Hillstone FTP` (`ftp_push/config/manual`, retenção de 30 dias, escopo Hillstone/rede) se não houver outra equivalente ativa e vincula os equipamentos elegíveis. Não altera vínculos FTP existentes nem reativa vínculos desativados. Novas instalações recebem a política pelo seeder. Depois da atualização, confirme o vínculo no painel, crie a conta FTP exclusiva e valide o recebimento de um arquivo real. Passaram 34 testes focados (285 asserções). A migration não remove políticas ou vínculos no rollback para preservar histórico.
+
 ## Código v2.6.53 — 12/12/2026
 
 O botão **Testar conexão SSH** da credencial Hillstone de rede agora usa somente uma prova de autenticação e de chave SSH. Não abre shell nem executa backup; a validação do FTP continua exigindo um arquivo enviado pelo equipamento e um artefato íntegro no painel. Passaram 6 testes focados do motor. Não há migration.
