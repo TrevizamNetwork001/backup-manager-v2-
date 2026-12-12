@@ -19,13 +19,15 @@ ZXAN#show clock
 ZXAN#write
 ```
 
-`clock timezone BRT -3` configura o rótulo e o deslocamento **BRT/UTC-3**; confirme a sintaxe com `clock timezone ?` se o firmware responder de outra forma. Na Titan verificada em 12/12/2026, `show clock` passou de `11:00:38 utc` para `11:06:40 BRT` após esse comando, e `write` retornou `[OK]`. A hora exibida não recuou três horas: ela já estava próxima da hora local, mas aparecia identificada como UTC. Na conferência posterior, a OLT mostrava `11:09:42 BRT` quando a referência estava próxima de `14:10 UTC` (`11:10 BRT`).
+`clock timezone BRT -3` configura o rótulo e o deslocamento **BRT/UTC-3**; confirme a sintaxe com `clock timezone ?` se o firmware responder de outra forma. Em OLTs Titan testadas, a mudança teve dois comportamentos: em uma, a hora exibida permaneceu próxima da hora local e mudou apenas o rótulo; em outra C600, a hora exibida recuou três horas junto com a mudança de UTC para BRT. Por isso, confira **a hora e o fuso** após o comando.
+
+**Exemplo fictício:** se a OLT mostrar `09:15 UTC` e, após mudar o fuso, mostrar `06:15 BRT`, mas a hora correta no Brasil for `10:20 BRT`, ajuste também o relógio com `clock set 10:20:00 01-15-2027` no modo `ZXAN#`. Data e horários deste exemplo são apenas ilustrativos; use a hora e a data reais na sua OLT.
 
 Compare sempre `show clock` com uma referência confiável para o mesmo instante. Se a hora continuar incorreta depois de ajustar o fuso, confira `clock set ?` e acerte o relógio no modo privilegiado `ZXAN#` conforme a sintaxe do firmware; não use `clock set` apenas porque o rótulo anterior era UTC. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta. O agendamento `auto-write everyday 00:30:00` usa o relógio exibido pela OLT: com hora e fuso corretos, `00:30 BRT` corresponde a `03:30 UTC`. Após o ajuste, observe um novo recebimento no horário local programado para confirmar o ciclo automático.
 
 ### Se a hora ou a data também estiver errada
 
-O comando de fuso acima não substitui o ajuste do relógio. Compare a hora exibida com uma referência confiável e, **somente se estiver errada**, execute `clock set` em `ZXAN#` (fora de `config`). Confira primeiro `clock set ?`, pois a forma da data pode variar entre versões. Uma [sintaxe documentada para a C600](https://semeoconsultoria.com.br/comandos-uteis-olt-zte-c600/) é:
+O comando de fuso acima não substitui o ajuste do relógio. Compare a hora exibida com uma referência confiável e, **somente se estiver errada**, execute `clock set` em `ZXAN#` (fora de `config`). Confira primeiro `clock set ?`, pois a forma da data pode variar entre versões. Na C600 testada, a ajuda mostrou `hh:mm:ss` e `MM-DD-YYYY`; a mesma sintaxe aparece em um [guia de comandos C600](https://semeoconsultoria.com.br/comandos-uteis-olt-zte-c600/):
 
 ```text
 ZXAN#clock set ?
