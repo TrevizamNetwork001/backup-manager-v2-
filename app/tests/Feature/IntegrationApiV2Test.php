@@ -11,6 +11,7 @@ use App\Models\DeviceBackupPolicy;
 use App\Models\IntegrationToken;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\InstanceTimezone;
 use App\Services\IntegrationApiSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -110,6 +111,21 @@ class IntegrationApiV2Test extends TestCase
         $this->assertMatchesRegularExpression('/bmiv2_[a-f0-9]{64}/', $fileResponse->getContent());
         $this->assertDatabaseHas('integration_tokens', ['name' => 'Arquivos de backup',
             'scope' => IntegrationToken::SCOPE_READ_ARTIFACTS]);
+    }
+
+    public function test_token_expiration_is_shown_in_the_panel_timezone(): void
+    {
+        app(InstanceTimezone::class)->set('America/Sao_Paulo');
+        [$plainToken, $token] = IntegrationToken::issue('Token com prazo', 30);
+        $token->expires_at = '2026-12-12 19:04:00';
+        $token->save();
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('settings.edit', ['panel' => 'integration-api']))->assertOk()
+            ->assertSee('válido até 12/12/2026 16:04')
+            ->assertDontSee('válido até 12/12/2026 19:04');
+        $this->view('settings.integration-token', ['token' => $token, 'plainToken' => $plainToken])
+            ->assertSee('válido até 12/12/2026 16:04');
     }
 
     public function test_additional_panel_reads_are_paginated_and_exclude_notification_contents(): void

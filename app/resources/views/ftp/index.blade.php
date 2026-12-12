@@ -32,7 +32,7 @@
                 <td data-label="Finalidade"><span class="purpose-pill {{ $purpose === 'backup' ? 'backup' : 'file-server' }}">{{ $purpose === 'backup' ? 'Backup' : 'Servidor de arquivos' }}</span></td>
                 <td data-label="Equipamento"><strong>{{ $account->device?->name ?? 'Nenhum' }}</strong></td>
                 <td data-label="Status"><span class="badge badge--{{ $account->deletion_mode ? 'warning' : ($account->is_active ? 'success' : 'neutral') }}">{{ $account->deletion_mode ? 'Exclusão em andamento' : ($account->is_active ? '● Ativa' : '○ Desativada') }}</span></td>
-                <td data-label="Último recebimento"><span>{{ $receipts->get($account->id) ? \Illuminate\Support\Carbon::parse($receipts->get($account->id))->format('d/m/Y H:i') : 'Nunca recebeu' }}</span></td>
+                <td data-label="Último recebimento"><span>{{ $receipts->get($account->id) ? app(\App\Services\InstanceTimezone::class)->format($receipts->get($account->id), 'd/m/Y H:i') : 'Nunca recebeu' }}</span></td>
                 <td data-label="Ações"><details class="row-menu"><summary>Ações</summary><div class="table-actions">
                     <a class="ftp-open-btn" href="{{ route('ftp.show', $account) }}">Abrir <span aria-hidden="true">→</span></a>
                     @can('ftp.delete')

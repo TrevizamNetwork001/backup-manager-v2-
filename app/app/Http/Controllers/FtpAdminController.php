@@ -37,7 +37,7 @@ class FtpAdminController extends Controller
                 ->selectRaw('MAX(received_at) AS last_received_at')
                 ->whereNotNull('ftp_account_id')->whereNotNull('received_at')
                 ->groupBy('ftp_account_id')->pluck('last_received_at', 'ftp_account_id');
-        $devices = Device::query()->whereDoesntHave('ftpAccount')->orderBy('name')->get(['id', 'name', 'management_ip']);
+        $devices = Device::query()->whereDoesntHave('ftpAccount')->orderBy('name')->get(['id', 'name', 'management_ip', 'vendor']);
         $server = app(FtpServerSettings::class)->get();
 
         return response()->view('ftp.index', compact('accounts', 'devices', 'receipts', 'server', 'ftpCoreReady'));

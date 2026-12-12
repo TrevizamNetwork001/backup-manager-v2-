@@ -9,6 +9,7 @@ use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\FtpAccountManager;
+use App\Services\InstanceTimezone;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -64,6 +65,27 @@ class FtpAdminTest extends TestCase
             'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk();
         $this->assertSame('customolt', $device->ftpAccount->username);
         $this->assertSame('ValidPassword123!', $device->ftpAccount->secret);
+    }
+
+    public function test_ftp_list_uses_the_panel_timezone_for_last_receipt(): void
+    {
+        $this->admin();
+        app(InstanceTimezone::class)->set('America/Sao_Paulo');
+        $device = $this->device();
+        $this->post(route('ftp.store'), ['device_id' => $device->id, 'username' => 'timezoneftp',
+            'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk();
+        $account = $device->ftpAccount()->firstOrFail();
+        DB::table('ftp_received_files')->insert([
+            'ftp_account_id' => $account->id, 'claim_token' => str_repeat('a', 32),
+            'original_filename' => 'config.cfg', 'size_bytes' => 1024, 'status' => 'stored',
+            'received_at' => '2026-12-12 19:04:22', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->get(route('ftp.index'))->assertOk()
+            ->assertSee('12/12/2026 16:04')
+            ->assertDontSee('12/12/2026 19:04');
+        $this->get(route('ftp.show', $account))->assertOk()
+            ->assertSee('12/12/2026 16:04:22');
     }
 
     public function test_ftp_username_accepts_uppercase_and_reports_invalid_characters_in_portuguese(): void
@@ -355,6 +377,7 @@ class FtpAdminTest extends TestCase
         $this->admin();
         $device = $this->device();
         $device->update(['vendor' => 'Hillstone', 'platform' => 'network', 'model' => 'SG-6000-E5760P']);
+        $this->get(route('ftp.index'))->assertOk()->assertSee('data-vendor="Hillstone"', false);
         $payload = ['device_id' => $device->id, 'username' => 'hillstonebackup',
             'password' => 'InvalidPassword123!', 'password_confirmation' => 'InvalidPassword123!'];
 
