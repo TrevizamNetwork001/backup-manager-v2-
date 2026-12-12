@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.51 · 12/12/2026
+
+- O detalhe de falhas de backup na Auditoria mostra “Código de erro” e a explicação em português dos códigos conhecidos, como “Tempo limite SSH excedido. (SSH_TIMEOUT)”. O código original permanece visível para suporte. Não há migration.
+
 ## v2.6.50 · 12/12/2026
 
 - Na lista e nos detalhes da Auditoria, o resultado de análise de conteúdo sem formato reconhecido aparece como “Formato não reconhecido”. Os campos do detalhe usam “Situação” e “Mensagem”. O código técnico permanece disponível para diagnóstico; o backup armazenado não é alterado. Não há migration.

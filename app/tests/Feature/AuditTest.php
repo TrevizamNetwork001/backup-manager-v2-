@@ -319,6 +319,19 @@ class AuditTest extends TestCase
             ->assertDontSeeText('unrecognized_format');
     }
 
+    public function test_backup_failure_details_explain_ssh_timeout_in_portuguese(): void
+    {
+        $this->admin();
+        $id = $this->insertEvent([
+            'action' => 'backup_execution.failed', 'resource_type' => 'backup_execution',
+            'resource_id' => '29', 'result' => 'failure', 'metadata' => ['code' => 'SSH_TIMEOUT'],
+        ]);
+
+        $this->get(route('audit.show', $id))->assertOk()
+            ->assertSeeText('Código de erro')
+            ->assertSeeText('Tempo limite SSH excedido. (SSH_TIMEOUT)');
+    }
+
     // SEGREDOS
 
     public function test_password_is_redacted_in_metadata(): void

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.51 — 12/12/2026
+
+O detalhe da Auditoria traduz o campo `code` de falhas de backup e exibe a mensagem em português do código conhecido junto do identificador original. A alteração é apenas de apresentação; um `SSH_TIMEOUT` anterior continua exigindo a conferência da execução e do equipamento para identificar a causa. Passaram 33 testes de Auditoria (95 asserções). Não há migration.
+
 ## Código v2.6.50 — 12/12/2026
 
 Eventos `backup.content_analyzed` com resultado `unknown` mostram “Formato não reconhecido” na lista e no detalhe da Auditoria. Os campos do detalhe foram traduzidos para “Situação” e “Mensagem”. Passaram 32 testes de Auditoria (92 asserções). Não há migration nem mudança no armazenamento dos backups.

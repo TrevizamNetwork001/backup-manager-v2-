@@ -138,6 +138,7 @@ class AuditPresenter
         'error' => 'Erro',
         'rollback' => 'Reversão',
         'error_code' => 'Código de erro',
+        'code' => 'Código de erro',
         'retry' => 'Nova tentativa',
         'paths_physical_pending' => 'Caminhos físicos pendentes',
         'version' => 'Versão',
@@ -322,6 +323,9 @@ class AuditPresenter
         }
         if ($key === 'message' && is_string($value)) {
             return self::ANALYSIS_MESSAGE_LABELS[$value] ?? $value;
+        }
+        if (in_array($key, ['code', 'error_code'], true) && is_string($value) && isset(EngineJobService::ERROR_MESSAGES[$value])) {
+            return EngineJobService::ERROR_MESSAGES[$value].' ('.$value.')';
         }
         if (in_array($key, self::BYTE_KEYS, true) && is_numeric($value)) {
             return $this->formatBytes((float) $value);
