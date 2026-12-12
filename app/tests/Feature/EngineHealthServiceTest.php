@@ -10,6 +10,7 @@ use App\Models\DeviceBackupPolicy;
 use App\Models\Site;
 use App\Services\AuditEvents;
 use App\Services\EngineHealth;
+use App\Support\HealthStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -179,6 +180,20 @@ class EngineHealthServiceTest extends TestCase
         $report = app(EngineHealth::class)->report();
         $this->assertSame('critical', $report['overall_status']);
         $this->assertContains('storage_critical', $report['alerts']);
+    }
+
+    public function test_idle_worker_does_not_make_the_overall_status_unknown(): void
+    {
+        $report = app(EngineHealth::class)->report();
+        $checks = collect($report['checks']);
+        $worker = $checks->firstWhere('check', 'worker');
+        $this->assertSame('unknown', $worker['status']);
+        $this->assertSame('idle', $worker['code']);
+
+        $expected = HealthStatus::worst($checks
+            ->reject(fn ($check) => $check['check'] === 'worker' && $check['code'] === 'idle')
+            ->map(fn ($check) => HealthStatus::from($check['status']))->all());
+        $this->assertSame($expected->value, $report['overall_status']);
     }
 
     public function test_a_broken_check_becomes_unknown_and_does_not_break_the_report(): void

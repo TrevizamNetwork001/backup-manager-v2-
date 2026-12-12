@@ -74,7 +74,8 @@ class EngineHealth
         ];
 
         return [
-            'overall_status' => HealthStatus::worst(array_map(fn ($c) => $c->status, $checks))->value,
+            'overall_status' => HealthStatus::worst(array_map(fn ($check) => $check->check === 'worker' && $check->code === 'idle'
+                ? HealthStatus::Healthy : $check->status, $checks))->value,
             'checked_at' => now()->toIso8601String(),
             'checks' => array_map(fn ($c) => $c->toArray(), $checks),
             'alerts' => $this->deriveAlerts($checks),

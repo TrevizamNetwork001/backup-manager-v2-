@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.45 — 12/12/2026
+
+O estado `worker/idle` continua disponível na saída estruturada, mas não torna o estado geral “Desconhecido”. O resumo do CLI, da página e da API considera o processador ocioso como normal; outros estados desconhecidos continuam considerados. Passaram 4 testes focados (17 asserções). Não há migration.
+
 ## Código v2.6.44 — 12/12/2026
 
 Na página da conta FTP de uma OLT ZTE C3xx, arquivos rejeitados que chegam entre `startrun.dat`, `startrun.sav` e `patch.cfg` não dividem o trio de backup. Os rejeitados continuam em quarentena e aparecem em itens próprios. Quando a extensão é incompatível com backup ZTE, a tela mostra as extensões aceitas. Passaram 3 testes focados (19 asserções). Não há migration. A transferência FTP da OLT pode terminar com sucesso mesmo que o Backup Manager rejeite um arquivo recebido; os dois estados devem ser conferidos separadamente.
