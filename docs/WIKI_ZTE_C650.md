@@ -46,7 +46,9 @@ ZXAN#show auto-write
 ZXAN#show startrun-backup history
 ```
 
-Na saída de `show running-config oam`, procure `auto-write everyday 00:30:00` e a linha `startrun backup-to` com o IP e usuário reais da conta FTP. Antes de compartilhar a saída, oculte toda a parte da credencial. `show auto-write` informa o histórico de gravação **local**. `show startrun-backup history` é a consulta da transferência remota; na primeira consulta de 22/10 ela não apresentou linhas.
+Na saída de `show running-config oam`, procure `auto-write everyday` com o horário desejado (por exemplo, `00:30:00`) e a linha `startrun backup-to` com o IP e usuário reais da conta FTP. Antes de compartilhar a saída, oculte toda a parte da credencial. `show auto-write` informa o histórico de gravação **local**. `show startrun-backup history` é a consulta da transferência remota; na primeira consulta de 22/10 ela não apresentou linhas.
+
+Em uma Titan conferida em 12/12/2026, a configuração **atual** mostrava `auto-write everyday 01:00:00`, mas o histórico de `show auto-write` ainda listava execuções às **00:30** até 12/12. O histórico mostra horários de execuções passadas; não prova que o próximo ciclo ocorrerá às 01:00. `show startrun-backup history` registrou dois FTP `SUCCESS` às **11:17** e **11:21**, fora do horário programado. Um `copy ftp` manual posterior retornou `Put file successfully` e enviou 860.694 bytes. Esses resultados confirmam transferências FTP, sem comprovar o disparo automático de 01:00. Se a programação permanecer em 01:00 BRT, confira o ciclo esperado em **13/12/2026 às 01:00 BRT** (`04:00 UTC`) e procure um novo recebimento na conta FTP e um registro correspondente no histórico da OLT.
 
 Na C650 homologada, `show auto-backup` não forneceu o agendamento esperado. Os comandos `file-server` e `auto-backup period` do [procedimento C350](ZTE_OLT_FTP.md#procedimento-c350--exemplo) são de outra família de CLI.
 
