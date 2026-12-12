@@ -299,6 +299,21 @@ class AuditTest extends TestCase
         $response->assertSeeText('Sim');
     }
 
+    public function test_content_analysis_details_explain_unknown_format_in_portuguese(): void
+    {
+        $this->admin();
+        $id = $this->insertEvent([
+            'action' => 'backup.content_analyzed', 'resource_type' => 'backup_execution',
+            'resource_id' => '91', 'result' => 'unknown',
+            'metadata' => ['status' => 'unknown', 'message' => 'unrecognized_format'],
+        ]);
+
+        $this->get(route('audit.show', $id))->assertOk()
+            ->assertSeeText('Não reconhecido')
+            ->assertSeeText('Formato não reconhecido pela análise automática.')
+            ->assertDontSeeText('unrecognized_format');
+    }
+
     // SEGREDOS
 
     public function test_password_is_redacted_in_metadata(): void

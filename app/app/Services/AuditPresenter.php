@@ -174,6 +174,18 @@ class AuditPresenter
         'disabled' => 'Desativado',
     ];
 
+    private const ANALYSIS_MESSAGE_LABELS = [
+        'unrecognized_format' => 'Formato não reconhecido pela análise automática. Confira a execução e a integridade do artefato; esse resultado não indica, por si só, falha no backup.',
+        'binary_or_unknown_encoding' => 'Conteúdo binário ou codificação não reconhecida pela análise automática.',
+        'routeros_export' => 'Exportação de configuração RouterOS reconhecida.',
+        'ma5800_config' => 'Configuração Huawei MA5800 reconhecida.',
+        'ma5800_without_sysname' => 'Configuração Huawei MA5800 sem identificação do equipamento.',
+        'zte_c350_config' => 'Configuração ZTE C350 reconhecida.',
+        'zte_config_structure_incomplete' => 'Estrutura da configuração ZTE incompleta.',
+        'zte_patch_list' => 'Lista de patches ZTE reconhecida.',
+        'zte_patch_list_incomplete' => 'Lista de patches ZTE incompleta.',
+    ];
+
     private const ROLE_VALUE_KEYS = ['old_role', 'new_role'];
 
     private const STATUS_VALUE_KEYS = ['old_status', 'new_status'];
@@ -296,6 +308,15 @@ class AuditPresenter
         }
         if ($key === 'mode' && is_string($value)) {
             return self::MODE_LABELS[$value] ?? $value;
+        }
+        if ($key === 'status' && is_string($value)) {
+            return match ($value) {
+                'recognized' => 'Reconhecido', 'warning' => 'Aviso', 'unknown' => 'Não reconhecido',
+                default => $value,
+            };
+        }
+        if ($key === 'message' && is_string($value)) {
+            return self::ANALYSIS_MESSAGE_LABELS[$value] ?? $value;
         }
         if (in_array($key, self::BYTE_KEYS, true) && is_numeric($value)) {
             return $this->formatBytes((float) $value);

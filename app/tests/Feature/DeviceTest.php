@@ -166,18 +166,24 @@ class DeviceTest extends TestCase
             'resource_id' => (string) $old->id, 'result' => 'success', 'metadata' => '{}', 'created_at' => now()]);
         DB::table('audit_events')->insert(['action' => 'report.exported', 'resource_type' => 'report',
             'resource_id' => 'inventory', 'result' => 'success', 'metadata' => json_encode(['device_id' => $old->id]), 'created_at' => now()]);
-        $this->actingAs(User::factory()->admin()->create());
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
 
         $this->get(route('devices.purge.preview', $old))->assertOk()->assertSee('EXCLUIR EQUIPAMENTO MK-CGNAT');
-        $this->post(route('devices.purge', $old), ['confirmation' => 'EXCLUIR EQUIPAMENTO MK-CGNAT'])
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.55'])
+            ->post(route('devices.purge', $old), ['confirmation' => 'EXCLUIR EQUIPAMENTO MK-CGNAT'])
             ->assertRedirect(route('devices.index'));
 
         $this->assertDatabaseMissing('devices', ['id' => $old->id]);
         $this->assertDatabaseHas('devices', ['id' => $replacement->id]);
         $this->assertDatabaseHas('backup_policies', ['id' => $policy->id]);
-        $this->assertDatabaseMissing('audit_events', ['resource_type' => 'device', 'resource_id' => (string) $old->id]);
+        $this->assertDatabaseMissing('audit_events', ['action' => 'device.backup_method.corrected', 'resource_id' => (string) $old->id]);
         $this->assertDatabaseMissing('audit_events', ['resource_type' => 'report', 'resource_id' => 'inventory']);
-        $this->assertDatabaseHas('audit_events', ['action' => 'device.purged']);
+        $this->assertDatabaseHas('audit_events', [
+            'action' => 'device.purged', 'resource_type' => 'device', 'resource_id' => (string) $old->id,
+            'resource_label' => 'MK-CGNAT', 'actor_user_id' => $admin->id, 'ip_address' => '192.0.2.55',
+        ]);
+        $this->get(route('audit.index'))->assertOk()->assertSeeText('MK-CGNAT');
     }
 
     public function test_purge_rejects_device_with_backup_still_running(): void

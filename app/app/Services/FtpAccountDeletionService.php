@@ -194,7 +194,9 @@ class FtpAccountDeletionService
                 $executionIds = DB::table('backup_executions')->where('ftp_account_id', $locked->id)->pluck('id');
                 $artifactCount = 0;
                 if ($mode === 'all') {
-                    $artifactCount = DB::table('backup_artifacts')->whereIn('backup_execution_id', $executionIds)->count();
+                    $artifactIds = DB::table('backup_artifacts')->whereIn('backup_execution_id', $executionIds)->pluck('id');
+                    $artifactCount = $artifactIds->count();
+                    DB::table('telegram_backup_sends')->whereIn('backup_artifact_id', $artifactIds)->delete();
                     DB::table('backup_artifacts')->whereIn('backup_execution_id', $executionIds)->delete();
                     DB::table('backup_executions')->whereIn('id', $executionIds)->delete();
                 } else {

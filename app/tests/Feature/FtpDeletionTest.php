@@ -319,11 +319,17 @@ class FtpDeletionTest extends TestCase
         $otherJob = $this->execution($other, 'other');
         $path = $this->backupRoot.'/'.$job->artifact->relative_path;
         $otherPath = $this->backupRoot.'/'.$otherJob->artifact->relative_path;
+        DB::table('telegram_backup_sends')->insert([
+            ['backup_artifact_id' => $job->artifact->id, 'status' => 'failed', 'created_at' => now(), 'updated_at' => now()],
+            ['backup_artifact_id' => $otherJob->artifact->id, 'status' => 'sent', 'created_at' => now(), 'updated_at' => now()],
+        ]);
         $this->requestAndFinalize($account, 'all');
         $this->assertFileDoesNotExist($path);
         $this->assertFileExists($otherPath);
         $this->assertDatabaseMissing('backup_executions', ['id' => $job->id]);
         $this->assertDatabaseHas('backup_executions', ['id' => $otherJob->id]);
+        $this->assertDatabaseMissing('telegram_backup_sends', ['backup_artifact_id' => $job->artifact->id]);
+        $this->assertDatabaseHas('telegram_backup_sends', ['backup_artifact_id' => $otherJob->artifact->id]);
         $this->assertDatabaseHas('devices', ['id' => $account->device_id]);
     }
 

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.49 — 12/12/2026
+
+Ao usar **Apagar tudo** para uma conta FTP, os registros de cópia no Telegram vinculados aos artefatos removidos são excluídos na mesma transação. A auditoria de exclusão completa de equipamento identifica nome, ID, usuário e IP de origem quando presente. O detalhe da análise de conteúdo traduz o estado e explica os códigos conhecidos em português; `unrecognized_format` é apenas uma análise informativa e requer conferir execução e artefato. Eventos antigos sem identificação do equipamento não são alterados, mas seus detalhes de análise passam a ser traduzidos. Não há migration.
+
 ## Código v2.6.48 — 12/12/2026
 
 O rótulo do trio ZTE na lista e nos detalhes foi simplificado para “Backup ZTE”. A composição e o download ZIP continuam iguais. Passou 1 teste focado (21 asserções). Não há migration.

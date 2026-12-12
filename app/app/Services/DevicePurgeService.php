@@ -146,7 +146,7 @@ class DevicePurgeService
                 }
                 DB::table('device_purge_requests')->where('device_id', $deviceId)->delete();
                 $device->delete();
-                app(AuditEvents::class)->record('device.purged', 'system', null, null, 'success', [
+                app(AuditEvents::class)->record('device.purged', 'device', (string) $deviceId, $device->name, 'success', [
                     'executions_removed' => count($executionIds), 'artifacts_removed' => count($artifactIds),
                     'credentials_removed' => count($credentialIds), 'associations_removed' => count($associationIds),
                 ], $request->actor_user_id, $request->ip_address);
