@@ -88,13 +88,13 @@ Depois de salvar a configuração, faça o teste direto no modo privilegiado, su
 ZXAN#copy ftp root: /datadisk0/DATA0/startrun.dat //203.0.113.10/startrun.dat@olt-exemplo:<SENHA_FTP>
 ```
 
-O resultado esperado na OLT é `Put file successfully`, seguido no painel por **Envios FTP da OLT → Armazenado**, uma execução **FTP recebido → Concluído** e um artefato íntegro. Esse comando coloca a senha na linha digitada; evite capturar ou compartilhar a linha completa. O arquivo manual `startrun.dat` da OLT-VARAN gerou recibo #206, execução #660 e artefato #277.
+O resultado esperado na OLT é `Put file successfully`, seguido no painel por **Envios FTP da OLT → Armazenado**, uma execução **FTP recebido → Concluído** e um artefato íntegro. Esse comando coloca a senha na linha digitada; evite capturar ou compartilhar a linha completa. Um teste manual anterior com `startrun.dat` gerou recibo #206, execução #660 e artefato #277.
 
 ## 5. Validar o ZIP e o envio automático
 
 O envio da C650 com `zip` produz nomes `ZXAN_<data-hora>.zip`. Na validação de 22/10, os recibos #209 e #210 ficaram `stored`, as execuções #662 e #663 `succeeded`, e os ZIPs passaram em tamanho, SHA-256 e CRC. Eles foram enviados às 10:10 e 10:13 BRT, fora do horário diário.
 
-No próximo ciclo das **00:30 BRT**, compare o `show startrun-backup history` com **um novo** recebimento da conta `olt-varan` e seu artefato. Só esse ciclo confirma o agendamento. O Backup Manager armazena o ZIP original; a análise interna da configuração C650 ainda aparece como **não reconhecida** e não equivale a teste de restauração.
+No próximo ciclo das **00:30 BRT**, compare o `show startrun-backup history` com **um novo** recebimento da conta FTP da OLT (chamada `olt-exemplo` neste roteiro) e seu artefato. Só esse ciclo confirma o agendamento. O Backup Manager armazena o ZIP original; a análise interna da configuração C650 ainda aparece como **não reconhecida** e não equivale a teste de restauração.
 
 ## Se algo faltar
 
