@@ -53,8 +53,14 @@
                 </thead>
                 <tbody>
                     @foreach($policies as $policy)
+                        @php
+                            $methodSuffix = ['ssh_pull' => ' SSH', 'ftp_push' => ' FTP'][$policy->method] ?? null;
+                            $displayName = $methodSuffix && str_ends_with($policy->name, $methodSuffix)
+                                ? substr($policy->name, 0, -strlen($methodSuffix))
+                                : $policy->name;
+                        @endphp
                         <tr>
-                            <td data-label="Nome"><span class="entity-cell__title">{{ $policy->name }}</span><small class="muted-text">{{ $policy->vendor_scope ?? 'Uso geral' }} · {{ $policy->platform_scope === 'olt' ? 'OLT' : ($policy->platform_scope === 'network' ? 'Roteador ou switch' : 'Rede ou OLT') }}</small></td>
+                            <td data-label="Nome"><span class="entity-cell__title">{{ $displayName }}</span><small class="muted-text">{{ $policy->vendor_scope ?? 'Uso geral' }} · {{ $policy->platform_scope === 'olt' ? 'OLT' : ($policy->platform_scope === 'network' ? 'Roteadores e switches' : 'Roteadores, switches ou OLTs') }}</small></td>
                             <td data-label="Método">{{ \App\Support\OperationalLabels::METHODS[$policy->method] ?? $policy->method }}</td>
                             <td data-label="Artefato">{{ ['config' => 'Configuração', 'binary' => 'Binário', 'both' => 'Ambos'][$policy->artifact_mode] }}</td>
                             <td data-label="Início do backup">

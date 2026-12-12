@@ -46,7 +46,20 @@
         <option value="weekly" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'weekly')>Semanal</option>
         <option value="every_15_days" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'every_15_days')>A cada 15 dias</option>
     </select><small class="form-help">Manual executa apenas quando solicitado. Para SSH, escolha diário, semanal ou a cada 15 dias para agendar.</small>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
-    <div id="ftp-manual-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif><small>Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não agenda o envio. MikroTik aceita export textual .rsc; ZTE ainda aguarda homologação. O teste da OLT continua manual.</small></div>
+    <div id="ftp-manual-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif>
+        <small id="ftp-zte-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'ZTE') hidden @endif>OLT ZTE: configure a conta FTP e o agendamento do backup automático na própria OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio. Para testar o envio agora, execute o backup manual na OLT.</small>
+        <small id="ftp-mikrotik-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'MikroTik') hidden @endif>MikroTik: configure no RouterOS o envio periódico do export textual .rsc para a conta FTP do equipamento. O Backup Manager recebe o arquivo; esta política não inicia nem agenda o envio.</small>
+        <small id="ftp-huawei-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'Huawei') hidden @endif>Huawei FTP: em roteadores e switches, configure o destino FTP e a periodicidade no equipamento. Em OLTs, inicie o envio pelo procedimento manual da OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
+        <small id="ftp-generic-note" @if(in_array(old('vendor_scope', $backupPolicy->vendor_scope ?? ''), ['ZTE', 'MikroTik', 'Huawei'], true)) hidden @endif>Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
+    </div>
+    <div id="ssh-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ssh_pull') hidden @endif>
+        <small data-ssh-note="Huawei:network" hidden>Huawei, roteadores e switches: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="Huawei:olt" hidden>OLT Huawei: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="MikroTik:network" hidden>MikroTik: o Backup Manager acessa o RouterOS por SSH e coleta o export da configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="VSOL:olt" hidden>OLT VSOL: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="ZTE:olt" hidden>OLT ZTE: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="generic" hidden>O Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+    </div>
     <div id="a10-scp-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'a10_system') hidden @endif><small>Backup system do A10: conexão SSH de controle, envio do arquivo binário .tar.gz ao servidor. A execução só termina quando o arquivo é recebido e validado.</small></div>
     <div id="daily-schedule-note" class="form-field form-span-2" @if(old('schedule_type', $backupPolicy->schedule_type ?? '') !== 'daily') hidden @endif><small>Diário: o backup é programado todos os dias, de domingo a sábado, no horário escolhido.</small></div>
     <div class="form-field"><label class="form-label" for="schedule_time">Horário do backup</label><input class="form-control" id="schedule_time" name="schedule_time" type="time" value="{{ old('schedule_time', isset($backupPolicy) ? substr($backupPolicy->schedule_time ?? '', 0, 5) : '') }}"><small class="form-help">Horário local da instância em que o backup será iniciado.</small>@error('schedule_time') <span class="form-error">{{ $message }}</span> @enderror</div>
@@ -105,10 +118,24 @@ function syncPolicyMethodFields() {
     }
     if (ftp) schedule.value = 'manual';
     document.getElementById('ftp-manual-note').hidden = !ftp;
+    const vendor = document.getElementById('vendor_scope').value;
+    document.getElementById('ftp-zte-note').hidden = vendor !== 'ZTE';
+    document.getElementById('ftp-mikrotik-note').hidden = vendor !== 'MikroTik';
+    document.getElementById('ftp-huawei-note').hidden = vendor !== 'Huawei';
+    document.getElementById('ftp-generic-note').hidden = ['ZTE', 'MikroTik', 'Huawei'].includes(vendor);
+    document.getElementById('ssh-method-note').hidden = document.getElementById('method').value !== 'ssh_pull';
+    const sshScope = `${vendor}:${document.getElementById('platform_scope').value}`;
+    const sshNotes = document.querySelectorAll('[data-ssh-note]');
+    const hasSpecificSshNote = Array.from(sshNotes).some(note => note.dataset.sshNote === sshScope);
+    for (const note of sshNotes) {
+        note.hidden = note.dataset.sshNote !== (hasSpecificSshNote ? sshScope : 'generic');
+    }
     document.getElementById('a10-scp-note').hidden = !a10;
     syncPolicyScheduleFields();
 }
 document.getElementById('method').addEventListener('change', syncPolicyMethodFields);
+document.getElementById('vendor_scope').addEventListener('change', syncPolicyMethodFields);
+document.getElementById('platform_scope').addEventListener('change', syncPolicyMethodFields);
 document.getElementById('schedule_type').addEventListener('change', syncPolicyScheduleFields);
 syncPolicyMethodFields();
 </script>

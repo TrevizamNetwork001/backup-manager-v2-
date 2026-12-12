@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.35 — 12/12/2026
+
+Os avisos das políticas FTP e SSH agora acompanham fabricante e tipo de equipamento. O aviso ZTE FTP descreve o agendamento na OLT e o teste manual; Huawei FTP distingue roteadores e switches de OLTs. Na lista, FTP e SSH deixam de ser repetidos no nome exibido quando a coluna Método já informa o transporte, sem alterar os nomes armazenados. Os rótulos de abrangência foram esclarecidos. Passaram 74 testes focados, com 787 asserções. Não há migration.
+
 ## Código v2.6.34 — 11/12/2026
 
 O formulário de política explica nome, fabricante, tipo, método, artefato, agenda, observações e o vínculo posterior com o equipamento. A retenção em dias e quantidade ganhou exemplos e explica que qualquer limite pode selecionar um backup para limpeza, preservando o último válido de cada vínculo. Mudança apenas de texto; não há migration.
