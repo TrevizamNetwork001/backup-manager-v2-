@@ -32,7 +32,7 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 TH1040', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => false]);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => false]);
 
         BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
         $this->seed();
@@ -65,8 +65,27 @@ class BackupPolicyTest extends TestCase
         $this->seed();
 
         $this->assertDatabaseHas('backup_policies', [
-            'name' => 'A10 TH1040', 'method' => 'a10_system', 'is_active' => true,
+            'name' => 'A10 Backup Completo', 'method' => 'a10_system', 'is_active' => true,
         ]);
+    }
+
+    public function test_update_renames_only_the_stock_a10_policy(): void
+    {
+        $stock = $this->policy([
+            'name' => 'A10 TH1040', 'method' => 'a10_system', 'artifact_mode' => 'binary',
+            'schedule_type' => 'manual', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+        ]);
+        $custom = $this->policy([
+            'name' => 'A10 personalizado', 'method' => 'a10_system', 'artifact_mode' => 'binary',
+            'schedule_type' => 'manual', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+        ]);
+        $migration = require database_path('migrations/2026_12_12_220000_rename_default_a10_policy.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame('A10 Backup Completo', $stock->fresh()->name);
+        $this->assertSame('A10 personalizado', $custom->fresh()->name);
+        $this->assertDatabaseCount('backup_policies', 2);
     }
 
     public function test_update_preserves_existing_a10_policy_and_association(): void

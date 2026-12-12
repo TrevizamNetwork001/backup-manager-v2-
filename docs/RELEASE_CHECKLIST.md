@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.61 — 12/12/2026
+
+A política padrão A10 foi renomeada para **A10 Backup Completo** no seeder e, nas instalações existentes, por migration restrita ao nome anterior **A10 TH1040** e método `a10_system`. A migration é idempotente e preserva políticas com nome personalizado, vínculos, retenção e estado ativo. O nome genérico indica o tipo de backup, não valida compatibilidade com qualquer modelo ou versão; o driver atual exige ACOS 4.1.4-GR1-P14 e foi testado no TH1040. Antes de usar um 3030S, confirme versão, comandos e transferência em teste controlado. Passaram 35 testes de políticas (272 asserções).
+
 ## Código v2.6.60 — 12/12/2026
 
 O escopo `network` nas Políticas agora aparece como **Equipamentos de rede (inclui firewalls)**, inclusive na política A10. O inventário do lab classifica o TH1040 como Firewall, função CGNAT; o escopo da política continua por fabricante e tipo técnico, não por modelo ou função. A wiki identifica o limite de homologação do driver A10: ACOS 4.1.4-GR1-P14 no TH1040. Mudança de texto e documentação, sem alteração no banco, nos vínculos ou no motor. Não há migration.
