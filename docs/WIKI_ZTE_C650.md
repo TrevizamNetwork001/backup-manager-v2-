@@ -1,6 +1,6 @@
-# Wiki: backup da ZTE C650 por FTP
+# Wiki: backup da ZTE C650/Titan por FTP
 
-**Modelo com evidências detalhadas:** ZTE C650. **Estado em 22/10/2026:** envio manual e novos ZIPs recebidos com integridade válida; falta observar um envio no horário diário configurado. Em 05/12/2026, o operador confirmou que também testou o envio FTP na **C600**. Use este roteiro como referência para a linha C6xx e confira a sintaxe com `?` no firmware instalado. Nos passos abaixo, `OLT-EXEMPLO` e `olt-exemplo` são nomes fictícios.
+**Modelo com evidências detalhadas:** ZTE C650. **Estado em 22/10/2026:** envio manual e novos ZIPs recebidos com integridade válida; falta observar um envio no horário diário configurado. Em 05/12/2026, o operador confirmou que também testou o envio FTP na **C600**. Em 12/12/2026, o ajuste de fuso `clock timezone BRT -3` foi confirmado na CLI de uma OLT Titan. Use este roteiro como referência para a linha C6xx/Titan e confira a sintaxe com `?` no firmware instalado. Nos passos abaixo, `OLT-EXEMPLO` e `olt-exemplo` são nomes fictícios.
 
 ## Antes de acessar a OLT
 
@@ -13,14 +13,15 @@
 ```text
 ZXAN#show clock
 ZXAN#configure terminal
-ZXAN(config)#clock ?
-ZXAN(config)#clock timezone ?
-ZXAN(config)#end
-ZXAN#clock set HH:MM:SS MM-DD-YYYY
+ZXAN(config)#clock timezone BRT -3
+ZXAN(config)#exit
 ZXAN#show clock
+ZXAN#write
 ```
 
-Configure o fuso **BRT/UTC-3** com a sintaxe mostrada por `clock timezone ?` no firmware instalado. `clock set` funciona em `ZXAN#`, não em `ZXAN(config)#`. Na OLT homologada, `show clock` passou a mostrar BRT após o ajuste. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta.
+`clock timezone BRT -3` configura o rótulo e o deslocamento **BRT/UTC-3**; confirme a sintaxe com `clock timezone ?` se o firmware responder de outra forma. Na Titan verificada em 12/12/2026, `show clock` passou de `11:00:38 utc` para `11:06:40 BRT` após esse comando, e `write` retornou `[OK]`. A hora exibida não recuou três horas: ela já estava próxima da hora local, mas aparecia identificada como UTC. Na conferência posterior, a OLT mostrava `11:09:42 BRT` quando a referência estava próxima de `14:10 UTC` (`11:10 BRT`).
+
+Compare sempre `show clock` com uma referência confiável para o mesmo instante. Se a hora continuar incorreta depois de ajustar o fuso, confira `clock set ?` e acerte o relógio no modo privilegiado `ZXAN#` conforme a sintaxe do firmware; não use `clock set` apenas porque o rótulo anterior era UTC. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta. O agendamento `auto-write everyday 00:30:00` usa o relógio exibido pela OLT: com hora e fuso corretos, `00:30 BRT` corresponde a `03:30 UTC`. Após o ajuste, observe um novo recebimento no horário local programado para confirmar o ciclo automático.
 
 ## 2. Configurar o destino e o horário diário
 
@@ -57,7 +58,7 @@ Depois de salvar a configuração, faça o teste direto no modo privilegiado, su
 ZXAN#copy ftp root: /datadisk0/DATA0/startrun.dat //203.0.113.10/startrun.dat@olt-exemplo:<SENHA_FTP>
 ```
 
-O resultado esperado na OLT é `Put file successfully`, seguido no painel por **Recebimentos recentes → Armazenado**, uma execução **FTP recebido → Concluído** e um artefato íntegro. Esse comando coloca a senha na linha digitada; evite capturar ou compartilhar a linha completa. O arquivo manual `startrun.dat` da OLT-VARAN gerou recibo #206, execução #660 e artefato #277.
+O resultado esperado na OLT é `Put file successfully`, seguido no painel por **Envios FTP da OLT → Armazenado**, uma execução **FTP recebido → Concluído** e um artefato íntegro. Esse comando coloca a senha na linha digitada; evite capturar ou compartilhar a linha completa. O arquivo manual `startrun.dat` da OLT-VARAN gerou recibo #206, execução #660 e artefato #277.
 
 ## 5. Validar o ZIP e o envio automático
 
@@ -70,7 +71,7 @@ No próximo ciclo das **00:30 BRT**, compare o `show startrun-backup history` co
 | Sinal | Conferência |
 | --- | --- |
 | Conta pronta, sem arquivo | Destino e credencial na OLT, IP de origem permitido, porta 21 e portas passivas, relógio e histórico de `startrun-backup`. |
-| Arquivo em quarentena por `missing_backup_policy` | Associe uma política FTP Push ativa (nome livre) ao equipamento e faça novo envio. |
+| Arquivo em quarentena por `missing_backup_policy` | Associe uma política FTP Push ativa (nome livre) ao equipamento. O Backup Manager tenta recuperar automaticamente os arquivos identificáveis; se algum permanecer em quarentena, confira o motivo e faça novo envio. |
 | `invalid_file` | Confira extensão e nome; `.dat`, `.sav`, `.cfg` e `.zip` são aceitos para ZTE. |
 | `show auto-write` mostra `success`, sem recibo | A gravação local ocorreu; investigue a etapa FTP em `show startrun-backup history` e no servidor. |
 

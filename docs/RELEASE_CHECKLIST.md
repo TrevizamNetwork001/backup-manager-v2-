@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.42 — 12/12/2026
+
+A wiki da ZTE C650/Titan incorpora o ajuste real de fuso na OLT-CENTRO: `show clock` exibia `11:00:38 utc` antes de `clock timezone BRT -3` e `11:06:40 BRT` após o comando; uma conferência posterior encontrou a hora da OLT próxima de 11:10 BRT quando a referência era 14:10 UTC. O texto orienta comparar o horário com uma referência confiável, usar `clock set` somente se a hora estiver errada e observar um novo envio no horário programado para validar o backup automático. O índice da wiki aponta explicitamente para Titan. Mudança apenas de documentação; não há migration.
+
 ## Código v2.6.41 — 12/12/2026
 
 Em `/ftp/accounts/{id}`, contas de OLT ZTE exibem um item por envio de configuração, agrupando `startrun.dat`, `startrun.sav` e `patch.cfg` recebidos em sequência. Cada item mostra horário, quantidade, resultado e tamanho total; os arquivos individuais ficam disponíveis ao abrir o item. Envios incompletos permanecem identificados como tal. Contas FTP de outros equipamentos mantêm a apresentação anterior. Passaram 16 testes do fluxo FTP (149 asserções). Não há migration.

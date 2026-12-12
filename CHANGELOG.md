@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.42 · 12/12/2026
+
+- A wiki ZTE C650/Titan documenta o ajuste `clock timezone BRT -3` confirmado na OLT, a conferência da hora com uma referência confiável e a relação entre o relógio local e o horário do backup automático. O índice da wiki identifica a linha Titan. Atualização apenas de documentação; não há migration.
+
 ## v2.6.41 · 12/12/2026
 
 - A página da conta FTP de uma OLT ZTE agrupa os três arquivos de cada envio em um item recolhido, com horário, resultado e tamanho total. Ao abrir o item, os arquivos e seus destinos ou motivos continuam visíveis. Contas de outros fabricantes mantêm a lista atual. Não há migration.
