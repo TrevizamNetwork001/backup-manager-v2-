@@ -15,8 +15,12 @@ class EngineHealthCliTest extends TestCase
         Artisan::call('engine:health');
         $output = Artisan::output();
         $this->assertStringContainsString('Status geral:', $output);
-        $this->assertStringContainsString('database', $output);
-        $this->assertStringContainsString('storage', $output);
+        $this->assertStringContainsString('Banco de dados', $output);
+        $this->assertStringContainsString('Armazenamento', $output);
+        $this->assertStringContainsString('Processador de backups', $output);
+        $this->assertStringContainsString('Ocioso', $output);
+        $this->assertStringContainsString('Nenhum backup está em execução. Isso é normal.', $output);
+        $this->assertStringNotContainsString('worker', $output);
     }
 
     public function test_json_output_is_valid_and_matches_the_service_report(): void
@@ -26,6 +30,9 @@ class EngineHealthCliTest extends TestCase
         $decoded = json_decode(trim($output), true, flags: JSON_THROW_ON_ERROR);
         $this->assertArrayHasKey('overall_status', $decoded);
         $this->assertArrayHasKey('checks', $decoded);
+        $worker = collect($decoded['checks'])->firstWhere('check', 'worker');
+        $this->assertSame('unknown', $worker['status']);
+        $this->assertSame('idle', $worker['code']);
         $this->assertIsInt($exitCode);
     }
 

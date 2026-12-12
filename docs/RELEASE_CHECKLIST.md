@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.37 — 12/12/2026
+
+O diagnóstico `engine:health` apresenta nomes e estados em português. A ausência de backup em execução aparece como “Processador de backups · Ocioso — Nenhum backup está em execução. Isso é normal.” A saída JSON mantém os códigos anteriores para integrações. Passaram 31 testes focados, com 161 asserções. Não há migration.
+
 ## Código v2.6.36 — 12/12/2026
 
 A descrição da API de integração deixou de mencionar a Provider Ops Suite. A criação de tokens mantém a validade em dias como padrão e oferece **Sem expiração** como escolha explícita. A migration torna `integration_tokens.expires_at` opcional sem alterar as datas dos tokens existentes; revogação, exclusão, escopo, HTTPS e IP autorizado continuam aplicados. A seção de atalhos Administração foi removida de Configurações porque os destinos já estão no menu. Passaram 29 testes de integração e permissões (415 asserções). A reversão da migration é bloqueada enquanto houver tokens sem expiração.

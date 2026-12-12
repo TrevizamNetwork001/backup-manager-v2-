@@ -13,6 +13,7 @@ use App\Services\FtpAccountDeletionService;
 use App\Services\InstanceTimezone;
 use App\Services\RecoveryCheck;
 use App\Services\RetentionSettings;
+use App\Support\HealthStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -288,9 +289,20 @@ Artisan::command('engine:health {--json}', function (EngineHealth $health) {
     if ($this->option('json')) {
         $this->line(json_encode($report));
     } else {
-        $this->line('Status geral: '.strtoupper($report['overall_status']));
+        $labels = [
+            'database' => 'Banco de dados', 'redis' => 'Redis', 'engine' => 'Motor de backup',
+            'driver_registry' => 'Drivers de backup', 'worker' => 'Processador de backups',
+            'scheduler' => 'Agendador', 'queue' => 'Fila', 'stale_jobs' => 'Tarefas presas',
+            'retry' => 'Retentativas', 'failure' => 'Taxa de sucesso', 'devices' => 'Equipamentos',
+            'storage' => 'Armazenamento', 'ftp' => 'FTP', 'file_server' => 'Servidor de arquivos',
+            'retention' => 'Retenção',
+        ];
+        $this->line('Status geral: '.HealthStatus::from($report['overall_status'])->label());
         foreach ($report['checks'] as $check) {
-            $this->line(sprintf('- %-16s %-10s %s', $check['check'], strtoupper($check['status']), $check['message']));
+            $idle = $check['check'] === 'worker' && ($check['code'] ?? '') === 'idle';
+            $status = $idle ? 'Ocioso' : HealthStatus::from($check['status'])->label();
+            $message = $idle ? 'Nenhum backup está em execução. Isso é normal.' : $check['message'];
+            $this->line(sprintf('- %-24s %-12s %s', $labels[$check['check']] ?? $check['check'], $status, $message));
         }
         if ($report['alerts'] !== []) {
             $this->line('Alertas: '.implode(', ', $report['alerts']));

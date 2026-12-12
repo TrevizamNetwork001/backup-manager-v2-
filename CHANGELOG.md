@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.37 · 12/12/2026
+
+- O diagnóstico `engine:health` agora mostra os nomes e estados em português. Quando não há backup em execução, exibe “Processador de backups · Ocioso — Nenhum backup está em execução. Isso é normal.” A saída JSON conserva os códigos usados por integrações. Não há migration.
+
 ## v2.6.36 · 12/12/2026
 
 - A descrição da API de integração não menciona uma aplicação específica. Ao criar um token, o administrador pode escolher **Sem expiração**; tokens com prazo e tokens existentes conservam a validade configurada, e todos continuam revogáveis. A área de Configurações não repete mais os atalhos de Administração já presentes no menu. Uma migration torna a data de expiração opcional.
