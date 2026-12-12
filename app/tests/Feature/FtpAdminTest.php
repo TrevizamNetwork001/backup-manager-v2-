@@ -350,6 +350,35 @@ class FtpAdminTest extends TestCase
         $this->assertStringNotContainsString('RotatedPass123!', json_encode(DB::table('ftp_account_audits')->get()));
     }
 
+    public function test_hillstone_ftp_password_requires_letters_and_numbers_for_auto_backup(): void
+    {
+        $this->admin();
+        $device = $this->device();
+        $device->update(['vendor' => 'Hillstone', 'platform' => 'network', 'model' => 'SG-6000-E5760P']);
+        $payload = ['device_id' => $device->id, 'username' => 'hillstonebackup',
+            'password' => 'InvalidPassword123!', 'password_confirmation' => 'InvalidPassword123!'];
+
+        $this->post(route('ftp.store'), $payload)
+            ->assertSessionHasErrors(['password' => 'No Hillstone, a senha FTP aceita apenas letras e números.']);
+        $this->assertDatabaseCount('ftp_accounts', 0);
+
+        $payload['password'] = $payload['password_confirmation'] = 'HillstoneBackupPassword1234';
+        $this->post(route('ftp.store'), $payload)->assertOk();
+        $account = $device->ftpAccount()->firstOrFail();
+        $this->get(route('ftp.show', $account))->assertOk()
+            ->assertSee('Hillstone: apenas letras e números.');
+
+        $this->post(route('ftp.rotate', $account), [
+            'password' => 'InvalidRotation123!', 'password_confirmation' => 'InvalidRotation123!',
+        ])->assertSessionHasErrors(['password' => 'No Hillstone, a senha FTP aceita apenas letras e números.']);
+        $this->assertSame('HillstoneBackupPassword1234', $account->fresh()->secret);
+
+        $this->post(route('ftp.rotate', $account), [
+            'password' => 'HillstoneRotatedPassword5678', 'password_confirmation' => 'HillstoneRotatedPassword5678',
+        ])->assertOk();
+        $this->assertSame('HillstoneRotatedPassword5678', $account->fresh()->secret);
+    }
+
     public function test_viewer_can_see_ftp_but_cannot_manage_accounts(): void
     {
         // Under RBAC (ADMIN-2), ftp.view (read-only) is broader than the old

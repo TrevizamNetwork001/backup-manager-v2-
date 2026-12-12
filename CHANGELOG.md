@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.55 · 12/12/2026
+
+- Para contas FTP de backup Hillstone, a criação e a rotação de senha aceitam apenas letras e números, conforme a restrição observada no comando de auto-backup do StoneOS. O botão **Gerar** produz 24 caracteres compatíveis e a tela explica o requisito. Contas de outros fabricantes mantêm as regras atuais; contas Hillstone existentes precisam ter a senha rotacionada se ela contiver símbolos. Não há migration.
+
 ## v2.6.54 · 12/12/2026
 
 - A atualização cria a política ativa **Hillstone FTP** com retenção de 30 dias quando há equipamentos Hillstone de rede já cadastrados sem vínculo FTP e a associa a eles. Vínculos FTP existentes, inclusive desativados, são preservados. Novas instalações recebem a política no catálogo inicial. A conta FTP do equipamento ainda deve ser criada e configurada pelo operador. Uma migration adiciona a política e os vínculos necessários.

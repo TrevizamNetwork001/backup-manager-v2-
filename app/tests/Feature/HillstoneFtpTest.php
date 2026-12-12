@@ -91,7 +91,7 @@ class HillstoneFtpTest extends TestCase
         $this->get(route('devices.index'))->assertOk()->assertSee('Preparar Hillstone FTP');
         $this->post(route('ftp.store'), [
             'purpose' => 'backup', 'device_id' => $device->id, 'username' => 'hillstone_backup',
-            'password' => 'SyntheticPassword123!', 'password_confirmation' => 'SyntheticPassword123!',
+            'password' => 'SyntheticPassword1234', 'password_confirmation' => 'SyntheticPassword1234',
         ])->assertOk();
         $account = FtpAccount::where('device_id', $device->id)->firstOrFail();
         DB::table('ftp_accounts')->where('id', $account->id)->update(['provisioned_at' => now()]);

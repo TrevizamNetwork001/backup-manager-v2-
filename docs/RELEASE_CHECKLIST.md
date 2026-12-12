@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.55 — 12/12/2026
+
+O StoneOS do SG-6000-E5760P aceitou a exportação FTP manual, mas recusou a configuração do auto-backup com senha contendo símbolos: `The FTP password can contain only numbers and letters`. Na criação e rotação da conta FTP Hillstone, o painel agora gera 24 caracteres alfanuméricos e valida o mesmo formato no servidor. A instalação atual deve rotacionar a senha da conta Hillstone, aguardar o provisionamento e atualizar a senha no comando de auto-backup. O arquivo manual já recebido permanece armazenado. Passaram 22 testes focados (199 asserções). Não há migration.
+
 ## Código v2.6.54 — 12/12/2026
 
 Ao atualizar uma instalação que já tenha Hillstone ativo de rede cadastrado sem vínculo FTP, a migration cria a política `Hillstone FTP` (`ftp_push/config/manual`, retenção de 30 dias, escopo Hillstone/rede) se não houver outra equivalente ativa e vincula os equipamentos elegíveis. Não altera vínculos FTP existentes nem reativa vínculos desativados. Novas instalações recebem a política pelo seeder. Depois da atualização, confirme o vínculo no painel, crie a conta FTP exclusiva e valide o recebimento de um arquivo real. Passaram 34 testes focados (285 asserções). A migration não remove políticas ou vínculos no rollback para preservar histórico.
