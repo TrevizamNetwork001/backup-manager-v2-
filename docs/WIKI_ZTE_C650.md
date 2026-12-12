@@ -36,7 +36,7 @@ ZXAN#show clock
 ZXAN#write
 ```
 
-Substitua `HH:MM:SS` pela hora local correta e `MM-DD-YYYY` por mês, dia e ano. Se a ajuda da sua versão pedir o mês por abreviação, siga essa forma em vez do exemplo. Confira novamente se `show clock` apresenta **a hora correta e BRT** antes de considerar o agendamento validado.
+Substitua `HH:MM:SS` pela hora local correta e `MM-DD-YYYY` por mês, dia e ano. Na **C320**, a CLI usa outra sintaxe: `clock set HH:MM:SS mês dia ano`, com mês abreviado em inglês; veja o [exemplo específico da C320](ZTE_OLT_FTP.md#ajustar-data-hora-e-fuso-na-c320). Confira novamente se `show clock` apresenta **a hora correta e BRT** antes de considerar o agendamento validado.
 
 **Exemplo fictício:** em 15 de janeiro de 2027, uma referência confiável indica `10:20 BRT` (`13:20 UTC`). A OLT ainda mostra `06:15 BRT`. No modo privilegiado, ajuste e confira:
 

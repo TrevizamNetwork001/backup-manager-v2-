@@ -1,10 +1,36 @@
-# Backup FTP das OLTs ZTE C350 e C650
+# Backup FTP das OLTs ZTE C320, C350 e C650
 
-**Confirmação do operador em 05/12/2026:** o envio FTP também foi testado nos modelos **C350M** e **C600**. Para configurar a C350M, consulte a sequência de `file-server` e `auto-backup` do [procedimento C350](#procedimento-c350--exemplo). Para a C600, consulte a sequência de `startrun backup-to` e `auto-write` do [guia da linha C650/Titan](WIKI_ZTE_C650.md). Confira os comandos com `?` na versão instalada. Os recibos e artefatos citados abaixo identificam os ensaios documentados de C350 e C650; não atribua esses IDs aos testes da C350M ou C600.
+**Confirmação do operador em 05/12/2026:** o envio FTP também foi testado nos modelos **C350M** e **C600**. Em 12/12/2026, a **C320** teve envio manual confirmado e a sintaxe do relógio conferida na CLI. Para configurar a C350M ou C320, consulte a sequência de `file-server` e `auto-backup` do [procedimento C350](#procedimento-c350--exemplo) e confirme cada comando com `?` no firmware instalado. Para a C600, consulte a sequência de `startrun backup-to` e `auto-write` do [guia da linha C650/Titan](WIKI_ZTE_C650.md). Os recibos e artefatos citados abaixo identificam os ensaios documentados de C350 e C650; não atribua esses IDs aos testes dos outros modelos.
 
 Procedimento C350 validado em 21/10/2026 na **OLT-LIBANESA**, com primeiro envio automático confirmado em 22/10/2026 e novo envio manual confirmado em 31/10/2026 após ajuste de NAT. A C650 **OLT-VARAN** teve envio manual e recebimento de ZIP validados em 22/10/2026; a execução diária no horário programado ainda aguarda confirmação. A referência da C350 foi a página 46 do PDF de treinamento ZTE guardado fora do repositório na pasta de Trevizam. Os comandos da C650 abaixo foram confirmados na CLI da própria OLT.
 
 Para instalar a configuração em outra C650, siga o [guia passo a passo da wiki](WIKI_ZTE_C650.md). Para navegar entre os demais fabricantes, veja a [wiki de equipamentos](WIKI_EQUIPAMENTOS.md).
+
+## Ajustar data, hora e fuso na C320
+
+Na C320 testada em 12/12/2026, a ajuda da CLI confirmou `clock set HH:MM:SS mês dia ano` no modo privilegiado `ZXAN#`. O mês é uma abreviação em inglês (`jan`, `feb`, `mar`, ..., `dec`), seguida do dia e do ano. O formato numérico `MM-DD-YYYY` foi recusado nessa OLT. O [manual de configuração da C320](https://noname.com.ua/mediawiki/images/2/2a/Zxa10-c320-configuration-manual-cli-v2.pdf#page=27) apresenta a mesma sequência de ajuste e conferência.
+
+**Exemplo fictício:** se uma referência confiável indicar 09:17 UTC em 15 de março de 2027 e a OLT estiver configurada em UTC:
+
+```text
+ZXAN#clock set 09:17:00 mar 15 2027
+ZXAN#show clock
+09:17:08  Mon  Mar 15  2027  UTC
+```
+
+Confira no `show clock` a **data**, a **hora** e o **fuso**. Os segundos podem avançar durante a digitação. Use a data e a hora reais, no fuso mostrado pela OLT. O comando `clock set` ajusta o relógio; ele não muda o fuso. Por isso, se a hora digitada era a hora do Brasil, mas `show clock` ainda termina em `UTC`, ajuste também o fuso antes de considerar o relógio correto.
+
+Para operar em BRT/UTC-3, confira primeiro `clock timezone ?` e, se a CLI aceitar a sintaxe abaixo, execute:
+
+```text
+ZXAN#configure terminal
+ZXAN(config)#clock timezone BRT -3
+ZXAN(config)#exit
+ZXAN#show clock
+ZXAN#write
+```
+
+Compare `show clock` com uma referência confiável **após** mudar o fuso: a hora exibida pode mudar. Se ela ficar errada, use `clock set HH:MM:SS mês dia ano` novamente com a hora local correta. O relógio deve mostrar a hora certa e `BRT` antes de validar o horário de backup automático.
 
 ## Estado da homologação C650 — OLT-VARAN, 22/10/2026
 
