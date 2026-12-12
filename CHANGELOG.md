@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.50 · 12/12/2026
+
+- Na lista e nos detalhes da Auditoria, o resultado de análise de conteúdo sem formato reconhecido aparece como “Formato não reconhecido”. Os campos do detalhe usam “Situação” e “Mensagem”. O código técnico permanece disponível para diagnóstico; o backup armazenado não é alterado. Não há migration.
+
 ## v2.6.49 · 12/12/2026
 
 - A exclusão completa de conta FTP remove também os registros de cópia no Telegram vinculados aos artefatos apagados, sem tocar nos de outros equipamentos. A auditoria de exclusão de equipamento agora identifica o equipamento por nome e ID, além do usuário, IP disponível e quantidades removidas. O detalhe da análise de conteúdo explica em português os formatos não reconhecidos, sem confundi-los com falha no backup. Não há migration.

@@ -147,7 +147,8 @@ class AuditPresenter
         'reused_policy' => 'Política reaproveitada',
         'reused_association' => 'Associação reaproveitada',
         'result' => 'Resultado',
-        'status' => 'Status',
+        'status' => 'Situação',
+        'message' => 'Mensagem',
         'is_active' => 'Ativa',
         'target_user_id' => 'ID do usuário',
         'target_user_name' => 'Usuário',
@@ -195,8 +196,12 @@ class AuditPresenter
         return self::ACTION_LABELS[$action] ?? $action;
     }
 
-    public function resultBadge(string $result): array
+    public function resultBadge(string $result, ?string $action = null): array
     {
+        if ($action === 'backup.content_analyzed' && $result === 'unknown') {
+            return ['label' => 'Formato não reconhecido', 'variant' => 'neutral'];
+        }
+
         [$label, $variant] = self::RESULT_LABELS[$result] ?? [$result, 'neutral'];
 
         return ['label' => $label, 'variant' => $variant];

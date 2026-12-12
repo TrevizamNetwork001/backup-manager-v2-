@@ -308,7 +308,12 @@ class AuditTest extends TestCase
             'metadata' => ['status' => 'unknown', 'message' => 'unrecognized_format'],
         ]);
 
+        $this->get(route('audit.index'))->assertOk()
+            ->assertSeeText('Formato não reconhecido');
         $this->get(route('audit.show', $id))->assertOk()
+            ->assertSeeText('Formato não reconhecido')
+            ->assertSeeText('Mensagem')
+            ->assertSeeText('Situação')
             ->assertSeeText('Não reconhecido')
             ->assertSeeText('Formato não reconhecido pela análise automática.')
             ->assertDontSeeText('unrecognized_format');

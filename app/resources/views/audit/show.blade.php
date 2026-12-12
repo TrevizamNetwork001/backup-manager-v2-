@@ -2,7 +2,7 @@
 
 @php
     $presenter = app(\App\Services\AuditPresenter::class);
-    $badge = $presenter->resultBadge($auditEvent->result);
+    $badge = $presenter->resultBadge($auditEvent->result, $auditEvent->action);
     $sanitizedMetadata = $presenter->sanitizeMetadata($auditEvent->metadata ?? []);
     $metadataRows = $presenter->metadataRows($sanitizedMetadata);
 @endphp

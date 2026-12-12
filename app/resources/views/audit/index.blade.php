@@ -200,7 +200,7 @@
                     @foreach($events as $event)
                         @php
                             $presenter = app(\App\Services\AuditPresenter::class);
-                            $badge = $presenter->resultBadge($event->result);
+                            $badge = $presenter->resultBadge($event->result, $event->action);
                         @endphp
                         <tr>
                             <td data-label="Data/hora">{{ app(\App\Services\InstanceTimezone::class)->format($event->created_at, 'd/m/Y H:i') }}</td>
