@@ -50,7 +50,8 @@
         <small id="ftp-zte-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'ZTE') hidden @endif>OLT ZTE: configure a conta FTP e o agendamento do backup automático na própria OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio. Para testar o envio agora, execute o backup manual na OLT.</small>
         <small id="ftp-mikrotik-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'MikroTik') hidden @endif>MikroTik: configure no RouterOS o envio periódico do export textual .rsc para a conta FTP do equipamento. O Backup Manager recebe o arquivo; esta política não inicia nem agenda o envio.</small>
         <small id="ftp-huawei-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'Huawei') hidden @endif>Huawei FTP: em roteadores e switches, configure o destino FTP e a periodicidade no equipamento. Em OLTs, inicie o envio pelo procedimento manual da OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
-        <small id="ftp-generic-note" @if(in_array(old('vendor_scope', $backupPolicy->vendor_scope ?? ''), ['ZTE', 'MikroTik', 'Huawei'], true)) hidden @endif>Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
+        <small id="ftp-hillstone-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'Hillstone') hidden @endif>Hillstone StoneOS: configure o destino FTP no equipamento. O envio automático verifica mudanças na configuração no intervalo definido no StoneOS; esta política apenas recebe os arquivos.</small>
+        <small id="ftp-generic-note" @if(in_array(old('vendor_scope', $backupPolicy->vendor_scope ?? ''), ['ZTE', 'MikroTik', 'Huawei', 'Hillstone'], true)) hidden @endif>Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
     </div>
     <div id="ssh-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ssh_pull') hidden @endif>
         <small data-ssh-note="Huawei:network" hidden>Huawei, roteadores e switches: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
@@ -122,7 +123,8 @@ function syncPolicyMethodFields() {
     document.getElementById('ftp-zte-note').hidden = vendor !== 'ZTE';
     document.getElementById('ftp-mikrotik-note').hidden = vendor !== 'MikroTik';
     document.getElementById('ftp-huawei-note').hidden = vendor !== 'Huawei';
-    document.getElementById('ftp-generic-note').hidden = ['ZTE', 'MikroTik', 'Huawei'].includes(vendor);
+    document.getElementById('ftp-hillstone-note').hidden = vendor !== 'Hillstone';
+    document.getElementById('ftp-generic-note').hidden = ['ZTE', 'MikroTik', 'Huawei', 'Hillstone'].includes(vendor);
     document.getElementById('ssh-method-note').hidden = document.getElementById('method').value !== 'ssh_pull';
     const sshScope = `${vendor}:${document.getElementById('platform_scope').value}`;
     const sshNotes = document.querySelectorAll('[data-ssh-note]');

@@ -92,6 +92,15 @@
                     @endcan
                 </section>
             @endif
+            @if($device->is_active && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'hillstone' && $compatibleFtpPolicy && ! $device->ftpAccount?->is_active)
+                <section class="device-policy-dialog__section" aria-label="Preparar Hillstone FTP">
+                    <h3 class="device-policy-dialog__section-title">Hillstone FTP</h3>
+                    <p class="device-policy-dialog__note">Crie uma conta FTP exclusiva para este equipamento. O StoneOS envia a configuração quando detectar uma mudança; o Backup Manager recebe o arquivo.</p>
+                    @can('ftp.manage')
+                        <a class="btn btn--secondary btn--sm" href="{{ $device->ftpAccount ? route('ftp.show', $device->ftpAccount) : route('ftp.index', ['create' => 1, 'device_id' => $device->id]) }}">{{ $device->ftpAccount ? 'Abrir conta FTP' : 'Criar conta FTP' }}</a>
+                    @endcan
+                </section>
+            @endif
             @if($device->is_active && $device->platform === 'olt' && mb_strtolower(trim($device->vendor)) === 'zte' && $compatibleFtpPolicy && ! $device->ftpAccount?->is_active)
                 <section class="device-policy-dialog__section" aria-label="Preparar ZTE FTP">
                     <h3 class="device-policy-dialog__section-title">ZTE FTP</h3>

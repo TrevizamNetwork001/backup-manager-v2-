@@ -89,6 +89,7 @@ class Device extends Model
     {
         return $this->isHuaweiFtpEligible()
             || ($this->platform === 'network' && mb_strtolower(trim($this->vendor)) === 'mikrotik')
+            || ($this->platform === 'network' && mb_strtolower(trim($this->vendor)) === 'hillstone')
             || ($this->platform === 'olt' && mb_strtolower(trim($this->vendor)) === 'zte');
     }
 
@@ -103,14 +104,13 @@ class Device extends Model
     }
 
     /**
-     * Huawei routers/switches (VRP `set save-configuration backup-to-server`)
-     * only push a file when the configuration changed and was saved; silence
-     * is normal, so "no file for N hours" must never be treated as a failure.
-     * (Huawei OLTs push on a device-side schedule and are not affected.)
+     * Huawei network devices and Hillstone StoneOS FTP auto-backup send only
+     * after configuration changes. Silence alone is not a missed backup.
      */
     public static function pushesOnlyOnConfigChange(?string $vendor, ?string $platform): bool
     {
-        return mb_strtolower(trim((string) $vendor)) === 'huawei' && ($platform ?? 'network') === 'network';
+        return in_array(mb_strtolower(trim((string) $vendor)), ['huawei', 'hillstone'], true)
+            && ($platform ?? 'network') === 'network';
     }
 
     public function isVsolV1600Gt(): bool
