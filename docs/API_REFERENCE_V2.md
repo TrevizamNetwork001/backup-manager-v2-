@@ -7,7 +7,7 @@ Esta é a referência da API REST do Backup Manager. A API consulta o mesmo banc
 1. No painel, abra **Configurações → API de integração** com uma conta administradora.
 2. Cadastre o IPv4 ou CIDR do servidor consumidor. Use a menor faixa necessária. A lista vazia bloqueia todas as origens.
 3. Crie um token com **API v2 · leitura operacional completa** (`read_extended`). Escolha **leitura administrativa e operacional** (`read_admin`) somente se também precisar das rotas `/admin`. Para baixar arquivos, crie um token separado **leitura operacional e arquivos de backup** (`read_artifacts`).
-4. Copie o token exibido uma única vez para um cofre de segredos. Ative a API. Guarde o token fora do código, de URLs e de logs.
+4. Escolha a validade em dias ou marque **Sem expiração**. Copie o token exibido uma única vez para um cofre de segredos. Ative a API. Guarde o token fora do código, de URLs e de logs. Um token sem expiração continua válido até ser revogado ou excluído.
 5. Faça uma chamada HTTPS a partir de um IP autorizado:
 
 ```bash
@@ -113,7 +113,7 @@ Estas rotas exigem `read_admin`. Crie esse token apenas para um consumidor que p
 | `/admin/notifications` | Opções de agendamento/manutenção e contagens de entregas e cópias; sem token do bot, Chat ID ou corpo das mensagens. |
 | `/admin/notifications/deliveries` | `id`, `kind`, `severity`, `status`, `attempts`, `next_attempt_at`, `sent_at`, `created_at`; sem título, corpo ou erro livre. |
 | `/admin/telegram/backup-copies` | `id`, `backup_artifact_id`, `status`, `attempts`, `sent_at`, `bytes`, `error_code`, `created_at`; sem o arquivo enviado. |
-| `/admin/tokens` | `id`, `name`, `scope`, `expires_at`, `revoked_at`, `created_at`; sem o valor ou hash do token. |
+| `/admin/tokens` | `id`, `name`, `scope`, `expires_at` (nulo para token sem expiração), `revoked_at`, `created_at`; sem o valor ou hash do token. |
 | `/admin/settings` | `timezone`, `retention_enabled`, `ftp_acl_revision`, `ftp_acl_applied_revision`, `integration_api_enabled`. Sem chaves ou listas de IP. |
 
 As listas aceitam `page` e `per_page`. As rotas `/admin/settings`, `/admin/notifications` e `/admin/users/{id}` retornam um único objeto.

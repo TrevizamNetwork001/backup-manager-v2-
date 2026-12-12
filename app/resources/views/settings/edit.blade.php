@@ -188,6 +188,7 @@
                             <input class="form-control" id="integration_token_days" name="days" type="number" min="1" max="365" value="{{ old('days', 90) }}" required>
                             @error('days') <span class="form-error">{{ $message }}</span> @enderror
                         </div>
+                        <label class="switch-row"><input type="hidden" name="no_expiration" value="0"><input id="integration_token_no_expiration" type="checkbox" name="no_expiration" value="1" @checked(old('no_expiration') == '1')><span><strong>Sem expiração</strong><small>O token permanece válido até ser revogado ou excluído.</small></span></label>
                         <div class="form-field">
                             <label class="form-label" for="integration_token_scope">Acesso do token</label>
                             <select class="form-control" id="integration_token_scope" name="scope">
@@ -205,7 +206,7 @@
                     <div class="integration-token-list">
                         @foreach($integrationTokens as $token)
                             <div class="integration-token-list__item">
-                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope }} · válido até {{ $token->expires_at->format('d/m/Y H:i') }} · ID {{ $token->id }}</p></div>
+                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at?->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope }} · {{ $token->expires_at ? 'válido até '.$token->expires_at->format('d/m/Y H:i') : 'sem expiração' }} · ID {{ $token->id }}</p></div>
                                 @can('settings.manage')
                                     <div class="integration-token-list__actions">
                                         @if(!$token->revoked_at)
@@ -225,33 +226,6 @@
                     </div>
                 @endif
             @endunless
-        </div>
-    </details>
-
-    <details class="card settings-card settings-collapsible" id="settings-shortcuts">
-        <summary class="card__header">
-            <div>
-                <h2 class="card__title" id="settings-shortcuts-title">Administração</h2>
-                <p class="card__description">Acesse os controles operacionais da instância.</p>
-            </div>
-            <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
-        </summary>
-        <div class="card__body settings-shortcuts">
-            @can('backup_policies.view')
-                <a href="{{ route('backup-policies.index') }}"><strong>Políticas de backup</strong><span>Método, agendamento e limites de retenção por política.</span></a>
-            @endcan
-            @can('ftp.view')
-                <a href="{{ route('ftp.index') }}"><strong>FTP</strong><span>Contas de recebimento e status dos envios.</span></a>
-            @endcan
-            @can('users.view')
-                <a href="{{ route('users.index') }}"><strong>Usuários</strong><span>Contas, papéis e acesso ao sistema.</span></a>
-            @endcan
-            @can('system_health.view')
-                <a href="{{ route('system-health.index') }}"><strong>Saúde do sistema</strong><span>Estado dos serviços, armazenamento e motor de backup.</span></a>
-            @endcan
-            @can('audit.view')
-                <a href="{{ route('audit.index') }}"><strong>Auditoria</strong><span>Histórico das alterações administrativas.</span></a>
-            @endcan
         </div>
     </details>
 
@@ -313,6 +287,18 @@
     </details>
 </div>
 <script>
+    (() => {
+        const noExpiration = document.getElementById('integration_token_no_expiration');
+        const days = document.getElementById('integration_token_days');
+        if (!noExpiration || !days) return;
+        const syncExpiration = () => {
+            days.closest('.form-field').hidden = noExpiration.checked;
+            days.disabled = noExpiration.checked;
+            days.required = !noExpiration.checked;
+        };
+        noExpiration.addEventListener('change', syncExpiration);
+        syncExpiration();
+    })();
     (() => {
         const status = document.getElementById('ftp-access-status');
         if (!status || Number(status.dataset.pendingRevision) === 0) return;

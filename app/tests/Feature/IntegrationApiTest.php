@@ -140,6 +140,7 @@ class IntegrationApiTest extends TestCase
         $plain = $matches[0];
         $token = IntegrationToken::query()->firstOrFail();
         $this->assertSame(hash('sha256', $plain), $token->token_hash);
+        $this->assertNotNull($token->expires_at);
         $this->assertStringNotContainsString($plain, json_encode($token));
 
         $this->withToken($plain);
@@ -193,6 +194,31 @@ class IntegrationApiTest extends TestCase
         $this->assertFalse($settings->enabled());
         $this->getJson('/api/v1/health')->assertNotFound();
         $this->assertDatabaseHas('audit_events', ['action' => 'api.integration.settings_changed']);
+    }
+
+    public function test_admin_can_choose_a_token_without_expiration_and_revoke_it(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('settings.integration-api.tokens.issue'), [
+            'name' => 'Sem validade', 'no_expiration' => '0',
+        ])->assertSessionHasErrors('days');
+        $response = $this->post(route('settings.integration-api.tokens.issue'), [
+            'name' => 'Integração permanente', 'no_expiration' => '1',
+        ])->assertOk()->assertSee('sem expiração');
+        preg_match('/bmiv1_[a-f0-9]{64}/', $response->getContent(), $matches);
+        $this->assertCount(1, $matches);
+        $token = IntegrationToken::query()->firstOrFail();
+        $this->assertNull($token->expires_at);
+        $this->assertSame(1, app(IntegrationApiSettings::class)->get()['active_tokens']);
+        $this->get(route('settings.edit'))->assertOk()->assertSee('sem expiração');
+
+        $this->withToken($matches[0])->getJson('/api/v1/health')->assertOk();
+        $token->revoke();
+        $this->assertSame(0, app(IntegrationApiSettings::class)->get()['active_tokens']);
+        $this->getJson('/api/v1/health')->assertUnauthorized();
+
+        Artisan::call('integration:token-issue', ['name' => 'CLI sem prazo', '--no-expiration' => true]);
+        $this->assertNull(IntegrationToken::query()->latest('id')->firstOrFail()->expires_at);
     }
 
     public function test_only_admin_can_manage_api_and_ip_list_is_validated(): void

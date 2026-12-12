@@ -180,16 +180,17 @@ class InstanceSettingsController extends Controller
         }
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'days' => ['required', 'integer', 'between:1,365'],
+            'no_expiration' => ['sometimes', 'boolean'],
+            'days' => $request->boolean('no_expiration') ? ['nullable'] : ['required', 'integer', 'between:1,365'],
             'scope' => ['sometimes', Rule::in([
                 IntegrationToken::SCOPE_READ, IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
                 IntegrationToken::SCOPE_READ_ARTIFACTS,
             ])],
         ]);
-        [$plain, $token] = IntegrationToken::issue(trim($validated['name']), (int) $validated['days'],
+        [$plain, $token] = IntegrationToken::issue(trim($validated['name']), $request->boolean('no_expiration') ? null : (int) $validated['days'],
             $validated['scope'] ?? IntegrationToken::SCOPE_READ);
         $audit->record('api.integration.token.issued', 'integration_token', (string) $token->id,
-            $token->name, 'success', ['scope' => $token->scope, 'expires_at' => $token->expires_at->toIso8601String()],
+            $token->name, 'success', ['scope' => $token->scope, 'expires_at' => $token->expires_at?->toIso8601String()],
             $request->user()->id, $request->ip());
 
         return response()->view('settings.integration-token', ['plainToken' => $plain, 'token' => $token])

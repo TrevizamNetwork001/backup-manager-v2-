@@ -4,7 +4,7 @@ As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v
 
 ## v2.6.36 · 12/12/2026
 
-- A descrição da API de integração não menciona uma aplicação específica; a API continua disponível para qualquer sistema externo autorizado por token, origem permitida e HTTPS. Mudança apenas de texto; não há migration.
+- A descrição da API de integração não menciona uma aplicação específica. Ao criar um token, o administrador pode escolher **Sem expiração**; tokens com prazo e tokens existentes conservam a validade configurada, e todos continuam revogáveis. A área de Configurações não repete mais os atalhos de Administração já presentes no menu. Uma migration torna a data de expiração opcional.
 
 ## v2.6.35 · 12/12/2026
 

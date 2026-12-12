@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\IntegrationToken;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -33,7 +34,9 @@ class IntegrationApiSettings
                 IntegrationToken::SCOPE_READ, IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
                 IntegrationToken::SCOPE_READ_ARTIFACTS,
             ])
-                ->whereNull('revoked_at')->where('expires_at', '>', now())->count(),
+                ->whereNull('revoked_at')->where(function (Builder $query): void {
+                    $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })->count(),
         ];
     }
 

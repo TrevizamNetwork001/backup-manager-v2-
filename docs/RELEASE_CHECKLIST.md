@@ -2,7 +2,7 @@
 
 ## Código v2.6.36 — 12/12/2026
 
-A descrição da API de integração deixou de mencionar a Provider Ops Suite. O acesso continua destinado a qualquer sistema externo com token, IP de origem autorizado e HTTPS. Mudança apenas de texto; não há migration.
+A descrição da API de integração deixou de mencionar a Provider Ops Suite. A criação de tokens mantém a validade em dias como padrão e oferece **Sem expiração** como escolha explícita. A migration torna `integration_tokens.expires_at` opcional sem alterar as datas dos tokens existentes; revogação, exclusão, escopo, HTTPS e IP autorizado continuam aplicados. A seção de atalhos Administração foi removida de Configurações porque os destinos já estão no menu. Passaram 29 testes de integração e permissões (415 asserções). A reversão da migration é bloqueada enquanto houver tokens sem expiração.
 
 ## Código v2.6.35 — 12/12/2026
 

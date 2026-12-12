@@ -9,7 +9,7 @@
         <div class="card__header">
             <div>
                 <h1 class="card__title">Token criado</h1>
-                <p class="card__description">{{ $token->name }} · acesso somente leitura · válido até {{ $token->expires_at->format('d/m/Y H:i') }}</p>
+                <p class="card__description">{{ $token->name }} · acesso somente leitura · {{ $token->expires_at ? 'válido até '.$token->expires_at->format('d/m/Y H:i') : 'sem expiração' }}</p>
             </div>
         </div>
         <div class="card__body stack">

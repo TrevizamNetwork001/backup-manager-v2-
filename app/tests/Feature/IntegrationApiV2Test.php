@@ -83,6 +83,18 @@ class IntegrationApiV2Test extends TestCase
         $this->getJson('/api/v2/admin/alerts')->assertOk();
     }
 
+    public function test_admin_token_listing_marks_non_expiring_tokens_with_null_expiration(): void
+    {
+        [$plain] = IntegrationToken::issue('Admin sem prazo', null, IntegrationToken::SCOPE_READ_ADMIN);
+
+        $this->withToken($plain)->getJson('/api/v2/admin/tokens')
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Admin sem prazo')
+            ->assertJsonPath('data.0.expires_at', null)
+            ->assertDontSee($plain)
+            ->assertDontSee('token_hash');
+    }
+
     public function test_administrator_can_issue_scoped_token_from_settings(): void
     {
         $this->actingAs(User::factory()->admin()->create());

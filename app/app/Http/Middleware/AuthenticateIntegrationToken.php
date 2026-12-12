@@ -31,7 +31,7 @@ class AuthenticateIntegrationToken
         }
 
         $token = IntegrationToken::query()->where('token_hash', hash('sha256', $plain))->first();
-        if ($token === null || $token->revoked_at !== null || $token->expires_at->isPast()) {
+        if ($token === null || $token->revoked_at !== null || $token->expires_at?->isPast()) {
             return $this->reject('unauthorized', 'Token de integração inválido.', 401);
         }
         $expectedPrefix = match ($token->scope) {

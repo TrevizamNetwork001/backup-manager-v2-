@@ -24,7 +24,7 @@ class IntegrationToken extends Model
     }
 
     /** @return array{0: string, 1: self} */
-    public static function issue(string $name, int $days = 90, string $scope = self::SCOPE_READ): array
+    public static function issue(string $name, ?int $days = 90, string $scope = self::SCOPE_READ): array
     {
         if (! in_array($scope, [self::SCOPE_READ, self::SCOPE_READ_EXTENDED, self::SCOPE_READ_ADMIN,
             self::SCOPE_READ_ARTIFACTS], true)) {
@@ -36,7 +36,7 @@ class IntegrationToken extends Model
             'name' => $name,
             'token_hash' => hash('sha256', $plain),
             'scope' => $scope,
-            'expires_at' => now()->addDays($days),
+            'expires_at' => $days === null ? null : now()->addDays($days),
         ]);
 
         return [$plain, $record];

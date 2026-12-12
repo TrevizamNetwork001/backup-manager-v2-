@@ -7,7 +7,7 @@ Não há um cadastro de "Hermes" como equipamento ou usuário do painel. Para ca
 ## Preparação no Backup Manager
 
 1. Confirme o IPv4 **de saída** do ambiente onde o Hermes executa o cliente HTTP. Ele pode ser diferente do IP usado para entrar por SSH ou do endereço do domínio do Hermes. Autorize apenas esse IPv4 com máscara `/32` em **Configurações → API de integração** da instância do cliente, preservando as origens existentes.
-2. Crie um token **API v2 · leitura operacional completa** (`read_extended`). Dê um nome como `Hermes - Cliente Exemplo` e escolha um prazo de validade. O valor completo aparece uma única vez.
+2. Crie um token **API v2 · leitura operacional completa** (`read_extended`). Dê um nome como `Hermes - Cliente Exemplo` e escolha um prazo de validade ou **Sem expiração**. O valor completo aparece uma única vez.
 3. Deixe a API ativada. Ela exige HTTPS, IP autorizado e `Authorization: Bearer` em cada chamada.
 
 Tokens `read_admin` e `read_artifacts` são separados. A consulta operacional inicial não precisa deles. O token de arquivos permite baixar backups que podem conter senhas; use-o apenas se esse acesso for necessário. Nenhum escopo da API permite alterar dados.
