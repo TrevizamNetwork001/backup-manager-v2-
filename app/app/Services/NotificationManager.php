@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Support\AlertCondition;
 use App\Support\ErrorCodes;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +41,7 @@ class NotificationManager
         'latest_backup_failed' => 'o último backup falhou',
         'backup_stale' => 'backup muito atrasado',
         'backup_delayed' => 'backup atrasado',
-        'ftp_never_received' => 'nenhum arquivo recebido por FTP',
+        'ftp_never_received' => 'nenhum backup FTP válido concluído',
         'ftp_backup_stale' => 'envio FTP muito atrasado',
         'ftp_backup_delayed' => 'envio FTP atrasado',
     ];

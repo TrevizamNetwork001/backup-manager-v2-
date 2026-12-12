@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.39 — 12/12/2026
+
+Os comandos `ftp:reprocess-requests` e `ftp:reprocess-ack` foram incluídos na lista permitida da sessão persistente do motor. Na v2.6.38, o comando direto funcionava, mas a sessão recusava o pedido e a varredura FTP registrava apenas `ftp_orphan_scan_failed`; por isso os três arquivos da OLT-BADRA permaneceram “aguardando reprocessamento”. A atualização reinicia o motor e retoma os pedidos já registrados, sem novo clique. Falhas futuras de varredura incluem a exceção no log. O texto de saúde agora indica falta de backup FTP válido, não falta de recebimento. Passaram 42 testes PHP (218 asserções). Não há migration.
+
 ## Código v2.6.38 — 12/12/2026
 
 A conta FTP agora exibe o motivo em português nos recebimentos rejeitados. Para arquivos recebidos antes de vincular a política, o botão **Reprocessar arquivos** registra um pedido por recebimento. O motor recupera somente arquivos retidos por `missing_backup_policy` cuja conta, equipamento, nome, horário e tamanho coincidam de forma única; os demais permanecem em quarentena. A migration adiciona `ftp_received_files.reprocess_requested_at`. Passaram 38 testes PHP (304 asserções) e 17 testes do motor Python. A instalação do cliente deve aplicar a migration pelo atualizador.

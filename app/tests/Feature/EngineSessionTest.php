@@ -16,7 +16,7 @@ class EngineSessionTest extends TestCase
     public function test_session_uses_existing_commands(): void
     {
         $session = new EngineSession;
-        foreach (['ftp:accounts', 'ftp:expected'] as $command) {
+        foreach (['ftp:accounts', 'ftp:expected', 'ftp:reprocess-requests'] as $command) {
             Artisan::call($command);
             $this->assertSame(['ok' => true, 'output' => Artisan::output()],
                 $session->dispatch(['command' => $command, 'args' => []]));
@@ -42,6 +42,16 @@ class EngineSessionTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         (new EngineSession)->dispatch(['command' => 'ftp:receipt', 'args' => []]);
+    }
+
+    public function test_reprocess_ack_is_available_only_with_its_required_arguments(): void
+    {
+        $session = new EngineSession;
+        $this->assertSame(['ok' => true, 'output' => ''], $session->dispatch([
+            'command' => 'ftp:reprocess-ack', 'args' => ['99999', str_repeat('a', 32)],
+        ]));
+        $this->expectException(\InvalidArgumentException::class);
+        $session->dispatch(['command' => 'ftp:reprocess-ack', 'args' => []]);
     }
 
     public function test_idle_wait_is_bounded_and_keeps_transaction_level(): void

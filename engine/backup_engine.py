@@ -261,7 +261,7 @@ def scan_ftp(spontaneous_observed, orphan_observed, preserved_uploads):
                          int(os.environ.get('BACKUP_FTP_STABLE_SECONDS', '5')), orphan_observed,
                          preserved_uploads, accounts)
     except Exception:
-        logging.error(json.dumps({'status': 'ftp_orphan_scan_failed'}))
+        logging.exception(json.dumps({'status': 'ftp_orphan_scan_failed'}))
 
 
 def execute_with_session(job, stack, session_lock):
