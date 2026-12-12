@@ -11,6 +11,17 @@ class ZteBackupBundle
 {
     private const FILENAMES = ['patch.cfg', 'startrun.dat', 'startrun.sav'];
 
+    public function isFtpOlt(BackupArtifact $artifact): bool
+    {
+        $artifact->loadMissing(['device', 'backupExecution']);
+
+        return $artifact->status === 'available'
+            && strtolower(trim((string) $artifact->device?->vendor)) === 'zte'
+            && $artifact->device?->platform === 'olt'
+            && $artifact->backupExecution?->origin === 'ftp_received'
+            && $artifact->backupExecution->received_at !== null;
+    }
+
     /**
      * Group C3xx trios; C6xx/Titan sends remain one item per received file.
      *
@@ -74,13 +85,10 @@ class ZteBackupBundle
     /** @return Collection<int, BackupArtifact> */
     public function members(BackupArtifact $artifact): Collection
     {
-        $artifact->loadMissing(['device', 'backupExecution']);
-        $execution = $artifact->backupExecution;
-        if ($artifact->status !== 'available' || strtolower(trim((string) $artifact->device?->vendor)) !== 'zte'
-            || $artifact->device?->platform !== 'olt' || $execution?->origin !== 'ftp_received'
-            || ! in_array(strtolower($artifact->original_filename), self::FILENAMES, true) || ! $execution->received_at) {
+        if (! $this->isFtpOlt($artifact) || ! in_array(strtolower($artifact->original_filename), self::FILENAMES, true)) {
             return collect();
         }
+        $execution = $artifact->backupExecution;
 
         $members = BackupArtifact::query()->where('device_id', $artifact->device_id)->where('status', 'available')
             ->whereIn('original_filename', self::FILENAMES)
@@ -97,7 +105,7 @@ class ZteBackupBundle
     /** @param Collection<int, BackupArtifact> $members */
     public function archive(Collection $members, ArtifactStorage $storage): ?string
     {
-        if ($members->count() !== 3) {
+        if (! in_array($members->count(), [1, 3], true)) {
             return null;
         }
         $temporary = tempnam(sys_get_temp_dir(), 'zte-bundle-');

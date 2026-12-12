@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.46 · 12/12/2026
+
+- O download de backups FTP de OLTs ZTE entrega um ZIP identificado pelo nome da OLT, independentemente do modelo: o trio completo entra no mesmo ZIP; um envio com apenas um arquivo entra em um ZIP de um arquivo. ZIPs já enviados pela OLT permanecem como estão. Os botões de artefatos ZTE FTP indicam “Baixar ZIP”. Os arquivos originais continuam armazenados individualmente. Não há migration.
+
 ## v2.6.45 · 12/12/2026
 
 - O diagnóstico geral não fica mais “Desconhecido” apenas porque o processador de backups está ocioso. A linha do processador continua “Ocioso”, enquanto falhas e outros estados desconhecidos continuam aparecendo no resumo. Não há migration.

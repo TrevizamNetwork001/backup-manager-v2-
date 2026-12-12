@@ -316,6 +316,27 @@ class TelegramBackupCopyTest extends TestCase
             ->assertDownload($bundle->filename($artifacts[1]));
     }
 
+    public function test_zte_ftp_single_file_download_is_a_zip_named_after_the_device(): void
+    {
+        $artifacts = $this->zteTrio();
+        $artifact = $artifacts[0];
+        $artifact->device->update(['model' => 'ZXA10 C650']);
+        BackupArtifact::query()->where('device_id', $artifact->device_id)->where('id', '!=', $artifact->id)->delete();
+
+        $this->actingAs(User::factory()->create(['role' => 'viewer']));
+        $this->get(route('backup-artifacts.index'))->assertOk()->assertSee('Baixar ZIP');
+        $this->get(route('backup-artifacts.show', $artifact))->assertOk()->assertSee('Baixar ZIP');
+        $response = $this->get(route('backup-artifacts.download', $artifact))->assertOk()
+            ->assertDownload(app(ZteBackupBundle::class)->filename($artifact))
+            ->assertHeader('Content-Type', 'application/zip');
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($response->baseResponse->getFile()->getPathname()));
+        $this->assertSame(1, $zip->numFiles);
+        $this->assertNotFalse($zip->getFromName('startrun.dat'));
+        $zip->close();
+    }
+
     public function test_incomplete_zte_ftp_transfer_waits_then_sends_its_existing_file(): void
     {
         $this->enable();

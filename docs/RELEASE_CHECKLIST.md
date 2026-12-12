@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.46 — 12/12/2026
+
+O botão de download das OLTs ZTE FTP entrega ZIP para o trio completo ou para um arquivo recebido isoladamente, com nome baseado no equipamento. ZIPs originais não são encapsulados novamente. Os artefatos originais permanecem armazenados e listados individualmente; a mudança é no formato de download e no rótulo do botão. Passaram 5 testes focados (55 asserções), incluindo downloads de outros fabricantes. Não há migration.
+
 ## Código v2.6.45 — 12/12/2026
 
 O estado `worker/idle` continua disponível na saída estruturada, mas não torna o estado geral “Desconhecido”. O resumo do CLI, da página e da API considera o processador ocioso como normal; outros estados desconhecidos continuam considerados. Passaram 4 testes focados (17 asserções). Não há migration.

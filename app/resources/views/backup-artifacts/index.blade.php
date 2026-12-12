@@ -46,6 +46,7 @@
                         <thead><tr><th class="artifact-select-cell"><input type="checkbox" class="form-control artifact-select-checkbox" data-select-all aria-label="Selecionar todos os artefatos desta página"></th><th>Data/hora</th><th>Equipamento</th><th>Site / POP</th><th>Fabricante</th><th>Tipo</th><th>Arquivo</th><th>Tamanho</th><th>Status</th><th>Ações</th></tr></thead>
                         <tbody>
                             @foreach($artifacts as $artifact)
+                                @php($zteZip = app(\App\Services\ZteBackupBundle::class)->isFtpOlt($artifact))
                                 <tr @class(['is-selected' => $selectedArtifact?->id === $artifact->id])>
                                     <td data-label="Selecionar" class="artifact-select-cell"><input type="checkbox" class="form-control artifact-select-checkbox" data-artifact-select value="{{ $artifact->id }}" @checked($selectedArtifact?->id === $artifact->id) aria-label="Selecionar artefato {{ $artifact->original_filename }}"></td>
                                     <td data-label="Data/hora" class="artifact-date">{{ app(\App\Services\InstanceTimezone::class)->format($artifact->created_at, 'd/m/Y H:i') }}</td>
@@ -60,7 +61,7 @@
                                         <div class="artifact-row-actions">
                                             @can('backup_artifacts.download')
                                                 @if($artifact->status === 'available' && ! $artifact->isTemporaryFtpUpload())
-                                                    <a href="{{ route('backup-artifacts.download', $artifact) }}" aria-label="Baixar {{ $artifact->original_filename }}" title="Baixar"><x-icon name="backup" size="sm" /><span>Baixar</span></a>
+                                                    <a href="{{ route('backup-artifacts.download', $artifact) }}" aria-label="{{ $zteZip ? 'Baixar ZIP de' : 'Baixar' }} {{ $artifact->original_filename }}" title="Baixar"><x-icon name="backup" size="sm" /><span>{{ $zteZip ? 'Baixar ZIP' : 'Baixar' }}</span></a>
                                                 @endif
                                             @endcan
                                             <a href="{{ route('backup-artifacts.index', array_merge(request()->except('artifact', 'status'), ['artifact' => $artifact->id])) }}#artifact-details" aria-label="Selecionar detalhes de {{ $artifact->original_filename }}" title="Ver detalhes"><x-icon name="eye" size="sm" /><span>Ver</span></a>
@@ -96,7 +97,7 @@
                     <div class="artifact-detail-actions">
                         @can('backup_artifacts.download')
                             @if($selectedArtifact->status === 'available' && ! $selectedArtifact->isTemporaryFtpUpload())
-                                <a class="btn btn--primary" href="{{ route('backup-artifacts.download', $selectedArtifact) }}"><x-icon name="backup" size="sm" /> Baixar</a>
+                                <a class="btn btn--primary" href="{{ route('backup-artifacts.download', $selectedArtifact) }}"><x-icon name="backup" size="sm" /> {{ app(\App\Services\ZteBackupBundle::class)->isFtpOlt($selectedArtifact) ? 'Baixar ZIP' : 'Baixar' }}</a>
                             @endif
                             @if($selectedArtifact->type === 'config' || ($selectedArtifact->type === 'binary' && $selectedArtifact->backupPolicy?->method === 'a10_system'))
                                 <a class="btn btn--secondary" href="{{ route('backup-artifacts.versions', $selectedArtifact) }}">Ver versões</a>

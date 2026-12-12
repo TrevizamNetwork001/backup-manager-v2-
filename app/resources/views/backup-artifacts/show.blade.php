@@ -18,7 +18,7 @@
             @if($backupArtifact->type === 'binary' && $backupArtifact->backupPolicy?->method === 'a10_system' && $backupArtifact->status === 'available')
                 <a href="{{ route('backup-artifacts.a10-configuration', [$backupArtifact, 'slot' => 'pri']) }}" class="btn btn--secondary">Ver configuração A10</a>
             @endif
-            @if($backupArtifact->status === 'available' && ! $backupArtifact->isTemporaryFtpUpload())<a href="{{ route('backup-artifacts.download', $backupArtifact) }}" class="btn btn--primary">Baixar arquivo</a>@endif
+            @if($backupArtifact->status === 'available' && ! $backupArtifact->isTemporaryFtpUpload())<a href="{{ route('backup-artifacts.download', $backupArtifact) }}" class="btn btn--primary">{{ app(\App\Services\ZteBackupBundle::class)->isFtpOlt($backupArtifact) ? 'Baixar ZIP' : 'Baixar arquivo' }}</a>@endif
         @endcan
     </div>
 </header>

@@ -34,7 +34,8 @@ class BackupArtifactController extends Controller
         ]);
 
         $query = BackupArtifact::query()->where('status', 'available')
-            ->with(['device:id,name,management_ip,vendor,platform,model,site_id', 'device.site:id,name', 'backupPolicy:id,name,method']);
+            ->with(['device:id,name,management_ip,vendor,platform,model,site_id', 'device.site:id,name',
+                'backupPolicy:id,name,method', 'backupExecution:id,origin,received_at']);
         if ($search = trim($filters['search'] ?? '')) {
             $query->where(function ($query) use ($search) {
                 $query->where('original_filename', 'like', "%{$search}%")
@@ -138,8 +139,12 @@ class BackupArtifactController extends Controller
             abort(404, 'Arquivo do artifact não está disponível.');
         }
 
-        $members = $zteBundle->members($backupArtifact);
-        if ($members->count() === 3) {
+        $isZteFtpOlt = $zteBundle->isFtpOlt($backupArtifact);
+        $members = $isZteFtpOlt ? $zteBundle->members($backupArtifact) : collect();
+        if ($isZteFtpOlt && ! preg_match('/\.zip\z/i', (string) $backupArtifact->original_filename)) {
+            if ($members->isEmpty()) {
+                $members = collect([$backupArtifact]);
+            }
             $archive = $zteBundle->archive($members, $storage);
             abort_if($archive === null, 404, 'Conjunto da OLT não está disponível.');
             $response = response()->download($archive, $zteBundle->filename($backupArtifact), [
