@@ -21,7 +21,7 @@ ZXAN#write
 
 `clock timezone BRT -3` configura o rótulo e o deslocamento **BRT/UTC-3**; confirme a sintaxe com `clock timezone ?` se o firmware responder de outra forma. Em OLTs Titan testadas, a mudança teve dois comportamentos: em uma, a hora exibida permaneceu próxima da hora local e mudou apenas o rótulo; em outra C600, a hora exibida recuou três horas junto com a mudança de UTC para BRT. Por isso, confira **a hora e o fuso** após o comando.
 
-**Exemplo fictício:** se a OLT mostrar `09:15 UTC` e, após mudar o fuso, mostrar `06:15 BRT`, mas a hora correta no Brasil for `10:20 BRT`, ajuste também o relógio com `clock set 10:20:00 01-15-2027` no modo `ZXAN#`. Data e horários deste exemplo são apenas ilustrativos; use a hora e a data reais na sua OLT.
+Se a hora exibida estiver incorreta depois de mudar o fuso, siga o exemplo fictício de ajuste e conferência abaixo.
 
 Compare sempre `show clock` com uma referência confiável para o mesmo instante. Se a hora continuar incorreta depois de ajustar o fuso, confira `clock set ?` e acerte o relógio no modo privilegiado `ZXAN#` conforme a sintaxe do firmware; não use `clock set` apenas porque o rótulo anterior era UTC. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta. O agendamento `auto-write everyday 00:30:00` usa o relógio exibido pela OLT: com hora e fuso corretos, `00:30 BRT` corresponde a `03:30 UTC`. Após o ajuste, observe um novo recebimento no horário local programado para confirmar o ciclo automático.
 
@@ -37,6 +37,17 @@ ZXAN#write
 ```
 
 Substitua `HH:MM:SS` pela hora local correta e `MM-DD-YYYY` por mês, dia e ano. Se a ajuda da sua versão pedir o mês por abreviação, siga essa forma em vez do exemplo. Confira novamente se `show clock` apresenta **a hora correta e BRT** antes de considerar o agendamento validado.
+
+**Exemplo fictício:** em 15 de janeiro de 2027, uma referência confiável indica `10:20 BRT` (`13:20 UTC`). A OLT ainda mostra `06:15 BRT`. No modo privilegiado, ajuste e confira:
+
+```text
+ZXAN#clock set 10:20:00 01-15-2027
+ZXAN#show clock
+10:20:03 BRT Fri Jan 15 2027
+ZXAN#write
+```
+
+Na conferência, a **data** é 15/01/2027, a **hora** está próxima de 10:20 e o **fuso** é BRT. Compare a leitura da OLT com a referência no mesmo instante; alguns segundos de diferença são normais durante a digitação. Troque a data e a hora do exemplo pelos valores reais antes de executar o comando.
 
 ## 2. Configurar o destino e o horário diário
 
