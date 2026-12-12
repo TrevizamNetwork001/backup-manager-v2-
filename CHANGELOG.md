@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.58 · 12/12/2026
+
+- A wiki de equipamentos inclui o procedimento completo do Hillstone SG-6000-E5760P com StoneOS 5.5: preparação no painel, política e conta FTP, origem permitida, comandos de exportação manual e auto-backup, validação e diagnóstico. O envio automático real foi confirmado e armazenado às 17:15 no fuso do painel. O guia explica que o padrão sem `interval` verifica mudanças a cada hora e só envia quando a configuração mudou. Atualização apenas de documentação; não há migration.
+
 ## v2.6.57 · 12/12/2026
 
 - A revisão dos fluxos de horário do painel corrigiu dois pontos nos ZIPs de backup: o nome do ZIP ZTE agora usa o fuso configurado na instância, e os arquivos manuais Huawei são agrupados pela data local, inclusive quando o recebimento cruza a meia-noite UTC. Os horários armazenados em UTC e as datas das integrações API permanecem como antes. Não há migration.

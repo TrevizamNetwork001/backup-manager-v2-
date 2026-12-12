@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.58 — 12/12/2026
+
+A [wiki do Hillstone SG-6000](WIKI_HILLSTONE.md) registra a integração FTP Push validada no StoneOS 5.5R10P2, incluindo preparo da política, conta, origem permitida, exportação manual, auto-backup e diagnóstico. O FTP registrou upload automático e o painel confirmou **Armazenado** às 17:15:27 no fuso da instância, após dois envios manuais. O guia usa identificadores fictícios e marcadores para segredos. Atualização somente de documentação, sem testes de código ou migration.
+
 ## Código v2.6.57 — 12/12/2026
 
 A revisão das datas exibidas no painel confirmou o fuso da instância nas listas e detalhes de FTP, execuções, artefatos, relatórios, auditoria, saúde, usuários e tokens. Foram corrigidos dois usos restantes de UTC nos ZIPs: o nome do download ZTE e a data que identifica pares manuais de configuração e dados Huawei. Pares recebidos antes e depois da meia-noite UTC, mas no mesmo dia local, continuam juntos. Passaram 21 testes focados (125 asserções) e 46 testes dos fluxos de painel (176 asserções). Não há migration; atualizar o cliente pelo fluxo habitual.

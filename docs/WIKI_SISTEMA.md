@@ -14,7 +14,7 @@ O Backup Manager cadastra equipamentos, recebe ou coleta arquivos de configuraç
 
 ## Guias práticos
 
-- [Configuração e validação por fabricante](WIKI_EQUIPAMENTOS.md): ZTE, Huawei OLT, Huawei VRP, MikroTik, VSOL e A10.
+- [Configuração e validação por fabricante](WIKI_EQUIPAMENTOS.md): ZTE, Huawei OLT, Huawei VRP, MikroTik, VSOL, A10 e Hillstone.
 - [Controle de origens FTP](FTP_ACCESS_CONTROL.md): rede autorizada e aplicação do firewall.
 - [API v2: autenticação, rotas, filtros, exemplos e erros](API_REFERENCE_V2.md).
 - [Hermes Agent: integração de leitura e validação](HERMES_INTEGRATION.md).

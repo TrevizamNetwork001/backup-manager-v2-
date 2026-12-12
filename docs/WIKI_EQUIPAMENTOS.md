@@ -12,6 +12,7 @@ Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo s�
 | Roteador ou BNG | `RTR-EXEMPLO` ou `BNG-EXEMPLO` |
 | MikroTik | `MK-EXEMPLO` |
 | A10 | `A10-EXEMPLO` |
+| Hillstone CGNAT | `CGNAT-EXEMPLO` |
 
 | Família | Método no Backup Manager | Quem inicia o backup | Guia |
 | --- | --- | --- | --- |
@@ -22,6 +23,7 @@ Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo s�
 | MikroTik RouterOS 6/7 | FTP Push de `.rsc` ou SSH Pull | RouterOS no FTP; Backup Manager no SSH | [Configurar MikroTik](WIKI_MIKROTIK.md) |
 | VSOL V1600GT OLT | SSH Pull | Backup Manager | [Configurar VSOL](WIKI_VSOL_OLT.md) |
 | A10 Thunder TH1040 / ACOS P14 | SSH de controle + envio SFTP | Backup Manager inicia; A10 transfere | [Configurar A10](WIKI_A10.md) |
+| Hillstone SG-6000-E5760P / StoneOS 5.5 | FTP Push de configuração | StoneOS após mudança salva | [Configurar Hillstone](WIKI_HILLSTONE.md) |
 
 ## Regra comum de validação
 
