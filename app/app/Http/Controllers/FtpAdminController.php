@@ -88,6 +88,10 @@ class FtpAdminController extends Controller
         $isMikrotik = $mikrotik->isMikrotik($ftpAccount);
         $mikrotikState = $isMikrotik ? $mikrotik->summary($ftpAccount) : null;
 
+        if ($deletionPreview && $request->user()->can('ftp.delete')) {
+            return response()->view('ftp.delete-preview', compact('ftpAccount', 'impact', 'confirmationPhrases'));
+        }
+
         return response()->view('ftp.show', compact('ftpAccount', 'lastReceipt', 'history', 'impact', 'confirmationPhrases',
             'isFtpBackup', 'isFiberHomeOlt', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount', 'zteReceiptGroups'));
     }

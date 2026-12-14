@@ -45,7 +45,8 @@ class FtpAdminTest extends TestCase
         $this->assertLessThanOrEqual(40, strlen($account->secret));
         $response->assertSee($account->secret);
         $this->assertNotSame($account->secret, DB::table('ftp_accounts')->where('id', $account->id)->value('secret'));
-        $this->get(route('ftp.show', $account))->assertOk()->assertSee($account->homePath())->assertSee('Path remoto')->assertDontSee($account->secret);
+        $this->get(route('ftp.show', $account))->assertOk()->assertSee('Path remoto')->assertDontSee($account->secret);
+        $this->get(route('ftp.show', ['ftpAccount' => $account, 'deletion_preview' => 1]))->assertOk()->assertSee($account->homePath());
         $this->get(route('ftp.index'))->assertOk()->assertDontSee($account->secret);
         Artisan::call('ftp:accounts');
         $rows = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
@@ -474,7 +475,7 @@ class FtpAdminTest extends TestCase
         Schema::table('ftp_accounts', fn (Blueprint $table) => $table->dropColumn(['account_uuid', 'purpose', 'home_layout']));
         $this->get(route('ftp.index'))->assertOk()->assertSee('legacyolt')
             ->assertSee('A criação de novas contas aguarda a migration FTP-CORE-1.');
-        $this->get(route('ftp.show', $account))->assertOk()->assertSee(config('backup.ftp_root').'/'.$device->id.'/incoming');
+        $this->get(route('ftp.show', $account))->assertOk()->assertSee('legacyolt');
         $this->post(route('ftp.store'), ['purpose' => 'backup', 'device_id' => $device->id,
             'username' => 'newolt', 'password' => 'SyntheticPass123!',
             'password_confirmation' => 'SyntheticPass123!'])->assertStatus(503);

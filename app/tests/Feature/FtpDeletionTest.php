@@ -449,13 +449,14 @@ class FtpDeletionTest extends TestCase
         $response = $this->get(route('ftp.show', ['ftpAccount' => $account, 'deletion_preview' => 1]));
 
         $response->assertOk()
-            ->assertSee('class="modal ftp-delete-modal"', false)
-            ->assertSee('class="ftp-delete-summary"', false)
-            ->assertSee('class="ftp-delete-modes"', false)
-            ->assertSee('class="ftp-delete-details"', false)
-            ->assertSee('id="ftp-delete-phrase">Selecione um modo de exclusão.', false)
+            ->assertSee('class="device-purge-hero"', false)
+            ->assertSee('class="device-purge-stats"', false)
+            ->assertSee('class="ftp-purge-options"', false)
+            ->assertSee('class="ftp-purge-technical"', false)
+            ->assertDontSee('id="ftp-delete-dialog"', false)
+            ->assertSee('id="ftp-delete-phrase" aria-live="polite">Escolha uma opção acima', false)
             ->assertSee('id="ftp-delete-submit"', false)
-            ->assertSee('>Selecione o modo de exclusão</button>', false)
+            ->assertSee('>Escolha o que excluir</button>', false)
             ->assertSee('value="account" required', false)
             ->assertDontSee('value="account" required checked', false)
             ->assertDontSee('value="ftp_data" checked', false)
@@ -463,7 +464,7 @@ class FtpDeletionTest extends TestCase
             ->assertSee("all: 'Apagar tudo da conta'", false);
     }
 
-    public function test_delete_error_reopens_modal_with_selected_mode_and_correct_phrase(): void
+    public function test_delete_error_returns_to_preview_with_selected_mode_and_correct_phrase(): void
     {
         $account = $this->account();
         $show = route('ftp.show', $account);
@@ -475,13 +476,13 @@ class FtpDeletionTest extends TestCase
             ->assertSee('A frase de confirmação não corresponde ao modo selecionado.')
             ->assertSee('id="ftp-delete-error"', false)
             ->assertSee('value="ftp_data" checked', false)
-            ->assertSee('id="ftp-delete-phrase">EXCLUIR DADOS olt_test', false)
+            ->assertSee('id="ftp-delete-phrase" aria-live="polite">EXCLUIR DADOS olt_test', false)
             ->assertSee('const phrases =', false)
             ->assertSee('"ftp_data":"EXCLUIR DADOS olt_test"', false)
             ->assertSee('input[name="mode"]:checked', false)
             ->assertSee('confirmation.value =', false)
             ->assertDontSee('name="confirmation" value="EXCLUIR olt_test"', false);
-        $this->assertMatchesRegularExpression('/syncPhrase\(\);\s*dialog\.showModal\(\);\s*\}\)\(\);/', $response->getContent());
+        $response->assertSee('syncMode();', false);
     }
 
     public function test_failure_is_audited_and_retry_can_finish_after_path_is_fixed(): void

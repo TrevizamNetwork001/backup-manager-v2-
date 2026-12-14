@@ -125,7 +125,7 @@
 <section class="ftp-account-actions"><div><h2>Estado da conta</h2><p>{{ $ftpAccount->is_active ? 'Desativar impede novos acessos FTP.' : 'Ativar permite novamente o acesso FTP.' }}</p></div><form method="POST" action="{{ route('ftp.status', $ftpAccount) }}">@csrf @method('PATCH')<input type="hidden" name="is_active" value="{{ $ftpAccount->is_active ? 0 : 1 }}"><button type="submit" class="btn btn--secondary" @if($impact['deletion_mode']) disabled @endif>{{ $ftpAccount->is_active ? 'Desativar conta' : 'Ativar conta' }}</button></form></section>
 @endcan
 @can('ftp.delete')
-<section class="ftp-account-actions"><div><h2>Zona de risco</h2><p>Confira os dados vinculados antes de excluir. A revogação do PureDB será confirmada antes da remoção.</p></div><button type="button" class="btn btn--secondary" id="ftp-delete-open" @if($impact['deletion_mode']) disabled @endif>Excluir conta</button></section>
+<section class="ftp-account-actions"><div><h2>Zona de risco</h2><p>Confira os dados vinculados antes de excluir. A revogação do PureDB será confirmada antes da remoção.</p></div>@if($impact['deletion_mode'])<span class="btn btn--secondary" aria-disabled="true">Exclusão em andamento</span>@else<a class="btn btn--secondary" href="{{ route('ftp.show', ['ftpAccount' => $ftpAccount, 'deletion_preview' => 1]) }}">Excluir conta</a>@endif</section>
 @endcan
 </div></details>
 @endcanany
@@ -195,80 +195,6 @@
 })();
 </script>
 @endif
-@can('ftp.delete')
-<dialog class="modal ftp-delete-modal" id="ftp-delete-dialog" aria-labelledby="ftp-delete-title">
-    <div class="modal__surface">
-        <div class="modal__header ftp-delete-modal__header">
-            <div>
-                <p class="ftp-delete-modal__eyebrow">Gerenciar conta FTP</p>
-                <h2 class="modal__title" id="ftp-delete-title">Excluir {{ $impact['account'] }}</h2>
-                <p class="modal__description">Confira o impacto e escolha o que será removido.</p>
-            </div>
-            <button type="button" class="modal__close" data-close-delete aria-label="Fechar"><x-icon name="close" size="sm" /></button>
-        </div>
-        <form method="POST" action="{{ route('ftp.delete', $ftpAccount) }}">
-            @csrf
-            @method('DELETE')
-            <div class="modal__body ftp-delete-modal__body">
-                @if($errors->has('mode') || $errors->has('confirmation'))
-                    <div class="alert alert--warning" role="alert" id="ftp-delete-error">
-                        @foreach($errors->get('mode') as $error)<p>{{ $error }}</p>@endforeach
-                        @foreach($errors->get('confirmation') as $error)<p>{{ $error }}</p>@endforeach
-                    </div>
-                @endif
-                @if($deletionPreview && $impact['blocker'])<div class="alert alert--warning" role="alert">{{ $impact['blocker'] }}</div>@endif
-                @if($deletionPreview && $impact['safety_error'])<div class="alert alert--warning" role="alert">{{ $impact['safety_error'] }}</div>@endif
-
-                <section class="ftp-delete-summary" aria-label="Resumo da conta">
-                    <div class="ftp-delete-summary__identity">
-                        <strong>{{ $impact['purpose'] === 'backup' ? 'Conta de backup' : 'Servidor de arquivos' }}</strong>
-                        <span>{{ $impact['device'] ? 'Equipamento: '.$impact['device'] : 'Sem equipamento vinculado' }}</span>
-                    </div>
-                    <div class="ftp-delete-summary__stats">
-                        <div><strong>{{ $impact['receipts'] }}</strong><span>Recebimento(s)</span></div>
-                        <div><strong>{{ $impact['purpose'] === 'file_server' ? $impact['stored_files'] : $impact['artifacts'] }}</strong><span>{{ $impact['purpose'] === 'file_server' ? 'Arquivo(s) no servidor' : 'Backup(s) processado(s)' }}</span></div>
-                        <div><strong>{{ $formatSize((int) ($impact['purpose'] === 'file_server' ? $impact['stored_bytes'] : $impact['artifact_bytes'])) }}</strong><span>Dados armazenados</span></div>
-                    </div>
-                </section>
-
-                <fieldset class="ftp-delete-modes" @if($errors->has('mode')) aria-describedby="ftp-delete-error" @endif>
-                    <legend>O que deseja excluir?</legend>
-                    <label class="ftp-delete-mode"><input type="radio" name="mode" value="account" required @checked($selectedDeletionMode === 'account')><span><strong>Somente a conta</strong><small>Revoga o acesso FTP. Arquivos e histórico permanecem.</small></span></label>
-                    <label class="ftp-delete-mode"><input type="radio" name="mode" value="ftp_data" @checked($selectedDeletionMode === 'ftp_data')><span><strong>Conta e dados FTP</strong><small>Remove arquivos e recebimentos desta conta. Backups processados permanecem.</small></span></label>
-                    <label class="ftp-delete-mode"><input type="radio" name="mode" value="all" @checked($selectedDeletionMode === 'all')><span><strong>Conta e todos os dados</strong><small>Também remove execuções, artefatos e arquivos finais vinculados. Ação irreversível.</small></span></label>
-                </fieldset>
-
-                <div class="ftp-delete-confirmation">
-                    <label class="form-label" for="ftp-delete-confirmation">Digite a frase para confirmar</label>
-                    <strong id="ftp-delete-phrase">{{ $confirmationPhrases[$selectedDeletionMode] ?? 'Selecione um modo de exclusão.' }}</strong>
-                    <input class="form-control" id="ftp-delete-confirmation" name="confirmation" autocomplete="off" required @if($errors->has('confirmation')) aria-invalid="true" aria-describedby="ftp-delete-error" @endif>
-                </div>
-
-                <details class="ftp-delete-details">
-                    <summary>Ver detalhes técnicos e caminhos</summary>
-                    <dl class="ftp-detail-list">
-                        <div><dt>Organização dos arquivos</dt><dd>{{ \App\Support\OperationalLabels::FTP_LAYOUTS[$impact['home_layout'] ?? 'legacy'] ?? $impact['home_layout'] }}</dd></div>
-                        <div><dt>Diretório FTP</dt><dd><code>{{ $impact['chroot'] }}</code></dd></div>
-                        <div><dt>PureDB</dt><dd>{{ $impact['puredb'] }}</dd></div>
-                        <div><dt>Arquivos recebidos / em processamento / em quarentena</dt><dd>{{ $impact['incoming'] ?? 'Indisponível' }} / {{ $impact['processing'] ?? 'Indisponível' }} / {{ $impact['quarantine'] ?? 'Indisponível' }}</dd></div>
-                        <div><dt>Tamanho recebido / em processamento / em quarentena</dt><dd>{{ isset($impact['physical']['incoming']['bytes']) ? $formatSize((int) $impact['physical']['incoming']['bytes']) : '—' }} / {{ isset($impact['physical']['processing']['bytes']) ? $formatSize((int) $impact['physical']['processing']['bytes']) : '—' }} / {{ isset($impact['physical']['quarantine']['bytes']) ? $formatSize((int) $impact['physical']['quarantine']['bytes']) : '—' }}</dd></div>
-                        <div><dt>Diretório FTP existe</dt><dd>{{ !isset($impact['physical']['home_exists']) ? 'Indisponível' : ($impact['physical']['home_exists'] ? 'SIM' : 'Não') }}</dd></div>
-                        <div><dt>Execuções / artefatos vinculados</dt><dd>{{ $impact['executions'] }} / {{ $impact['artifacts'] }}</dd></div>
-                        <div><dt>Artefatos não atribuíveis com segurança</dt><dd>{{ $impact['unattributable_artifacts'] }}</dd></div>
-                        <div><dt>Equipamento livre para nova conta</dt><dd>{{ $impact['device_released'] ? 'SIM' : 'Não se aplica' }}</dd></div>
-                        @if($impact['unattributed_executions'])<div><dt>Execuções antigas sem vínculo seguro</dt><dd>{{ $impact['unattributed_executions'] }} — preservadas</dd></div>@endif
-                    </dl>
-                    @if($impact['stored_paths'])<div class="ftp-delete-details__paths"><strong>Caminhos do servidor de arquivos</strong><ul>@foreach($impact['stored_paths'] as $path)<li><code>{{ $path }}</code></li>@endforeach</ul></div>@endif
-                </details>
-            </div>
-            <div class="modal__footer ftp-delete-modal__footer">
-                <button type="button" class="btn btn--ghost" data-close-delete>Cancelar</button>
-                <button type="submit" class="btn btn--danger" id="ftp-delete-submit" @if($impact['blocker'] || $impact['safety_error']) disabled @endif>Selecione o modo de exclusão</button>
-            </div>
-        </form>
-    </div>
-</dialog>
-@endcan
 @can('ftp.manage')
 <dialog class="modal modal--sm" id="ftp-reveal-dialog" aria-labelledby="ftp-reveal-title"><div class="modal__surface"><div class="modal__header"><h2 class="modal__title" id="ftp-reveal-title">Acesso FTP atual</h2><button type="button" class="modal__close" data-close-reveal aria-label="Fechar"><x-icon name="close" size="sm" /></button></div><div class="modal__body ftp-modal-body"><dl class="ftp-detail-list"><div><dt>Usuário</dt><dd><code>{{ $ftpAccount->username }}</code></dd></div><div><dt>Senha</dt><dd><code id="ftp-reveal-secret">••••••••</code></dd></div></dl><p id="ftp-reveal-feedback" role="status" aria-live="polite"></p></div><div class="modal__footer ftp-modal-footer"><button type="button" class="btn btn--ghost" data-close-reveal>Fechar</button><button type="button" class="btn btn--primary" id="ftp-reveal-button">Mostrar senha</button></div></div></dialog>
 <script>
@@ -314,28 +240,5 @@
 (() => { const dialog = document.getElementById('ftp-rotate-dialog'); const form = document.getElementById('ftp-rotate-form'); const hillstone = @json($hillstoneFtp); document.getElementById('ftp-rotate-open').addEventListener('click', () => dialog.showModal()); dialog.querySelectorAll('[data-close-rotate]').forEach(button => button.addEventListener('click', () => dialog.close())); dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }); form.querySelector('[data-generate-password]').addEventListener('click', () => { const pools = hillstone ? ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghjkmnpqrstuvwxyz', '23456789'] : ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghjkmnpqrstuvwxyz', '23456789', '!@#$%^*-_=+']; const all = pools.join(''); const length = hillstone ? 24 : 16; const randomBytes = (count) => { const b = new Uint8Array(count); crypto.getRandomValues(b); return b; }; const chars = Array.from(randomBytes(length), (b) => all[b % all.length]); const picks = randomBytes(pools.length); pools.forEach((pool, i) => { chars[i] = pool[picks[i] % pool.length]; }); const shuffleBytes = randomBytes(length); for (let i = chars.length - 1; i > 0; i--) { const j = shuffleBytes[i] % (i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; } const value = chars.join(''); form.elements.password.value = value; form.elements.password_confirmation.value = value; }); @if ($errors->has('password') || $errors->has('password_confirmation')) dialog.showModal(); @endif })();
 </script>
 @endcan
-@can('ftp.delete')
-<script>
-(() => {
-    const dialog = document.getElementById('ftp-delete-dialog');
-    const phrase = document.getElementById('ftp-delete-phrase');
-    const confirmation = document.getElementById('ftp-delete-confirmation');
-    const submit = document.getElementById('ftp-delete-submit');
-    const phrases = @json($confirmationPhrases);
-    const submitLabels = { account: 'Excluir somente a conta', ftp_data: 'Excluir conta e dados FTP', all: 'Apagar tudo da conta' };
-    const syncPhrase = () => {
-        const mode = dialog.querySelector('input[name="mode"]:checked')?.value;
-        phrase.textContent = phrases[mode] ?? 'Selecione um modo de exclusão.';
-        submit.textContent = submitLabels[mode] ?? 'Selecione o modo de exclusão';
-    };
-    document.getElementById('ftp-delete-open').addEventListener('click', () => { @if (!$deletionPreview) location.href = @json(route('ftp.show', ['ftpAccount' => $ftpAccount, 'deletion_preview' => 1])); return; @endif syncPhrase(); dialog.showModal(); });
-    dialog.querySelectorAll('[data-close-delete]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    dialog.querySelectorAll('input[name="mode"]').forEach(input => input.addEventListener('change', () => { syncPhrase(); confirmation.value = ''; }));
-    syncPhrase();
-    @if ($deletionPreview && $impact['physical'] === null && !$impact['deletion_mode']) setTimeout(() => location.reload(), 18000); @endif
-    @if ($deletionPreview && !$impact['deletion_mode']) syncPhrase(); dialog.showModal(); @endif
-})();
-</script>
-@endcan
+
 @endsection

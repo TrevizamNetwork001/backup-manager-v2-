@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.71 · 14/12/2026
+
+- A prévia de exclusão da conta FTP passa a ser uma página própria, organizada como a exclusão de equipamentos. Mostra identificação da conta, resumo do impacto, três opções de alcance e confirmação ao final. A frase e o campo de confirmação só são ativados após escolher uma opção; detalhes técnicos ficam recolhidos. O fluxo de exclusão e suas proteções permanecem os mesmos.
+
 ## v2.6.70 · 14/12/2026
 
 - A janela **Excluir conta FTP** mostra primeiro um resumo de recebimentos, arquivos e tamanho, seguido dos três modos de exclusão e da frase de confirmação. Os caminhos e estados técnicos ficam em uma seção expansível. A apresentação segue os padrões visuais da exclusão de equipamentos; as regras de exclusão não mudaram.
