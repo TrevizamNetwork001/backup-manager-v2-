@@ -33,4 +33,6 @@ Cadastre credencial SSH do equipamento no painel, confirme a chave de host e ass
 
 Faça **Executar backup** no painel e confira execução concluída e artefato `.cfg`. Se for migrar de SSH para FTP, mantenha a política SSH ativa até o primeiro FTP íntegro; depois desative somente a associação SSH daquele equipamento. Não altere o método da política antiga, pois ela preserva o histórico.
 
+Se o teste SSH funcionar de uma rede externa, mas der `SSH_TIMEOUT` a partir do servidor de backup atrás de NAT, siga [SSH Pull quando o servidor de backup usa NAT](SSH_NAT.md). A ACL SSH do VRP precisa permitir o IP de origem que realmente chega ao equipamento; a lista de origens FTP do painel não controla essa conexão.
+
 Procedimento detalhado e evidências de campo: [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md).

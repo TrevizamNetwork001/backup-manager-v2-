@@ -45,4 +45,5 @@ Para ZTE via SSH, use uma única política **ZTE SSH** (`ssh_pull`, artefato `co
 - [Homologação de campo](FIELD_HOMOLOGATION.md)
 - [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md)
 - [Controle de origem FTP](FTP_ACCESS_CONTROL.md)
+- [SSH Pull quando o servidor de backup usa NAT](SSH_NAT.md)
 - [Alterações de 22/10/2026](CHANGES_2026-10-22.md)
