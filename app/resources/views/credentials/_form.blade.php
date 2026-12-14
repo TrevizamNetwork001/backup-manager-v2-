@@ -69,10 +69,10 @@
         @error('secret') <span class="form-error">{{ $message }}</span> @enderror
     </div>
 
-    <div class="form-field form-span-2" data-credential-ssh-test @if(old('type', $credential->type ?? '') !== 'ssh') hidden @endif>
-        <button type="button" class="btn btn--secondary" data-run-credential-ssh-test>Testar conexão SSH</button>
+    <div class="form-field form-span-2" data-credential-connection-test @if(! in_array(old('type', $credential->type ?? ''), ['ssh', 'telnet'], true)) hidden @endif>
+        <button type="button" class="btn btn--secondary" data-run-credential-connection-test>Testar conexão {{ strtoupper(old('type', $credential->type ?? 'ssh')) }}</button>
         <small>Confere a conexão e o login com os dados informados. Não executa backup.</small>
-        <p class="alert" data-credential-ssh-result role="status" hidden></p>
+        <p class="alert" data-credential-connection-result role="status" hidden></p>
     </div>
 
     <div class="form-field form-span-2">

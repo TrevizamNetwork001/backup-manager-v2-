@@ -66,7 +66,7 @@ class BackupExecutionController extends Controller
     {
         $this->authorize('backup_executions.run');
         abort_unless($association->backup_policy_id === $backupPolicy->id, 404);
-        $runNow = $request->boolean('run_now') && $backupPolicy->method === 'ssh_pull';
+        $runNow = $request->boolean('run_now') && in_array($backupPolicy->method, ['ssh_pull', 'telnet_pull'], true);
         $execution = DB::transaction(function () use ($association, $runNow): BackupExecution {
             $execution = BackupExecution::createManual($association);
             if ($runNow) {
@@ -77,7 +77,7 @@ class BackupExecutionController extends Controller
         });
 
         return redirect()->route('backup-executions.show', $execution)
-            ->with('success', $runNow ? 'Teste SSH iniciado. Acompanhe o resultado nesta página.' : 'Execução manual criada. Nenhum backup foi iniciado.');
+            ->with('success', $runNow ? 'Teste de backup iniciado. Acompanhe o resultado nesta página.' : 'Execução manual criada. Nenhum backup foi iniciado.');
     }
 
     public function runA10(BackupPolicy $backupPolicy, DeviceBackupPolicy $association): RedirectResponse

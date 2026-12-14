@@ -263,7 +263,7 @@ class CredentialTest extends TestCase
 
         $this->get($url)->assertOk()
             ->assertSee('Faça agora o teste da conexão SSH.')
-            ->assertSee('data-run-credential-ssh-test', false)
+            ->assertSee('data-run-credential-connection-test', false)
             ->assertDontSee('segredo-de-teste-123');
         $this->assertSame($device->ssh_observed_fingerprint, $device->fresh()->ssh_host_key_fingerprint);
     }

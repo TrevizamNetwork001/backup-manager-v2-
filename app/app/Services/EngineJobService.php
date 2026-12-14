@@ -23,6 +23,10 @@ class EngineJobService
         'SSH_CONNECT_FAILED' => 'Conexão SSH falhou.', 'SSH_AUTH_FAILED' => 'Autenticação SSH falhou.',
         'SSH_CONNECTION_REFUSED' => 'Conexão SSH recusada.', 'SSH_NEGOTIATION_FAILED' => 'Negociação SSH incompatível.',
         'SSH_TIMEOUT' => 'Tempo limite SSH excedido.', 'UNSUPPORTED_VENDOR' => 'Vendor não suportado.',
+        'TELNET_CONNECT_FAILED' => 'Conexão Telnet falhou.', 'TELNET_TIMEOUT' => 'Tempo limite Telnet excedido.',
+        'TELNET_AUTH_FAILED' => 'Autenticação Telnet falhou.',
+        'FIBERHOME_PROMPT_FAILED' => 'Prompt da OLT FiberHome não reconhecido.',
+        'FIBERHOME_EXPORT_FAILED' => 'Leitura da configuração FiberHome falhou.',
         'UNSUPPORTED_POLICY' => 'Política não suportada.', 'CREDENTIAL_INVALID' => 'Credencial incompatível ou inativa.',
         'EXPORT_FAILED' => 'Export de configuração falhou.', 'ARTIFACT_INVALID' => 'Artefato inválido.',
         'STORAGE_FAILED' => 'Falha no armazenamento local.', 'ENGINE_FAILED' => 'Falha interna do engine.',
@@ -55,6 +59,7 @@ class EngineJobService
     // canonical "is this retryable" list rather than declaring a third copy.
     public const RETRYABLE_CODES = [
         'SSH_TIMEOUT', 'SSH_CONNECTION_REFUSED', 'SSH_CONNECT_FAILED', 'SSH_NEGOTIATION_FAILED',
+        'TELNET_TIMEOUT', 'TELNET_CONNECT_FAILED',
         'FTP_RECEIVE_TIMEOUT', 'STORAGE_FAILED', 'ENGINE_FAILED', 'ENGINE_STALE', 'ENGINE_TIMEOUT',
         'A10_RECEIVE_TIMEOUT',
     ];
@@ -232,9 +237,12 @@ class EngineJobService
                         ($job->origin === 'ftp_received' || $job->device->platform === 'olt') &&
                         $job->backupPolicy->schedule_type === 'manual' && $job->credential_id === null &&
                         $job->device->isBackupFtpEligible() && (bool) $job->device->ftpAccount?->is_active
-                    : $job->credential?->is_active && $job->credential?->device_id === $job->device_id && $job->credential?->type === 'ssh'
-                        && ($job->backupPolicy->method !== 'ssh_pull' || $job->device->platform !== 'olt'
-                            || in_array(mb_strtolower(trim($job->device->vendor)), ['vsol', 'zte', 'huawei'], true)))),
+                    : $job->credential?->is_active && $job->credential?->device_id === $job->device_id &&
+                        $job->credential?->type === $job->backupPolicy->credentialType() &&
+                        ($job->backupPolicy->method === 'telnet_pull'
+                            ? $job->device->platform === 'olt' && mb_strtolower(trim($job->device->vendor)) === 'fiberhome'
+                            : ($job->backupPolicy->method !== 'ssh_pull' || $job->device->platform !== 'olt'
+                                || in_array(mb_strtolower(trim($job->device->vendor)), ['vsol', 'zte', 'huawei'], true))))),
         ];
     }
 
@@ -245,7 +253,7 @@ class EngineJobService
             throw new \RuntimeException('Worker inválido.');
         }
         $payload = $this->job($id);
-        if (! $payload['eligible'] || $job->credential === null || ! in_array($payload['method'], ['ssh_pull', 'a10_system'], true)) {
+        if (! $payload['eligible'] || $job->credential === null || ! in_array($payload['method'], ['ssh_pull', 'telnet_pull', 'a10_system'], true)) {
             throw new \RuntimeException('Credencial indisponível.');
         }
 
@@ -256,7 +264,7 @@ class EngineJobService
     {
         $vendor = mb_strtolower(trim($job->device->vendor));
         $extension = $vendor === 'a10 networks' && $job->backupPolicy->method === 'a10_system'
-            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte', 'hillstone'], true) ? 'cfg' : 'rsc');
+            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte', 'hillstone', 'fiberhome'], true) ? 'cfg' : 'rsc');
         if ($job->origin === 'ftp_received' && preg_match('/\.zip\z/i', (string) $job->received_filename)) {
             $extension = 'zip';
         }
@@ -540,6 +548,7 @@ class EngineJobService
                 ($payload['platform'] === 'network' && in_array($vendor, ['mikrotik', 'huawei'], true))
                 || ($payload['platform'] === 'olt' && in_array($vendor, ['vsol', 'zte', 'huawei'], true))
             )
+                || $payload['method'] === 'telnet_pull' && $payload['platform'] === 'olt' && $vendor === 'fiberhome'
                 || $payload['method'] === 'ftp_push' && $payload['ftp_account_available'] && $job->device->isBackupFtpEligible()
                 || $a10System;
             if (! $payload['eligible'] || ! $supported || $payload['artifact_mode'] !== ($a10System ? 'binary' : 'config')) {
@@ -574,9 +583,9 @@ class EngineJobService
                     ! preg_match('/^\/[a-z][a-z0-9 -]*\r?$/im', $contents))) {
                 throw ValidationException::withMessages(['artifact' => 'Export RouterOS inválido.']);
             }
-            if ($payload['method'] === 'ssh_pull' && (str_contains($contents, "\0") || preg_match('/^\s*(?:error:|%\s*(?:error|unrecognized|unknown)|authentication failed|unrecognized command|unknown command|incomplete command|<!doctype html\b|<html\b)/mi', $contents) ||
+            if (in_array($payload['method'], ['ssh_pull', 'telnet_pull'], true) && (str_contains($contents, "\0") || preg_match('/^\s*(?:error:|%\s*(?:error|unrecognized|unknown)|authentication failed|unrecognized command|unknown command|incomplete command|<!doctype html\b|<html\b)/mi', $contents) ||
                 preg_match('/(?:-{3,}\s*more\s*-{3,}|\bmore\s*:\s*|press\s+(?:any key|space))/i', $contents))) {
-                throw ValidationException::withMessages(['artifact' => 'Comando SSH falhou.']);
+                throw ValidationException::withMessages(['artifact' => 'Comando de coleta falhou.']);
             }
             $artifact = BackupArtifact::create([
                 'backup_execution_id' => $job->id, 'device_id' => $job->device_id,

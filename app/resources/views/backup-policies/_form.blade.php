@@ -27,25 +27,26 @@
     <div class="form-field"><label class="form-label" for="method">Método *</label><select class="form-control" id="method" name="method" required>
         <option value="" disabled @selected(old('method', $backupPolicy->method ?? '') === '')>Selecione...</option>
         <option value="ssh_pull" @selected(old('method', $backupPolicy->method ?? '') === 'ssh_pull')>Coleta via SSH</option>
+        <option value="telnet_pull" @selected(old('method', $backupPolicy->method ?? '') === 'telnet_pull')>Coleta via Telnet (FiberHome OLT)</option>
         <option value="ftp_push" @selected(old('method', $backupPolicy->method ?? '') === 'ftp_push')>Envio via FTP</option>
         @if(($backupPolicy->method ?? null) === 'a10_system')
             <option value="a10_system" @selected(old('method', $backupPolicy->method ?? '') === 'a10_system')>Backup completo A10</option>
         @endif
-    </select><small class="form-help">SSH: o sistema busca a configuração. FTP: o equipamento envia o arquivo ao servidor.</small>@error('method') <span class="form-error">{{ $message }}</span> @enderror</div>
+    </select><small class="form-help">SSH ou Telnet: o sistema busca a configuração. FTP: o equipamento envia o arquivo ao servidor.</small>@error('method') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="artifact_mode">Artefato *</label><select class="form-control" id="artifact_mode" name="artifact_mode" required>
         <option value="" disabled @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === '')>Selecione...</option>
         <option value="config" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'config')>Configuração</option>
         @if(($backupPolicy->method ?? null) === 'a10_system')
             <option value="binary" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'binary')>Binário</option>
         @endif
-    </select><small class="form-help">Tipo de arquivo guardado: configuração em texto para SSH/FTP; binário para backup completo A10.</small>@error('artifact_mode') <span class="form-error">{{ $message }}</span> @enderror</div>
+    </select><small class="form-help">Tipo de arquivo guardado: configuração em texto para SSH/Telnet/FTP; binário para backup completo A10.</small>@error('artifact_mode') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="schedule_type">Como o backup começa *</label><select class="form-control" id="schedule_type" name="schedule_type" required>
         <option value="" disabled @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === '')>Selecione...</option>
         <option value="manual" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'manual')>{{ old('method', $backupPolicy->method ?? '') === 'ftp_push' ? 'Envio pelo equipamento' : 'Manual' }}</option>
         <option value="daily" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'daily')>Diário</option>
         <option value="weekly" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'weekly')>Semanal</option>
         <option value="every_15_days" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'every_15_days')>A cada 15 dias</option>
-    </select><small class="form-help">Manual executa apenas quando solicitado. Para SSH, escolha diário, semanal ou a cada 15 dias para agendar.</small>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
+    </select><small class="form-help">Manual executa apenas quando solicitado. Para SSH ou Telnet, escolha diário, semanal ou a cada 15 dias para agendar.</small>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div id="ftp-manual-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif>
         <small id="ftp-zte-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'ZTE') hidden @endif>OLT ZTE: configure a conta FTP e o agendamento do backup automático na própria OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio. Para testar o envio agora, execute o backup manual na OLT.</small>
         <small id="ftp-mikrotik-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'MikroTik') hidden @endif>MikroTik: configure no RouterOS o envio periódico do export textual .rsc para a conta FTP do equipamento. O Backup Manager recebe o arquivo; esta política não inicia nem agenda o envio.</small>
@@ -61,6 +62,7 @@
         <small data-ssh-note="ZTE:olt" hidden>OLT ZTE: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
         <small data-ssh-note="generic" hidden>O Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
     </div>
+    <div id="telnet-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif><small>FiberHome OLT: o Backup Manager entra por Telnet, executa enable e lê show startup-config. A saída corresponde à configuração salva na OLT; mantenha o autosave ativo. Telnet transmite credenciais sem criptografia.</small></div>
     <div id="a10-scp-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'a10_system') hidden @endif><small>Backup system do A10: conexão SSH de controle, envio do arquivo binário .tar.gz ao servidor. A execução só termina quando o arquivo é recebido e validado. O driver foi validado no TH1040 com ACOS 4.1.4-GR1-P14; confirme outros modelos e versões antes de usá-los.</small></div>
     <div id="daily-schedule-note" class="form-field form-span-2" @if(old('schedule_type', $backupPolicy->schedule_type ?? '') !== 'daily') hidden @endif><small>Diário: o backup é programado todos os dias, de domingo a sábado, no horário escolhido.</small></div>
     <div class="form-field"><label class="form-label" for="schedule_time">Horário do backup</label><input class="form-control" id="schedule_time" name="schedule_time" type="time" value="{{ old('schedule_time', isset($backupPolicy) ? substr($backupPolicy->schedule_time ?? '', 0, 5) : '') }}"><small class="form-help">Horário local da instância em que o backup será iniciado.</small>@error('schedule_time') <span class="form-error">{{ $message }}</span> @enderror</div>
@@ -108,7 +110,12 @@ function syncPolicyScheduleFields() {
 }
 function syncPolicyMethodFields() {
     const ftp = document.getElementById('method').value === 'ftp_push';
+    const telnet = document.getElementById('method').value === 'telnet_pull';
     const a10 = document.getElementById('method').value === 'a10_system';
+    if (telnet) {
+        document.getElementById('vendor_scope').value = 'FiberHome';
+        document.getElementById('platform_scope').value = 'olt';
+    }
     const schedule = document.getElementById('schedule_type');
     document.getElementById('artifact_mode').value = a10 ? 'binary' : (document.getElementById('method').value ? 'config' : document.getElementById('artifact_mode').value);
     schedule.querySelector('[value="manual"]').textContent = ftp ? 'Envio pelo equipamento' : 'Manual';
@@ -126,6 +133,7 @@ function syncPolicyMethodFields() {
     document.getElementById('ftp-hillstone-note').hidden = vendor !== 'Hillstone';
     document.getElementById('ftp-generic-note').hidden = ['ZTE', 'MikroTik', 'Huawei', 'Hillstone'].includes(vendor);
     document.getElementById('ssh-method-note').hidden = document.getElementById('method').value !== 'ssh_pull';
+    document.getElementById('telnet-method-note').hidden = !telnet;
     const sshScope = `${vendor}:${document.getElementById('platform_scope').value}`;
     const sshNotes = document.querySelectorAll('[data-ssh-note]');
     const hasSpecificSshNote = Array.from(sshNotes).some(note => note.dataset.sshNote === sshScope);

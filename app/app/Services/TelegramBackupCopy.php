@@ -68,6 +68,10 @@ class TelegramBackupCopy
             if (DB::table('telegram_backup_sends')->where('backup_artifact_id', $artifact->id)->exists()) {
                 continue;
             }
+            if ($artifact->backupExecution?->origin === 'ftp_received'
+                && $artifact->backupExecution->received_at?->lt($since)) {
+                continue;
+            }
             $isZtePart = strtolower(trim((string) $artifact->device?->vendor)) === 'zte'
                 && $artifact->device?->platform === 'olt' && $artifact->backupExecution?->origin === 'ftp_received'
                 && in_array(strtolower($artifact->original_filename), ['startrun.dat', 'startrun.sav', 'patch.cfg'], true);
@@ -257,8 +261,11 @@ class TelegramBackupCopy
 
     public function caption(BackupArtifact $artifact, bool $zipped = false, bool $zteBundle = false, bool $huaweiBundle = false): string
     {
-        $when = $this->timezone->format($artifact->validated_at, 'd/m/Y H:i');
-        $lines = ['✅ Backup concluído'];
+        $receivedAt = $artifact->backupExecution?->origin === 'ftp_received'
+            ? $artifact->backupExecution->received_at : null;
+        $historical = $receivedAt && $receivedAt->lt($artifact->validated_at->copy()->subDay());
+        $when = $this->timezone->format($historical ? $receivedAt : $artifact->validated_at, 'd/m/Y H:i');
+        $lines = [$historical ? '📦 Backup antigo processado' : '✅ Backup concluído'];
         if ($site = $artifact->device?->site?->name) {
             $lines[] = '📍 POP: '.e($site);
         }

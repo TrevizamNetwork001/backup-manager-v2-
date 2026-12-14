@@ -22,8 +22,8 @@ class DeviceBackupPolicyController extends Controller
         if ($backupPolicy->method === 'ftp_push' && $backupPolicy->schedule_type !== 'manual') {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);
         }
-        if ($backupPolicy->method === 'ssh_pull' && $backupPolicy->artifact_mode !== 'config') {
-            throw ValidationException::withMessages(['artifact_mode' => 'A coleta via SSH gera configuração em texto. Corrija o artefato da política antes de associá-la.']);
+        if (in_array($backupPolicy->method, ['ssh_pull', 'telnet_pull'], true) && $backupPolicy->artifact_mode !== 'config') {
+            throw ValidationException::withMessages(['artifact_mode' => 'A coleta por comando gera configuração em texto. Corrija o artefato da política antes de associá-la.']);
         }
         $validated = $request->validate([
             'device_id' => ['required', Rule::exists('devices', 'id')->where('is_active', true), Rule::unique('device_backup_policies')->where('backup_policy_id', $backupPolicy->id)],
@@ -58,6 +58,10 @@ class DeviceBackupPolicyController extends Controller
             && ! $sshOltSupported) {
             throw ValidationException::withMessages(['device_id' => 'Esta OLT requer uma política FTP Push. SSH está disponível para VSOL, ZTE e Huawei.']);
         }
+        if ($backupPolicy->method === 'telnet_pull' &&
+            ($device->platform !== 'olt' || mb_strtolower(trim($device->vendor)) !== 'fiberhome')) {
+            throw ValidationException::withMessages(['device_id' => 'A coleta Telnet está disponível apenas para FiberHome OLT.']);
+        }
 
         if ($backupPolicy->method === 'ftp_push' && ! empty($validated['credential_id'])) {
             throw ValidationException::withMessages(['credential_id' => 'FTP Push não usa credencial SSH.']);
@@ -84,8 +88,8 @@ class DeviceBackupPolicyController extends Controller
         if ($backupPolicy->method === 'ftp_push' && $backupPolicy->schedule_type !== 'manual' && $validated['is_active']) {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);
         }
-        if ($backupPolicy->method === 'ssh_pull' && $backupPolicy->artifact_mode !== 'config' && $validated['is_active']) {
-            throw ValidationException::withMessages(['artifact_mode' => 'A coleta via SSH gera configuração em texto. Corrija o artefato da política antes de ativá-la.']);
+        if (in_array($backupPolicy->method, ['ssh_pull', 'telnet_pull'], true) && $backupPolicy->artifact_mode !== 'config' && $validated['is_active']) {
+            throw ValidationException::withMessages(['artifact_mode' => 'A coleta por comando gera configuração em texto. Corrija o artefato da política antes de ativá-la.']);
         }
         if ($backupPolicy->method === 'a10_system' && $validated['is_active'] && ! config('backup.a10_enabled')) {
             throw ValidationException::withMessages(['is_active' => 'Recepção do backup A10 não está habilitada.']);
@@ -137,7 +141,7 @@ class DeviceBackupPolicyController extends Controller
         if ($activating && $policy->is_active && DeviceBackupPolicy::hasActiveMethod($deviceId, $policy->method, $exceptAssociationId)) {
             throw ValidationException::withMessages([
                 'is_active' => 'Este equipamento já possui uma política ativa para '.match ($policy->method) {
-                    'ssh_pull' => 'SSH', 'a10_system' => 'A10 completo', default => 'FTP',
+                    'ssh_pull' => 'SSH', 'telnet_pull' => 'Telnet', 'a10_system' => 'A10 completo', default => 'FTP',
                 }.'. Desative o vínculo atual antes de ativar outra política do mesmo método.',
             ]);
         }

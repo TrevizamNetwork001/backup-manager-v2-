@@ -111,7 +111,7 @@ class BackupExecution extends Model
             }
             if (! $association->is_active || ! $association->backupPolicy->is_active ||
                 ! $association->device->is_active ||
-                (in_array($association->backupPolicy->method, ['ssh_pull', 'a10_system'], true) && ! $association->credential?->is_active) ||
+                (in_array($association->backupPolicy->method, ['ssh_pull', 'telnet_pull', 'a10_system'], true) && ! $association->credential?->is_active) ||
                 ($association->backupPolicy->method === 'a10_system' && (! config('backup.a10_enabled') ||
                     $association->backupPolicy->artifact_mode !== 'binary' || $association->device->platform !== 'network' ||
                     ! in_array($association->device->a10_transfer_interface, ['management', 'data'], true) ||

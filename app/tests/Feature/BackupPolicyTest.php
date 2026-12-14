@@ -22,7 +22,7 @@ class BackupPolicyTest extends TestCase
     {
         config()->set('backup.a10_enabled', false);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 10);
+        $this->assertDatabaseCount('backup_policies', 11);
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei Roteadores e Switches SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
@@ -32,11 +32,12 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
 
         BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 10);
+        $this->assertDatabaseCount('backup_policies', 11);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
     }
 

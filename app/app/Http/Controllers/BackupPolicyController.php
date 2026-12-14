@@ -61,7 +61,8 @@ class BackupPolicyController extends Controller
         $this->authorize('backup_policies.manage');
         abort_if($backupPolicy->archived_at !== null, 404);
         $validated = $this->validated($request, $backupPolicy);
-        $newType = in_array($validated['method'], ['ssh_pull', 'a10_system'], true) ? 'ssh' : 'none';
+        $newType = $validated['method'] === 'telnet_pull' ? 'telnet'
+            : (in_array($validated['method'], ['ssh_pull', 'a10_system'], true) ? 'ssh' : 'none');
 
         if ($validated['method'] !== 'a10_system' && $backupPolicy->method === 'a10_system' &&
             BackupArtifact::query()->where('backup_policy_id', $backupPolicy->id)->where('type', 'binary')->exists()) {
@@ -77,7 +78,7 @@ class BackupPolicyController extends Controller
                 if ($newType === 'none') {
                     $query->whereNotNull('credential_id');
                 } else {
-                    $query->whereNull('credential_id')->orWhereHas('credential', fn ($q) => $q->where('type', '!=', 'ssh'));
+                    $query->whereNull('credential_id')->orWhereHas('credential', fn ($q) => $q->where('type', '!=', $newType));
                 }
             })
             ->exists()) {
@@ -202,8 +203,12 @@ class BackupPolicyController extends Controller
         if ($validated['method'] === 'ftp_push' && $validated['artifact_mode'] !== 'config') {
             throw ValidationException::withMessages(['artifact_mode' => 'FTP Push suporta apenas configuração nesta fase.']);
         }
-        if ($validated['method'] === 'ssh_pull' && $validated['artifact_mode'] !== 'config') {
-            throw ValidationException::withMessages(['artifact_mode' => 'A coleta via SSH gera configuração em texto. Selecione Configuração.']);
+        if (in_array($validated['method'], ['ssh_pull', 'telnet_pull'], true) && $validated['artifact_mode'] !== 'config') {
+            throw ValidationException::withMessages(['artifact_mode' => 'A coleta por comando gera configuração em texto. Selecione Configuração.']);
+        }
+        if ($validated['method'] === 'telnet_pull' &&
+            ($validated['vendor_scope'] !== 'FiberHome' || $validated['platform_scope'] !== 'olt')) {
+            throw ValidationException::withMessages(['method' => 'A coleta Telnet está homologada apenas para FiberHome OLT.']);
         }
         if ($validated['method'] === 'ftp_push' && $validated['schedule_type'] !== 'manual') {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);

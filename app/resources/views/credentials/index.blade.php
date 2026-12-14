@@ -214,19 +214,19 @@
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => window.location.assign(indexUrl));
     @unless(request()->filled('ssh_security')) dialog.showModal(); @endunless
-    @if(request()->boolean('ssh_test')) dialog.querySelector('[data-run-credential-ssh-test]')?.focus(); @endif
+    @if(request()->boolean('ssh_test')) dialog.querySelector('[data-run-credential-connection-test]')?.focus(); @endif
 })();
 </script>
 @endisset
 <script>
 (() => {
     const testUrl = @json(route('credentials.ssh-test'));
-    document.querySelectorAll('[data-credential-ssh-test]').forEach(section => {
+    document.querySelectorAll('[data-credential-connection-test]').forEach(section => {
         const form = section.closest('form');
-        const button = section.querySelector('[data-run-credential-ssh-test]');
-        const result = section.querySelector('[data-credential-ssh-result]');
+        const button = section.querySelector('[data-run-credential-connection-test]');
+        const result = section.querySelector('[data-credential-connection-result]');
         const type = form.elements.type;
-        const sync = () => { section.hidden = type.value !== 'ssh'; result.hidden = true; };
+        const sync = () => { section.hidden = !['ssh', 'telnet'].includes(type.value); button.textContent = `Testar conexão ${type.value.toUpperCase()}`; result.hidden = true; };
         type.addEventListener('change', sync);
         button.addEventListener('click', async () => {
             const data = new FormData(form);
@@ -234,7 +234,7 @@
             button.disabled = true;
             result.hidden = false;
             result.className = 'alert alert--warning';
-            result.textContent = 'Testando a conexão SSH...';
+            result.textContent = `Testando a conexão ${type.value.toUpperCase()}...`;
             try {
                 const response = await fetch(testUrl, {
                     method: 'POST', body: data,
@@ -243,7 +243,7 @@
                 });
                 const body = await response.json();
                 result.className = `alert alert--${body.success ? 'success' : 'warning'}`;
-                result.textContent = body.message || 'Não foi possível concluir o teste SSH.';
+                result.textContent = body.message || 'Não foi possível concluir o teste de conexão.';
                 if (body.trust_url) {
                     const link = document.createElement('a');
                     link.href = body.trust_url;
@@ -253,7 +253,7 @@
                 }
             } catch (_) {
                 result.className = 'alert alert--warning';
-                result.textContent = 'Não foi possível iniciar o teste SSH.';
+                result.textContent = 'Não foi possível iniciar o teste de conexão.';
             } finally {
                 button.disabled = false;
             }

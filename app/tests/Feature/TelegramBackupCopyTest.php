@@ -390,6 +390,19 @@ class TelegramBackupCopyTest extends TestCase
         $this->assertSame(1, DB::table('telegram_backup_sends')->count());
     }
 
+    public function test_old_ftp_receipt_is_not_sent_as_new_backup(): void
+    {
+        $this->enable(['backup_copy_since' => now()->subDay()]);
+        $artifact = $this->artifact('OLT antiga');
+        $artifact->backupExecution->update(['origin' => 'ftp_received', 'received_at' => now()->subMonths(2)]);
+
+        $copy = app(TelegramBackupCopy::class);
+        $this->assertSame(0, $copy->enqueueNew());
+        $this->assertDatabaseCount('telegram_backup_sends', 0);
+        $this->assertStringContainsString('Backup antigo processado', $copy->caption($artifact->fresh()));
+        $this->assertStringNotContainsString('Backup concluído', $copy->caption($artifact->fresh()));
+    }
+
     public function test_nothing_happens_when_disabled_or_without_a_start_point(): void
     {
         $this->artifact();

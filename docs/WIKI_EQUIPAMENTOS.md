@@ -13,6 +13,7 @@ Escolha primeiro a **plataforma** e o **modelo**, depois o método de backup. OL
 | Huawei MA5800 | FTP Push ou SSH Pull | [OLT Huawei](WIKI_HUAWEI_OLT.md) | MA5800 validada em campo; FTP e SSH são fluxos separados |
 | Huawei MA5680T, MA5600V800R018C10 SPH102 | SSH Pull ou FTP Push | [MA5680T](WIKI_HUAWEI_MA5680T.md) | SSH e FTP manual validados; FTP diário configurado, primeiro ciclo e restauração pendentes |
 | Outros Huawei MA56xx | SSH Pull como referência | [OLT Huawei](WIKI_HUAWEI_OLT.md) | Validar coleta completa em cada modelo e firmware |
+| FiberHome AN5116-06, V104R002 | Telnet Pull | [FiberHome AN5116-06](WIKI_FIBERHOME_OLT.md) | Login, leitura e artefato validados; FTP manual validado separadamente |
 | VSOL V1600GT | SSH Pull | [VSOL V1600GT](WIKI_VSOL_OLT.md) | FTP desse modelo falhou em campo e está bloqueado no cadastro |
 
 ## Equipamentos de rede
@@ -29,6 +30,8 @@ Escolha primeiro a **plataforma** e o **modelo**, depois o método de backup. OL
 **SSH Pull:** o Backup Manager inicia a conexão com o IP de gerenciamento e a porta da credencial. Cadastre a credencial, teste o acesso, confira a chave SSH, associe a política compatível e execute um backup manual. O sucesso exige execução concluída e artefato íntegro. Se houver NAT no caminho, consulte [SSH com NAT](SSH_NAT.md).
 
 **FTP Push:** o equipamento inicia o envio ao Backup Manager. Crie uma conta FTP Backup exclusiva, vincule a política FTP do fabricante, cadastre no painel o IPv4 de origem visto pelo servidor após NAT e configure o destino e a agenda **no equipamento**. Confirme um novo recebimento armazenado, execução concluída e artefato íntegro. Um envio manual comprova o transporte; observe um ciclo no horário programado para validar a agenda. Consulte [controle de origens FTP](FTP_ACCESS_CONTROL.md).
+
+**Telnet Pull para FiberHome:** o Backup Manager abre a sessão Telnet, entra em `Admin#` e coleta a configuração salva com `show startup-config`. Cadastre e teste a credencial Telnet antes de associar a política. Confira a execução e a integridade do artefato. Consulte o [guia FiberHome](WIKI_FIBERHOME_OLT.md).
 
 **A10:** use somente o [guia A10](WIKI_A10.md), pois SSH de controle e SFTP de arquivo formam uma integração específica.
 

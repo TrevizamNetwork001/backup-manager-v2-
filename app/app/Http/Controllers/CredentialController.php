@@ -6,6 +6,7 @@ use App\Models\Credential;
 use App\Models\Device;
 use App\Services\AuditEvents;
 use App\Services\SshCredentialProbe;
+use App\Services\TelnetCredentialProbe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -98,23 +99,25 @@ class CredentialController extends Controller
             ->with('success', 'Credencial atualizada com sucesso.');
     }
 
-    public function testSsh(Request $request, SshCredentialProbe $probe): JsonResponse
+    public function testSsh(Request $request, SshCredentialProbe $sshProbe, TelnetCredentialProbe $telnetProbe): JsonResponse
     {
         $this->authorize('credentials.manage');
         $validated = $request->validate([
             'credential_id' => ['nullable', 'integer', 'exists:credentials,id'],
             'device_id' => ['required', 'integer', 'exists:devices,id'],
-            'type' => ['required', 'in:ssh'],
+            'type' => ['required', 'in:ssh,telnet'],
             'username' => ['required', 'string', 'max:255'],
             'secret' => ['nullable', 'string', 'max:4096'],
             'port' => ['nullable', 'integer', 'between:1,65535'],
         ]);
         $device = Device::findOrFail($validated['device_id']);
         $credential = isset($validated['credential_id']) ? Credential::findOrFail($validated['credential_id']) : null;
+        $type = $validated['type'];
+        $label = strtoupper($type);
         if (! $device->is_active) {
-            return response()->json(['success' => false, 'message' => 'Ative o equipamento antes de testar o SSH.']);
+            return response()->json(['success' => false, 'message' => "Ative o equipamento antes de testar o {$label}."]);
         }
-        if ($credential && $credential->device_id !== $device->id) {
+        if ($credential && ($credential->device_id !== $device->id || $credential->type !== $type)) {
             return response()->json(['success' => false, 'message' => 'A credencial não pertence ao equipamento selecionado.'], 422);
         }
         $secret = $validated['secret'] ?? '';
@@ -122,11 +125,11 @@ class CredentialController extends Controller
             $secret = $credential->secret;
         }
         if ($secret === '') {
-            return response()->json(['success' => false, 'message' => 'Informe a senha SSH para executar o teste.'], 422);
+            return response()->json(['success' => false, 'message' => "Informe a senha {$label} para executar o teste."], 422);
         }
 
-        $port = (int) ($validated['port'] ?? 22);
-        $result = $probe->test($device, trim($validated['username']), $secret, $port);
+        $port = (int) ($validated['port'] ?? ($type === 'telnet' ? 23 : 22));
+        $result = ($type === 'telnet' ? $telnetProbe : $sshProbe)->test($device, trim($validated['username']), $secret, $port);
         $target = "{$device->management_ip}:{$port}";
         $messages = [
             'SSH_AUTH_FAILED' => 'Usuário ou senha SSH incorretos.',
@@ -136,17 +139,20 @@ class CredentialController extends Controller
             'SSH_NEGOTIATION_FAILED' => 'A negociação SSH falhou.',
             'SSH_HOST_KEY_UNKNOWN' => 'Chave SSH observada. Confira o fingerprint antes de autorizar.',
             'SSH_HOST_KEY_MISMATCH' => 'A chave SSH mudou. Confira o novo fingerprint antes de autorizar.',
+            'TELNET_AUTH_FAILED' => 'Usuário ou senha Telnet incorretos.',
+            'TELNET_TIMEOUT' => "Sem resposta de {$target} dentro do tempo limite. Confira o IP de gerenciamento, a porta e a rede.",
+            'TELNET_CONNECT_FAILED' => "Não foi possível conectar a {$target} por Telnet. Confira o IP de gerenciamento, a porta e a rede.",
             'VSOL_PROMPT_FAILED' => 'A OLT VSOL não apresentou o prompt esperado.',
-            'UNSUPPORTED_VENDOR' => 'Este fabricante ainda não possui teste SSH disponível.',
-            'UNSUPPORTED_POLICY' => 'Este tipo de equipamento não possui teste SSH disponível.',
-            'ENGINE_FAILED' => 'O teste SSH está indisponível neste momento.',
+            'UNSUPPORTED_VENDOR' => 'Este fabricante ainda não possui teste de conexão disponível.',
+            'UNSUPPORTED_POLICY' => 'Este tipo de equipamento não possui teste de conexão disponível.',
+            'ENGINE_FAILED' => 'O teste de conexão está indisponível neste momento.',
         ];
 
         return response()->json([
             'success' => $result['success'],
-            'message' => $result['success'] ? 'Conexão e autenticação SSH validadas.' : ($messages[$result['code']] ?? 'O teste SSH não foi concluído.'),
+            'message' => $result['success'] ? "Conexão e autenticação {$label} validadas." : ($messages[$result['code']] ?? 'O teste de conexão não foi concluído.'),
             'latency_ms' => $result['latency_ms'],
-            'trust_url' => $credential && $request->user()->can('devices.manage') &&
+            'trust_url' => $type === 'ssh' && $credential && $request->user()->can('devices.manage') &&
                 in_array($result['code'], ['SSH_HOST_KEY_UNKNOWN', 'SSH_HOST_KEY_MISMATCH'], true)
                 ? route('credentials.edit', ['credential' => $credential, 'ssh_security' => $credential->id]) : null,
         ])->header('Cache-Control', 'no-store, private');

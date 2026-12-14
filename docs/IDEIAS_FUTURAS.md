@@ -6,7 +6,6 @@ Esta página reúne funcionalidades que ainda precisam de implementação na V2.
 | --- | --- | --- |
 | Lixeira com restauração de backups | Retenção com prévia e proteção do último backup válido | Estado intermediário, prazo para restaurar e recuperação do arquivo |
 | Exportar/importar cadastros da instância | Relatórios em CSV e PDF, além de recuperação por banco e arquivos | Pacote administrativo versionado, prévia e importação validada |
-| OLT FiberHome por Telnet e FTP | Cadastro do fabricante e de credencial Telnet | Driver, correlação dos arquivos e homologação em equipamento real |
 | MikroTik `.backup` binário | SSH Pull e FTP Push de export textual `.rsc`, com script e agendamento instalados pelo painel | Recebimento, validação e restauração do formato binário |
 | Arquivar equipamentos | Equipamentos ativos/inativos; políticas e associações já podem ser arquivadas | Terceiro estado para equipamentos e filtro para consultar arquivados |
 | Telegram: resumo executivo e destinos por equipamento | Alertas, normalizações, resumos diário/semanal e cópia de backups para um destino próprio | Resumo executivo, múltiplos destinos/tópicos por equipamento e aviso textual opcional de backup concluído |
@@ -26,10 +25,6 @@ Antes de aplicar uma importação, validar formato, versão, referências e conf
 A V1 implementa `available → trashed → deleted`, restauração dentro do prazo, simulação e auditoria em `backup_manager/lifecycle.py`. A V2 já mostra prévia da retenção e protege o último backup válido, mas não oferece restauração após a limpeza física. A proposta precisa ser adaptada a `BackupArtifact` e ao armazenamento da V2, sem copiar caminhos ou SQL da V1.
 
 **Retomar quando:** a restauração durante um prazo de segurança se tornar necessária antes de ampliar a limpeza automática.
-
-## OLT FiberHome por Telnet e FTP
-
-A V1 contém comandos `upload ftp config` e `upload ftp system`, transporte Telnet e correlação de dois arquivos em `backup_manager/fiberhome_olt.py`. Na V2, cadastrar uma credencial Telnet não executa backup FiberHome. Validar modelo, firmware, formatos `.txt`/`.db`, negociação Telnet, recebimento FTP e restauração em hardware real antes de implementar.
 
 ## MikroTik: arquivo binário `.backup`
 

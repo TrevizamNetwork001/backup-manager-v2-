@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.66 · 14/12/2026
+
+- A OLT FiberHome V104R002 passa a ter coleta de configuração salva por Telnet (`show startup-config`), teste de credencial e política padrão. A migração adiciona a política em instalações existentes sem alterar vínculos atuais; instalações novas recebem a política pelo seeder.
+- Arquivos FTP em quarentena por falta de política só são reprocessados após pedido na conta FTP. O painel volta a mostrar **Reprocessar arquivos**. Arquivos recebidos antes de ativar a cópia no Telegram não são enviados como backups novos; um arquivo histórico processado depois é identificado pela data original.
+- Guias de equipamentos e pendências FiberHome foram atualizados. A atualização de clientes existentes continua manual pelo `upgrade.sh` ou por tag; a instalação nova pode selecionar `v2.6.66` antes de executar o instalador.
+
 ## v2.6.65 · 14/12/2026
 
 - O modal **Política de backup** de roteadores e switches Huawei de rede mostra o atalho **Criar conta FTP** quando ainda não há conta ativa, como já ocorre em OLT ZTE. O formulário FTP abre com o equipamento selecionado. Não há migration.

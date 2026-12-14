@@ -40,16 +40,16 @@ class DeviceController extends Controller
         $sites = Site::query()->where('is_active', true)->orderBy('name')->get();
 
         $policies = BackupPolicy::query()->where('is_active', true)->whereNull('archived_at')->orderBy('name')->get();
-        $sshCredentialsByDevice = Credential::query()
+        $cliCredentialsByDevice = Credential::query()
             ->whereIn('device_id', $devices->pluck('id'))
-            ->where('type', 'ssh')
+            ->whereIn('type', ['ssh', 'telnet'])
             ->where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'device_id', 'name', 'username'])
+            ->get(['id', 'device_id', 'name', 'username', 'type'])
             ->groupBy('device_id');
         $modelCatalog = $catalogService->forForm();
 
-        return view('devices.index', compact('devices', 'healthByDevice', 'liveExecutionsByDevice', 'sites', 'policies', 'sshCredentialsByDevice', 'modelCatalog'));
+        return view('devices.index', compact('devices', 'healthByDevice', 'liveExecutionsByDevice', 'sites', 'policies', 'cliCredentialsByDevice', 'modelCatalog'));
     }
 
     public function create(DeviceModelCatalog $modelCatalog): View

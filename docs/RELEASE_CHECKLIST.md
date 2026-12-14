@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.66 — 14/12/2026
+
+Inclui o driver de coleta Telnet da OLT FiberHome V104R002, o teste de credencial, a política padrão e a wiki de homologação. A migration `2026_12_14_210000_add_fiberhome_telnet_policy` adiciona a política a bancos existentes somente quando não há outra política FiberHome OLT Telnet; em instalação nova, o seeder fornece a política. Também exige pedido explícito para reprocessar arquivos FTP em quarentena por `missing_backup_policy`, restaura o botão na conta FTP e evita anunciar no Telegram arquivos recebidos antes da ativação da cópia como se fossem novos. Os quatro arquivos históricos recuperados no ambiente de teste permanecem no histórico. Passaram 627 testes Laravel (4.590 asserções) e 152 testes do motor Python. Neste ambiente, a migration está aplicada e `system:recovery-check` e `engine:health` estão saudáveis.
+
 ## Código v2.6.65 — 14/12/2026
 
 Roteadores e switches Huawei de rede sem conta FTP ativa agora mostram **Huawei FTP** e o atalho **Criar conta FTP** no modal **Política de backup**. O formulário de criação abre com o equipamento selecionado. A política FTP continua dependendo de uma conta ativa, e o cadastro da conta prepara a associação compatível. Passaram 31 testes de Equipamentos (437 asserções), e Pint passou. Não há migration.

@@ -201,17 +201,23 @@ class FtpAdminTest extends TestCase
         $this->get(route('ftp.show', $account))->assertOk()
             ->assertSee('Conta apta para receber backups.')
             ->assertDontSee('Falta vincular uma política FTP Push ativa ao equipamento.')
-            ->assertSee('recuperar automaticamente os arquivos desta conta')
+            ->assertSee('permanecem em quarentena até você solicitar o reprocessamento')
+            ->assertSee('Reprocessar arquivos')
             ->assertSee('Falta vincular uma política de backup FTP ao equipamento.');
+        Artisan::call('ftp:reprocess-requests');
+        $requests = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertCount(0, $requests, 'um arquivo em quarentena não deve ser reprocessado sem pedido');
+        $this->assertNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
+        $this->post(route('ftp.reprocess', $account))->assertRedirect(route('ftp.show', $account));
+        $this->assertNotNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
         Artisan::call('ftp:reprocess-requests');
         $requests = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertCount(1, $requests);
         $this->assertSame($account->id, $requests[0]['account_id']);
-        $this->assertNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
-        $this->post(route('ftp.reprocess', $account))->assertRedirect(route('ftp.show', $account));
-        $this->assertNotNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
         Artisan::call('ftp:reprocess-ack', ['id' => $requests[0]['id'], 'token' => $requests[0]['token']]);
         $this->assertNull(DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->value('reprocess_requested_at'));
+        Artisan::call('ftp:reprocess-requests');
+        $this->assertSame([], json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR));
         Artisan::call('ftp:receipt', [
             'account' => $account->id, 'token' => $requests[0]['token'],
             'filename' => 'n'.rtrim(strtr(base64_encode('startrun.dat'), '+/', '-_'), '='),

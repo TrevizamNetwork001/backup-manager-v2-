@@ -225,13 +225,17 @@
             'availablePolicies' => $policies->filter(fn ($policy) => ! $device->deviceBackupPolicies->contains('backup_policy_id', $policy->id)
                 && $policy->supportsDevice($device)
                 && ! $device->deviceBackupPolicies->contains(fn ($association) => $association->is_active && $association->backupPolicy?->is_active && $association->backupPolicy->method === $policy->method)
-                && ($policy->method === 'ssh_pull' && $policy->artifact_mode === 'config'
-                    ? ($device->platform !== 'olt' || in_array(mb_strtolower(trim($device->vendor)), ['vsol', 'zte', 'huawei'], true)) && $sshCredentialsByDevice->has($device->id)
-                    : ($policy->method === 'ftp_push' && $device->acceptsFtpPolicy($policy) && $device->ftpAccount?->is_active)
-                        || ($policy->method === 'a10_system' && config('backup.a10_enabled') && $policy->artifact_mode === 'binary'
-                            && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'a10 networks'
-                            && $sshCredentialsByDevice->has($device->id)))),
-            'sshCredentials' => $sshCredentialsByDevice->get($device->id, collect()),
+                && (($policy->method === 'ssh_pull' && $policy->artifact_mode === 'config'
+                    && ($device->platform !== 'olt' || in_array(mb_strtolower(trim($device->vendor)), ['vsol', 'zte', 'huawei'], true))
+                    && $cliCredentialsByDevice->get($device->id, collect())->contains('type', 'ssh'))
+                    || ($policy->method === 'telnet_pull' && $policy->artifact_mode === 'config'
+                        && $device->platform === 'olt' && mb_strtolower(trim($device->vendor)) === 'fiberhome'
+                        && $cliCredentialsByDevice->get($device->id, collect())->contains('type', 'telnet'))
+                    || ($policy->method === 'ftp_push' && $device->acceptsFtpPolicy($policy) && $device->ftpAccount?->is_active)
+                    || ($policy->method === 'a10_system' && config('backup.a10_enabled') && $policy->artifact_mode === 'binary'
+                        && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'a10 networks'
+                        && $cliCredentialsByDevice->get($device->id, collect())->contains('type', 'ssh')))),
+            'cliCredentials' => $cliCredentialsByDevice->get($device->id, collect()),
         ])
     @endforeach
 <script>
@@ -255,12 +259,17 @@
         const submit = dialog.querySelector('[data-device-policy-submit]');
         const sync = () => {
             const selected = policy.selectedOptions[0];
-            const isSsh = ['ssh_pull', 'a10_system'].includes(selected?.dataset.method);
+            const method = selected?.dataset.method;
+            const credentialType = method === 'telnet_pull' ? 'telnet' : (['ssh_pull', 'a10_system'].includes(method) ? 'ssh' : null);
             form.action = selected?.dataset.storeUrl || '';
-            credentialField.hidden = !isSsh;
-            credential.disabled = !isSsh;
-            credential.required = isSsh;
-            if (!isSsh) credential.value = '';
+            credentialField.hidden = !credentialType;
+            credential.disabled = !credentialType;
+            credential.required = !!credentialType;
+            credentialField.querySelector('.form-label').textContent = `Credencial ${credentialType?.toUpperCase() || ''} *`;
+            for (const option of credential.options) {
+                if (option.value) option.hidden = option.dataset.type !== credentialType;
+            }
+            if (!credentialType || credential.selectedOptions[0]?.dataset.type !== credentialType) credential.value = '';
             submit.hidden = !addSection.open;
             submit.disabled = !addSection.open || !selected?.dataset.storeUrl;
         };

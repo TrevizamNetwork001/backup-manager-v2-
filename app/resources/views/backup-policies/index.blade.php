@@ -54,7 +54,7 @@
                 <tbody>
                     @foreach($policies as $policy)
                         @php
-                            $methodSuffix = ['ssh_pull' => ' SSH', 'ftp_push' => ' FTP'][$policy->method] ?? null;
+                            $methodSuffix = ['ssh_pull' => ' SSH', 'telnet_pull' => ' Telnet', 'ftp_push' => ' FTP'][$policy->method] ?? null;
                             $displayName = $methodSuffix && str_ends_with($policy->name, $methodSuffix)
                                 ? substr($policy->name, 0, -strlen($methodSuffix))
                                 : $policy->name;

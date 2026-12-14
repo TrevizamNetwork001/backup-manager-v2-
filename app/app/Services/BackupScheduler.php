@@ -25,18 +25,21 @@ class BackupScheduler
         DeviceBackupPolicy::query()->with(['backupPolicy', 'device', 'credential'])
             ->where('is_active', true)
             ->whereHas('backupPolicy', fn ($q) => $q->where('is_active', true)
-                ->whereIn('method', config('backup.a10_enabled') ? ['ssh_pull', 'a10_system'] : ['ssh_pull'])
+                ->whereIn('method', config('backup.a10_enabled') ? ['ssh_pull', 'telnet_pull', 'a10_system'] : ['ssh_pull', 'telnet_pull'])
                 ->whereIn('schedule_type', ['daily', 'weekly', 'every_15_days']))
             ->whereHas('device', fn ($q) => $q->where('is_active', true))
             ->orderBy('id')->chunkById(100, function ($associations) use ($localNow, $nowUtc, $grace, &$created) {
                 foreach ($associations as $association) {
                     $policy = $association->backupPolicy;
                     // Defence against legacy rows and policy changes after the query.
-                    if (! in_array($policy->method, config('backup.a10_enabled') ? ['ssh_pull', 'a10_system'] : ['ssh_pull'], true) ||
+                    if (! in_array($policy->method, config('backup.a10_enabled') ? ['ssh_pull', 'telnet_pull', 'a10_system'] : ['ssh_pull', 'telnet_pull'], true) ||
                         ! $policy->schedule_time ||
                         ! $association->credential?->is_active ||
                         $association->credential->device_id !== $association->device_id ||
-                        $association->credential->type !== 'ssh' ||
+                        $association->credential->type !== $policy->credentialType() ||
+                        ($policy->method === 'telnet_pull' && ($policy->artifact_mode !== 'config' ||
+                            $association->device->platform !== 'olt' ||
+                            mb_strtolower(trim($association->device->vendor)) !== 'fiberhome')) ||
                         ($policy->method === 'a10_system' && ($policy->artifact_mode !== 'binary' ||
                             $association->device->platform !== 'network' ||
                             ! in_array($association->device->a10_transfer_interface, ['management', 'data'], true) ||

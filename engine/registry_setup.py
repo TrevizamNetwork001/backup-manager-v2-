@@ -13,6 +13,7 @@ from drivers.vsol_olt_ftp import VsolOltFtpReceivedDriver
 from drivers.vsol_ssh import VsolOltSshDriver
 from drivers.zte_olt_ssh import ZteOltSshDriver
 from drivers.a10_acos import A10AcosDriver
+from drivers.fiberhome_telnet import FiberHomeTelnetDriver
 
 registry.register(('mikrotik', 'network', 'ssh_pull'), MikroTikRouterOsSshDriver())
 registry.register(('huawei', 'network', 'ssh_pull'), HuaweiVrpSshDriver())
@@ -22,5 +23,6 @@ registry.register(('vsol', 'olt', 'ftp_push'), VsolOltFtpReceivedDriver())
 registry.register(('vsol', 'olt', 'ssh_pull'), VsolOltSshDriver())
 registry.register(('zte', 'olt', 'ssh_pull'), ZteOltSshDriver())
 registry.register(('a10 networks', 'network', 'a10_system'), A10AcosDriver())
+registry.register(('fiberhome', 'olt', 'telnet_pull'), FiberHomeTelnetDriver())
 
 __all__ = ['registry']

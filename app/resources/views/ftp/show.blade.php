@@ -84,7 +84,13 @@
 @if($recoverableCount > 0)
 <section class="alert alert--warning" role="status">
     <strong>{{ $recoverableCount }} arquivo(s) recebido(s) antes de vincular a política FTP.</strong>
-    <p>O motor de backup tentará recuperar automaticamente os arquivos desta conta. Os arquivos que não puderem ser identificados com segurança permanecem em quarentena.</p>
+    <p>Esses arquivos permanecem em quarentena até você solicitar o reprocessamento. O motor só recupera arquivos que puder identificar com segurança.</p>
+    @can('ftp.manage')
+        <form method="POST" action="{{ route('ftp.reprocess', $ftpAccount) }}">
+            @csrf
+            <button type="submit" class="btn btn--secondary">Reprocessar arquivos</button>
+        </form>
+    @endcan
 </section>
 @endif
 @if($zteReceiptGroups !== null)

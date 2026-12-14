@@ -41,14 +41,14 @@
                         @endif
                         <div class="device-policy-dialog__actions">
                             @can('backup_executions.run')
-                                @if($device->is_active && $association->is_active && $association->backupPolicy->is_active && $association->backupPolicy->method === 'ssh_pull' && $association->credential?->is_active)
+                                @if($device->is_active && $association->is_active && $association->backupPolicy->is_active && in_array($association->backupPolicy->method, ['ssh_pull', 'telnet_pull'], true) && $association->credential?->is_active)
                                     @if($liveExecutionsByDevice->has($device->id))
                                         <a href="{{ route('backup-executions.show', $liveExecutionsByDevice->get($device->id)) }}" class="btn btn--ghost btn--sm">Acompanhar execução</a>
                                     @else
                                         <form method="POST" action="{{ route('backup-policies.associations.executions.store', [$association->backupPolicy, $association]) }}">
                                             @csrf
                                             <input type="hidden" name="run_now" value="1">
-                                            <button type="submit" class="btn btn--primary btn--sm">Testar backup SSH</button>
+                                            <button type="submit" class="btn btn--primary btn--sm">Testar backup {{ $association->backupPolicy->method === 'telnet_pull' ? 'Telnet' : 'SSH' }}</button>
                                         </form>
                                     @endif
                                 @endif
@@ -134,13 +134,13 @@
                             <div class="form-field"><label class="form-label" for="device-policy-select-{{ $device->id }}">Política *</label><select class="form-control" id="device-policy-select-{{ $device->id }}" name="backup_policy_id" data-device-policy-select required>
                                 <option value="">Selecione uma política</option>
                                 @foreach($availablePolicies as $policy)
-                                    <option value="{{ $policy->id }}" data-method="{{ $policy->method }}" data-store-url="{{ route('backup-policies.associations.store', $policy) }}" @selected(old('policy_device_id') == $device->id && old('backup_policy_id') == $policy->id)>{{ $policy->name }} · {{ $policy->method === 'ftp_push' ? 'FTP' : ($policy->method === 'a10_system' ? 'A10 completo' : 'SSH') }}</option>
+                                    <option value="{{ $policy->id }}" data-method="{{ $policy->method }}" data-store-url="{{ route('backup-policies.associations.store', $policy) }}" @selected(old('policy_device_id') == $device->id && old('backup_policy_id') == $policy->id)>{{ $policy->name }} · {{ $policy->method === 'ftp_push' ? 'FTP' : ($policy->method === 'telnet_pull' ? 'Telnet' : ($policy->method === 'a10_system' ? 'A10 completo' : 'SSH')) }}</option>
                                 @endforeach
                             </select></div>
-                            <div class="form-field" data-device-policy-credential-field hidden><label class="form-label" for="device-policy-credential-{{ $device->id }}">Credencial SSH *</label><select class="form-control" id="device-policy-credential-{{ $device->id }}" name="credential_id" data-device-policy-credential disabled>
+                            <div class="form-field" data-device-policy-credential-field hidden><label class="form-label" for="device-policy-credential-{{ $device->id }}">Credencial *</label><select class="form-control" id="device-policy-credential-{{ $device->id }}" name="credential_id" data-device-policy-credential disabled>
                                 <option value="">Selecione uma credencial</option>
-                                @foreach($sshCredentials as $credential)
-                                    <option value="{{ $credential->id }}" @selected(old('policy_device_id') == $device->id && old('credential_id') == $credential->id)>{{ $credential->name }} · {{ $credential->username }}</option>
+                                @foreach($cliCredentials as $credential)
+                                    <option value="{{ $credential->id }}" data-type="{{ $credential->type }}" @selected(old('policy_device_id') == $device->id && old('credential_id') == $credential->id)>{{ $credential->name }} · {{ $credential->username }}</option>
                                 @endforeach
                             </select></div>
                         </div>
