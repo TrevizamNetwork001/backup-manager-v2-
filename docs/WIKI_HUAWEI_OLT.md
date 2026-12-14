@@ -2,7 +2,7 @@
 
 Este guia não publica nomes, endereços, credenciais nem IDs dos equipamentos usados nos testes.
 
-Este guia é para a plataforma **Huawei / OLT**. Roteadores, switches e BNG com VRP usam [outro procedimento](WIKI_HUAWEI_VRP.md). Na MA5800, SSH Pull coleta texto e FTP Push envia um ZIP; escolha a política correspondente. Na MA5680T, a coleta SSH foi validada na versão indicada abaixo; outros modelos e firmwares MA56xx precisam de teste próprio.
+Este guia cobre a linha **Huawei MA5800 / OLT**. Roteadores, switches e BNG com VRP usam [outro procedimento](WIKI_HUAWEI_VRP.md). A MA5680T tem um [guia próprio](WIKI_HUAWEI_MA5680T.md); outros modelos e firmwares MA56xx precisam de teste próprio. Na MA5800, SSH Pull coleta texto e FTP Push envia um ZIP; escolha a política correspondente.
 
 ## Coleta de configuração por SSH
 
@@ -17,8 +17,6 @@ Essa política é compartilhada entre OLTs Huawei, mas cada modelo e firmware pr
 **MA5800-X17, 05/12/2026:** duas coletas manuais SSH concluíram e os artefatos passaram na verificação de tamanho e SHA-256. Uma tentativa inicial falhou com `ARTIFACT_INVALID`, sem arquivo; acompanhe novas coletas antes de agendar. Esse teste da MA5800 não homologa outras linhas.
 
 **MA5800-X15:** a primeira tentativa SSH ficou bloqueada pela chave do host ainda não aprovada. Depois da conferência e aprovação pelo operador, a coleta concluiu e o artefato passou na verificação de tamanho e SHA-256. Esse teste da MA5800 não homologa outros modelos.
-
-**MA5680T, MA5600V800R018C10 com patch SPH102, 14/12/2026:** duas coletas manuais pela política **Huawei OLT SSH** concluíram. Os dois artefatos passaram na verificação física de tamanho e SHA-256, apresentaram o mesmo hash, continham seções de configuração e não tinham marcadores de paginação. Uma tentativa anterior retornou `SSH_AUTH_FAILED` enquanto havia uma sessão SSH manual aberta; após o encerramento dessa sessão, as duas coletas funcionaram. Isso sugere um possível limite de sessões, sem confirmar a causa do erro. A validação cobre a coleta SSH de configuração nessa versão; agendamento e restauração não foram testados. Os nomes, endereços e credenciais do equipamento não são publicados aqui.
 
 ## Envio de configuração por FTP
 
