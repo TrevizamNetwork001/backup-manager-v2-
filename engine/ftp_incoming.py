@@ -114,7 +114,7 @@ def scan_orphans(root_name, expected, stable_seconds, observed, preserved=None, 
 
 
 def receive(root_name, device_id, expected, storage_root, relative, timeout, stable_seconds,
-            complete, poll=1.0, home_path=None):
+            complete, poll=1.0, home_path=None, validator=None):
     """Wait only in this execution thread; heartbeat and claiming continue elsewhere."""
     if not NAME.fullmatch(expected) or timeout < 1 or stable_seconds < 1:
         raise BackupError('FTP_STORAGE_FAILED')
@@ -152,6 +152,8 @@ def receive(root_name, device_id, expected, storage_root, relative, timeout, sta
                 if path.lstat().st_mtime_ns != info.st_mtime_ns or path.lstat().st_size != info.st_size:
                     observed.pop(path.name, None)
                     continue
+                if validator is not None:
+                    validator(path)
                 final_relative, _, _ = store_file(storage_root, relative, path, identity,
                                                   int(expected[len('bm-exec-'):-len('.cfg')]))
                 complete(final_relative)

@@ -22,7 +22,9 @@
     if ($isFtpBackup && !$ftpAccount->device->is_active) $readinessIssues[] = 'Ative o equipamento vinculado.';
     if ($ftpAccount->sync_error) $readinessIssues[] = 'Corrija a falha de sincronização da conta FTP: '.$ftpAccount->sync_error;
     elseif (!$ftpAccount->provisioned_at) $readinessIssues[] = 'Aguarde a publicação da conta no PureDB.';
-    if ($isFtpBackup && !$policyReady) $readinessIssues[] = 'Falta vincular uma política FTP Push ativa ao equipamento. Arquivos enviados antes disso entram em quarentena e não geram backup.';
+    if ($isFtpBackup && !$policyReady) $readinessIssues[] = $isFiberHomeOlt
+        ? 'Selecione envio FTP na política FiberHome e vincule-a ao equipamento.'
+        : 'Falta vincular uma política FTP Push ativa ao equipamento. Arquivos enviados antes disso entram em quarentena e não geram backup.';
     $formatSize = static fn (int $bytes) => $bytes >= 1048576
         ? number_format($bytes / 1048576, 1, ',', '.').' MB'
         : ($bytes >= 1024 ? number_format($bytes / 1024, 1, ',', '.').' KB' : number_format($bytes, 0, ',', '.').' bytes');
@@ -105,7 +107,7 @@
 @if($isFtpBackup)
 <section class="ftp-detail-section">
     <h2>Integração de backup FTP</h2>
-    <dl class="ftp-detail-list"><div><dt>Conta FTP</dt><dd>{{ $accountReady ? 'OK' : 'Pendente' }}</dd></div><div><dt>PureDB</dt><dd>{{ $pureDbReady ? 'OK' : 'Pendente' }}</dd></div><div><dt>Política ftp_push</dt><dd>{{ $policyReady ? 'OK' : 'Ausente' }}</dd></div><div><dt>Pronto para receber backup</dt><dd>{{ $accountReady && $pureDbReady && $policyReady ? 'SIM' : 'NÃO' }}</dd></div></dl>
+    <dl class="ftp-detail-list"><div><dt>Conta FTP</dt><dd>{{ $accountReady ? 'OK' : 'Pendente' }}</dd></div><div><dt>PureDB</dt><dd>{{ $pureDbReady ? 'OK' : 'Pendente' }}</dd></div><div><dt>Política {{ $isFiberHomeOlt ? 'FiberHome Telnet + FTP' : 'ftp_push' }}</dt><dd>{{ $policyReady ? 'OK' : 'Ausente' }}</dd></div><div><dt>Pronto para receber backup</dt><dd>{{ $accountReady && $pureDbReady && $policyReady ? 'SIM' : 'NÃO' }}</dd></div></dl>
     @if($ftpAccount->sync_error)<p class="alert alert--warning" role="alert">{{ $ftpAccount->sync_error }}</p>@endif
     @can('ftp.manage')
     @if(!$policyReady && !$ftpAccount->deletion_mode && $ftpAccount->device?->isHuaweiFtpEligible())

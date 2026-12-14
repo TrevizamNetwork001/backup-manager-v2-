@@ -45,13 +45,16 @@ class FtpAccountManager
 
     public function rotate(FtpAccount $account, array $input, int $actorId): string
     {
-        $hillstone = $account->purpose === 'backup' && $account->device?->platform === 'network' &&
-            mb_strtolower(trim($account->device->vendor)) === 'hillstone';
+        $alphanumeric = $account->purpose === 'backup' && (
+            ($account->device?->platform === 'network' && mb_strtolower(trim($account->device->vendor)) === 'hillstone') ||
+            ($account->device?->platform === 'olt' && mb_strtolower(trim($account->device->vendor)) === 'fiberhome'));
         $values = validator($input, [
             'mode' => ['prohibited'],
             'password' => ['required', 'string', 'min:12', 'max:40',
-                $hillstone ? 'regex:/\A[A-Za-z0-9]+\z/D' : 'regex:/\A[\x21-\x7e]+\z/D', 'confirmed'],
-        ], ['password.regex' => $hillstone ? 'No Hillstone, a senha FTP aceita apenas letras e números.' : 'A senha FTP deve conter apenas caracteres ASCII visíveis.'])->validate();
+                $alphanumeric ? 'regex:/\A[A-Za-z0-9]+\z/D' : 'regex:/\A[\x21-\x7e]+\z/D', 'confirmed'],
+        ], ['password.regex' => $alphanumeric
+            ? ($account->device?->platform === 'network' ? 'No Hillstone, a senha FTP aceita apenas letras e números.' : 'Na FiberHome, a senha FTP aceita apenas letras e números.')
+            : 'A senha FTP deve conter apenas caracteres ASCII visíveis.'])->validate();
         $secret = $values['password'];
         DB::transaction(function () use ($account, $secret, $actorId) {
             $locked = FtpAccount::query()->lockForUpdate()->findOrFail($account->id);
@@ -111,8 +114,9 @@ class FtpAccountManager
     private function credentials(array $input, ?Device $device): array
     {
         $input['purpose'] = $input['purpose'] ?? 'backup';
-        $hillstone = $input['purpose'] === 'backup' && $device?->platform === 'network' &&
-            mb_strtolower(trim($device->vendor)) === 'hillstone';
+        $alphanumeric = $input['purpose'] === 'backup' && (
+            ($device?->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'hillstone') ||
+            ($device?->platform === 'olt' && mb_strtolower(trim($device->vendor)) === 'fiberhome'));
         if (is_string($input['username'] ?? null)) {
             $input['username'] = strtolower(trim($input['username']));
         }
@@ -122,13 +126,15 @@ class FtpAccountManager
             'password_mode' => ['prohibited'],
             'username' => ['required', 'string', 'min:3', 'max:32', 'regex:/\A[a-z][a-z0-9_-]*\z/D', Rule::unique('ftp_accounts', 'username')],
             'password' => ['required', 'string', 'min:12', 'max:40',
-                $hillstone ? 'regex:/\A[A-Za-z0-9]+\z/D' : 'regex:/\A[\x21-\x7e]+\z/D', 'confirmed'],
+                $alphanumeric ? 'regex:/\A[A-Za-z0-9]+\z/D' : 'regex:/\A[\x21-\x7e]+\z/D', 'confirmed'],
         ], [
             'username.regex' => 'O usuário FTP deve começar com uma letra e conter apenas letras sem acento, números, _ ou -.',
             'username.unique' => 'Este usuário FTP já está em uso. Escolha outro nome.',
             'username.min' => 'O usuário FTP deve ter pelo menos 3 caracteres.',
             'username.max' => 'O usuário FTP deve ter no máximo 32 caracteres.',
-            'password.regex' => $hillstone ? 'No Hillstone, a senha FTP aceita apenas letras e números.' : 'A senha FTP deve conter apenas caracteres ASCII visíveis.',
+            'password.regex' => $alphanumeric
+                ? ($device?->platform === 'network' ? 'No Hillstone, a senha FTP aceita apenas letras e números.' : 'Na FiberHome, a senha FTP aceita apenas letras e números.')
+                : 'A senha FTP deve conter apenas caracteres ASCII visíveis.',
         ])->validate();
         if ($values['purpose'] === 'backup' && ! $device) {
             throw ValidationException::withMessages(['device_id' => 'Equipamento obrigatório para conta de backup.']);

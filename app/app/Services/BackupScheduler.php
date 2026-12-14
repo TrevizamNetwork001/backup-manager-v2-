@@ -22,7 +22,7 @@ class BackupScheduler
         }
 
         $created = 0;
-        DeviceBackupPolicy::query()->with(['backupPolicy', 'device', 'credential'])
+        DeviceBackupPolicy::query()->with(['backupPolicy', 'device.ftpAccount', 'credential'])
             ->where('is_active', true)
             ->whereHas('backupPolicy', fn ($q) => $q->where('is_active', true)
                 ->whereIn('method', config('backup.a10_enabled') ? ['ssh_pull', 'telnet_pull', 'a10_system'] : ['ssh_pull', 'telnet_pull'])
@@ -39,7 +39,13 @@ class BackupScheduler
                         $association->credential->type !== $policy->credentialType() ||
                         ($policy->method === 'telnet_pull' && ($policy->artifact_mode !== 'config' ||
                             $association->device->platform !== 'olt' ||
-                            mb_strtolower(trim($association->device->vendor)) !== 'fiberhome')) ||
+                            mb_strtolower(trim($association->device->vendor)) !== 'fiberhome' ||
+                            (($policy->fiberhome_transfer ?? 'terminal') === 'ftp' &&
+                                (! $association->device->ftpAccount?->is_active ||
+                                    $association->device->ftpAccount?->purpose !== 'backup' ||
+                                    ! $association->device->ftpAccount?->provisioned_at ||
+                                    $association->device->ftpAccount?->sync_error !== null ||
+                                    $association->device->ftpAccount?->deletion_mode)))) ||
                         ($policy->method === 'a10_system' && ($policy->artifact_mode !== 'binary' ||
                             $association->device->platform !== 'network' ||
                             ! in_array($association->device->a10_transfer_interface, ['management', 'data'], true) ||

@@ -7,11 +7,14 @@ use App\Models\BackupPolicy;
 use App\Models\Credential;
 use App\Models\Device;
 use App\Models\DeviceBackupPolicy;
+use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
 use App\Services\EngineJobService;
 use App\Services\TelnetCredentialProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class FiberHomeTelnetTest extends TestCase
@@ -130,5 +133,69 @@ class FiberHomeTelnetTest extends TestCase
             'type' => 'telnet', 'username' => 'test-user', 'port' => 7624,
         ])->assertOk()->assertJsonPath('success', true)
             ->assertJsonPath('message', 'Conexão e autenticação TELNET validadas.');
+    }
+
+    public function test_hybrid_policy_requires_ftp_account_and_exposes_secret_only_to_worker(): void
+    {
+        config()->set('backup.ftp_host', '192.0.2.10');
+        $site = Site::create(['name' => 'Lab', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'OLT FiberHome',
+            'management_ip' => '192.0.2.44', 'vendor' => 'FiberHome', 'platform' => 'olt', 'is_active' => true]);
+        $credential = new Credential(['device_id' => $device->id, 'name' => 'Telnet',
+            'type' => 'telnet', 'username' => 'operator', 'port' => 7624, 'is_active' => true]);
+        $credential->secret = 'TelnetPassword123';
+        $credential->save();
+        $policy = BackupPolicy::create(['name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull',
+            'fiberhome_transfer' => 'ftp', 'artifact_mode' => 'config', 'schedule_type' => 'manual',
+            'retention_days' => 30, 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt', 'is_active' => true]);
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.associations.store', $policy), [
+            'device_id' => $device->id, 'credential_id' => $credential->id, 'is_active' => 1,
+        ])->assertSessionHasErrors('device_id');
+
+        $account = new FtpAccount(['device_id' => $device->id, 'account_uuid' => (string) Str::uuid(),
+            'home_layout' => 'account', 'purpose' => 'backup', 'username' => 'oltuser', 'is_active' => true]);
+        $account->secret = 'Password1234';
+        $account->provisioned_at = now();
+        $account->save();
+        $this->post(route('backup-policies.associations.store', $policy), [
+            'device_id' => $device->id, 'credential_id' => $credential->id, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $association = DeviceBackupPolicy::firstOrFail();
+        $execution = BackupExecution::create(['device_backup_policy_id' => $association->id,
+            'backup_policy_id' => $policy->id, 'device_id' => $device->id, 'credential_id' => $credential->id,
+            'origin' => 'manual', 'status' => 'queued', 'attempt' => 1]);
+        $worker = str_repeat('a', 32);
+        $engine = app(EngineJobService::class);
+        $engine->claim($worker);
+        $job = $engine->job($execution->id);
+        $this->assertTrue($job['eligible']);
+        $this->assertSame('ftp', $job['fiberhome_transfer']);
+        $this->assertSame('bm-exec-'.$execution->id.'.cfg', $job['ftp_filename']);
+        $this->assertSame('Password1234', $engine->ftpSecret($execution->id, $worker));
+        $this->assertArrayNotHasKey('ftp_secret', $job);
+        Artisan::call('ftp:expected');
+        $expected = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($job['ftp_filename'], $expected[0]['filename']);
+        $this->expectException(\RuntimeException::class);
+        $engine->ftpSecret($execution->id, str_repeat('b', 32));
+    }
+
+    public function test_one_fiberhome_policy_can_select_terminal_or_ftp_transfer(): void
+    {
+        $policy = BackupPolicy::create(['name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+            'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt', 'is_active' => true]);
+        $this->actingAs(User::factory()->admin()->create());
+        $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Ler configuração pelo terminal')->assertSee('Disparar envio FTP pela OLT');
+        $fields = ['name' => $policy->name, 'method' => 'telnet_pull', 'artifact_mode' => 'config',
+            'schedule_type' => 'manual', 'retention_days' => 30, 'vendor_scope' => 'FiberHome',
+            'platform_scope' => 'olt', 'is_active' => 1];
+        $this->put(route('backup-policies.update', $policy), $fields + ['fiberhome_transfer' => 'ftp'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('ftp', $policy->fresh()->fiberhome_transfer);
+        $this->put(route('backup-policies.update', $policy), $fields + ['fiberhome_transfer' => 'invalid'])
+            ->assertSessionHasErrors('fiberhome_transfer');
     }
 }

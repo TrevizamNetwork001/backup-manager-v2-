@@ -1,5 +1,9 @@
 import socket
+import os
+import backup_engine
 import unittest
+import tempfile
+from pathlib import Path
 from collections import deque
 from unittest.mock import patch
 
@@ -87,6 +91,71 @@ class FiberHomeTelnetTest(unittest.TestCase):
             with self.assertRaises(BackupError) as raised:
                 FiberHomeTelnetDriver().probe(context)
         self.assertEqual('TELNET_AUTH_FAILED', raised.exception.code)
+
+    def test_ftp_trigger_uses_unique_filename_and_rejects_failed_upload(self):
+        command = (b'upload ftp config 192.0.2.10 oltuser Password1234 bm-exec-7.cfg\r\n')
+        context = self.context
+        for reply, expected_error in [(b'Trying upload file to ftp server\r\nSuccess.\r\nAdmin# ', None),
+                                      (b'Trying upload file to ftp server\r\nFailed.\r\nAdmin# ', 'FTP_TRIGGER_FAILED')]:
+            with self.subTest(reply=reply):
+                fake = FakeSocket(responses(b'')[:5] + [command + reply])
+                with patch('drivers.fiberhome_telnet.socket.create_connection', return_value=fake):
+                    if expected_error:
+                        with self.assertRaises(BackupError) as raised:
+                            FiberHomeTelnetDriver().trigger_ftp(context, 'test-secret', 'Password1234',
+                                                                '192.0.2.10', 'oltuser', 'bm-exec-7.cfg')
+                        self.assertEqual(expected_error, raised.exception.code)
+                    else:
+                        result = FiberHomeTelnetDriver().trigger_ftp(context, 'test-secret', 'Password1234',
+                                                                    '192.0.2.10', 'oltuser', 'bm-exec-7.cfg')
+                        self.assertTrue(result.success)
+                self.assertEqual(command, fake.sent[-1])
+                self.assertTrue(fake.closed)
+
+    def test_ftp_trigger_rejects_unsafe_arguments_before_login(self):
+        with patch('drivers.fiberhome_telnet.socket.create_connection') as connect:
+            with self.assertRaises(BackupError) as raised:
+                FiberHomeTelnetDriver().trigger_ftp(self.context, 'test-secret', 'unsafe?password',
+                                                    '192.0.2.10', 'oltuser', 'bm-exec-7.cfg')
+        self.assertEqual('FTP_ACCOUNT_UNAVAILABLE', raised.exception.code)
+        connect.assert_not_called()
+
+    def test_engine_marks_hybrid_backup_complete_only_after_ftp_receive(self):
+        job = {'id': 7, 'device_id': 2, 'policy_id': 3, 'host': '192.0.2.20',
+               'port': 7624, 'username': 'operator', 'vendor': 'FiberHome', 'platform': 'olt',
+               'method': 'telnet_pull', 'fiberhome_transfer': 'ftp', 'artifact_mode': 'config',
+               'eligible': True, 'ftp_account_available': True, 'ftp_host': '192.0.2.10',
+               'ftp_username': 'oltuser', 'ftp_home': '/data/ftp/accounts/test/incoming',
+               'ftp_filename': 'bm-exec-7.cfg', 'relative_path': 'FiberHome/backup.cfg'}
+        driver = FiberHomeTelnetDriver()
+
+        def received(*args, **kwargs):
+            self.assertFalse(any(call.args[0] == 'engine:complete' for call in commands.call_args_list))
+            args[7](job['relative_path'])
+
+        with patch.object(backup_engine.registry, 'resolve', return_value=driver), \
+             patch.object(backup_engine, 'secret_for', side_effect=['telnet-secret', 'ftp-secret']) as secrets, \
+             patch.object(backup_engine, 'command') as commands, \
+             patch.object(backup_engine, 'receive_ftp', side_effect=received) as receiver, \
+             patch.object(driver, 'trigger_ftp') as trigger, \
+             patch.object(backup_engine.os.path, 'exists', return_value=False), \
+             patch.dict(os.environ, {'BACKUP_FTP_ROOT': '/data/ftp', 'BACKUP_STORAGE_ROOT': '/data/backups'}):
+            backup_engine.execute(job)
+        self.assertEqual(2, secrets.call_count)
+        self.assertEqual('engine:ftp-secret', secrets.call_args_list[1].args[1])
+        trigger.assert_called_once()
+        receiver.assert_called_once()
+        self.assertEqual(1, sum(call.args[0] == 'engine:complete' for call in commands.call_args_list))
+
+    def test_ftp_file_validation_rejects_incomplete_payload(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'backup.cfg'
+            path.write_bytes(b'set card_auth slot 11 type gcob\n' * 12)
+            FiberHomeTelnetDriver().validate_ftp_file(path)
+            path.write_bytes(b'Failed upload\n')
+            with self.assertRaises(BackupError) as raised:
+                FiberHomeTelnetDriver().validate_ftp_file(path)
+            self.assertEqual('FTP_FILE_INVALID', raised.exception.code)
 
 
 if __name__ == '__main__':

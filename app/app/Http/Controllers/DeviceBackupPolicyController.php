@@ -38,7 +38,7 @@ class DeviceBackupPolicyController extends Controller
         if ($backupPolicy->method === 'ftp_push' && ! Schema::hasTable('ftp_accounts')) {
             throw ValidationException::withMessages(['device_id' => 'Atualização do banco pendente.']);
         }
-        $device = ($backupPolicy->method === 'ftp_push' ? Device::with('ftpAccount') : Device::query())->findOrFail($validated['device_id']);
+        $device = (in_array($backupPolicy->method, ['ftp_push', 'telnet_pull'], true) ? Device::with('ftpAccount') : Device::query())->findOrFail($validated['device_id']);
         if (! $backupPolicy->supportsDevice($device)) {
             throw ValidationException::withMessages(['device_id' => 'Esta política não corresponde ao fabricante ou tipo do equipamento.']);
         }
@@ -61,6 +61,10 @@ class DeviceBackupPolicyController extends Controller
         if ($backupPolicy->method === 'telnet_pull' &&
             ($device->platform !== 'olt' || mb_strtolower(trim($device->vendor)) !== 'fiberhome')) {
             throw ValidationException::withMessages(['device_id' => 'A coleta Telnet está disponível apenas para FiberHome OLT.']);
+        }
+        if ($backupPolicy->method === 'telnet_pull' && $backupPolicy->fiberhome_transfer === 'ftp' &&
+            (! $device->ftpAccount?->is_active || $device->ftpAccount?->purpose !== 'backup')) {
+            throw ValidationException::withMessages(['device_id' => 'Crie uma conta FTP de backup para a FiberHome antes de vincular esta opção.']);
         }
 
         if ($backupPolicy->method === 'ftp_push' && ! empty($validated['credential_id'])) {
@@ -96,6 +100,11 @@ class DeviceBackupPolicyController extends Controller
         }
         if ($validated['is_active'] && ! $backupPolicy->supportsDevice($association->device)) {
             throw ValidationException::withMessages(['is_active' => 'Esta política não corresponde ao fabricante ou tipo do equipamento.']);
+        }
+        if ($validated['is_active'] && $backupPolicy->method === 'telnet_pull' &&
+            $backupPolicy->fiberhome_transfer === 'ftp' &&
+            (! $association->device->ftpAccount?->is_active || $association->device->ftpAccount?->purpose !== 'backup')) {
+            throw ValidationException::withMessages(['is_active' => 'Crie uma conta FTP de backup para a FiberHome antes de ativar este vínculo.']);
         }
         DB::transaction(function () use ($association, $backupPolicy, $validated): void {
             Device::query()->lockForUpdate()->findOrFail($association->device_id);

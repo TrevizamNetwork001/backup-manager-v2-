@@ -213,12 +213,15 @@ class EngineJobService
             'ssh_host_key_algorithm' => $job->device->ssh_host_key_algorithm,
             'ssh_host_key_fingerprint' => $job->device->ssh_host_key_fingerprint,
             'method' => $job->backupPolicy->method, 'artifact_mode' => $job->backupPolicy->artifact_mode,
+            'fiberhome_transfer' => $job->backupPolicy->fiberhome_transfer ?? 'terminal',
             'schedule_type' => $job->backupPolicy->schedule_type, 'origin' => $job->origin,
             'port' => $job->credential?->port ?: 22, 'username' => $job->credential?->username,
             'relative_path' => $this->relativePath($job),
             'ftp_username' => $hasFtp ? $job->device->ftpAccount?->username : null,
             'ftp_home' => $hasFtp ? $job->device->ftpAccount?->homePath() : null,
-            'ftp_account_available' => $hasFtp && (bool) ($job->device->ftpAccount?->is_active && $job->device->ftpAccount?->provisioned_at && $job->device->ftpAccount?->sync_error === null),
+            'ftp_account_available' => $hasFtp && (bool) ($job->device->ftpAccount?->purpose === 'backup' &&
+                $job->device->ftpAccount?->is_active && $job->device->ftpAccount?->provisioned_at &&
+                $job->device->ftpAccount?->sync_error === null && ! $job->device->ftpAccount?->deletion_mode),
             'ftp_host' => app(FtpServerSettings::class)->get()['host'],
             'ftp_filename' => 'bm-exec-'.$job->id.'.cfg',
             'eligible' => $job->association->is_active && $job->device->is_active &&
@@ -240,7 +243,11 @@ class EngineJobService
                     : $job->credential?->is_active && $job->credential?->device_id === $job->device_id &&
                         $job->credential?->type === $job->backupPolicy->credentialType() &&
                         ($job->backupPolicy->method === 'telnet_pull'
-                            ? $job->device->platform === 'olt' && mb_strtolower(trim($job->device->vendor)) === 'fiberhome'
+                            ? $job->device->platform === 'olt' && mb_strtolower(trim($job->device->vendor)) === 'fiberhome' &&
+                                (($job->backupPolicy->fiberhome_transfer ?? 'terminal') !== 'ftp' ||
+                                    ($hasFtp && $job->device->ftpAccount?->purpose === 'backup' &&
+                                        $job->device->ftpAccount?->is_active && $job->device->ftpAccount?->provisioned_at &&
+                                        $job->device->ftpAccount?->sync_error === null && ! $job->device->ftpAccount?->deletion_mode))
                             : ($job->backupPolicy->method !== 'ssh_pull' || $job->device->platform !== 'olt'
                                 || in_array(mb_strtolower(trim($job->device->vendor)), ['vsol', 'zte', 'huawei'], true))))),
         ];
@@ -258,6 +265,19 @@ class EngineJobService
         }
 
         return $job->credential->secret;
+    }
+
+    public function ftpSecret(int $id, string $workerId): string
+    {
+        $job = BackupExecution::query()->with('device.ftpAccount', 'backupPolicy')->findOrFail($id);
+        $payload = $this->job($id);
+        if ($job->worker_id !== $workerId || $job->backupPolicy->method !== 'telnet_pull' ||
+            $payload['fiberhome_transfer'] !== 'ftp' || ! $payload['eligible'] ||
+            ! $payload['ftp_account_available'] || ! $payload['ftp_host']) {
+            throw new \RuntimeException('Credencial FTP indisponível.');
+        }
+
+        return $job->device->ftpAccount->secret;
     }
 
     public function relativePath(BackupExecution $job): string
@@ -586,6 +606,10 @@ class EngineJobService
             if (in_array($payload['method'], ['ssh_pull', 'telnet_pull'], true) && (str_contains($contents, "\0") || preg_match('/^\s*(?:error:|%\s*(?:error|unrecognized|unknown)|authentication failed|unrecognized command|unknown command|incomplete command|<!doctype html\b|<html\b)/mi', $contents) ||
                 preg_match('/(?:-{3,}\s*more\s*-{3,}|\bmore\s*:\s*|press\s+(?:any key|space))/i', $contents))) {
                 throw ValidationException::withMessages(['artifact' => 'Comando de coleta falhou.']);
+            }
+            if ($payload['method'] === 'telnet_pull' && $payload['fiberhome_transfer'] === 'ftp' &&
+                (strlen($contents) < 256 || preg_match_all('/(?m)^set\s+/', $contents) < 2)) {
+                throw ValidationException::withMessages(['artifact' => 'Arquivo de configuração FiberHome incompleto.']);
             }
             $artifact = BackupArtifact::create([
                 'backup_execution_id' => $job->id, 'device_id' => $job->device_id,

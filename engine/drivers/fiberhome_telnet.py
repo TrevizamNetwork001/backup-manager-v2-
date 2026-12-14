@@ -136,3 +136,38 @@ class FiberHomeTelnetDriver(BackupDriver):
                                 size_bytes=len(encoded), filename_hint='startup-config.cfg')
         finally:
             session.close()
+
+    def trigger_ftp(self, context, telnet_secret, ftp_secret, ftp_host, ftp_username,
+                    ftp_filename, cancel_check=None):
+        if (not isinstance(ftp_host, str) or not isinstance(ftp_username, str) or
+                not isinstance(ftp_secret, str) or not isinstance(ftp_filename, str) or
+                not re.fullmatch(r'[A-Za-z0-9_-]{3,32}', ftp_username) or
+                not re.fullmatch(r'[A-Za-z0-9]{12,40}', ftp_secret) or
+                not re.fullmatch(r'bm-exec-[1-9][0-9]*\.cfg', ftp_filename)):
+            raise BackupError('FTP_ACCOUNT_UNAVAILABLE')
+        try:
+            if ip_address(ftp_host).version != 4:
+                raise ValueError()
+        except ValueError:
+            raise BackupError('FTP_ACCOUNT_UNAVAILABLE') from None
+        session = FiberHomeSession(context.host, context.port, context.username, telnet_secret)
+        try:
+            session.login(cancel_check)
+            command = f'upload ftp config {ftp_host} {ftp_username} {ftp_secret} {ftp_filename}'
+            response = session.command(command, PROMPT, 120, cancel_check)
+            if CLI_ERROR.search(response) or re.search(r'(?im)^\s*(?:failed|failure|error)\b', response):
+                raise BackupError('FTP_TRIGGER_FAILED')
+            return BackupResult(success=True, transport='ftp', filename_hint=ftp_filename)
+        finally:
+            session.close()
+
+    def validate_ftp_file(self, path):
+        try:
+            data = path.read_bytes()
+        except OSError:
+            raise BackupError('FTP_FILE_INVALID') from None
+        if len(data) < 256 or len(data) > MAX_OUTPUT or b'\x00' in data:
+            raise BackupError('FTP_FILE_INVALID')
+        content = data.decode('latin-1')
+        if CLI_ERROR.search(content) or len(re.findall(r'(?m)^set\s+', content)) < 2:
+            raise BackupError('FTP_FILE_INVALID')

@@ -73,6 +73,20 @@ Artisan::command('engine:secret {id} {worker}', function (EngineJobService $engi
     fclose($pipe);
 });
 
+Artisan::command('engine:ftp-secret {id} {worker}', function (EngineJobService $engine) {
+    $fd = getenv('ENGINE_SECRET_FD');
+    if (! ctype_digit((string) $fd) || (int) $fd < 3) {
+        throw new RuntimeException('Pipe de segredo ausente.');
+    }
+    $secret = $engine->ftpSecret((int) $this->argument('id'), $this->argument('worker'));
+    $pipe = fopen('php://fd/'.$fd, 'wb');
+    if (! $pipe) {
+        throw new RuntimeException('Pipe de segredo indisponível.');
+    }
+    fwrite($pipe, $secret);
+    fclose($pipe);
+});
+
 Artisan::command('ftp:accounts', function () {
     $ready = Schema::hasColumn('ftp_accounts', 'account_uuid');
     $columns = $ready
@@ -98,9 +112,10 @@ Artisan::command('ftp:accounts', function () {
 });
 
 Artisan::command('ftp:expected', function () {
-    $jobs = BackupExecution::query()->with('backupPolicy:id,method')
+    $jobs = BackupExecution::query()->with('backupPolicy:id,method,fiberhome_transfer')
         ->whereIn('status', ['queued', 'running'])->get(['id', 'device_id', 'backup_policy_id']);
-    $this->line($jobs->filter(fn ($job) => $job->backupPolicy?->method === 'ftp_push')
+    $this->line($jobs->filter(fn ($job) => $job->backupPolicy?->method === 'ftp_push' ||
+        ($job->backupPolicy?->method === 'telnet_pull' && $job->backupPolicy->fiberhome_transfer === 'ftp'))
         ->map(fn ($job) => ['device_id' => $job->device_id, 'filename' => 'bm-exec-'.$job->id.'.cfg'])
         ->values()->toJson());
 });

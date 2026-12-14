@@ -62,7 +62,15 @@
         <small data-ssh-note="ZTE:olt" hidden>OLT ZTE: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
         <small data-ssh-note="generic" hidden>O Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
     </div>
-    <div id="telnet-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif><small>FiberHome OLT: o Backup Manager entra por Telnet, executa enable e lê show startup-config. A saída corresponde à configuração salva na OLT; mantenha o autosave ativo. Telnet transmite credenciais sem criptografia.</small></div>
+    <div id="telnet-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif><small>FiberHome OLT: o Backup Manager entra por Telnet e executa enable. Escolha abaixo entre ler show startup-config ou mandar a configuração salva por FTP. Mantenha o autosave ativo.</small></div>
+    <div id="fiberhome-transfer-field" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif>
+        <label class="form-label" for="fiberhome_transfer">Transferência FiberHome</label>
+        <select class="form-control" id="fiberhome_transfer" name="fiberhome_transfer">
+            <option value="terminal" @selected(old('fiberhome_transfer', $backupPolicy->fiberhome_transfer ?? 'terminal') === 'terminal')>Ler configuração pelo terminal</option>
+            <option value="ftp" @selected(old('fiberhome_transfer', $backupPolicy->fiberhome_transfer ?? 'terminal') === 'ftp')>Disparar envio FTP pela OLT</option>
+        </select>
+        <small class="form-help">FTP exige uma conta de backup FTP exclusiva para esta OLT, portas FTP liberadas e confirmação do arquivo recebido. A senha FTP é enviada no comando Telnet sem criptografia.</small>
+    </div>
     <div id="a10-scp-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'a10_system') hidden @endif><small>Backup system do A10: conexão SSH de controle, envio do arquivo binário .tar.gz ao servidor. A execução só termina quando o arquivo é recebido e validado. O driver foi validado no TH1040 com ACOS 4.1.4-GR1-P14; confirme outros modelos e versões antes de usá-los.</small></div>
     <div id="daily-schedule-note" class="form-field form-span-2" @if(old('schedule_type', $backupPolicy->schedule_type ?? '') !== 'daily') hidden @endif><small>Diário: o backup é programado todos os dias, de domingo a sábado, no horário escolhido.</small></div>
     <div class="form-field"><label class="form-label" for="schedule_time">Horário do backup</label><input class="form-control" id="schedule_time" name="schedule_time" type="time" value="{{ old('schedule_time', isset($backupPolicy) ? substr($backupPolicy->schedule_time ?? '', 0, 5) : '') }}"><small class="form-help">Horário local da instância em que o backup será iniciado.</small>@error('schedule_time') <span class="form-error">{{ $message }}</span> @enderror</div>
@@ -134,6 +142,7 @@ function syncPolicyMethodFields() {
     document.getElementById('ftp-generic-note').hidden = ['ZTE', 'MikroTik', 'Huawei', 'Hillstone'].includes(vendor);
     document.getElementById('ssh-method-note').hidden = document.getElementById('method').value !== 'ssh_pull';
     document.getElementById('telnet-method-note').hidden = !telnet;
+    document.getElementById('fiberhome-transfer-field').hidden = !telnet;
     const sshScope = `${vendor}:${document.getElementById('platform_scope').value}`;
     const sshNotes = document.querySelectorAll('[data-ssh-note]');
     const hasSpecificSshNote = Array.from(sshNotes).some(note => note.dataset.sshNote === sshScope);

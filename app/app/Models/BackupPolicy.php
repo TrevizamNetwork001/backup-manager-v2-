@@ -18,7 +18,7 @@ class BackupPolicy extends Model
     protected $fillable = [
         'name', 'method', 'artifact_mode', 'schedule_type', 'schedule_time',
         'schedule_weekday', 'schedule_start_date', 'retention_days', 'retention_count', 'notes', 'is_active', 'archived_at',
-        'vendor_scope', 'platform_scope',
+        'vendor_scope', 'platform_scope', 'fiberhome_transfer',
     ];
 
     protected function casts(): array

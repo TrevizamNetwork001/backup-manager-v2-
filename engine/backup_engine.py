@@ -15,7 +15,7 @@ from contexts import BackupContext
 from driver_base import RECEIVED_PAYLOAD
 from registry_setup import registry
 from drivers.huawei_olt_ftp import collect_config as collect_huawei_olt_config
-from ftp_incoming import existing_files, scan_orphans
+from ftp_incoming import existing_files, receive as receive_ftp, scan_orphans
 from ftp_spontaneous import scan as scan_spontaneous
 from a10_incoming import inbox_path, remove_received, store_archive, wait_for_archive
 from a10_scp_server import password_for
@@ -51,12 +51,12 @@ def command(*args, env=None, pass_fds=()):
     return result.stdout
 
 
-def secret_for(job_id):
+def secret_for(job_id, secret_command='engine:secret'):
     read_fd, write_fd = os.pipe()
     try:
         env = os.environ.copy()
         env['ENGINE_SECRET_FD'] = str(write_fd)
-        command('engine:secret', job_id, WORKER_ID, env=env, pass_fds=(write_fd,))
+        command(secret_command, job_id, WORKER_ID, env=env, pass_fds=(write_fd,))
         os.close(write_fd)
         write_fd = -1
         return os.read(read_fd, 65536).decode('utf-8')
@@ -95,6 +95,7 @@ def execute(job):
         driver = registry.resolve(vendor, job['platform'], job['method'])
         received = RECEIVED_PAYLOAD in driver.capabilities
         a10_system = job['method'] == 'a10_system'
+        fiberhome_ftp = job['method'] == 'telnet_pull' and job.get('fiberhome_transfer') == 'ftp'
         if a10_system:
             if os.environ.get('BACKUP_A10_ENABLED', 'false').lower() != 'true' or job['artifact_mode'] != 'binary':
                 raise BackupError('UNSUPPORTED_POLICY')
@@ -107,6 +108,9 @@ def execute(job):
                 raise BackupError('UNSUPPORTED_POLICY')
             if not job['ftp_account_available'] or not job['ftp_host']:
                 raise BackupError('FTP_ACCOUNT_UNAVAILABLE')
+        elif fiberhome_ftp and (job['artifact_mode'] != 'config' or
+                                not job['ftp_account_available'] or not job['ftp_host']):
+            raise BackupError('FTP_ACCOUNT_UNAVAILABLE')
         elif job['artifact_mode'] != 'config':
             raise BackupError('UNSUPPORTED_POLICY')
         if not job['eligible']:
@@ -188,6 +192,28 @@ def execute(job):
         elif received:
             collect_huawei_olt_config(job,
                                       lambda relative: command('engine:complete', job_id, relative, WORKER_ID))
+        elif fiberhome_ftp:
+            expected = job['ftp_filename']
+            home = job['ftp_home']
+            if not home:
+                raise BackupError('FTP_ACCOUNT_UNAVAILABLE')
+            if not os.path.exists(os.path.join(home, expected)):
+                telnet_secret = secret_for(job_id)
+                ftp_secret = secret_for(job_id, 'engine:ftp-secret')
+                context = BackupContext(execution_id=job_id, device_id=job['device_id'], host=job['host'],
+                                        port=job['port'], username=job['username'], vendor=vendor,
+                                        platform=job['platform'], method=job['method'], policy_id=job['policy_id'])
+                try:
+                    driver.trigger_ftp(context, telnet_secret, ftp_secret, job['ftp_host'],
+                                       job['ftp_username'], expected, cancel_check=cancelled.is_set)
+                finally:
+                    del telnet_secret, ftp_secret
+            receive_ftp(os.environ['BACKUP_FTP_ROOT'], job['device_id'], expected,
+                        os.environ['BACKUP_STORAGE_ROOT'], job['relative_path'],
+                        int(os.environ.get('BACKUP_FTP_RECEIVE_TIMEOUT_SECONDS', '180')),
+                        int(os.environ.get('BACKUP_FTP_STABLE_SECONDS', '5')),
+                        lambda relative: command('engine:complete', job_id, relative, WORKER_ID),
+                        home_path=home, validator=driver.validate_ftp_file)
         else:
             password = secret_for(job_id)
             observe = lambda algorithm, fingerprint: command('engine:observe-host-key', job_id,

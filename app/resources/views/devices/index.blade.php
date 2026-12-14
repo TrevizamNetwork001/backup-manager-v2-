@@ -230,6 +230,7 @@
                     && $cliCredentialsByDevice->get($device->id, collect())->contains('type', 'ssh'))
                     || ($policy->method === 'telnet_pull' && $policy->artifact_mode === 'config'
                         && $device->platform === 'olt' && mb_strtolower(trim($device->vendor)) === 'fiberhome'
+                        && ($policy->fiberhome_transfer !== 'ftp' || ($device->ftpAccount?->is_active && $device->ftpAccount?->purpose === 'backup'))
                         && $cliCredentialsByDevice->get($device->id, collect())->contains('type', 'telnet'))
                     || ($policy->method === 'ftp_push' && $device->acceptsFtpPolicy($policy) && $device->ftpAccount?->is_active)
                     || ($policy->method === 'a10_system' && config('backup.a10_enabled') && $policy->artifact_mode === 'binary'

@@ -48,7 +48,7 @@
                                         <form method="POST" action="{{ route('backup-policies.associations.executions.store', [$association->backupPolicy, $association]) }}">
                                             @csrf
                                             <input type="hidden" name="run_now" value="1">
-                                            <button type="submit" class="btn btn--primary btn--sm">Testar backup {{ $association->backupPolicy->method === 'telnet_pull' ? 'Telnet' : 'SSH' }}</button>
+                                            <button type="submit" class="btn btn--primary btn--sm">Testar backup {{ $association->backupPolicy->method === 'telnet_pull' ? ($association->backupPolicy->fiberhome_transfer === 'ftp' ? 'Telnet + FTP' : 'Telnet') : 'SSH' }}</button>
                                         </form>
                                     @endif
                                 @endif

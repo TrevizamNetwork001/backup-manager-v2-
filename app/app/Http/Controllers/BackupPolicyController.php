@@ -177,6 +177,7 @@ class BackupPolicyController extends Controller
             'is_active' => $request->boolean('is_active'),
             'vendor_scope' => $request->has('vendor_scope') ? ($request->input('vendor_scope') ?: null) : $backupPolicy?->vendor_scope,
             'platform_scope' => $request->has('platform_scope') ? ($request->input('platform_scope') ?: null) : $backupPolicy?->platform_scope,
+            'fiberhome_transfer' => $request->input('fiberhome_transfer', $backupPolicy?->fiberhome_transfer ?? 'terminal'),
         ]);
 
         $validated = $request->validate([
@@ -193,6 +194,7 @@ class BackupPolicyController extends Controller
             'is_active' => ['required', 'boolean'],
             'vendor_scope' => ['nullable', Rule::in(Device::VENDORS)],
             'platform_scope' => ['nullable', Rule::in(['network', 'olt'])],
+            'fiberhome_transfer' => ['required', Rule::in(['terminal', 'ftp'])],
         ]);
 
         if ($validated['retention_days'] === null && $validated['retention_count'] === null) {
@@ -209,6 +211,15 @@ class BackupPolicyController extends Controller
         if ($validated['method'] === 'telnet_pull' &&
             ($validated['vendor_scope'] !== 'FiberHome' || $validated['platform_scope'] !== 'olt')) {
             throw ValidationException::withMessages(['method' => 'A coleta Telnet está homologada apenas para FiberHome OLT.']);
+        }
+        if ($backupPolicy && $validated['method'] === 'telnet_pull' && $validated['fiberhome_transfer'] === 'ftp' &&
+            $backupPolicy->deviceBackupPolicies()->where('is_active', true)->whereNull('archived_at')
+                ->whereHas('device', fn ($query) => $query->whereDoesntHave('ftpAccount', fn ($account) => $account
+                    ->where('purpose', 'backup')->where('is_active', true)))->exists()) {
+            throw ValidationException::withMessages(['fiberhome_transfer' => 'Crie uma conta FTP de backup ativa para cada OLT vinculada antes de selecionar FTP.']);
+        }
+        if ($validated['method'] !== 'telnet_pull') {
+            $validated['fiberhome_transfer'] = 'terminal';
         }
         if ($validated['method'] === 'ftp_push' && $validated['schedule_type'] !== 'manual') {
             throw ValidationException::withMessages(['schedule_type' => 'Nesta fase, FTP Push não usa o agendador do Backup Manager; configure o intervalo no equipamento.']);

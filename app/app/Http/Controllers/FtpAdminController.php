@@ -49,8 +49,16 @@ class FtpAdminController extends Controller
         $this->authorize('ftp.view');
         $ftpAccount->load('device');
         $huaweiPolicy = app(HuaweiFtpBackupPolicy::class);
-        $isFtpBackup = ($ftpAccount->purpose ?? 'backup') === 'backup' && (bool) $ftpAccount->device?->isBackupFtpEligible();
-        $policyReady = $isFtpBackup && $huaweiPolicy->active($ftpAccount->device) !== null;
+        $isFiberHomeOlt = $ftpAccount->device?->platform === 'olt' &&
+            mb_strtolower(trim((string) $ftpAccount->device?->vendor)) === 'fiberhome';
+        $isFiberHomeHybrid = $isFiberHomeOlt &&
+            $ftpAccount->device->deviceBackupPolicies()->where('is_active', true)
+                ->whereNull('archived_at')->whereHas('backupPolicy', fn ($query) => $query
+                ->where('method', 'telnet_pull')->where('fiberhome_transfer', 'ftp')
+                ->where('is_active', true)->whereNull('archived_at'))->exists();
+        $isFtpBackup = ($ftpAccount->purpose ?? 'backup') === 'backup' &&
+            ((bool) $ftpAccount->device?->isBackupFtpEligible() || $isFiberHomeOlt);
+        $policyReady = $isFtpBackup && ($isFiberHomeHybrid || $huaweiPolicy->active($ftpAccount->device) !== null);
         $accountReady = $isFtpBackup && $ftpAccount->is_active && ! $ftpAccount->deletion_mode && $ftpAccount->device->is_active;
         $pureDbReady = $accountReady && $ftpAccount->provisioned_at !== null && $ftpAccount->sync_error === null;
         $isZteOlt = $ftpAccount->purpose === 'backup' && $ftpAccount->device?->platform === 'olt' &&
@@ -66,7 +74,7 @@ class FtpAdminController extends Controller
                 ->get();
         $lastReceipt = $history->first();
         $zteReceiptGroups = $isZteOlt ? app(ZteBackupBundle::class)->receiptGroups($history, $isZteSingleFile)->take(10) : null;
-        $recoverableCount = $policyReady && Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
+        $recoverableCount = $policyReady && ! $isFiberHomeHybrid && Schema::hasColumn('ftp_received_files', 'reprocess_requested_at')
             ? DB::table('ftp_received_files')->where('ftp_account_id', $ftpAccount->id)
                 ->where('status', 'quarantined')->where('error_code', 'missing_backup_policy')
                 ->count() : 0;
@@ -81,7 +89,7 @@ class FtpAdminController extends Controller
         $mikrotikState = $isMikrotik ? $mikrotik->summary($ftpAccount) : null;
 
         return response()->view('ftp.show', compact('ftpAccount', 'lastReceipt', 'history', 'impact', 'confirmationPhrases',
-            'isFtpBackup', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount', 'zteReceiptGroups'));
+            'isFtpBackup', 'isFiberHomeOlt', 'policyReady', 'accountReady', 'pureDbReady', 'deletionPreview', 'isMikrotik', 'mikrotikState', 'recoverableCount', 'zteReceiptGroups'));
     }
 
     public function reprocess(FtpAccount $ftpAccount): RedirectResponse
