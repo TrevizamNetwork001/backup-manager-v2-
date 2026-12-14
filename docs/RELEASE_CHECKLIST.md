@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.63 — 14/12/2026
+
+Na conta FTP de OLT ZTE, os dois arquivos auxiliares `cfg_patchCfgForOam.txt` e `cfg_patchcfgforoam.txt` deixam de aparecer na lista de envios quando rejeitados por extensão. Os recibos continuam em quarentena no banco, enquanto outras rejeições permanecem visíveis. O trio de backup `startrun.dat`, `startrun.sav` e `patch.cfg` permanece disponível. Passaram 20 testes de contas FTP (185 asserções), e Pint passou. Não há migration.
+
 ## Código v2.6.62 — 12/12/2026
 
 O seeder cria a política padrão **A10 Backup Completo** como **Ativa** em banco novo. Nas instalações existentes, a migration ativa somente a política padrão que ainda está sem vínculo, inativa e não arquivada. Políticas personalizadas e políticas já vinculadas não são alteradas. O formulário permite manter uma política A10 ativa com a integração desligada, mas o servidor continua recusando vínculo e execução A10 até `BACKUP_A10_ENABLED=true` e a transferência estarem preparados. Passaram 36 testes de políticas (276 asserções) e 19 de execuções (141 asserções).

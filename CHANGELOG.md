@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.63 · 14/12/2026
+
+- A tela da conta FTP de OLT ZTE oculta os arquivos auxiliares `cfg_patchCfgForOam.txt` e `cfg_patchcfgforoam.txt` quando rejeitados por extensão. Os recibos permanecem em quarentena para auditoria; outros arquivos rejeitados continuam visíveis. Os backups `.dat`, `.sav` e `.cfg` não mudam. Não há migration.
+
 ## v2.6.62 · 12/12/2026
 
 - A política padrão **A10 Backup Completo** passa a ser criada **Ativa** no catálogo mesmo quando a integração A10 está desligada, como solicitado. Uma migration ativa a política padrão existente somente quando não há vínculos, preservando políticas personalizadas e decisões operacionais de equipamentos já vinculados. Ativar a política não habilita a integração: criar ou ativar vínculo A10 e executar backup continuam exigindo `BACKUP_A10_ENABLED=true`. Há uma migration de dados.

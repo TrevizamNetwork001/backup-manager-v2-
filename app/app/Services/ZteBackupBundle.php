@@ -75,6 +75,10 @@ class ZteBackupBundle
      */
     public function receiptGroups(Collection $receipts, bool $singleFilePerSend = false): Collection
     {
+        $receipts = $receipts->reject(fn ($receipt) => $receipt->status === 'quarantined'
+            && $receipt->error_code === 'invalid_file'
+            && strtolower((string) $receipt->original_filename) === 'cfg_patchcfgforoam.txt');
+
         if ($singleFilePerSend) {
             return $receipts->map(fn ($receipt) => [
                 'received_at' => $receipt->received_at,
