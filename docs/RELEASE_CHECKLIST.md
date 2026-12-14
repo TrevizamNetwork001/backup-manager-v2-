@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.67 — 14/12/2026
+
+A política FiberHome OLT Telnet oferece duas opções de coleta na mesma política: terminal ou Telnet + FTP. A migration aditiva `2026_12_14_220000_add_fiberhome_transfer_to_backup_policies` mantém `terminal` como padrão em instalações existentes. Para usar FTP, configure uma conta FTP de finalidade Backup vinculada à OLT, aguarde o provisionamento, confirme destino IPv4 e ACL/NAT e selecione **Disparar envio FTP pela OLT**. Não é preciso configurar agendamento de FTP na OLT; o motor dispara o comando `upload ftp config` pela sessão Telnet. Na OLT FiberHome V104R002 do ambiente de teste, a execução manual #2292 concluiu com artefato #1052 de 90.338 bytes; `ArtifactStorage::verify()` retornou `valid`. A política local ficou no modo FTP. Passaram 629 testes Laravel (4.607 asserções) e 156 testes Python. O agendamento automático ainda não foi testado em campo. Antes da migration local, foi gerado o dump `system-backup-20261214175157.dump` e o manifesto correspondente.
+
 ## Código v2.6.66 — 14/12/2026
 
 Inclui o driver de coleta Telnet da OLT FiberHome V104R002, o teste de credencial, a política padrão e a wiki de homologação. A migration `2026_12_14_210000_add_fiberhome_telnet_policy` adiciona a política a bancos existentes somente quando não há outra política FiberHome OLT Telnet; em instalação nova, o seeder fornece a política. Também exige pedido explícito para reprocessar arquivos FTP em quarentena por `missing_backup_policy`, restaura o botão na conta FTP e evita anunciar no Telegram arquivos recebidos antes da ativação da cópia como se fossem novos. Os quatro arquivos históricos recuperados no ambiente de teste permanecem no histórico. Passaram 627 testes Laravel (4.590 asserções) e 152 testes do motor Python. Neste ambiente, a migration está aplicada e `system:recovery-check` e `engine:health` estão saudáveis.

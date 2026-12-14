@@ -24,7 +24,7 @@ Na **mesma política**, selecione **Disparar envio FTP pela OLT**. Crie antes um
 
 O motor entra na OLT por Telnet e executa `upload ftp config` com um nome exclusivo da execução. A execução só fica **Concluída** após o arquivo chegar à conta certa, estabilizar, ser armazenado e passar pela validação de conteúdo e integridade. Se o arquivo não chegar no prazo, a execução falha. O agendamento, quando ativado na política, ocorre no Backup Manager.
 
-O caminho Telnet + FTP ainda precisa de um teste completo na OLT real antes de ser considerado homologado. O envio manual descrito abaixo validou a conectividade e o conteúdo, mas não testa o disparo pelo motor nem a correlação do arquivo.
+O caminho Telnet + FTP foi homologado na OLT V104R002. O Backup Manager iniciou a execução manual **#2292**, enviou o comando pela sessão Telnet, recebeu o arquivo pela conta FTP de backup da OLT e criou o artefato **#1052** (`.cfg`, 90.338 bytes). `ArtifactStorage::verify()` confirmou tamanho e SHA-256 (`valid`). A política do ambiente de teste ficou selecionada em **Disparar envio FTP pela OLT**. O agendamento automático ainda não foi exercitado; teste o horário escolhido antes de depender dele operacionalmente.
 
 ## Envio FTP manual como teste separado
 

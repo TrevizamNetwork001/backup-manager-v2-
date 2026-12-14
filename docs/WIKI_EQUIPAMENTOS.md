@@ -13,7 +13,7 @@ Escolha primeiro a **plataforma** e o **modelo**, depois o método de backup. OL
 | Huawei MA5800 | FTP Push ou SSH Pull | [OLT Huawei](WIKI_HUAWEI_OLT.md) | MA5800 validada em campo; FTP e SSH são fluxos separados |
 | Huawei MA5680T, MA5600V800R018C10 SPH102 | SSH Pull ou FTP Push | [MA5680T](WIKI_HUAWEI_MA5680T.md) | SSH e FTP manual validados; FTP diário configurado, primeiro ciclo e restauração pendentes |
 | Outros Huawei MA56xx | SSH Pull como referência | [OLT Huawei](WIKI_HUAWEI_OLT.md) | Validar coleta completa em cada modelo e firmware |
-| FiberHome AN5116-06, V104R002 | Telnet Pull ou Telnet + FTP | [FiberHome AN5116-06](WIKI_FIBERHOME_OLT.md) | Telnet Pull homologado; Telnet + FTP implementado, aguardando teste completo na OLT |
+| FiberHome AN5116-06, V104R002 | Telnet Pull ou Telnet + FTP | [FiberHome AN5116-06](WIKI_FIBERHOME_OLT.md) | Ambos os modos homologados por execução manual na OLT; agendamento ainda não testado |
 | VSOL V1600GT | SSH Pull | [VSOL V1600GT](WIKI_VSOL_OLT.md) | FTP desse modelo falhou em campo e está bloqueado no cadastro |
 
 ## Equipamentos de rede

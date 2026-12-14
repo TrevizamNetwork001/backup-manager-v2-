@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.67 · 14/12/2026
+
+- A política única **FiberHome OLT Telnet** permite escolher **Ler configuração pelo terminal** ou **Disparar envio FTP pela OLT**. No segundo modo, o motor acessa a OLT por Telnet, executa `upload ftp config` e só conclui após receber e validar o arquivo em uma conta FTP de backup vinculada à OLT. Senhas não entram na fila nem nos logs.
+- O modo Telnet + FTP foi homologado por backup manual na FiberHome V104R002: execução #2292 concluída, artefato #1052 de 90.338 bytes com integridade válida. A instalação atual usa esse modo; o agendamento automático ainda não foi testado. A migration adiciona a opção à política e mantém o modo terminal como padrão nas demais instalações.
+
 ## v2.6.66 · 14/12/2026
 
 - A OLT FiberHome V104R002 passa a ter coleta de configuração salva por Telnet (`show startup-config`), teste de credencial e política padrão. A migração adiciona a política em instalações existentes sem alterar vínculos atuais; instalações novas recebem a política pelo seeder.
