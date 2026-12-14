@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.72 — 14/12/2026
+
+Remove a seção expansível de detalhes técnicos da prévia de exclusão FTP e exibe o aviso de exclusão solicitada no fluxo da lista, sem posicionamento flutuante. O processo assíncrono, as confirmações e as proteções não mudam. Na instalação de teste, a conta de servidor de arquivos usada na homologação foi excluída pelo operador: a auditoria registrou solicitação e conclusão, e não restaram exclusões pendentes nem contas com erro de sincronização. Passaram 24 testes de exclusão FTP (238 asserções). Não há migration.
+
 ## Código v2.6.71 — 14/12/2026
 
 A prévia da exclusão FTP em `/ftp/accounts/{id}?deletion_preview=1` usa uma página própria baseada na organização da exclusão de equipamentos. O link **Excluir conta** leva à prévia; a confirmação só habilita a frase e o campo após selecionar um modo. Os detalhes físicos continuam disponíveis, recolhidos. Permissões, validações, inspeção física, frases exigidas e efeitos dos três modos não foram alterados. Passaram 629 testes Laravel (4.626 asserções). Não há migration nem exclusão de dados na atualização.

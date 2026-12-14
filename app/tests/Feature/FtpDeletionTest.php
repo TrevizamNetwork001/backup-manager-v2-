@@ -243,8 +243,9 @@ class FtpDeletionTest extends TestCase
         $this->followingRedirects()->delete(route('ftp.delete', $account), [
             'mode' => 'account', 'confirmation' => 'EXCLUIR olt_typo',
         ])->assertOk()->assertSee('Exclusão solicitada.')
-            ->assertSee('toast-notice', false)
-            ->assertSee('data-auto-dismiss data-toast="true"', false)
+            ->assertSee('class="alert alert--info" role="status"', false)
+            ->assertDontSee('toast-notice', false)
+            ->assertDontSee('data-toast="true"', false)
             ->assertSee('Exclusão em andamento');
         $this->assertSame('account', $account->fresh()->deletion_mode);
     }
@@ -452,7 +453,7 @@ class FtpDeletionTest extends TestCase
             ->assertSee('class="device-purge-hero"', false)
             ->assertSee('class="device-purge-stats"', false)
             ->assertSee('class="ftp-purge-options"', false)
-            ->assertSee('class="ftp-purge-technical"', false)
+            ->assertDontSee('Ver detalhes técnicos e caminhos')
             ->assertDontSee('id="ftp-delete-dialog"', false)
             ->assertSee('id="ftp-delete-phrase" aria-live="polite">Escolha uma opção acima', false)
             ->assertSee('id="ftp-delete-submit"', false)

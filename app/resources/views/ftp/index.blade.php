@@ -5,7 +5,13 @@
 @endsection
 @section('content')
 <div class="ftp-page ftp-reference">
-    @if (session('status')) <div class="alert alert--success toast-notice" role="status" data-auto-dismiss data-toast="true">{{ session('status') }}@if (session('ftp_deletion_requested')) <strong>Exclusão em andamento.</strong> @endif</div> @endif
+    @if (session('status'))
+        @if (session('ftp_deletion_requested'))
+            <div class="alert alert--info" role="status">{{ session('status') }} A conta ficará marcada na lista até a revogação terminar.</div>
+        @else
+            <div class="alert alert--success toast-notice" role="status" data-auto-dismiss data-toast="true">{{ session('status') }}</div>
+        @endif
+    @endif
     @if ($errors->any()) <div class="alert alert--warning" role="alert">{{ $errors->first() }}</div> @endif
     @unless($ftpCoreReady)<div class="alert alert--warning" role="status">As contas atuais continuam disponíveis. A criação de novas contas aguarda a migration FTP-CORE-1.</div>@endunless
     <div class="ftp-stats">

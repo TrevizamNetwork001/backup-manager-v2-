@@ -3157,15 +3157,9 @@ body:has(.reports-page) .content { padding: 22px 32px 28px; }
 .ftp-purge-option span { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .ftp-purge-option strong { font-size: 15px; line-height: 1.3; }
 .ftp-purge-option small { color: var(--color-text-secondary); font-size: 12px; line-height: 1.55; }
-.ftp-purge-technical { min-width: 0; padding: 0 22px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
-.ftp-purge-technical summary { padding: 18px 0; color: var(--color-text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; }
-.ftp-purge-technical .ftp-detail-list { padding-bottom: 16px; }
-.ftp-purge-technical code, .ftp-purge-technical li { overflow-wrap: anywhere; }
-.ftp-purge-technical__paths { padding-bottom: 18px; font-size: 13px; }
-.ftp-purge-technical__paths ul { margin: 8px 0 0; padding-left: 20px; }
 .ftp-purge-page .device-purge-confirm__form .form-control { max-width: 420px; }
 @media (max-width: 900px) { .ftp-purge-options { grid-template-columns: 1fr; }.ftp-purge-option { min-height: 0; } }
-@media (max-width: 560px) { .ftp-purge-form { gap: 14px; }.ftp-purge-technical { padding-inline: 18px; }.ftp-purge-technical .ftp-detail-list > div { grid-template-columns: 1fr; gap: 3px; } }
+@media (max-width: 560px) { .ftp-purge-form { gap: 14px; } }
 .modern-form-page .card__title, .user-create-page .card__title { overflow-wrap: anywhere; }
 .modern-form-page .card__body > .form-create-grid { margin-top: 0; }
 .device-form-grid .form-field { align-content: start; }

@@ -100,19 +100,6 @@
             </fieldset>
         </section>
 
-        <details class="ftp-purge-technical">
-            <summary>Ver detalhes técnicos e caminhos</summary>
-            <dl class="ftp-detail-list">
-                <div><dt>Diretório FTP</dt><dd><code>{{ $impact['chroot'] }}</code></dd></div>
-                <div><dt>PureDB</dt><dd>{{ $impact['puredb'] }}</dd></div>
-                <div><dt>Recebidos / em processamento / em quarentena</dt><dd>{{ $impact['incoming'] ?? 'Indisponível' }} / {{ $impact['processing'] ?? 'Indisponível' }} / {{ $impact['quarantine'] ?? 'Indisponível' }}</dd></div>
-                <div><dt>Diretório FTP existe</dt><dd>{{ !isset($impact['physical']['home_exists']) ? 'Indisponível' : ($impact['physical']['home_exists'] ? 'SIM' : 'Não') }}</dd></div>
-                <div><dt>Artefatos não atribuíveis com segurança</dt><dd>{{ $impact['unattributable_artifacts'] }}</dd></div>
-                @if($impact['unattributed_executions'])<div><dt>Execuções antigas sem vínculo seguro</dt><dd>{{ $impact['unattributed_executions'] }} — preservadas</dd></div>@endif
-            </dl>
-            @if($impact['stored_paths'])<div class="ftp-purge-technical__paths"><strong>Caminhos do servidor de arquivos</strong><ul>@foreach($impact['stored_paths'] as $path)<li><code>{{ $path }}</code></li>@endforeach</ul></div>@endif
-        </details>
-
         <section class="device-purge-confirm" aria-labelledby="ftp-purge-confirm-title">
             <div class="device-purge-confirm__heading">
                 <span class="device-purge-confirm__icon"><x-icon name="alert" /></span>
