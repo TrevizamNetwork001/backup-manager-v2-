@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.70 — 14/12/2026
+
+Atualiza somente a janela de exclusão de contas FTP. A prévia prioriza o resumo do impacto e os três modos, com os detalhes técnicos recolhidos. A confirmação, o bloqueio de segurança, a inspeção física e os efeitos de cada modo permanecem os mesmos. Os 24 testes de exclusão FTP passaram (236 asserções). Não há migration nem exclusão de dados nesta atualização.
+
 ## Código v2.6.69 — 14/12/2026
 
 Nos recebimentos FiberHome Telnet + FTP armazenados, a conta FTP e o dashboard exibem o nome final do artefato, como `OLT-FIBERHOME_20261214175657.cfg`, em vez do identificador usado no envio. O nome original continua no registro para correlação e auditoria. Os demais fabricantes e os arquivos rejeitados conservam seus nomes. Passaram 5 testes FiberHome (51 asserções) e 23 testes de conta FTP/dashboard (207 asserções). Não há migration.

@@ -449,6 +449,10 @@ class FtpDeletionTest extends TestCase
         $response = $this->get(route('ftp.show', ['ftpAccount' => $account, 'deletion_preview' => 1]));
 
         $response->assertOk()
+            ->assertSee('class="modal ftp-delete-modal"', false)
+            ->assertSee('class="ftp-delete-summary"', false)
+            ->assertSee('class="ftp-delete-modes"', false)
+            ->assertSee('class="ftp-delete-details"', false)
             ->assertSee('id="ftp-delete-phrase">Selecione um modo de exclusão.', false)
             ->assertSee('id="ftp-delete-submit"', false)
             ->assertSee('>Selecione o modo de exclusão</button>', false)

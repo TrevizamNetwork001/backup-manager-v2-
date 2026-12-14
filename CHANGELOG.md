@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.70 · 14/12/2026
+
+- A janela **Excluir conta FTP** mostra primeiro um resumo de recebimentos, arquivos e tamanho, seguido dos três modos de exclusão e da frase de confirmação. Os caminhos e estados técnicos ficam em uma seção expansível. A apresentação segue os padrões visuais da exclusão de equipamentos; as regras de exclusão não mudaram.
+
 ## v2.6.69 · 14/12/2026
 
 - A conta FTP e o dashboard mostram o nome final legível do arquivo armazenado nos recebimentos FiberHome Telnet + FTP. O nome técnico `bm-exec-<id>.cfg` continua reservado à correlação do envio; o histórico e o artefato preservam seus dados originais.
