@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.76 · 14/12/2026
+
+- A auditoria identifica solicitações de inspeção e exclusão FTP como **Solicitado** e explica que cada linha é uma etapa imutável; a conclusão aparece em outra linha. Os registros originais continuam intactos. No ambiente de teste, as 46 linhas FTP com resultado técnico `pending` têm evento posterior para a mesma conta; não há exclusões em andamento nem erros de sincronização.
+
 ## v2.6.75 · 14/12/2026
 
 - A inspeção física exigida na prévia de exclusão FTP permanece válida por cinco minutos, dando tempo para escolher o modo e digitar a frase de confirmação. A limpeza continua fazendo uma verificação física atual antes de remover arquivos. A conta `firmware` (#3) foi excluída com sucesso pelo operador após uma nova inspeção; esta atualização evita a expiração prematura observada na página.

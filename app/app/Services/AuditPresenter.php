@@ -199,6 +199,15 @@ class AuditPresenter
 
     public function resultBadge(string $result, ?string $action = null): array
     {
+        if ($result === 'pending' && in_array($action, [
+            'ftp.physical.request',
+            'ftp.account.delete',
+            'ftp.account.delete_with_data',
+            'ftp.account.delete_all',
+        ], true)) {
+            return ['label' => 'Solicitado', 'variant' => 'neutral'];
+        }
+
         if ($action === 'backup.content_analyzed' && $result === 'unknown') {
             return ['label' => 'Formato não reconhecido', 'variant' => 'neutral'];
         }

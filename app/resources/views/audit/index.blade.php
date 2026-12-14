@@ -96,7 +96,7 @@
     <div class="section-header" id="audit-history">
         <div class="section-header__content">
             <h2 class="section-header__title">Histórico completo</h2>
-            <p class="section-header__description">Consulte os eventos registrados e filtre os resultados.</p>
+            <p class="section-header__description">Cada linha registra uma etapa e não muda depois. Uma solicitação FTP aparece como “Solicitado”; a conclusão aparece em outra linha para a mesma conta.</p>
         </div>
     </div>
 

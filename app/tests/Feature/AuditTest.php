@@ -51,6 +51,20 @@ class AuditTest extends TestCase
         $this->get(route('audit.index'))->assertOk()->assertSeeText('Auditoria');
     }
 
+    public function test_ftp_request_is_labeled_as_a_recorded_step_with_separate_success_event(): void
+    {
+        $this->admin();
+        $requestId = $this->insertEvent(['action' => 'ftp.account.delete_all', 'result' => 'pending']);
+        $this->insertEvent(['action' => 'ftp.account.delete_all', 'result' => 'success']);
+
+        $this->get(route('audit.index'))->assertOk()
+            ->assertSeeText('Cada linha registra uma etapa')
+            ->assertSeeText('Solicitado')
+            ->assertSeeText('Sucesso');
+        $this->get(route('audit.show', $requestId))->assertOk()->assertSeeText('Solicitado');
+        $this->assertDatabaseHas('audit_events', ['id' => $requestId, 'result' => 'pending']);
+    }
+
     public function test_security_center_records_and_summarizes_login_attempts(): void
     {
         $admin = User::factory()->admin()->create();

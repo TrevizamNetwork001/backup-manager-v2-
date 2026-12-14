@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.76 — 14/12/2026
+
+A página de auditoria agora esclarece que cada linha registra uma etapa imutável. Solicitações de inspeção e exclusão FTP com resultado técnico `pending` são exibidas como **Solicitado**; a conclusão continua em evento separado, sem reescrever o passado. Verificação somente leitura no ambiente de teste: 46 eventos FTP `pending`, todos com evento posterior da mesma conta; zero contas em exclusão e zero erros de sincronização. Passaram 34 testes de auditoria (102 asserções) e Pint. Não há migration. Reiniciar o serviço `app` para atualizar a apresentação no PHP-FPM.
+
 ## Código v2.6.75 — 14/12/2026
 
 A prévia de exclusão FTP usava um relatório físico válido por 45 segundos. No ambiente de teste, a conta `firmware` (#3) recebeu a inspeção às 22:04:42 UTC, mas a prévia já voltou a bloquear às 22:05:36 UTC. O operador repetiu a tentativa e a auditoria registrou `ftp.account.delete_all` com resultado `success` às 22:05:42 UTC. O relatório agora vale cinco minutos para permitir a confirmação humana; a revogação ainda executa `deletion.cleanup`, que planeja e verifica novamente o estado físico, bloqueando upload recente e claim ativo. Passaram 25 testes de exclusão FTP (240 asserções) e Pint. Não há migration. Reiniciar o serviço `app` para garantir a leitura da alteração pelo PHP-FPM.
