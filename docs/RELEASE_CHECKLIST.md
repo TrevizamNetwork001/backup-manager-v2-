@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.69 — 14/12/2026
+
+Nos recebimentos FiberHome Telnet + FTP armazenados, a conta FTP e o dashboard exibem o nome final do artefato, como `OLT-FIBERHOME_20261214175657.cfg`, em vez do identificador usado no envio. O nome original continua no registro para correlação e auditoria. Os demais fabricantes e os arquivos rejeitados conservam seus nomes. Passaram 5 testes FiberHome (51 asserções) e 23 testes de conta FTP/dashboard (207 asserções). Não há migration.
+
 ## Código v2.6.68 — 14/12/2026
 
 Corrige o histórico da conta FTP no modo FiberHome Telnet + FTP. A conclusão da execução grava o artefato e o recebimento da conta na mesma transação; também associa a execução à conta FTP. Na instalação de teste, o recebimento da execução #2292 foi vinculado à conta `olt-fiberhome` após verificar o artefato #1052. O detalhe da conta agora mostra o último recebimento e o arquivo `bm-exec-2292.cfg`; o aviso de credencial alterada desapareceu. O texto para futuras rotações informa que o Backup Manager usa a nova senha automaticamente. Passaram 629 testes Laravel (4.616 asserções). Não há migration; o histórico já concluído em outras instalações não é preenchido automaticamente.

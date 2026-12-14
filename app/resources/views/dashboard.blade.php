@@ -103,7 +103,9 @@
                 <tbody>
                 @forelse ($recentReceipts as $receipt)
                     @php
-                        $filename = $receipt->original_filename;
+                        $filename = $receipt->status === 'stored' && $receipt->platform === 'olt'
+                            && mb_strtolower(trim((string) $receipt->vendor)) === 'fiberhome' && $receipt->relative_path
+                                ? basename($receipt->relative_path) : $receipt->original_filename;
                         $extensionPosition = strrpos($filename, '.');
                         $hasExtension = $extensionPosition !== false && $extensionPosition > 0 && $extensionPosition < strlen($filename) - 1;
                         $filenameStem = $hasExtension ? substr($filename, 0, $extensionPosition) : $filename;

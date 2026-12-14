@@ -79,7 +79,9 @@ class DashboardController extends Controller
                     AND LOWER(COALESCE(devices.vendor, '')) = 'zte'
                     THEN 0 ELSE 1 END = 1", [ZteBackupBundle::AUXILIARY_PATCH_OAM_FILENAME])
                 ->orderByDesc('ftp_received_files.received_at')->limit(5)
-                ->get(['ftp_received_files.received_at', 'ftp_received_files.original_filename', 'ftp_received_files.size_bytes', 'ftp_received_files.status', 'ftp_accounts.username', 'ftp_accounts.id as account_id'])
+                ->get(['ftp_received_files.received_at', 'ftp_received_files.original_filename', 'ftp_received_files.relative_path',
+                    'ftp_received_files.size_bytes', 'ftp_received_files.status', 'ftp_accounts.username',
+                    'ftp_accounts.id as account_id', 'devices.vendor', 'devices.platform'])
             : collect();
 
         return view('dashboard', [

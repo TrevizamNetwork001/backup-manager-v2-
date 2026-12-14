@@ -194,8 +194,11 @@ class FiberHomeTelnetTest extends TestCase
             $this->assertSame($artifact->sha256, $receipt->sha256);
             $this->assertSame($artifact->relative_path, $receipt->relative_path);
             $this->assertSame($account->id, $execution->fresh()->ftp_account_id);
-            $this->get(route('ftp.show', $account))->assertOk()->assertSee($job['ftp_filename'])
-                ->assertDontSee('Nunca recebeu')->assertDontSee('Nenhum arquivo recebido.');
+            $this->get(route('ftp.show', $account))->assertOk()->assertSee(basename($relative))
+                ->assertDontSee($job['ftp_filename'])->assertDontSee('Nunca recebeu')
+                ->assertDontSee('Nenhum arquivo recebido.');
+            $this->get(route('dashboard'))->assertOk()->assertSee(basename($relative))
+                ->assertDontSee($job['ftp_filename']);
         } finally {
             unlink($path);
             $dir = dirname($path);
