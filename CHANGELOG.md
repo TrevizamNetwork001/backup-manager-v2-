@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.73 · 14/12/2026
+
+- O rodapé do menu do painel mostra a versão do código instalado, lida diretamente do arquivo `VERSION` do checkout. O contêiner web recebe esse arquivo em montagem somente de leitura. Não há alteração nas regras de backup ou FTP.
+
 ## v2.6.72 · 14/12/2026
 
 - A prévia de exclusão FTP não mostra mais a seção de detalhes técnicos e caminhos. Após solicitar a exclusão, o aviso aparece dentro da lista de contas, sem sobrepor as demais linhas. O estado **Exclusão em andamento** continua visível na própria conta até a revogação terminar.

@@ -2037,6 +2037,8 @@ body { background: radial-gradient(circle at 75% 12%, #0b1a35 0, #07111e 45%, #0
 .nav-link.active .nav-icon { color: #57aaff; }
 .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; color: #9db8da; }
 .sidebar-footer { margin-inline: -14px; padding: 18px 24px 0; }
+.sidebar-version { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--color-border-soft); color: var(--color-text-muted); font-size: 11px; }
+.sidebar-version strong { color: var(--color-text-secondary); font-family: var(--font-mono); font-weight: 600; }
 .user-avatar { width: 42px; height: 42px; background: #1d3e6b; color: #fff; }
 .user-avatar { flex: none; overflow: hidden; text-decoration: none; }
 .user-avatar:hover { border-color: #69adff; }

@@ -156,6 +156,10 @@
                 @csrf
                 <button type="submit" class="logout-button"><x-icon name="logout-door" /> Sair</button>
             </form>
+            @php($releaseVersion = is_file(base_path('../VERSION')) ? trim((string) file_get_contents(base_path('../VERSION'))) : null)
+            @if($releaseVersion)
+                <p class="sidebar-version">Versão <strong>v{{ $releaseVersion }}</strong></p>
+            @endif
         </div>
     </aside>
 

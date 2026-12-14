@@ -37,6 +37,7 @@ services:
       BACKUP_RETENTION_TIME: ${BACKUP_RETENTION_TIME:-04:30}
     volumes:
       - ./app:/var/www/html:ro
+      - ./VERSION:/var/www/VERSION:ro
       - ./engine:/engine:ro
       - /usr/share/GeoIP:/data/geoip:ro
       - ./app/storage:/var/www/html/storage

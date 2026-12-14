@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.73 — 14/12/2026
+
+O painel mostra no rodapé do menu lateral a versão do checkout ativo, obtida do arquivo `VERSION` montado em `/var/www/VERSION` em modo somente leitura no contêiner web. A montagem fica fora de `/var/www/html`, que já é um volume de código somente leitura. O atualizador precisa recriar o serviço `app` ao aplicar a nova configuração do Compose. Não há migration. A falha `ftp:secret` observada durante a exclusão anterior foi transitória: a revogação concluiu na tentativa seguinte, e não há contas com erro nem exclusões pendentes. O reconciliador continua fazendo novas tentativas automaticamente; a ocorrência não pode ser descartada em futuras falhas de serviço.
+
 ## Código v2.6.72 — 14/12/2026
 
 Remove a seção expansível de detalhes técnicos da prévia de exclusão FTP e exibe o aviso de exclusão solicitada no fluxo da lista, sem posicionamento flutuante. O processo assíncrono, as confirmações e as proteções não mudam. Na instalação de teste, a conta de servidor de arquivos usada na homologação foi excluída pelo operador: a auditoria registrou solicitação e conclusão, e não restaram exclusões pendentes nem contas com erro de sincronização. Passaram 24 testes de exclusão FTP (238 asserções). Não há migration.
