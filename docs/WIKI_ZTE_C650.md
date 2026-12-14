@@ -1,6 +1,6 @@
-# Wiki: backup da ZTE C650/Titan por FTP
+# Backup FTP da OLT ZTE C650
 
-**Modelo com evidências detalhadas:** ZTE C650. **Estado em 22/10/2026:** envio manual e novos ZIPs recebidos com integridade válida; falta observar um envio no horário diário configurado. Em 05/12/2026, o operador confirmou que também testou o envio FTP na **C600**. Em 12/12/2026, o ajuste de fuso `clock timezone BRT -3` foi confirmado na CLI de uma OLT Titan. Use este roteiro como referência para a linha C6xx/Titan e confira a sintaxe com `?` no firmware instalado. Nos passos abaixo, `OLT-EXEMPLO` e `olt-exemplo` são nomes fictícios.
+**Modelo deste procedimento:** ZTE C650. O envio manual e ZIPs recebidos tiveram integridade válida; o envio no horário diário ainda precisa ser observado. Para C600/Titan, use o [guia separado](WIKI_ZTE_C600_TITAN.md). Para C320/C350/C350M, use o [guia C3xx](ZTE_OLT_FTP.md). Não copie os comandos de agendamento entre essas linhas. Nos passos abaixo, `OLT-EXEMPLO` e `olt-exemplo` são nomes fictícios.
 
 ## Antes de acessar a OLT
 
@@ -19,35 +19,20 @@ ZXAN#show clock
 ZXAN#write
 ```
 
-`clock timezone BRT -3` configura o rótulo e o deslocamento **BRT/UTC-3**; confirme a sintaxe com `clock timezone ?` se o firmware responder de outra forma. Em OLTs Titan testadas, a mudança teve dois comportamentos: em uma, a hora exibida permaneceu próxima da hora local e mudou apenas o rótulo; em outra C600, a hora exibida recuou três horas junto com a mudança de UTC para BRT. Por isso, confira **a hora e o fuso** após o comando.
+`clock timezone BRT -3` configura o rótulo e o deslocamento **BRT/UTC-3**; confirme a sintaxe com `clock timezone ?` no firmware instalado. Confira **a hora e o fuso** após o comando, porque a hora exibida pode mudar.
 
-Se a hora exibida estiver incorreta depois de mudar o fuso, siga o exemplo fictício de ajuste e conferência abaixo.
-
-Compare sempre `show clock` com uma referência confiável para o mesmo instante. Se a hora continuar incorreta depois de ajustar o fuso, confira `clock set ?` e acerte o relógio no modo privilegiado `ZXAN#` conforme a sintaxe do firmware; não use `clock set` apenas porque o rótulo anterior era UTC. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta. O agendamento `auto-write everyday 00:30:00` usa o relógio exibido pela OLT: com hora e fuso corretos, `00:30 BRT` corresponde a `03:30 UTC`. Após o ajuste, observe um novo recebimento no horário local programado para confirmar o ciclo automático.
+Compare sempre `show clock` com uma referência confiável para o mesmo instante. Se a hora continuar incorreta depois de ajustar o fuso, confira `clock set ?` e acerte o relógio no modo privilegiado `ZXAN#` conforme a sintaxe do firmware. A sincronização NTP ainda não foi validada; confira periodicamente se a hora permanece correta. O agendamento `auto-write everyday 00:30:00` usa o relógio exibido pela OLT: com hora e fuso corretos, `00:30 BRT` corresponde a `03:30 UTC`. Após o ajuste, observe um novo recebimento no horário local programado para confirmar o ciclo automático.
 
 ### Se a hora ou a data também estiver errada
 
-O comando de fuso acima não substitui o ajuste do relógio. Compare a hora exibida com uma referência confiável e, **somente se estiver errada**, execute `clock set` em `ZXAN#` (fora de `config`). Confira primeiro `clock set ?`, pois a forma da data pode variar entre versões. Na C600 testada, a ajuda mostrou `hh:mm:ss` e `MM-DD-YYYY`; a mesma sintaxe aparece em um [guia de comandos C600](https://semeoconsultoria.com.br/comandos-uteis-olt-zte-c600/):
+O comando de fuso acima não substitui o ajuste do relógio. Compare a hora exibida com uma referência confiável e, **somente se estiver errada**, use `clock set` em `ZXAN#` (fora de `config`). Confira primeiro a sintaxe aceita pelo firmware:
 
 ```text
 ZXAN#clock set ?
-ZXAN#clock set HH:MM:SS MM-DD-YYYY
 ZXAN#show clock
-ZXAN#write
 ```
 
-Substitua `HH:MM:SS` pela hora local correta e `MM-DD-YYYY` por mês, dia e ano. Na **C320**, a CLI usa outra sintaxe: `clock set HH:MM:SS mês dia ano`, com mês abreviado em inglês; veja o [exemplo específico da C320](ZTE_OLT_FTP.md#ajustar-data-hora-e-fuso-na-c320). Confira novamente se `show clock` apresenta **a hora correta e BRT** antes de considerar o agendamento validado.
-
-**Exemplo fictício:** em 15 de janeiro de 2027, uma referência confiável indica `10:20 BRT` (`13:20 UTC`). A OLT ainda mostra `06:15 BRT`. No modo privilegiado, ajuste e confira:
-
-```text
-ZXAN#clock set 10:20:00 01-15-2027
-ZXAN#show clock
-10:20:03 BRT Fri Jan 15 2027
-ZXAN#write
-```
-
-Na conferência, a **data** é 15/01/2027, a **hora** está próxima de 10:20 e o **fuso** é BRT. Compare a leitura da OLT com a referência no mesmo instante; alguns segundos de diferença são normais durante a digitação. Troque a data e a hora do exemplo pelos valores reais antes de executar o comando.
+Use apenas a forma exibida por `clock set ?` na C650 e depois confirme data, hora e fuso com `show clock`. Salve com `write` se tiver alterado o relógio.
 
 ## 2. Configurar o destino e o horário diário
 
@@ -63,7 +48,7 @@ ZXAN#write
 
 Não acrescente uma pasta remota para a conta desta instalação: cada conta FTP tem sua própria raiz. Não copie a linha real com senha, nem o valor `encrypted` mostrado pela configuração, para a documentação. `write` salva a configuração e pode gerar um envio fora do horário diário; esse envio não prova que o agendamento executará às 00:30.
 
-No [procedimento da série Titan](https://gerador.lerc.eti.br/scripts/olt/zte/Manual-Comandos-Linha-TITAN.pdf#page=8), `startrun backup-to` e `auto-write everyday` aparecem juntos para o backup automático. O primeiro define o destino FTP; o segundo define o horário da gravação automática. Essa sequência não mostra um comando separado para agendar apenas o FTP em outro horário.
+Na C650, `startrun backup-to` define o destino FTP e `auto-write everyday` define o horário da gravação automática. Essa sequência não mostra um comando separado para agendar apenas o FTP em outro horário.
 
 ## 3. Conferir o que ficou salvo
 
@@ -75,8 +60,6 @@ ZXAN#show startrun-backup history
 ```
 
 Na saída de `show running-config oam`, procure `auto-write everyday` com o horário desejado (por exemplo, `00:30:00`) e a linha `startrun backup-to` com o IP e usuário reais da conta FTP. Antes de compartilhar a saída, oculte toda a parte da credencial. `show auto-write` informa o histórico de gravação **local**. `show startrun-backup history` é a consulta da transferência remota; na primeira consulta de 22/10 ela não apresentou linhas.
-
-Em uma Titan conferida em 12/12/2026, uma captura de `show running-config oam` mostrava `auto-write everyday 01:00:00`, enquanto `show auto-write` listava execuções anteriores às **00:30** até 12/12. O operador descreveu a intenção de gravar localmente às **00:30** e enviar por FTP às **01:00**. Os comandos capturados não demonstram dois agendamentos independentes: `auto-write everyday` apresenta um horário de gravação, e `startrun backup-to` apresenta o destino FTP. O histórico de 00:30 registra execuções passadas. Confira a configuração atual e a ajuda do firmware antes de assumir um horário separado para o FTP. Os dois FTP `SUCCESS` às **11:17** e **11:21** foram testes iniciados manualmente pelo operador; um `copy ftp` manual posterior retornou `Put file successfully` e enviou 860.694 bytes. Esses resultados confirmam transferências FTP, mas não o próximo disparo automático. Para validar a agenda, procure um novo recebimento e um registro correspondente no histórico da OLT no horário que a configuração atual mostrar.
 
 Na C650 homologada, `show auto-backup` não forneceu o agendamento esperado. Os comandos `file-server` e `auto-backup period` do [procedimento C3xx](ZTE_OLT_FTP.md#procedimento-ftp-da-linha-c3xx) são de outra família de CLI.
 

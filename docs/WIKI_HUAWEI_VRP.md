@@ -1,6 +1,6 @@
-# Wiki: backup de roteadores, switches e BNG Huawei VRP
+# Backup de roteadores, switches e BNG Huawei VRP
 
-O Backup Manager suporta **SSH Pull** e, nos equipamentos Huawei de rede homologados, **FTP Push espontâneo**. Escolha o método pela política ativa do equipamento. Switches, roteadores e BNG Huawei já tiveram recebimentos FTP reais registrados; Huawei VRP por SSH também foi homologado em campo.
+Este guia é para a plataforma **Huawei / Rede**. OLTs Huawei usam [comandos e políticas próprios](WIKI_HUAWEI_OLT.md). O Backup Manager suporta **SSH Pull** e, nos equipamentos Huawei de rede homologados, **FTP Push espontâneo**. Escolha o método pela política ativa do equipamento. Switches, roteadores e BNG Huawei já tiveram recebimentos FTP reais registrados; Huawei VRP por SSH também foi homologado em campo.
 
 ## Opção A — FTP Push periódico
 

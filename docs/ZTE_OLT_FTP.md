@@ -1,6 +1,6 @@
 # Backup FTP das OLTs ZTE C3xx (C320, C350 e C350M)
 
-O procedimento FTP da C350 foi validado em campo. O envio FTP também foi testado na C350M e na C320; confirme os comandos com `?` no firmware instalado. A C320 teve o envio manual e a sintaxe do relógio conferidos na CLI. Os IDs de recebimentos e artefatos abaixo pertencem aos ensaios da C350. Para C600, C650 e Titan, use o [guia da linha C6xx/Titan](WIKI_ZTE_C650.md), cuja CLI de agendamento é diferente.
+O procedimento FTP da C350 foi validado em campo. O envio FTP também foi testado na C350M e na C320; confirme os comandos com `?` no firmware instalado. A C320 teve o envio manual e a sintaxe do relógio conferidos na CLI. Os IDs de recebimentos e artefatos abaixo pertencem aos ensaios da C350. Para C650, use o [guia C650](WIKI_ZTE_C650.md); para C600/Titan, use o [guia C600/Titan](WIKI_ZTE_C600_TITAN.md). A CLI de agendamento é diferente da linha C3xx.
 
 O procedimento C350 foi validado em 21/10/2026 em uma OLT identificada aqui como **OLT-EXEMPLO-C350**, com primeiro envio automático confirmado em 22/10/2026 e novo envio manual confirmado em 31/10/2026 após ajuste de NAT. A referência foi a página 46 de um PDF de treinamento ZTE guardado fora do repositório. Todos os nomes de equipamento, POP e conta neste guia são fictícios; datas, resultados e IDs históricos descrevem os testes realizados.
 

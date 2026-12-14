@@ -1,49 +1,47 @@
-# Wiki de backup por equipamento
+# Equipamentos por fabricante
 
-Esta é a entrada dos procedimentos de campo do Backup Manager V2. Cada página separa **configuração no equipamento**, **preparação no painel**, **teste** e **critério de sucesso**. Use a página do modelo e firmware reais; comandos de uma família não devem ser aplicados a outra.
+Escolha primeiro a **plataforma** e o **modelo**, depois o método de backup. OLTs, roteadores, switches e firewalls usam comandos diferentes mesmo quando aparecem sob o mesmo fabricante. Todos os endereços públicos usados nos exemplos dos guias devem vir das faixas reservadas para documentação.
 
-Os IPs `192.0.2.0/24`, `198.51.100.0/24` e `203.0.113.0/24` e os nomes abaixo são fictícios. Antes de executar comandos, substitua IP, nome do equipamento, usuário FTP, senha e horário pelos valores do seu ambiente e confira o destino no painel.
+## OLTs
 
-| Tipo | Nome de exemplo no cadastro |
-| --- | --- |
-| Site / POP | `POP-EXEMPLO` |
-| OLT ZTE, Huawei ou VSOL | `OLT-EXEMPLO` |
-| Switch | `SW-EXEMPLO` |
-| Roteador ou BNG | `RTR-EXEMPLO` ou `BNG-EXEMPLO` |
-| MikroTik | `MK-EXEMPLO` |
-| A10 | `A10-EXEMPLO` |
-| Hillstone CGNAT | `CGNAT-EXEMPLO` |
-
-| Família | Método no Backup Manager | Quem inicia o backup | Guia |
+| Fabricante e modelo | Método | Guia | Limite de homologação |
 | --- | --- | --- | --- |
-| ZTE C650 / C600 / Titan | FTP Push ou SSH Pull de configuração | OLT no FTP; Backup Manager no SSH | [Configurar ZTE C6xx / Titan](WIKI_ZTE_C650.md) |
-| ZTE C320 / C350 / C350M | FTP Push ou SSH Pull de configuração | OLT no FTP; Backup Manager no SSH | [Configurar linha C3xx](ZTE_OLT_FTP.md) · [Relógio da C320](ZTE_OLT_FTP.md#ajustar-data-hora-e-fuso-na-c320) |
-| Huawei MA5800 / MA56xx OLT | FTP Push ou SSH Pull de configuração | OLT no FTP; Backup Manager no SSH | [Configurar Huawei OLT](WIKI_HUAWEI_OLT.md) |
-| Huawei VRP, switch, roteador e BNG | FTP Push ou SSH Pull, conforme a política ativa | Equipamento no FTP; Backup Manager no SSH | [Configurar Huawei de rede](WIKI_HUAWEI_VRP.md) |
-| MikroTik RouterOS 6/7 | FTP Push de `.rsc` ou SSH Pull | RouterOS no FTP; Backup Manager no SSH | [Configurar MikroTik](WIKI_MIKROTIK.md) |
-| VSOL V1600GT OLT | SSH Pull | Backup Manager | [Configurar VSOL](WIKI_VSOL_OLT.md) |
-| A10 Thunder TH1040 / ACOS P14 | SSH de controle + envio SFTP | Backup Manager inicia; A10 transfere | [Configurar A10](WIKI_A10.md) |
-| Hillstone SG-6000-E5760P / StoneOS 5.5 | FTP Push de configuração | StoneOS após mudança salva | [Configurar Hillstone](WIKI_HILLSTONE.md) |
+| ZTE C650 | FTP Push | [C650 por FTP](WIKI_ZTE_C650.md) | Comandos e envios manuais/ZIP validados; confirmar ciclo diário no equipamento |
+| ZTE C600 e Titan | FTP Push | [C600/Titan por FTP](WIKI_ZTE_C600_TITAN.md) | Ensaios parciais; conferir a sintaxe do firmware antes de configurar |
+| ZTE C320, C350 e C350M | FTP Push | [Linha C3xx por FTP](ZTE_OLT_FTP.md) | Procedimento principal validado na C350; C320 tem relógio próprio |
+| ZTE C3xx/C6xx/Titan | SSH Pull | [OLTs ZTE por SSH](WIKI_ZTE_SSH.md) | Driver comum; testar prompt e artefato em cada modelo |
+| Huawei MA5800 | FTP Push ou SSH Pull | [OLT Huawei](WIKI_HUAWEI_OLT.md) | MA5800 validada em campo; FTP e SSH são fluxos separados |
+| Huawei MA56xx | SSH Pull como referência | [OLT Huawei](WIKI_HUAWEI_OLT.md) | Sintaxe observada, mas coleta completa não homologada por modelo |
+| VSOL V1600GT | SSH Pull | [VSOL V1600GT](WIKI_VSOL_OLT.md) | FTP desse modelo falhou em campo e está bloqueado no cadastro |
 
-## Regra comum de validação
+## Equipamentos de rede
 
-Ao criar uma política, defina **Fabricante** e **Tipo de equipamento** para que ela apareça apenas nos equipamentos compatíveis ao vincular. Uma política de uso geral, sem esses campos, aparece para todos os fabricantes/tipos que suportem o método; o servidor ainda valida as exigências técnicas do método. A política Huawei SSH de rede atende roteadores e switches; a Huawei OLT SSH atende somente OLTs Huawei.
+| Fabricante e família | Método | Guia | Limite de homologação |
+| --- | --- | --- | --- |
+| Huawei VRP: switch, roteador e BNG | FTP Push ou SSH Pull | [Huawei VRP de rede](WIKI_HUAWEI_VRP.md) | Não usar comandos de OLT Huawei; confirmar a CLI no firmware |
+| MikroTik RouterOS 6/7 | FTP Push de `.rsc` ou SSH Pull | [MikroTik](WIKI_MIKROTIK.md) | O formato binário `.backup` não é aceito pela política FTP |
+| Hillstone StoneOS | FTP Push de configuração | [Hillstone](WIKI_HILLSTONE.md) | Envio depende da configuração salva no equipamento |
+| A10 Thunder/ACOS | SSH de controle e envio SFTP | [A10](WIKI_A10.md) | Fluxo próprio de backup completo |
 
-1. Confirme no painel que o equipamento está ativo, associado ao POP correto e à política compatível. Para FTP, a conta própria do equipamento deve estar ativa e provisionada; confira também a origem permitida no firewall.
-2. Execute um teste ou aguarde o envio, conforme a página do equipamento.
-3. Confirme **novo recebimento armazenado** quando houver FTP, **execução concluída** e **artefato disponível e íntegro**. Uma mensagem de sucesso apenas na CLI não comprova armazenamento no Backup Manager.
-4. Para homologar uma agenda, observe um envio no horário/intervalo configurado. Um teste manual demonstra o transporte, mas não comprova o agendamento.
+## Escolher o fluxo
 
-Credenciais não pertencem à wiki, a tickets ou a capturas da configuração. Consulte a conta no painel e o procedimento da família antes de alterar senhas.
+**SSH Pull:** o Backup Manager inicia a conexão com o IP de gerenciamento e a porta da credencial. Cadastre a credencial, teste o acesso, confira a chave SSH, associe a política compatível e execute um backup manual. O sucesso exige execução concluída e artefato íntegro. Se houver NAT no caminho, consulte [SSH com NAT](SSH_NAT.md).
 
-O catálogo de fabricantes também contém marcas sem procedimento de coleta homologado nesta V2. A possibilidade de cadastrar o equipamento não significa que exista um driver de backup. Registre modelo, firmware, método e um envio real antes de publicar um novo guia como operacional.
+**FTP Push:** o equipamento inicia o envio ao Backup Manager. Crie uma conta FTP Backup exclusiva, vincule a política FTP do fabricante, cadastre no painel o IPv4 de origem visto pelo servidor após NAT e configure o destino e a agenda **no equipamento**. Confirme um novo recebimento armazenado, execução concluída e artefato íntegro. Um envio manual comprova o transporte; observe um ciclo no horário programado para validar a agenda. Consulte [controle de origens FTP](FTP_ACCESS_CONTROL.md).
 
-Para ZTE via SSH, use uma única política **ZTE SSH** (`ssh_pull`, artefato `config`) para qualquer modelo ZTE OLT. O motor abre uma sessão SSH com chave confiada, executa `terminal length 0` e `show running-config` no prompt privilegiado `#`, e exige o retorno do prompt antes de salvar. A C650 não inclui uma linha final `end` nessa saída. O operador confirmou os comandos manualmente na C350M e na C600. Em uma C650 de campo, a execução SSH #2005 concluiu e o artefato #913 passou na verificação de tamanho e SHA-256 em 05/12/2026. A política continua manual; um agendamento diário ainda precisa ser observado separadamente. O backup SSH é textual e não substitui o arquivo binário enviado por FTP quando este é necessário para restauração.
+**A10:** use somente o [guia A10](WIKI_A10.md), pois SSH de controle e SFTP de arquivo formam uma integração específica.
 
-## Histórico e detalhes técnicos
+Não transfira comandos entre as linhas ZTE C3xx e C6xx/Titan, entre Huawei OLT e Huawei VRP de rede ou entre modelos VSOL. Quando um guia informa validação parcial, confirme o comando com `?` no firmware e teste o arquivo antes de agendar.
 
-- [Homologação de campo](FIELD_HOMOLOGATION.md)
-- [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md)
-- [Controle de origem FTP](FTP_ACCESS_CONTROL.md)
-- [SSH Pull quando o servidor de backup usa NAT](SSH_NAT.md)
-- [Alterações de 22/10/2026](CHANGES_2026-10-22.md)
+## Pré-requisitos comuns
+
+1. Confirme fabricante, plataforma, modelo, POP e política no painel.
+2. Confira que o equipamento ou servidor alcança o outro lado conforme o método escolhido.
+3. Valide o arquivo recebido, não apenas a mensagem de sucesso da CLI.
+4. Mantenha credenciais fora de páginas, tickets e capturas.
+
+## Instalação, configurações e procedimentos
+
+A instalação do sistema fica em [Instalação](INSTALL.md), a mudança de versão em [Atualização](UPGRADE.md) e os procedimentos gerais em [Wiki do Backup Manager](WIKI_SISTEMA.md). Esta página trata somente da escolha do guia de equipamento.
+
+Histórico técnico: [homologação de campo](FIELD_HOMOLOGATION.md) e [troca entre SSH e FTP](FTP_SSH_METHOD_SWITCH.md).
