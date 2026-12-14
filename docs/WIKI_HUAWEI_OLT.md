@@ -1,8 +1,8 @@
 # Backup da OLT Huawei
 
-Os nomes de equipamentos usados nos testes abaixo, como `OLT-EXEMPLO-HUAWEI-A` e `OLT-EXEMPLO-HUAWEI-B`, são fictícios. Modelos, resultados e IDs das execuções descrevem os ensaios realizados.
+Este guia não publica nomes, endereços, credenciais nem IDs dos equipamentos usados nos testes.
 
-Este guia é para a plataforma **Huawei / OLT**. Roteadores, switches e BNG com VRP usam [outro procedimento](WIKI_HUAWEI_VRP.md). Na MA5800, SSH Pull coleta texto e FTP Push envia um ZIP; escolha a política correspondente. A linha MA56xx ainda precisa de validação do backup completo no firmware real.
+Este guia é para a plataforma **Huawei / OLT**. Roteadores, switches e BNG com VRP usam [outro procedimento](WIKI_HUAWEI_VRP.md). Na MA5800, SSH Pull coleta texto e FTP Push envia um ZIP; escolha a política correspondente. Na MA5680T, a coleta SSH foi validada na versão indicada abaixo; outros modelos e firmwares MA56xx precisam de teste próprio.
 
 ## Coleta de configuração por SSH
 
@@ -10,13 +10,15 @@ A política **Huawei OLT SSH** usa `ssh_pull/config` e começa como **manual**, 
 
 O motor executa `undo interactive`, `undo smart` e `scroll` na sessão, entra em `enable` se recebeu prompt `>`, e coleta `display current-configuration` em modo privilegiado. Não entra em `config` e não altera a configuração persistente da OLT. `scroll` remove as pausas por página. Se aparecer um pedido de senha adicional para `enable`, o teste falha; não coloque a senha na política nem na documentação.
 
-Essa política é independente do modelo. A sintaxe de `scroll` existe na linha MA56xx, mas isso não confirma que a saída de `display current-configuration` de cada firmware dessa linha foi homologada. Faça um teste manual e verifique o arquivo antes de agendar. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
+Essa política é compartilhada entre OLTs Huawei, mas cada modelo e firmware precisa de validação própria. Faça um teste manual e verifique o arquivo antes de agendar. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
 
 ### Evidência e limite do SSH
 
-**Teste de campo em 05/12/2026:** a MA5800-X17 OLT-EXEMPLO-HUAWEI-B concluiu as execuções manuais SSH #2007 e #2008. Os artefatos #914 e #915 passaram na verificação de tamanho e SHA-256. A execução inicial #2006 falhou com `ARTIFACT_INVALID`, sem artefato e sem motivo específico registrado; por isso, acompanhe novas coletas antes de agendar. Esse teste não homologa a linha MA56xx.
+**MA5800-X17, 05/12/2026:** duas coletas manuais SSH concluíram e os artefatos passaram na verificação de tamanho e SHA-256. Uma tentativa inicial falhou com `ARTIFACT_INVALID`, sem arquivo; acompanhe novas coletas antes de agendar. Esse teste da MA5800 não homologa outras linhas.
 
-Na MA5800-X15 OLT-EXEMPLO-HUAWEI-A, a primeira tentativa SSH #2009 ficou bloqueada pela chave do host ainda não aprovada. Depois da conferência e aprovação pelo operador, a execução #2010 concluiu e o artefato #916 (1.227.629 bytes) passou na verificação de tamanho e SHA-256. Esse teste também não homologa a linha MA56xx.
+**MA5800-X15:** a primeira tentativa SSH ficou bloqueada pela chave do host ainda não aprovada. Depois da conferência e aprovação pelo operador, a coleta concluiu e o artefato passou na verificação de tamanho e SHA-256. Esse teste da MA5800 não homologa outros modelos.
+
+**MA5680T, MA5600V800R018C10 com patch SPH102, 14/12/2026:** duas coletas manuais pela política **Huawei OLT SSH** concluíram. Os dois artefatos passaram na verificação física de tamanho e SHA-256, apresentaram o mesmo hash, continham seções de configuração e não tinham marcadores de paginação. Uma tentativa anterior retornou `SSH_AUTH_FAILED` enquanto havia uma sessão SSH manual aberta; após o encerramento dessa sessão, as duas coletas funcionaram. Isso sugere um possível limite de sessões, sem confirmar a causa do erro. A validação cobre a coleta SSH de configuração nessa versão; agendamento e restauração não foram testados. Os nomes, endereços e credenciais do equipamento não são publicados aqui.
 
 ## Envio de configuração por FTP
 

@@ -11,7 +11,8 @@ Escolha primeiro a **plataforma** e o **modelo**, depois o método de backup. OL
 | ZTE C320, C350 e C350M | FTP Push | [Linha C3xx por FTP](ZTE_OLT_FTP.md) | Procedimento principal validado na C350; C320 tem relógio próprio |
 | ZTE C3xx/C6xx/Titan | SSH Pull | [OLTs ZTE por SSH](WIKI_ZTE_SSH.md) | Driver comum; testar prompt e artefato em cada modelo |
 | Huawei MA5800 | FTP Push ou SSH Pull | [OLT Huawei](WIKI_HUAWEI_OLT.md) | MA5800 validada em campo; FTP e SSH são fluxos separados |
-| Huawei MA56xx | SSH Pull como referência | [OLT Huawei](WIKI_HUAWEI_OLT.md) | Sintaxe observada, mas coleta completa não homologada por modelo |
+| Huawei MA5680T, MA5600V800R018C10 SPH102 | SSH Pull | [OLT Huawei](WIKI_HUAWEI_OLT.md) | Duas coletas manuais e artefatos íntegros; agenda e restauração não testadas |
+| Outros Huawei MA56xx | SSH Pull como referência | [OLT Huawei](WIKI_HUAWEI_OLT.md) | Validar coleta completa em cada modelo e firmware |
 | VSOL V1600GT | SSH Pull | [VSOL V1600GT](WIKI_VSOL_OLT.md) | FTP desse modelo falhou em campo e está bloqueado no cadastro |
 
 ## Equipamentos de rede
