@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.74 · 14/12/2026
+
+- Exclusões de contas FTP pendentes revogam o acesso usando o banco PureDB já publicado antes de consultar as senhas das demais contas. Uma falha na leitura de uma senha ativa não segura mais essa revogação. Contas desativadas também são retiradas do banco nessa etapa. O reconciliador continua verificando as demais contas nos ciclos seguintes.
+
 ## v2.6.73 · 14/12/2026
 
 - O rodapé do menu do painel mostra a versão do código instalado, lida diretamente do arquivo `VERSION` do checkout. O contêiner web recebe esse arquivo em montagem somente de leitura. Não há alteração nas regras de backup ou FTP.

@@ -232,6 +232,64 @@ class FtpAdminTests(unittest.TestCase):
             self.assertEqual(b'previous-passwd', passwd.read_bytes())
             self.assertEqual([], list(root.glob('.pureftpd-*')))
 
+    def test_pending_deletion_finishes_without_reading_other_account_secret(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            passwd = root / 'pureftpd.passwd'
+            db = root / 'pureftpd.pdb'
+            passwd.write_bytes(b'keep:synthetic-entry\nremove:synthetic-entry\ndisabled:synthetic-entry\n')
+            db.write_bytes(b'old-db')
+            rows = [
+                {'id': 1, 'device_id': 1, 'username': 'keep', 'is_active': True,
+                 'updated_at': '2026-12-14T00:00:00Z'},
+                {'id': 2, 'device_id': 2, 'username': 'remove', 'is_active': False,
+                 'deletion_mode': 'account', 'updated_at': '2026-12-14T00:00:00Z'},
+                {'id': 3, 'device_id': 3, 'username': 'disabled', 'is_active': False,
+                 'updated_at': '2026-12-14T00:00:00Z'},
+            ]
+            commands = []
+            def artisan(command, *args, **kwargs):
+                commands.append(command)
+                if command == 'ftp:accounts': return json.dumps(rows).encode()
+                if command == 'ftp:inspection-requests': return b'[]'
+                if command in ('ftp:puredb-revoked', 'ftp:finalize-deletions'): return b''
+                if command == 'ftp:secret': raise RuntimeError('synthetic secret failure')
+                raise AssertionError(command)
+            def pure(command, *args, **kwargs):
+                self.assertEqual('mkdb', command)
+                Path(args[0]).write_bytes(b'new-db')
+            with patch.object(ftp_admin, 'ROOT', root), \
+                 patch.object(ftp_admin, 'PASSWD', str(passwd)), \
+                 patch.object(ftp_admin, 'PUREDB', str(db)), \
+                 patch.object(ftp_admin, 'artisan', side_effect=artisan), \
+                 patch.object(ftp_admin, 'pure', side_effect=pure), \
+                 patch.object(ftp_admin.deletion, 'cleanup', return_value={'status': 'ok'}), \
+                 patch.object(ftp_admin.os, 'chown'):
+                ftp_admin.sync_once()
+            self.assertEqual(b'keep:synthetic-entry\n', passwd.read_bytes())
+            self.assertEqual(b'new-db', db.read_bytes())
+            self.assertNotIn('ftp:secret', commands)
+            self.assertIn('ftp:finalize-deletions', commands)
+
+    def test_failed_fast_revocation_preserves_published_database(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            passwd = root / 'pureftpd.passwd'
+            db = root / 'pureftpd.pdb'
+            passwd.write_bytes(b'remove:synthetic-entry\n')
+            db.write_bytes(b'old-db')
+            row = {'id': 2, 'username': 'remove', 'is_active': False, 'deletion_mode': 'account'}
+            with patch.object(ftp_admin, 'PASSWD', str(passwd)), \
+                 patch.object(ftp_admin, 'PUREDB', str(db)), \
+                 patch.object(ftp_admin, 'pure', side_effect=RuntimeError('pure_pw_failed')), \
+                 patch.object(ftp_admin, 'finalize_revoked') as finalize:
+                with self.assertRaisesRegex(RuntimeError, 'pure_pw_failed'):
+                    ftp_admin.revoke_pending([row], [row], root)
+            self.assertEqual(b'remove:synthetic-entry\n', passwd.read_bytes())
+            self.assertEqual(b'old-db', db.read_bytes())
+            self.assertEqual([], list(root.glob('.pureftpd-*')))
+            finalize.assert_not_called()
+
     @unittest.skipUnless(Path('/usr/bin/pure-pw').exists(), 'pure-pw is unavailable')
     def test_reconcile_creates_rotates_and_disables_real_puredb_without_secret_output(self):
         with tempfile.TemporaryDirectory() as name:

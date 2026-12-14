@@ -71,6 +71,63 @@ def sync_failure_label(error):
     return type(error).__name__
 
 
+def finalize_revoked(revoked, root):
+    for row in revoked:
+        account_id = str(int(row['id']))
+        try:
+            # The published passwd file is the source used to build this PureDB.
+            with open(PASSWD, encoding='utf-8') as passwd_file:
+                if any(line.split(':', 1)[0] == row['username'] for line in passwd_file):
+                    raise deletion.PhysicalError('puredb_revoke_failed')
+            artisan('ftp:puredb-revoked', account_id)
+            result = deletion.cleanup(row, root, row['deletion_mode'])
+            encoded = base64.urlsafe_b64encode(json.dumps(result, separators=(',', ':')).encode()).decode()
+            artisan('ftp:finalize-deletions', account_id, encoded)
+        except deletion.PhysicalError as error:
+            artisan('ftp:physical-failed', account_id, error.code)
+
+
+def revoke_pending(rows, revoked, root):
+    """Revoke from the published password database without reading other accounts' secrets."""
+    source = Path(PASSWD)
+    if source.is_symlink():
+        raise RuntimeError('puredb_invalid')
+    if not source.is_file():
+        return False
+    usernames = set()
+    for row in rows:
+        if row['is_active']:
+            continue
+        username = row['username']
+        if not isinstance(username, str) or not USER.fullmatch(username):
+            raise RuntimeError('account_invalid')
+        usernames.add(username.encode('ascii'))
+    fd, temporary_passwd = tempfile.mkstemp(prefix='.pureftpd-passwd-', dir=source.parent)
+    os.close(fd)
+    temporary_db = None
+    try:
+        with source.open('rb') as published, open(temporary_passwd, 'wb') as candidate:
+            for line in published:
+                if line.split(b':', 1)[0] not in usernames:
+                    candidate.write(line)
+        fd, temporary_db = tempfile.mkstemp(prefix='.pureftpd-db-', dir=Path(PUREDB).parent)
+        os.close(fd)
+        pure('mkdb', temporary_db, '-f', temporary_passwd)
+        os.chmod(temporary_db, 0o600)
+        os.chmod(temporary_passwd, 0o600)
+        os.replace(temporary_db, PUREDB)
+        temporary_db = None
+        os.replace(temporary_passwd, PASSWD)
+        temporary_passwd = None
+    finally:
+        if temporary_db and os.path.exists(temporary_db):
+            os.unlink(temporary_db)
+        if temporary_passwd and os.path.exists(temporary_passwd):
+            os.unlink(temporary_passwd)
+    finalize_revoked(revoked, root)
+    return True
+
+
 def sync_once():
     root = ROOT
     if root.is_symlink() or not root.is_dir():
@@ -96,6 +153,8 @@ def sync_once():
         report = deletion.inspect(row, root)
         encoded = base64.urlsafe_b64encode(json.dumps(report, separators=(',', ':')).encode()).decode()
         artisan('ftp:physical-report', str(int(row['id'])), row['updated_at'], encoded)
+    if revoked and revoke_pending(rows, revoked, root):
+        return
     provisioned = []
     fd, temporary_passwd = tempfile.mkstemp(prefix='.pureftpd-passwd-', dir=Path(PASSWD).parent)
     os.close(fd)
@@ -145,19 +204,7 @@ def sync_once():
             os.unlink(temporary_passwd)
     for account_id, version in provisioned:
         artisan('ftp:provisioned', account_id, version)
-    for row in revoked:
-        account_id = str(int(row['id']))
-        try:
-            # The published passwd file is the source used to build this PureDB.
-            with open(PASSWD, encoding='utf-8') as passwd_file:
-                if any(line.split(':', 1)[0] == row['username'] for line in passwd_file):
-                    raise deletion.PhysicalError('puredb_revoke_failed')
-            artisan('ftp:puredb-revoked', account_id)
-            result = deletion.cleanup(row, root, row['deletion_mode'])
-            encoded = base64.urlsafe_b64encode(json.dumps(result, separators=(',', ':')).encode()).decode()
-            artisan('ftp:finalize-deletions', account_id, encoded)
-        except deletion.PhysicalError as error:
-            artisan('ftp:physical-failed', account_id, error.code)
+    finalize_revoked(revoked, root)
 
 
 if __name__ == '__main__':

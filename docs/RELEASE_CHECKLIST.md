@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.74 — 14/12/2026
+
+O reconciliador FTP agora prioriza uma exclusão pendente com base no arquivo de senhas publicado: retira as contas inativas, reconstrói o PureDB e conclui a limpeza sem chamar `ftp:secret` para outras contas. Se a geração do PureDB falhar, preserva os arquivos publicados e mantém a exclusão pendente para nova tentativa. A sincronização normal continua no ciclo seguinte. Foram aprovados 23 testes Python do administrador FTP; a geração de PureDB vazio também foi verificada com o binário real em arquivos temporários. Não há migration. A versão exibida no painel acompanha o arquivo `VERSION` montado no contêiner web.
+
 ## Código v2.6.73 — 14/12/2026
 
 O painel mostra no rodapé do menu lateral a versão do checkout ativo, obtida do arquivo `VERSION` montado em `/var/www/VERSION` em modo somente leitura no contêiner web. A montagem fica fora de `/var/www/html`, que já é um volume de código somente leitura. O atualizador precisa recriar o serviço `app` ao aplicar a nova configuração do Compose. Não há migration. A falha `ftp:secret` observada durante a exclusão anterior foi transitória: a revogação concluiu na tentativa seguinte, e não há contas com erro nem exclusões pendentes. O reconciliador continua fazendo novas tentativas automaticamente; a ocorrência não pode ser descartada em futuras falhas de serviço.
