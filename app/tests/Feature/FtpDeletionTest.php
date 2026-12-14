@@ -601,6 +601,23 @@ class FtpDeletionTest extends TestCase
             ->assertSee($warning);
     }
 
+    public function test_physical_inspection_remains_usable_while_operator_confirms_deletion(): void
+    {
+        $account = $this->account('file_server', 'account', 'files_expiry');
+        DB::table('audit_events')->where('action', 'ftp.physical.inspect')
+            ->where('resource_id', (string) $account->id)
+            ->update(['created_at' => now()->subSeconds(90)]);
+
+        $this->assertNull(app(FtpAccountDeletionService::class)->preview($account)['blocker']);
+
+        DB::table('audit_events')->where('action', 'ftp.physical.inspect')
+            ->where('resource_id', (string) $account->id)
+            ->update(['created_at' => now()->subSeconds(301)]);
+
+        $this->assertSame('Estado físico FTP indisponível; exclusão bloqueada até nova verificação.',
+            app(FtpAccountDeletionService::class)->preview($account)['blocker']);
+    }
+
     public function test_finalization_requires_privileged_success_result(): void
     {
         $account = $this->account();

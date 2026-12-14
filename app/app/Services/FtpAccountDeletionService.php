@@ -13,6 +13,8 @@ use RuntimeException;
 
 class FtpAccountDeletionService
 {
+    private const PHYSICAL_INSPECTION_TTL_SECONDS = 300;
+
     public const CONFIRMATION_PREFIXES = [
         'account' => 'EXCLUIR ',
         'ftp_data' => 'EXCLUIR DADOS ',
@@ -435,7 +437,7 @@ class FtpAccountDeletionService
         $event = DB::table('audit_events')->where('action', 'ftp.physical.inspect')
             ->where('resource_type', 'ftp_account')->where('resource_id', (string) $account->id)
             ->orderByDesc('id')->first();
-        if (! $event || Carbon::parse($event->created_at)->lt(now()->subSeconds(45))) {
+        if (! $event || Carbon::parse($event->created_at)->lt(now()->subSeconds(self::PHYSICAL_INSPECTION_TTL_SECONDS))) {
             return null;
         }
         $metadata = json_decode($event->metadata, true);

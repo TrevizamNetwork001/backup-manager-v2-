@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.75 — 14/12/2026
+
+A prévia de exclusão FTP usava um relatório físico válido por 45 segundos. No ambiente de teste, a conta `firmware` (#3) recebeu a inspeção às 22:04:42 UTC, mas a prévia já voltou a bloquear às 22:05:36 UTC. O operador repetiu a tentativa e a auditoria registrou `ftp.account.delete_all` com resultado `success` às 22:05:42 UTC. O relatório agora vale cinco minutos para permitir a confirmação humana; a revogação ainda executa `deletion.cleanup`, que planeja e verifica novamente o estado físico, bloqueando upload recente e claim ativo. Passaram 25 testes de exclusão FTP (240 asserções) e Pint. Não há migration. Reiniciar o serviço `app` para garantir a leitura da alteração pelo PHP-FPM.
+
 ## Código v2.6.74 — 14/12/2026
 
 O reconciliador FTP agora prioriza uma exclusão pendente com base no arquivo de senhas publicado: retira as contas inativas, reconstrói o PureDB e conclui a limpeza sem chamar `ftp:secret` para outras contas. Se a geração do PureDB falhar, preserva os arquivos publicados e mantém a exclusão pendente para nova tentativa. A sincronização normal continua no ciclo seguinte. Foram aprovados 23 testes Python do administrador FTP; a geração de PureDB vazio também foi verificada com o binário real em arquivos temporários. Não há migration. A versão exibida no painel acompanha o arquivo `VERSION` montado no contêiner web.
