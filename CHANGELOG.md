@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.64 · 14/12/2026
+
+- O quadro **Recebimentos FTP recentes** do dashboard também oculta os dois `.txt` auxiliares rejeitados da OLT ZTE. O filtro ocorre antes do limite de cinco itens, permitindo que os backups recebidos ocupem a lista. Outras rejeições e os registros de quarentena permanecem disponíveis. Não há migration.
+
 ## v2.6.63 · 14/12/2026
 
 - A tela da conta FTP de OLT ZTE oculta os arquivos auxiliares `cfg_patchCfgForOam.txt` e `cfg_patchcfgforoam.txt` quando rejeitados por extensão. Os recibos permanecem em quarentena para auditoria; outros arquivos rejeitados continuam visíveis. Os backups `.dat`, `.sav` e `.cfg` não mudam. Não há migration.

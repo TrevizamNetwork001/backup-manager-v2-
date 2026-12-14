@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.64 — 14/12/2026
+
+O dashboard consulta os recebimentos FTP diretamente; por isso a ocultação da v2.6.63 na página da conta ZTE não se aplicava ao quadro **Recebimentos FTP recentes**. A consulta agora exclui apenas os dois `.txt` auxiliares ZTE rejeitados por extensão, antes de selecionar os cinco recebimentos mais recentes. Recibos de outros arquivos e contas permanecem visíveis, e os registros não são apagados. Passaram 23 testes de dashboard e contas FTP (204 asserções), e Pint passou. Não há migration.
+
 ## Código v2.6.63 — 14/12/2026
 
 Na conta FTP de OLT ZTE, os dois arquivos auxiliares `cfg_patchCfgForOam.txt` e `cfg_patchcfgforoam.txt` deixam de aparecer na lista de envios quando rejeitados por extensão. Os recibos continuam em quarentena no banco, enquanto outras rejeições permanecem visíveis. O trio de backup `startrun.dat`, `startrun.sav` e `patch.cfg` permanece disponível. Passaram 20 testes de contas FTP (185 asserções), e Pint passou. Não há migration.

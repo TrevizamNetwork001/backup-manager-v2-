@@ -9,6 +9,8 @@ use ZipArchive;
 
 class ZteBackupBundle
 {
+    public const AUXILIARY_PATCH_OAM_FILENAME = 'cfg_patchcfgforoam.txt';
+
     private const FILENAMES = ['patch.cfg', 'startrun.dat', 'startrun.sav'];
 
     public function isFtpOlt(BackupArtifact $artifact): bool
@@ -77,7 +79,7 @@ class ZteBackupBundle
     {
         $receipts = $receipts->reject(fn ($receipt) => $receipt->status === 'quarantined'
             && $receipt->error_code === 'invalid_file'
-            && strtolower((string) $receipt->original_filename) === 'cfg_patchcfgforoam.txt');
+            && strtolower((string) $receipt->original_filename) === self::AUXILIARY_PATCH_OAM_FILENAME);
 
         if ($singleFilePerSend) {
             return $receipts->map(fn ($receipt) => [
