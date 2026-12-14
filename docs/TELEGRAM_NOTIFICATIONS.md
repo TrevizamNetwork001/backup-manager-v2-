@@ -29,6 +29,7 @@ DeviceBackupHealth::rows()       ┴─> NotificationManager::evaluate()
 | Situação | Comportamento |
 | --- | --- |
 | Condição nova | alerta imediato |
+| Equipamento recém-cadastrado sem primeiro backup | aguarda 24 horas desde o cadastro antes de alertar falhas de homologação ou ausência do primeiro backup FTP; após o primeiro backup válido, falhas novas alertam normalmente |
 | Persiste | repete só após o cooldown (padrão 60 min, 5–1440) |
 | Motivo muda (ex.: atraso → muito atrasado) | alerta imediato, sem esperar cooldown |
 | Condição some | aviso "🟢 Normalizado" e estado reiniciado |
@@ -44,6 +45,11 @@ travadas, armazenamento (80% / crítico), FTP travado, falha de retenção, e
 consecutivas, último backup falhou, atrasado, FTP nunca recebido…).
 `repeated_device_failures` não gera alerta próprio: já é coberto por
 equipamento, com nome.
+Essa tolerância se aplica apenas aos alertas individuais de equipamento no
+Telegram. A saúde exibida no painel continua mostrando a situação atual, e
+alertas de sistema, servidor FTP e arquivos rejeitados não são adiados. Se uma
+condição antiga entrar na tolerância após uma atualização, seu estado é
+desativado sem enviar um falso aviso de “Normalizado”.
 
 ## Resumos diário e semanal
 

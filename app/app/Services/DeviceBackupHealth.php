@@ -80,7 +80,7 @@ class DeviceBackupHealth
                 ->whereNull('archived_at')
                 ->whereHas('backupPolicy', fn ($policy) => $policy->where('is_active', true)->whereNull('archived_at'))
                 ->with('backupPolicy:id,is_active,schedule_type,method,name,archived_at')])
-            ->get(['id', 'name', 'site_id', 'vendor', 'platform', 'model', 'expected_ftp_interval_hours']);
+            ->get(['id', 'name', 'site_id', 'vendor', 'platform', 'model', 'expected_ftp_interval_hours', 'created_at']);
 
         if ($devices->isEmpty()) {
             return [];
@@ -153,6 +153,7 @@ class DeviceBackupHealth
 
             $rows[] = [
                 'device_id' => $device->id, 'name' => $device->name, 'site_id' => $device->site_id,
+                'created_at' => $device->created_at,
                 'vendor' => $device->vendor, 'model' => $device->model,
                 'method' => $association?->backupPolicy?->method,
                 'methods' => $methods,

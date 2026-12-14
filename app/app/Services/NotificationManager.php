@@ -16,6 +16,10 @@ use Throwable;
  */
 class NotificationManager
 {
+    private const DEVICE_INITIAL_GRACE_HOURS = 24;
+
+    private array $deferredDeviceKeys = [];
+
     private const MAX_ATTEMPTS = 5;
 
     /** From this many items in one run, alerts/recoveries go out as a single grouped message. */
@@ -67,6 +71,7 @@ class NotificationManager
     /** @return array<string, array{label:string,severity:string,reason:string,detail:string}> */
     public function conditions(): array
     {
+        $this->deferredDeviceKeys = [];
         $conditions = [];
         foreach ($this->health->report()['alerts'] as $code) {
             if (isset(self::SYSTEM_LABELS[$code])) {
@@ -76,6 +81,15 @@ class NotificationManager
         }
         foreach ($this->devices->rows() as $row) {
             if (! in_array($row['status'], ['warning', 'critical'], true)) {
+                continue;
+            }
+            // Give a new device time to finish onboarding. A successful backup
+            // starts normal failure monitoring; FTP waits for its first receipt.
+            $withinGrace = $row['created_at'] && CarbonImmutable::parse($row['created_at'])
+                ->addHours(self::DEVICE_INITIAL_GRACE_HOURS)->isFuture();
+            if ($withinGrace && ($row['reason'] === 'ftp_never_received' || $row['last_success_at'] === null)) {
+                $this->deferredDeviceKeys["device:{$row['device_id']}"] = true;
+
                 continue;
             }
             $reason = self::DEVICE_REASONS[$row['reason']] ?? $row['reason'];
@@ -219,6 +233,12 @@ class NotificationManager
         $recovered = [];
         foreach (DB::table('notification_states')->where('active', true)->get() as $state) {
             if (isset($current[$state->condition_key])) {
+                continue;
+            }
+            if (isset($this->deferredDeviceKeys[$state->condition_key])) {
+                DB::table('notification_states')->where('condition_key', $state->condition_key)
+                    ->update(['active' => false, 'updated_at' => $now]);
+
                 continue;
             }
             $recovered[] = ['key' => $state->condition_key, 'label' => $state->label];

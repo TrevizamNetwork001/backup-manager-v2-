@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.77 — 14/12/2026
+
+Notificações individuais de equipamento no Telegram têm tolerância de 24 horas desde `devices.created_at` enquanto não há primeiro backup válido. Falhas de teste antes do primeiro sucesso e ausência do primeiro FTP ficam em espera; após o primeiro sucesso do método, novas falhas voltam a alertar. Estados ativos que passaram a ser adiados são desativados sem emitir uma falsa normalização. Saúde do painel, alertas de sistema/FTP e resumo de falhas do período não mudam. A OLT-BASE do laboratório foi cadastrada às 17:35 UTC e recebeu avisos durante a homologação antes do primeiro backup FTP; a nova regra cobre esse caso. Passaram 36 testes de notificações e saúde de equipamento (126 asserções). Não há migration. Reiniciar `scheduler` para aplicar a regra e `app` para leitura consistente do código.
+
 ## Código v2.6.76 — 14/12/2026
 
 A página de auditoria agora esclarece que cada linha registra uma etapa imutável. Solicitações de inspeção e exclusão FTP com resultado técnico `pending` são exibidas como **Solicitado**; a conclusão continua em evento separado, sem reescrever o passado. Verificação somente leitura no ambiente de teste: 46 eventos FTP `pending`, todos com evento posterior da mesma conta; zero contas em exclusão e zero erros de sincronização. Passaram 34 testes de auditoria (102 asserções) e Pint. Não há migration. Reiniciar o serviço `app` para atualizar a apresentação no PHP-FPM.

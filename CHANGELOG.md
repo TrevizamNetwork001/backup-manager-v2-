@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.77 · 14/12/2026
+
+- Alertas individuais de backup no Telegram aguardam 24 horas após o cadastro de um equipamento enquanto ele ainda não tem o primeiro backup válido. Isso cobre falhas de teste durante a homologação e a ausência do primeiro recebimento FTP. Após o primeiro backup, falhas novas alertam normalmente; avisos do sistema e do servidor FTP não são adiados. O painel de saúde continua mostrando a situação real.
+
 ## v2.6.76 · 14/12/2026
 
 - A auditoria identifica solicitações de inspeção e exclusão FTP como **Solicitado** e explica que cada linha é uma etapa imutável; a conclusão aparece em outra linha. Os registros originais continuam intactos. No ambiente de teste, as 46 linhas FTP com resultado técnico `pending` têm evento posterior para a mesma conta; não há exclusões em andamento nem erros de sincronização.

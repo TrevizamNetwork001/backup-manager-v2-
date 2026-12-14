@@ -2,11 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Models\BackupExecution;
+use App\Models\BackupPolicy;
+use App\Models\Credential;
+use App\Models\Device;
+use App\Models\DeviceBackupPolicy;
+use App\Models\Site;
 use App\Models\User;
+use App\Services\DeviceBackupHealth;
 use App\Services\EngineHealth;
+use App\Services\FtpAlertSources;
+use App\Services\FtpAuthFailures;
+use App\Services\InstanceTimezone;
 use App\Services\NotificationManager;
 use App\Services\NotificationSettings;
+use App\Services\NotificationSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -26,13 +38,65 @@ class NotificationTest extends TestCase
     {
         $manager = \Mockery::mock(NotificationManager::class, [
             app(NotificationSettings::class), app(EngineHealth::class),
-            app(\App\Services\DeviceBackupHealth::class), app(\App\Services\InstanceTimezone::class),
-            app(\App\Services\NotificationSummary::class), app(\App\Services\FtpAuthFailures::class),
-            app(\App\Services\FtpAlertSources::class),
+            app(DeviceBackupHealth::class), app(InstanceTimezone::class),
+            app(NotificationSummary::class), app(FtpAuthFailures::class),
+            app(FtpAlertSources::class),
         ])->makePartial();
         $manager->shouldReceive('conditions')->andReturnUsing(fn () => $conditions);
 
         return $manager;
+    }
+
+    public function test_new_device_has_24_hours_to_complete_first_backup_before_telegram_alerts(): void
+    {
+        $site = Site::create(['name' => 'Lab', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'OLT em homologação',
+            'management_ip' => '192.0.2.20', 'vendor' => 'Huawei', 'platform' => 'olt',
+            'expected_ftp_interval_hours' => 24, 'is_active' => true]);
+        $credential = new Credential(['device_id' => $device->id, 'name' => 'Teste',
+            'type' => 'ssh', 'username' => 'backup', 'is_active' => true]);
+        $credential->secret = 'synthetic-password';
+        $credential->save();
+        $sshPolicy = BackupPolicy::create(['name' => 'SSH teste', 'method' => 'ssh_pull',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+        $ftpPolicy = BackupPolicy::create(['name' => 'FTP teste', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+        $ssh = DeviceBackupPolicy::create(['device_id' => $device->id, 'backup_policy_id' => $sshPolicy->id,
+            'credential_id' => $credential->id, 'is_active' => true]);
+        $ftp = DeviceBackupPolicy::create(['device_id' => $device->id, 'backup_policy_id' => $ftpPolicy->id,
+            'credential_id' => $credential->id, 'is_active' => true]);
+        $key = 'device:'.$device->id;
+        $manager = app(NotificationManager::class);
+
+        $this->assertArrayNotHasKey($key, $manager->conditions());
+        BackupExecution::create(['device_backup_policy_id' => $ssh->id, 'backup_policy_id' => $sshPolicy->id,
+            'device_id' => $device->id, 'credential_id' => $credential->id,
+            'origin' => 'manual', 'status' => 'failed', 'attempt' => 1]);
+        $this->assertArrayNotHasKey($key, $manager->conditions(), 'teste com falha durante preparação');
+        DB::table('notification_states')->insert(['condition_key' => $key, 'active' => true,
+            'reason' => 'latest_backup_failed', 'label' => 'Backup com problema: OLT em homologação',
+            'last_notified_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $manager->evaluate();
+        $this->assertDatabaseHas('notification_states', ['condition_key' => $key, 'active' => false]);
+        $this->assertDatabaseMissing('notification_queue', ['condition_key' => $key, 'kind' => 'recovery']);
+
+        BackupExecution::create(['device_backup_policy_id' => $ssh->id, 'backup_policy_id' => $sshPolicy->id,
+            'device_id' => $device->id, 'credential_id' => $credential->id,
+            'origin' => 'manual', 'status' => 'succeeded', 'attempt' => 1]);
+        $this->assertArrayNotHasKey($key, $manager->conditions(), 'FTP ainda sem primeiro recebimento');
+
+        DB::table('devices')->where('id', $device->id)->update(['created_at' => now()->subHours(25)]);
+        $this->assertSame('ftp_never_received', $manager->conditions()[$key]['reason']);
+
+        DB::table('devices')->where('id', $device->id)->update(['created_at' => now()]);
+        BackupExecution::create(['device_backup_policy_id' => $ftp->id, 'backup_policy_id' => $ftpPolicy->id,
+            'device_id' => $device->id, 'credential_id' => $credential->id,
+            'origin' => 'ftp_received', 'status' => 'succeeded', 'attempt' => 1]);
+        BackupExecution::create(['device_backup_policy_id' => $ssh->id, 'backup_policy_id' => $sshPolicy->id,
+            'device_id' => $device->id, 'credential_id' => $credential->id,
+            'origin' => 'manual', 'status' => 'failed', 'attempt' => 1]);
+        $this->assertSame('latest_backup_failed', $manager->conditions()[$key]['reason'],
+            'falha após primeiro backup não espera 24 horas');
     }
 
     public function test_token_is_stored_encrypted_and_never_rendered(): void
@@ -202,17 +266,17 @@ class NotificationTest extends TestCase
         $this->configure(['weekly_enabled' => true, 'weekly_day' => 2, 'weekly_time' => '08:00']); // quarta
         $manager = app(NotificationManager::class);
 
-        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-10-07 09:00', 'America/Sao_Paulo')->utc()); // quarta
+        $this->travelTo(Carbon::parse('2026-10-07 09:00', 'America/Sao_Paulo')->utc()); // quarta
         $this->assertSame(1, $manager->summaries());
-        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-10-08 09:00', 'America/Sao_Paulo')->utc()); // quinta
+        $this->travelTo(Carbon::parse('2026-10-08 09:00', 'America/Sao_Paulo')->utc()); // quinta
         $this->assertSame(0, $manager->summaries());
     }
 
     public function test_summary_body_counts_period_events(): void
     {
-        $summary = app(\App\Services\NotificationSummary::class);
-        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-10-07 09:00', 'America/Sao_Paulo')->utc());
-        [$title, $body, $key] = $summary->build('daily', app(\App\Services\InstanceTimezone::class)->localNow());
+        $summary = app(NotificationSummary::class);
+        $this->travelTo(Carbon::parse('2026-10-07 09:00', 'America/Sao_Paulo')->utc());
+        [$title, $body, $key] = $summary->build('daily', app(InstanceTimezone::class)->localNow());
         $this->assertSame('Resumo diário', $title);
         $this->assertSame('summary:daily:2026-10-06', $key);
         $this->assertStringContainsString('Backups concluídos: 0', $body);
