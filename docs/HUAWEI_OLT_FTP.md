@@ -104,9 +104,9 @@ O wizard e o teste homologado com `bm-exec-<execution-id>.cfg` continuam operand
 
 ## Escopo e separação
 
-`devices.platform=olt`, vendor Huawei e política `ftp_push/config` selecionam o recebimento OLT. `platform=network` mantém Huawei VRP (`ssh_pull/config`) e MikroTik sem alteração de driver. O campo pequeno `platform` é explícito para impedir que qualquer Huawei com FTP Push seja tratado como OLT. OLT não usa credencial SSH na associação: `credential_id` é nulo; a conta FTP é outro domínio.
+`devices.platform=olt`, vendor Huawei e política `ftp_push/config` selecionam o recebimento OLT. O campo `platform` impede que equipamentos Huawei de rede com FTP Push sejam tratados como OLT. A associação FTP da OLT usa `credential_id` nulo; a conta FTP é configurada separadamente.
 
-Huawei VRP em `platform=network` também pode enviar configuração espontaneamente para uma conta FTP. Esse fluxo não usa o comando manual `backup configuration ftp ...` do wizard de OLT: o equipamento inicia o envio conforme o intervalo definido no próprio VRP e o scanner cria a execução `ftp_received`. A policy FTP não dispara uma coleta manual no roteador. O fluxo observado em 30/09 está documentado em [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md).
+Para equipamentos Huawei de rede, use o [guia Huawei VRP](WIKI_HUAWEI_VRP.md).
 
 O dispatcher chama `engine/drivers/huawei_olt_ftp.py` apenas para orquestrar a coleta do arquivo; `engine/ftp_incoming.py` implementa a inspeção do volume. Não há transporte SSH/Telnet nesse driver.
 

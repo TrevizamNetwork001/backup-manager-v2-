@@ -16,10 +16,10 @@ Na CLI RouterOS, confira o script e a agenda instalados, sem imprimir segredos d
 /system scheduler print where name="backup-manager-v2-ftp"
 ```
 
-O scheduler deve estar habilitado, com o horário escolhido e intervalo de um dia. Em campo foi observado **23:00**, mas use o horário escolhido para o seu equipamento. A política FTP continua manual no Backup Manager porque o agendamento pertence ao RouterOS. Se a senha FTP for rotacionada, atualize a integração pelo painel; uma senha antiga no script impedirá novos envios. Para teste pontual sem instalação, consulte os scripts RouterOS 6/7 em [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md).
+O scheduler deve estar habilitado, com o horário escolhido e intervalo de um dia. Em campo foi observado **23:00**, mas use o horário escolhido para o seu equipamento. A política FTP continua manual no Backup Manager porque o agendamento pertence ao RouterOS. Se a senha FTP for rotacionada, atualize a integração pelo painel; uma senha antiga no script impedirá novos envios. Para um teste pontual sem instalar a rotina, use o script da versão correta: [RouterOS 6](../scripts/mikrotik-ftp-test-routeros6.rsc) ou [RouterOS 7](../scripts/mikrotik-ftp-test-routeros7.rsc). Preencha destino, conta e senha localmente, sem salvar segredos no repositório; depois confira recibo, execução e artefato.
 
 ## Opção B — SSH Pull
 
 Cadastre credencial SSH e associe a política **MikroTik SSH** `ssh_pull/config` ativa. O Backup Manager entra no RouterOS e coleta o export textual `.rsc`; o equipamento não precisa de conta FTP para essa opção. Faça uma execução manual pelo painel e confira execução concluída e artefato. Na instância de campo, a política SSH existente tinha agenda diária às **03:00**.
 
-As duas políticas podem coexistir. Revise a necessidade de manter ambas para evitar cópias duplicadas sem confundir o histórico de cada método. Mais detalhes e evidências: [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md).
+As duas políticas podem coexistir. Revise a necessidade de manter ambas para evitar cópias duplicadas sem confundir o histórico de cada método. Para migrar entre elas, siga o [procedimento de troca de método](FTP_SSH_METHOD_SWITCH.md).

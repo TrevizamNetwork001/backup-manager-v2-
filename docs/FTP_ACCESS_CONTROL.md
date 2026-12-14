@@ -1,6 +1,6 @@
 # Controle de origem do FTP
 
-Este documento cobre o FTP de recebimento do Backup Manager V2. O SFTP usado pelo A10 utiliza SSH/TCP 22 e tem controle de acesso separado.
+Este documento cobre somente o controle de origens do **FTP de recebimento** do Backup Manager V2.
 
 **Escopo da lista do painel:** ela aceita **somente endereços IPv4 e blocos CIDR IPv4**; IPv6 não é aceito. Cadastre aqui os IPv4 públicos de **origem dos equipamentos que enviam arquivos ao FTP**, conforme vistos pelo servidor após NAT. Quando o tráfego chega por rede privada ou VPN sem NAT, cadastre a origem IPv4 privada que o servidor realmente vê. Esta lista não libera o Backup Manager para iniciar SSH em um equipamento. Para timeout de SSH Pull com NAT no caminho de saída, consulte [SSH Pull quando o servidor de backup usa NAT](SSH_NAT.md) e a ACL SSH do equipamento de destino.
 
@@ -57,4 +57,4 @@ Uma das cadeias `BM_FTP_*` deve estar apontada por `DOCKER-USER` e conter os CID
 
 Para validar a instalação, compare `ftp_acl_revision` com `ftp_acl_applied_revision`, confira a cadeia ativa `BM_FTP_*` e sua regra final de rejeição, execute `docker compose config --quiet` e faça um envio real de uma origem autorizada. Confirme no painel o recebimento armazenado, a execução concluída e a integridade do artefato. Para comprovar o bloqueio de origens não autorizadas ou o comportamento após reinicialização, faça ensaios específicos desses cenários.
 
-Para diagnosticar ausência de arquivo, confira primeiro a origem pós-NAT e a regra, depois conectividade nas portas de controle e passivas, autenticação da conta, log do equipamento e recibos no painel. O controle de origem não agenda backup e não prova que o equipamento tenha gerado um arquivo; o procedimento Huawei está em [FTP_SSH_METHOD_SWITCH.md](FTP_SSH_METHOD_SWITCH.md).
+Para diagnosticar ausência de arquivo, confira primeiro a origem pós-NAT e a regra, depois conectividade nas portas de controle e passivas, autenticação da conta, log do equipamento e recibos no painel. O controle de origem não agenda backup e não prova que o equipamento tenha gerado um arquivo. Para configurar o envio, escolha o [guia do equipamento](WIKI_EQUIPAMENTOS.md).

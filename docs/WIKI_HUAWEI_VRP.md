@@ -35,4 +35,6 @@ Faça **Executar backup** no painel e confira execução concluída e artefato `
 
 Se o teste SSH funcionar de uma rede externa, mas der `SSH_TIMEOUT` a partir do servidor de backup atrás de NAT, siga [SSH Pull quando o servidor de backup usa NAT](SSH_NAT.md). A ACL SSH do VRP precisa permitir o IP de origem que realmente chega ao equipamento; a lista de origens FTP do painel não controla essa conexão.
 
-Procedimento detalhado e evidências de campo: [FTP e SSH: troca segura de método](FTP_SSH_METHOD_SWITCH.md).
+Se uma execução manual FTP retornar `UNSUPPORTED_POLICY`, confira se foi iniciado o fluxo de OLT por engano. Em Huawei VRP de rede, o envio FTP é iniciado pelo equipamento; procure a execução `ftp_received` depois do upload.
+
+Para migrar entre políticas, siga o [procedimento de troca de método](FTP_SSH_METHOD_SWITCH.md).

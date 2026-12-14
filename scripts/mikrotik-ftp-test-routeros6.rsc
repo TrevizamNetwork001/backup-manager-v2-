@@ -1,8 +1,8 @@
-# Backup Manager V2 - teste unico FTP - MK-BORDA-01 - RouterOS 6
-# Preencha a senha FTP da conta deste equipamento antes de executar.
-:local bmHost "45.239.157.250"
+# Backup Manager V2 - teste unico FTP - RouterOS 6
+# Substitua host, usuario e senha pelos dados da conta antes de executar.
+:local bmHost "203.0.113.10"
 :local bmPort 21
-:local bmUser "backup-manager"
+:local bmUser "USUARIO_FTP_AQUI"
 :local bmPassword "SENHA_FTP_AQUI"
 :local bmBase "backup-manager-test-1"
 :local bmFile ($bmBase . ".rsc")

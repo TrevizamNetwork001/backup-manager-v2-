@@ -44,4 +44,4 @@ Não transfira comandos entre as linhas ZTE C3xx e C6xx/Titan, entre Huawei OLT 
 
 A instalação do sistema fica em [Instalação](INSTALL.md), a mudança de versão em [Atualização](UPGRADE.md) e os procedimentos gerais em [Wiki do Backup Manager](WIKI_SISTEMA.md). Esta página trata somente da escolha do guia de equipamento.
 
-Histórico técnico: [homologação de campo](FIELD_HOMOLOGATION.md) e [troca entre SSH e FTP](FTP_SSH_METHOD_SWITCH.md).
+Procedimento geral: [troca entre SSH e FTP](FTP_SSH_METHOD_SWITCH.md).

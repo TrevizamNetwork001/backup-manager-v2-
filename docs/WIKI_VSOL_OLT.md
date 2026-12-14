@@ -18,4 +18,4 @@ Para uma conferência manual **somente de leitura** na CLI da OLT, o comando de 
 show running-config
 ```
 
-O teste de restauração exige procedimento separado para o firmware específico. Histórico do ensaio e limite de suporte: [Homologação de campo](FIELD_HOMOLOGATION.md) e [troca FTP/SSH](FTP_SSH_METHOD_SWITCH.md).
+O teste de restauração exige procedimento separado para o firmware específico.
