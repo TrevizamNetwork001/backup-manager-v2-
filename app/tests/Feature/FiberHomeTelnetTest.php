@@ -14,6 +14,7 @@ use App\Services\EngineJobService;
 use App\Services\TelnetCredentialProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -177,6 +178,33 @@ class FiberHomeTelnetTest extends TestCase
         Artisan::call('ftp:expected');
         $expected = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame($job['ftp_filename'], $expected[0]['filename']);
+        $root = sys_get_temp_dir().'/fiberhome-ftp-test-'.bin2hex(random_bytes(8));
+        mkdir($root, 0700);
+        config()->set('backup.storage_root', $root);
+        $relative = $engine->relativePath($execution);
+        $path = $root.'/'.$relative;
+        mkdir(dirname($path), 0700, true);
+        try {
+            $contents = "!WOS system config file\nset card_auth slot 11 type gcob\nset auto_save enable period 1440\n".str_repeat('set config value 1'."\n", 12);
+            file_put_contents($path, $contents);
+            $artifact = $engine->complete($execution->id, $relative, $worker);
+            $receipt = DB::table('ftp_received_files')->where('ftp_account_id', $account->id)->sole();
+            $this->assertSame('stored', $receipt->status);
+            $this->assertSame($job['ftp_filename'], $receipt->original_filename);
+            $this->assertSame($artifact->sha256, $receipt->sha256);
+            $this->assertSame($artifact->relative_path, $receipt->relative_path);
+            $this->assertSame($account->id, $execution->fresh()->ftp_account_id);
+            $this->get(route('ftp.show', $account))->assertOk()->assertSee($job['ftp_filename'])
+                ->assertDontSee('Nunca recebeu')->assertDontSee('Nenhum arquivo recebido.');
+        } finally {
+            unlink($path);
+            $dir = dirname($path);
+            while ($dir !== $root) {
+                rmdir($dir);
+                $dir = dirname($dir);
+            }
+            rmdir($root);
+        }
         $this->expectException(\RuntimeException::class);
         $engine->ftpSecret($execution->id, str_repeat('b', 32));
     }

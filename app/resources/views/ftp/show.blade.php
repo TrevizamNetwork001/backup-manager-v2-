@@ -82,7 +82,7 @@
     @endcan
 </section>
 @endif
-@if($ftpAccount->purpose === 'backup' && $ftpAccount->credential_changed_at && (!$lastReceipt || $lastReceipt->received_at <= $ftpAccount->credential_changed_at->toDateTimeString()))<p class="alert alert--warning">Credencial alterada; aguardando novo recebimento. Atualize a senha no equipamento.</p>@endif
+@if($ftpAccount->purpose === 'backup' && $ftpAccount->credential_changed_at && (!$lastReceipt || $lastReceipt->received_at <= $ftpAccount->credential_changed_at->toDateTimeString()))<p class="alert alert--warning">{{ $isFiberHomeOlt ? 'Credencial alterada; execute um novo backup para validar o recebimento. O Backup Manager usa a nova senha automaticamente.' : 'Credencial alterada; aguardando novo recebimento. Atualize a senha no equipamento.' }}</p>@endif
 @if($recoverableCount > 0)
 <section class="alert alert--warning" role="status">
     <strong>{{ $recoverableCount }} arquivo(s) recebido(s) antes de vincular a política FTP.</strong>

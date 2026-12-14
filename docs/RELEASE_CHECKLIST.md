@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.68 — 14/12/2026
+
+Corrige o histórico da conta FTP no modo FiberHome Telnet + FTP. A conclusão da execução grava o artefato e o recebimento da conta na mesma transação; também associa a execução à conta FTP. Na instalação de teste, o recebimento da execução #2292 foi vinculado à conta `olt-fiberhome` após verificar o artefato #1052. O detalhe da conta agora mostra o último recebimento e o arquivo `bm-exec-2292.cfg`; o aviso de credencial alterada desapareceu. O texto para futuras rotações informa que o Backup Manager usa a nova senha automaticamente. Passaram 629 testes Laravel (4.616 asserções). Não há migration; o histórico já concluído em outras instalações não é preenchido automaticamente.
+
 ## Código v2.6.67 — 14/12/2026
 
 A política FiberHome OLT Telnet oferece duas opções de coleta na mesma política: terminal ou Telnet + FTP. A migration aditiva `2026_12_14_220000_add_fiberhome_transfer_to_backup_policies` mantém `terminal` como padrão em instalações existentes. Para usar FTP, configure uma conta FTP de finalidade Backup vinculada à OLT, aguarde o provisionamento, confirme destino IPv4 e ACL/NAT e selecione **Disparar envio FTP pela OLT**. Não é preciso configurar agendamento de FTP na OLT; o motor dispara o comando `upload ftp config` pela sessão Telnet. Na OLT FiberHome V104R002 do ambiente de teste, a execução manual #2292 concluiu com artefato #1052 de 90.338 bytes; `ArtifactStorage::verify()` retornou `valid`. A política local ficou no modo FTP. Passaram 629 testes Laravel (4.607 asserções) e 156 testes Python. O agendamento automático ainda não foi testado em campo. Antes da migration local, foi gerado o dump `system-backup-20261214175157.dump` e o manifesto correspondente.

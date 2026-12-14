@@ -617,6 +617,26 @@ class EngineJobService
                 'relative_path' => $relative, 'original_filename' => $job->origin === 'ftp_received' ? $job->received_filename : basename($relative),
                 'size_bytes' => $size, 'sha256' => $digest, 'validated_at' => now(),
             ]);
+            if ($payload['method'] === 'telnet_pull' && $payload['fiberhome_transfer'] === 'ftp') {
+                $receivedAt = now();
+                $filename = $payload['ftp_filename'];
+                $accountId = $job->device->ftpAccount->id;
+                $job->ftp_account_id = $accountId;
+                $job->received_filename = $filename;
+                $job->received_at = $receivedAt;
+                DB::table('ftp_received_files')->insert([
+                    'ftp_account_id' => $accountId,
+                    'claim_token' => substr(hash('sha256', 'fiberhome-ftp-execution:'.$job->id), 0, 32),
+                    'original_filename' => $filename,
+                    'size_bytes' => $size,
+                    'sha256' => $digest,
+                    'status' => 'stored',
+                    'relative_path' => $relative,
+                    'received_at' => $receivedAt,
+                    'created_at' => $receivedAt,
+                    'updated_at' => $receivedAt,
+                ]);
+            }
             if ($contents !== null && ($payload['method'] === 'ftp_push' || ($vendor === 'mikrotik' && $payload['platform'] === 'network'))) {
                 $analysisData = $contents;
                 $analysisVendor = $vendor;

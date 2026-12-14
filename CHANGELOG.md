@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.68 · 14/12/2026
+
+- O backup FiberHome por Telnet + FTP agora registra o recebimento na conta FTP junto com a conclusão do artefato. Assim, **Último recebimento**, o histórico da conta, os relatórios e o diagnóstico mostram o arquivo enviado pela OLT. O aviso de senha alterada nessa conta orienta a executar um novo backup; a senha FTP é usada automaticamente pelo sistema.
+- O recebimento da execução real #2292 foi vinculado à conta `olt-fiberhome` no ambiente de teste. A conta mostra `bm-exec-2292.cfg` como armazenado; o artefato #1052 permanece íntegro.
+
 ## v2.6.67 · 14/12/2026
 
 - A política única **FiberHome OLT Telnet** permite escolher **Ler configuração pelo terminal** ou **Disparar envio FTP pela OLT**. No segundo modo, o motor acessa a OLT por Telnet, executa `upload ftp config` e só conclui após receber e validar o arquivo em uma conta FTP de backup vinculada à OLT. Senhas não entram na fila nem nos logs.
