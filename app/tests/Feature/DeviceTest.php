@@ -260,6 +260,24 @@ class DeviceTest extends TestCase
         $this->assertSame((string) $device->id, $ftp->evaluate('string(//select[@id="device_id"]/option[@selected]/@value)'));
     }
 
+    public function test_huawei_router_policy_modal_links_to_prefilled_ftp_account_creation(): void
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'BGP-NE8000-M8',
+            'management_ip' => '192.0.2.21', 'vendor' => 'Huawei', 'platform' => 'network',
+            'device_kind' => 'router', 'device_function' => 'BGP', 'model' => 'NE8000 M8', 'is_active' => true]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $html = $this->html($this->get(route('devices.index'))->assertOk()->getContent());
+        $dialog = '//dialog[@id="device-policy-'.$device->id.'"]';
+        $this->assertSame('Huawei FTP', trim($html->evaluate('string('.$dialog.'//section[@aria-label="Preparar Huawei FTP"]/h3)')));
+        $this->assertSame(route('ftp.index', ['create' => 1, 'device_id' => $device->id]),
+            $html->evaluate('string('.$dialog.'//a[normalize-space()="Criar conta FTP"]/@href)'));
+
+        $ftp = $this->html($this->get(route('ftp.index', ['create' => 1, 'device_id' => $device->id]))->assertOk()->getContent());
+        $this->assertSame((string) $device->id, $ftp->evaluate('string(//select[@id="device_id"]/option[@selected]/@value)'));
+    }
+
     public function test_zte_olt_shows_ftp_account_step_before_policy_association(): void
     {
         $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);

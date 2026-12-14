@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.65 — 14/12/2026
+
+Roteadores e switches Huawei de rede sem conta FTP ativa agora mostram **Huawei FTP** e o atalho **Criar conta FTP** no modal **Política de backup**. O formulário de criação abre com o equipamento selecionado. A política FTP continua dependendo de uma conta ativa, e o cadastro da conta prepara a associação compatível. Passaram 31 testes de Equipamentos (437 asserções), e Pint passou. Não há migration.
+
 ## Código v2.6.64 — 14/12/2026
 
 O dashboard consulta os recebimentos FTP diretamente; por isso a ocultação da v2.6.63 na página da conta ZTE não se aplicava ao quadro **Recebimentos FTP recentes**. A consulta agora exclui apenas os dois `.txt` auxiliares ZTE rejeitados por extensão, antes de selecionar os cinco recebimentos mais recentes. Recibos de outros arquivos e contas permanecem visíveis, e os registros não são apagados. Passaram 23 testes de dashboard e contas FTP (204 asserções), e Pint passou. Não há migration.

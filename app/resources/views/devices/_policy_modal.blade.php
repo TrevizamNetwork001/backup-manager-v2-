@@ -92,6 +92,15 @@
                     @endcan
                 </section>
             @endif
+            @if($device->is_active && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'huawei' && ! $device->ftpAccount?->is_active)
+                <section class="device-policy-dialog__section" aria-label="Preparar Huawei FTP">
+                    <h3 class="device-policy-dialog__section-title">Huawei FTP</h3>
+                    <p class="device-policy-dialog__note">Crie e ative a conta FTP deste roteador ou switch. O equipamento envia a configuração após uma mudança salva; o Backup Manager recebe o arquivo.</p>
+                    @can('ftp.manage')
+                        <a class="btn btn--secondary btn--sm" href="{{ $device->ftpAccount ? route('ftp.show', $device->ftpAccount) : route('ftp.index', ['create' => 1, 'device_id' => $device->id]) }}">{{ $device->ftpAccount ? 'Abrir conta FTP' : 'Criar conta FTP' }}</a>
+                    @endcan
+                </section>
+            @endif
             @if($device->is_active && $device->platform === 'network' && mb_strtolower(trim($device->vendor)) === 'hillstone' && $compatibleFtpPolicy && ! $device->ftpAccount?->is_active)
                 <section class="device-policy-dialog__section" aria-label="Preparar Hillstone FTP">
                     <h3 class="device-policy-dialog__section-title">Hillstone FTP</h3>

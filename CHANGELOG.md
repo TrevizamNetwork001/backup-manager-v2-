@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.65 · 14/12/2026
+
+- O modal **Política de backup** de roteadores e switches Huawei de rede mostra o atalho **Criar conta FTP** quando ainda não há conta ativa, como já ocorre em OLT ZTE. O formulário FTP abre com o equipamento selecionado. Não há migration.
+
 ## v2.6.64 · 14/12/2026
 
 - O quadro **Recebimentos FTP recentes** do dashboard também oculta os dois `.txt` auxiliares rejeitados da OLT ZTE. O filtro ocorre antes do limite de cinco itens, permitindo que os backups recebidos ocupem a lista. Outras rejeições e os registros de quarentena permanecem disponíveis. Não há migration.
