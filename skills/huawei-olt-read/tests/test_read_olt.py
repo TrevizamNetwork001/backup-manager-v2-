@@ -180,6 +180,44 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual("lacp_no_selected_members", no_link["alerts"][0]["code"])
         self.assertEqual("warning", no_link["alerts"][0]["severity"])
 
+    def test_no_selected_lacp_full_read_path(self):
+        channel = FakeChannel(
+            "OLT#",
+            "OLT#undo interactive\r\nOLT#",
+            "OLT#undo smart\r\nOLT#",
+            "OLT#scroll\r\nOLT#",
+            "OLT#config\r\nOLT(config)#",
+            "display lacp link-aggregation summary\r\n"
+            "1 32768 5413-102a-c5d0 0 2 NO NO 0 /8 /0 1\r\nOLT(config)#",
+        )
+        raw = reader.read_commands(
+            "192.0.2.10", "operator", "password",
+            ["display lacp link-aggregation summary"],
+            ssh_client_factory=lambda: FakeClient(channel),
+        )
+        filtered = reader.filtered_data(raw)["results"][0]["data"]
+        self.assertEqual(0, filtered["groups"][0]["selected"])
+        self.assertEqual("lacp_no_selected_members", filtered["alerts"][0]["code"])
+
+    def test_profile_mismatch_full_read_path(self):
+        channel = FakeChannel(
+            "OLT#",
+            "OLT#undo interactive\r\nOLT#",
+            "OLT#undo smart\r\nOLT#",
+            "OLT#scroll\r\nOLT#",
+            "OLT#config\r\nOLT(config)#",
+            "OLT(config)#interface gpon 0/1\r\nOLT(config-if-gpon-0/1)#",
+            "display ont info 0 1\r\nRun state : online\r\nConfig state : failed\r\n"
+            "Match state : mismatch\r\nOLT(config-if-gpon-0/1)#",
+        )
+        raw = reader.read_commands(
+            "192.0.2.10", "operator", "password", ["display ont info 0 1"],
+            gpon="0/1", ssh_client_factory=lambda: FakeClient(channel),
+        )
+        alerts = reader.filtered_data(raw)["results"][0]["data"]["alerts"]
+        self.assertEqual({"config_not_normal", "profile_mismatch"},
+                         {alert["code"] for alert in alerts})
+
 
 if __name__ == "__main__":
     unittest.main()
