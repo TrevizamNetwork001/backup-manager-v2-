@@ -41,6 +41,14 @@ COMMANDS = {
     "bgp7-sessions": "/routing/bgp/session print detail",
     "ospf6": "/routing ospf neighbor print detail",
     "ospf7": "/routing/ospf/neighbor print detail",
+    "ospf-instance-count": "/routing/ospf/instance print count-only",
+    "ospfv3-instance-count": "/routing/ospf/instance print count-only where version=3",
+    "ospf-neighbor-count": "/routing/ospf/neighbor print count-only",
+    "ipv6-address-count": "/ipv6 address print count-only",
+    "ipv6-route-count": "/ipv6 route print count-only",
+    "ipv6-static-route-count": "/ipv6 route print count-only where static",
+    "ipv6-dynamic-route-count": "/ipv6 route print count-only where dynamic",
+    "ipv6-neighbor-count": "/ipv6 neighbor print count-only",
     "firewall-filter-count": "/ip firewall filter print count-only",
     "firewall-nat-count": "/ip firewall nat print count-only",
     "firewall-nat-stats": "/ip firewall nat print stats",
@@ -49,6 +57,8 @@ COMMANDS = {
     "cpu-profile": "/tool profile duration=1",
     "ppp-count": "/ppp active print count-only",
     "ppp-active": "/ppp active print terse",
+    "pppoe-active-count": "/ppp active print count-only where service=pppoe",
+    "pppoe-server-count": "/interface pppoe-server server print count-only",
     "hotspot-count": "/ip hotspot active print count-only",
     "queues": "/queue tree print terse",
     "snmp": "/snmp print",
@@ -163,6 +173,17 @@ def _parse(output, key):
         if match:
             fields[match.group(1)] = match.group(2)
     if fields and len(fields) >= max(1, len(output.splitlines()) - 1):
+        if key == "system":
+            def memory_bytes(value):
+                match = re.fullmatch(r"([\d.]+)(B|KiB|MiB|GiB|TiB)", value)
+                if not match:
+                    return None
+                return float(match.group(1)) * 1024 ** ("B", "KiB", "MiB", "GiB", "TiB").index(match.group(2))
+
+            free = memory_bytes(fields.get("free-memory", ""))
+            total = memory_bytes(fields.get("total-memory", ""))
+            if free is not None and total and 0 <= free <= total:
+                fields["memory-used-percent"] = round((1 - free / total) * 100, 1)
         return fields
     if key == "health" and "Columns: NAME, VALUE, TYPE" in output:
         metrics = {}
@@ -187,7 +208,8 @@ def _commands(keys, version):
             key = "ospf6" if major < 7 else "ospf7"
         if key not in COMMANDS:
             raise ReadError(f"Consulta desconhecida: {key}")
-        if (major < 7 and (key.startswith("bgp7") or key == "ospf7")) or (major >= 7 and key == "bgp6"):
+        if (major < 7 and (key.startswith("bgp7") or key == "ospf7"
+                           or key in {"ospf-instance-count", "ospfv3-instance-count", "ospf-neighbor-count"})) or (major >= 7 and key == "bgp6"):
             raise ReadError(f"Consulta {key} incompatível com RouterOS {version}")
         if (major, minor) < (6, 48) and key == "bonding-monitor-0":
             raise ReadError("Monitor de bonding requer RouterOS 6.48 ou posterior")

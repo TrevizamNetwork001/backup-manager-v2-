@@ -23,6 +23,8 @@ python3 scripts/read_mikrotik.py --query system --query health --format txt
 python3 scripts/read_mikrotik.py --query board --query interface-count --format json-filtrado
 python3 scripts/read_mikrotik.py --query bonding --query bonding-monitor-0 --format json-bruto
 python3 scripts/read_mikrotik.py --query connection-tracking --query firewall-connections-count --query firewall-nat-count --format json-filtrado
+python3 scripts/read_mikrotik.py --query pppoe-active-count --query pppoe-server-count --format json-filtrado
+python3 scripts/read_mikrotik.py --query system --query ospf-neighbor-count --query ospfv3-instance-count --query ipv6-static-route-count --query ipv6-dynamic-route-count --format json-filtrado
 ```
 
 Execute os exemplos a partir desta pasta. `--query` pode ser repetido; `--timeout` define segundos por comando. Saída TXT imprime os resultados em sequência, sem rótulos; JSON inclui consulta, comando e versão. Se algum comando falhar, o processo termina com código 2 e informa o comando. Não há resultados parciais em stdout.

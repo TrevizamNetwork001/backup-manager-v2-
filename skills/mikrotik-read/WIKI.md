@@ -25,6 +25,21 @@ python3 scripts/read_mikrotik.py --query firewall-nat-stats --query cpu-profile 
 
 No CCR com RouterOS 6.45.7 testado para CGNAT, todas essas consultas responderam. A ocupação de conntrack variou entre leituras e não demonstrou tabela cheia; os valores exatos não são publicados. Uma única leitura não caracteriza saturação.
 
+## BNG PPPoE
+
+```bash
+python3 scripts/read_mikrotik.py --query pppoe-active-count --query pppoe-server-count --query interface-count --query route-count --format json-filtrado
+python3 scripts/read_mikrotik.py --query system --query health --format json-filtrado
+```
+
+`pppoe-active-count` conta apenas sessões PPPoE ativas; `ppp-count` inclui todos os serviços PPP. `pppoe-server-count` conta entradas de servidor configuradas, sem indicar se estão habilitadas ou recebendo sessões. Compare contagens e recursos do equipamento ao histórico em mais de um instante. Interfaces e rotas podem variar com a criação e remoção de sessões; contagens altas, sozinhas, não demonstram falha. Evite `ppp-active` em relatórios porque a saída contém identificadores e endereços de assinantes.
+
+No LIDNET-BNG com RouterOS 7.18, as consultas responderam por SSH com chave aprovada. Duas leituras próximas mostraram 949 e 950 sessões PPPoE ativas, com duas entradas de servidor configuradas. A variação é normal para uma tabela dinâmica e não foi usada para inferir instabilidade.
+
+Para CPU e RAM, `system` traz `cpu-load`, `free-memory` e `total-memory`. Em `json-filtrado`, `memory-used-percent` calcula `(total-memory - free-memory) / total-memory`; compare leituras ao longo do tempo. Para OSPF no RouterOS 7, use `ospf-instance-count`, `ospfv3-instance-count` e `ospf-neighbor-count`; veja `ospf` somente quando precisar confirmar o estado dos vizinhos. Para IPv6, `ipv6-address-count`, `ipv6-route-count`, `ipv6-static-route-count`, `ipv6-dynamic-route-count` e `ipv6-neighbor-count` fornecem contagens sem expor endereços.
+
+No LIDNET-BNG houve uma instância OSPF, nenhum OSPFv3 e um vizinho em `Full` na amostra. O IPv6 tem endereços e rotas, mas não há evidência de OSPFv3 configurado. Uma rota IPv6 tinha flag estática e 2.353 tinham flag dinâmica; isso classifica as **rotas no RouterOS**, não a política de atribuição dos prefixos IPv6 aos clientes. Sessões PPPoE podem criar rotas dinâmicas mesmo quando o prefixo atribuído a cada cliente é fixo.
+
 ## Bonding e LACP
 
 ```bash

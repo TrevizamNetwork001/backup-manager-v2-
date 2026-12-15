@@ -15,6 +15,8 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaises(reader.ReadError):
             reader._commands(['bgp7-sessions'], '6.45.7')
         with self.assertRaises(reader.ReadError):
+            reader._commands(['ospfv3-instance-count'], '6.45.7')
+        with self.assertRaises(reader.ReadError):
             reader._commands(['reset'], '7.23.8')
         with self.assertRaises(reader.ReadError):
             reader._commands(['bonding-monitor-0'], '6.45.7')
@@ -28,6 +30,11 @@ class ReaderTests(unittest.TestCase):
         v7 = 'Columns: NAME, VALUE, TYPE\n# NAME VALUE TYPE\n0  temperature      38     C\n1  fan1-speed       4689   RPM'
         self.assertEqual(reader._parse(v7, 'health')['temperature'], '38C')
         self.assertEqual(reader._parse('19', 'interface-count'), {'count': 19})
+
+    def test_system_calculates_memory_usage_from_resource_values(self):
+        parsed = reader._parse('cpu-load: 7%\nfree-memory: 1.0GiB\ntotal-memory: 4.0GiB', 'system')
+        self.assertEqual(parsed['cpu-load'], '7%')
+        self.assertEqual(parsed['memory-used-percent'], 75.0)
 
     def test_bonding_monitor_multiline_ports(self):
         output = ('mode: 802.3ad\nactive-ports: sfp1\n               sfp2\n'
