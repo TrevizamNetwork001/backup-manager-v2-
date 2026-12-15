@@ -11,6 +11,7 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | [references/ertechnol.md](references/ertechnol.md) | Consultas das páginas ERtech e compatibilidade observada |
 | [references/diagnostico-onu.md](references/diagnostico-onu.md) | Diagnóstico de cliente, alertas e evidências reais anonimizadas |
 | [references/link-aggregation.md](references/link-aggregation.md) | Diagnóstico LACP e testes reais de membros |
+| [references/hermes-audit.md](references/hermes-audit.md) | Matriz de validação dos comandos de leitura da skill Hermes |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |
@@ -184,3 +185,4 @@ print(filtered_data(resultado))
 Em 15/12/2026, consultas somente de leitura foram executadas em uma MA5800-X15, uma MA5800-X17 e uma MA5680T cadastradas no Backup Manager. Foram confirmados versão, placas, alarmes, CPU e temperatura por slot, estado e tráfego do uplink, sinal óptico e portas de ONT. A MA5680T também respondeu à busca por SN. Diagnóstico detalhado de ONT foi executado na X15 e na MA5680T; agregação/LACP foi consultada nas três. Os resultados variam conforme o modelo e o firmware; consulte as referências desta pasta para o escopo de cada comando.
 
 As referências externas usadas na escolha dos comandos estão no fim do [catálogo](references/commands.md).
+O resultado comando a comando da comparação com a skill Hermes está em [references/hermes-audit.md](references/hermes-audit.md).

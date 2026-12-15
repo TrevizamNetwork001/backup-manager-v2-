@@ -16,8 +16,9 @@ GPON = re.compile(r"\d+/\d+\Z")
 INTERFACE = re.compile(r"(?:gpon|mpu|mcu|scu|giu) \d+/\d+\Z", re.IGNORECASE)
 PROMPT = re.compile(r"(?m)^[A-Za-z0-9_.:-]{1,64}(?:\([^\r\n)]{1,64}\))?[>#][ \t]*\Z")
 CLI_ERROR = re.compile(
-    r"(?im)^\s*(?:%\s*(?:error|unknown|unrecognized|incomplete|parameter|failure|invalid)\b|"
-    r"(?:error|failure):|(?:unknown command|unrecognized command|incomplete command|parameter error)\b)"
+    r"(?im)^\s*(?:%\s*(?:error|unknown|unrecognized|incomplete|parameter|failure|invalid|too many)\b|"
+    r"(?:error|failure):|(?:unknown command|unrecognized command|incomplete command|parameter error|"
+    r"the required ONT does not exist)\b)"
 )
 PAGER = re.compile(r"(?i)-{2,}\s*more\b|press\s+(?:any key|space)\b")
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")

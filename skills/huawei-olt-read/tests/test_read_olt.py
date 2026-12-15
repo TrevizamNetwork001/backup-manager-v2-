@@ -90,6 +90,12 @@ class ReaderTests(unittest.TestCase):
             reader.checked_output("display alarm active", "% Incomplete command")
         with self.assertRaises(RuntimeError):
             reader.checked_output("display port ddm-info 0", "Failure: no optical module")
+        with self.assertRaises(RuntimeError):
+            reader.checked_output("display ont optical-info 0 1 0 0",
+                                  "display ont optical-info 0 1 00\n ^\n % Too many parameters, the error locates at '^'")
+        with self.assertRaises(RuntimeError):
+            reader.checked_output("display ont info by-sn 0000000000000000",
+                                  "The required ONT does not exist\n")
         self.assertEqual(
             {"items": []},
             reader.filter_output("display ont autofind all",
