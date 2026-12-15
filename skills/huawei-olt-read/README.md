@@ -8,6 +8,7 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | --- | --- |
 | [scripts/read_olt.py](scripts/read_olt.py) | Driver e programa de linha de comando |
 | [references/commands.md](references/commands.md) | Comandos por assunto, modo de CLI e resultados de campo |
+| [references/ertechnol.md](references/ertechnol.md) | Consultas das páginas ERtech e compatibilidade observada |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |

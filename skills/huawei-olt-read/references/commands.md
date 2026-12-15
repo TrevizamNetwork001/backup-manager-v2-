@@ -20,6 +20,8 @@ Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CL
 | Portas da SCUN na MA5680T | `display port state all`, `display port traffic 0` | `--interface 'scu 0/7'`; nesse equipamento, as quatro portas da SCUN estavam sem módulo |
 | Logs | `display log all` | Sem interface; atenção ao volume |
 
+Para consultas adicionais de gerência, GPON e VLAN extraídas das páginas ERtech, com o resultado de testes por modelo, veja [ertechnol.md](ertechnol.md).
+
 Exemplo de diagnóstico por SN: consulte `display ont info by-sn <SN>` para obter F/S/P e ONT-ID. Depois use `--gpon <F>/<S>` com `display ont optical-info <P> <ONT-ID>` e, se necessário, `display ont port state <P> <ONT-ID> eth-port all`. Faça as consultas em duas invocações porque o primeiro comando roda fora da interface GPON.
 
 Não copie comandos de alteração das fontes, como `ont add`, `ont reset`, `service-port` de criação, `save` ou `reboot`. O driver só aceita `display`. Evite `display current-configuration` em relatórios compartilhados: a saída pode conter informações sensíveis.

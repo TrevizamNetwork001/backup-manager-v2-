@@ -11,6 +11,8 @@ Antes de consultar, identifique a OLT, o comando e, se necessário, a interface 
 
 Para escolher comandos por assunto e saber quando usar `--gpon`, consulte [references/commands.md](references/commands.md). A lista foi curada a partir das referências fornecidas pelo usuário; confirme no firmware da OLT os comandos ainda não testados.
 
+Para os comandos adicionais de gerência, ONT e uplink encontrados nas páginas ERtech, consulte [references/ertechnol.md](references/ertechnol.md). Ela distingue sintaxes que responderam nos modelos testados das que a CLI rejeitou.
+
 ## Uso
 
 Requer Python 3.10+ e `paramiko` (`python3 -m pip install 'paramiko>=4,<5'`) no ambiente em que o script roda. Forneça host e credenciais por variáveis de ambiente, sem colocá-las nos argumentos ou no código:
