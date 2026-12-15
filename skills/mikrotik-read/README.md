@@ -2,6 +2,8 @@
 
 Driver Python independente do Backup Manager. Usa Paramiko e SSH com chave do equipamento pré-aprovada. Não grava configuração nem arquivos no roteador.
 
+Para roteiros de diagnóstico e interpretação, consulte a [Wiki](WIKI.md).
+
 ## Instalar
 
 ```bash
@@ -20,6 +22,7 @@ export MIKROTIK_KNOWN_HOSTS="$HOME/.ssh/known_hosts"
 python3 scripts/read_mikrotik.py --query system --query health --format txt
 python3 scripts/read_mikrotik.py --query board --query interface-count --format json-filtrado
 python3 scripts/read_mikrotik.py --query bonding --query bonding-monitor-0 --format json-bruto
+python3 scripts/read_mikrotik.py --query connection-tracking --query firewall-connections-count --query firewall-nat-count --format json-filtrado
 ```
 
 Execute os exemplos a partir desta pasta. `--query` pode ser repetido; `--timeout` define segundos por comando. Saída TXT imprime os resultados em sequência, sem rótulos; JSON inclui consulta, comando e versão. Se algum comando falhar, o processo termina com código 2 e informa o comando. Não há resultados parciais em stdout.
@@ -38,7 +41,7 @@ resultado = read_commands(
 print(resultado["results"])
 ```
 
-O formato do RouterOS 6 e 7 varia. `data.lines` é uma preservação de texto, não uma interpretação de tabela. Para monitorar sem expor clientes, prefira consultas `*-count` e os pares de `system`/`health`. `bonding-monitor-0` consulta o primeiro bonding no RouterOS 7; confirme no inventário `bonding` qual interface ocupa esse índice antes de usar. A consulta não foi validada no RouterOS 6 porque o equipamento testado não possui bonding.
+O formato do RouterOS 6 e 7 varia. `data.lines` é uma preservação de texto, não uma interpretação de tabela. Para monitorar sem expor clientes, prefira consultas `*-count` e os pares de `system`/`health`. `bonding-monitor-0` consulta o primeiro bonding no RouterOS 7; confirme no inventário `bonding` qual interface ocupa esse índice antes de usar. O RouterOS 6.45.7 com bond configurado rejeitou esse monitor; use `bonding` e `ethernet-monitor` nessa versão. Para CGNAT, `connection-tracking` expõe `total-entries` e `max-entries`; `firewall-nat-stats` pode conter IPs e deve ser anonimizado antes de compartilhar.
 
 ## Verificar
 
