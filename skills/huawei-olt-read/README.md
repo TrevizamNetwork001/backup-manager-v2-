@@ -27,9 +27,24 @@ Copie a pasta inteira ou somente `scripts/read_olt.py` e `requirements.txt` para
 
 ## 2. Validar a chave SSH da OLT
 
-O driver exige uma chave de host SSH conhecida. Confirme o fingerprint da OLT pelo procedimento da sua rede e cadastre a chave em `~/.ssh/known_hosts`. Também é possível usar um arquivo próprio com `OLT_KNOWN_HOSTS`. Uma chave desconhecida ou diferente encerra a consulta.
+O driver exige uma chave de host SSH conhecida. Obtenha o fingerprint **aprovado** pelo administrador da OLT ou por um registro confiável da sua rede. Depois de definir `OLT_HOST` e `OLT_PORT` conforme a seção seguinte, capture a chave apresentada pela rede em um arquivo temporário:
 
-Para uma porta SSH diferente de 22, a entrada do arquivo usa o formato `[host]:porta`. Não use `StrictHostKeyChecking=no` nem aceite automaticamente uma chave encontrada na rede.
+```bash
+umask 077
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+ssh-keyscan -p "$OLT_PORT" -t ed25519 "$OLT_HOST" > "$HOME/.ssh/olt_known_hosts.pending"
+ssh-keygen -lf "$HOME/.ssh/olt_known_hosts.pending" -E sha256
+```
+
+Use `-t rsa` se a chave aprovada for `ssh-rsa`. Compare o algoritmo e **todo o fingerprint SHA256** com o valor aprovado. Só depois da conferência:
+
+```bash
+mv "$HOME/.ssh/olt_known_hosts.pending" "$HOME/.ssh/olt_known_hosts"
+export OLT_KNOWN_HOSTS="$HOME/.ssh/olt_known_hosts"
+```
+
+`ssh-keyscan` apenas coleta a chave oferecida na rede; ele não comprova sua identidade. Para uma porta SSH diferente de 22, a entrada do arquivo usa o formato `[host]:porta`. Uma chave desconhecida ou diferente encerra a consulta.
 
 ## 3. Informar a conexão
 
