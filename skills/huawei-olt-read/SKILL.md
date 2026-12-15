@@ -19,6 +19,8 @@ Para link aggregation/LACP no uplink, siga [references/link-aggregation.md](refe
 
 Para saber quais comandos da referência externa `olt-huawei-ops` foram aceitos ou rejeitados nos firmwares reais, consulte [references/hermes-audit.md](references/hermes-audit.md). Use as sintaxes confirmadas ali; vários exemplos externos com F/S/P/ID no mesmo comando foram rejeitados pelas OLTs testadas.
 
+Para a bateria completa em três OLTs reais, consulte [references/validacao-real.md](references/validacao-real.md) e o [registro JSON](references/validacao-real-2026-12-15.json). Ele distingue leitura válida, objeto ausente e consulta rejeitada. A bateria amostrou uma porta PON e uma ONT online/offline por equipamento; não infira que todos os clientes foram diagnosticados.
+
 ## Uso
 
 Requer Python 3.10+ e `paramiko` (`python3 -m pip install 'paramiko>=4,<5'`) no ambiente em que o script roda. Forneça host e credenciais por variáveis de ambiente, sem colocá-las nos argumentos ou no código:

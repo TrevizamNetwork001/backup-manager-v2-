@@ -1,6 +1,6 @@
 # Consultas Huawei OLT MA5600/MA5800
 
-Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CLI. Comece pelos de sistema; para uma ONT, confirme F/S/P e ONT-ID antes de consultar detalhes. `--gpon F/S` entra em `interface gpon F/S`; os comandos sem interface rodam no modo privilegiado.
+Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CLI. Comece pelos de sistema; para uma ONT, confirme F/S/P e ONT-ID antes de consultar detalhes. O driver entra em `config`; `--gpon F/S` entra também em `interface gpon F/S`. Os comandos sem interface rodam no modo `config`.
 
 | Assunto | Comando | Contexto |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CL
 
 Para consultas adicionais de gerência, GPON e VLAN extraídas das páginas ERtech, com o resultado de testes por modelo, veja [ertechnol.md](ertechnol.md).
 Para atendimento de ONT e interpretação de `dying-gasp`/`LOSi`, veja [diagnostico-onu.md](diagnostico-onu.md).
+Para a bateria real ampliada em três OLTs, veja [validacao-real.md](validacao-real.md) e o [registro JSON](validacao-real-2026-12-15.json).
 
 Exemplo de diagnóstico por SN: consulte `display ont info by-sn <SN>` para obter F/S/P e ONT-ID. Depois use `--gpon <F>/<S>` com `display ont optical-info <P> <ONT-ID>` e, se necessário, `display ont port state <P> <ONT-ID> eth-port all`. Faça as consultas em duas invocações porque o primeiro comando roda fora da interface GPON.
 

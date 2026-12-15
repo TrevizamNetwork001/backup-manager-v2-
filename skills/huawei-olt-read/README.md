@@ -12,6 +12,8 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | [references/diagnostico-onu.md](references/diagnostico-onu.md) | Diagnóstico de cliente, alertas e evidências reais anonimizadas |
 | [references/link-aggregation.md](references/link-aggregation.md) | Diagnóstico LACP e testes reais de membros |
 | [references/hermes-audit.md](references/hermes-audit.md) | Matriz de validação dos comandos de leitura da skill Hermes |
+| [references/validacao-real.md](references/validacao-real.md) | Bateria real de chassi, placas, PON, ONT, portas, alarmes e formatos |
+| [references/validacao-real-2026-12-15.json](references/validacao-real-2026-12-15.json) | Registro anonimizado de 170 consultas nas três OLTs |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |
@@ -184,7 +186,7 @@ print(filtered_data(resultado))
 
 ## Validação realizada
 
-Em 15/12/2026, consultas somente de leitura foram executadas em uma MA5800-X15, uma MA5800-X17 e uma MA5680T cadastradas no Backup Manager. Foram confirmados versão, placas, alarmes, CPU e temperatura por slot, estado e tráfego do uplink, sinal óptico e portas de ONT. A MA5680T também respondeu à busca por SN. Diagnóstico detalhado de ONT foi executado na X15 e na MA5680T; agregação/LACP foi consultada nas três. Os resultados variam conforme o modelo e o firmware; consulte as referências desta pasta para o escopo de cada comando.
+Em 15/12/2026, uma bateria ampliada de leitura foi executada nas MA5800-X15, MA5800-X17 e MA5680T cadastradas no Backup Manager: 170 consultas registradas, cobrindo chassi, placas, alarmes, portas PON, amostras de ONT online/offline, serviço, VLAN, MAC, uplink e LACP. Os três formatos da CLI também passaram nas três OLTs. Consulte [references/validacao-real.md](references/validacao-real.md) para os resultados, limites da amostragem e reprodução.
 
 As referências externas usadas na escolha dos comandos estão no fim do [catálogo](references/commands.md).
 O resultado comando a comando da comparação com a skill Hermes está em [references/hermes-audit.md](references/hermes-audit.md).

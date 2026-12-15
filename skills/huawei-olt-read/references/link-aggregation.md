@@ -1,6 +1,6 @@
 # Diagnóstico de link aggregation e LACP
 
-Consultas `display` testadas em 15/12/2026 nas três OLTs cadastradas no Backup Manager. A agregação reúne portas físicas; `lacp-static` é o modo de negociação observado nas duas MA5800. Os comandos abaixo rodam no modo `config`, sem entrar em interface de uplink; o driver faz essa transição somente quando `--interface` é informado. Nas OLTs testadas, os comandos de exibição também responderam sem `--interface`.
+Consultas `display` testadas em 15/12/2026 nas três OLTs cadastradas no Backup Manager. A agregação reúne portas físicas; `lacp-static` é o modo de negociação observado nas duas MA5800. O driver entra em `config` e executa os comandos abaixo sem entrar na interface de uplink; `--interface` é usado para consultar estado físico, DDM e tráfego da placa.
 
 ## Sequência de leitura
 
