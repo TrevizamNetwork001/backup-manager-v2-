@@ -27,11 +27,14 @@ Fonte comparada: [olt-huawei-ops](https://github.com/clfigueiredo/hermes-infra-s
 | `display ont autofind slot F/S` | Rejeitado | Rejeitado | A CLI retornou `% Unknown command` |
 | `display ont info by-sn <SN>` | Respondeu | Respondeu | Testado com SN de ONT existente; SN omitido daqui |
 | `display ont info 0 1 0 1` e variantes F/S/P/ID da fonte | Rejeitado | Rejeitado | Dentro de `interface gpon F/S`, usar `display ont info P ID` |
+| `display ont info S P ID` | Rejeitado: parâmetros demais | Rejeitado: parâmetros demais | Também exige só `P ID` dentro de GPON |
 | `display ont info summary 0/1` | Rejeitado | Rejeitado | Dentro de GPON, `display ont info summary P` respondeu |
+| `display ont info summary F/S \| include offline` | Rejeitado: erro de parâmetro | Rejeitado: erro de parâmetro | Leia `display ont info summary P` e filtre o resultado na ferramenta; o driver não aceita pipe |
 | `display ont info P all` | Respondeu | Respondeu | Inventário da porta; contém dados de clientes |
 | `display ont optical-info 0 1 0 1` e variantes F/S/P/ID | Rejeitado: parâmetros demais | Rejeitado: parâmetros demais | Dentro de GPON, `display ont optical-info P ID` respondeu para ONT online |
 | `display ont optical-info P all` | Respondeu | Respondeu | Potência das ONTs da porta |
 | `display ont version P ID` | Respondeu na ONT online | Respondeu na ONT online | Forma curta dentro da interface GPON |
+| `display ont version F S P ID` | Rejeitado: parâmetros demais | Rejeitado: parâmetros demais | Use a forma curta `P ID` |
 | `display ont port state 0 1 0 1 eth-port all` | Rejeitado | Rejeitado | Dentro de GPON, `display ont port state P ID eth-port all` respondeu |
 | `display ont wan-info F/S P ID` | Rejeitado | Rejeitado | Não usar como consulta validada |
 | `display ont event F S P ID` | Rejeitado | Rejeitado | `display ont register-info P ID` respondeu e trouxe histórico de queda |
