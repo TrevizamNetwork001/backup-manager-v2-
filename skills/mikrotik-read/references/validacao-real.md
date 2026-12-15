@@ -31,6 +31,8 @@ O CCR1036-8G-2S+ BORDA-GIL, cadastrado com RouterOS 6.49.23 e chave SSH aprovada
 
 O equipamento não tem bonding configurado e `/interface bonding monitor 0 once` foi rejeitado; essa resposta não testa o suporte do comando no RouterOS 6.49.23. O driver agora permite a consulta desde 6.48, conforme a documentação oficial, e mantém o bloqueio para 6.45.7. A saúde foi interpretada em pares, incluindo temperatura, ventiladores e fontes. As contagens e `connection-tracking` responderam, mas seus valores dinâmicos não foram usados para concluir saturação.
 
+Após incluir CPU/RAM e contagens IPv6 na skill, uma nova leitura do BORDA-GIL em RouterOS 6.49.23 mostrou CPU de 9% e RAM usada de 12,5% (3473,5 MiB livres de 3968 MiB). As consultas de contagem IPv6 responderam com sete endereços, quatro rotas (uma estática e três dinâmicas) e quatro vizinhos. `bgp` continuou resolvendo para `bgp6`, com dois dos quatro peers marcados como estabelecidos; `ospf` resolveu para `ospf6` e respondeu. São fotografias do momento, sem identificação de endereços ou peers. As consultas de contagem de instâncias OSPFv3 são específicas do RouterOS 7 e permanecem bloqueadas no v6.
+
 O fluxo completo de `read_commands` passou com `json-filtrado` em 11 consultas e `json-bruto` em BGP e saúde. A CLI passou com `system` e `bgp` em JSON filtrado. Em todos os casos a chave apresentada pelo SSH foi conferida com o fingerprint aprovado antes da autenticação, e o leitor resolveu `bgp` para `bgp6`. As saídas brutas ficaram somente em memória durante a verificação. Os testes locais cobrem seleção por versão, formatos de saúde, chave SSH divergente, erro de CLI mesmo com código de saída zero, timeout e limite de saída.
 
 ### LACP no MK-POP-VARAN
