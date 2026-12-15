@@ -23,6 +23,8 @@ Para a bateria completa em três OLTs reais, consulte [references/validacao-real
 
 Para escolher a sintaxe de memória, patch, detalhe de placa, porta PON e tráfego de ONT nos firmwares MA5680T R018 e MA5800 R019/R021, consulte [references/compatibilidade-versoes.md](references/compatibilidade-versoes.md). `display mem F/S` e `display patch all` responderam nas três versões; `display memory` e `display patch-information` foram rejeitados nos testes anteriores.
 
+Quando a pergunta exigir cobertura de **todas as placas GPON**, use `scripts/audit_inventory.py` após configurar as mesmas variáveis de conexão do driver. Ele soma estados de ONT e portas PON por placa, sem exportar identificadores de clientes. O [inventário real anonimizado](references/inventario-gpon-real-2026-12-15.json) cobre 22 placas nas três OLTs testadas. Nenhum perfil `mismatch` apareceu nessa leitura; não declare que o ramo foi observado em produção.
+
 ## Uso
 
 Requer Python 3.10+ e `paramiko` (`python3 -m pip install 'paramiko>=4,<5'`) no ambiente em que o script roda. Forneça host e credenciais por variáveis de ambiente, sem colocá-las nos argumentos ou no código:

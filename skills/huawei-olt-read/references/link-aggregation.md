@@ -30,6 +30,8 @@ Na MA5680T testada, o uplink usa `--interface 'giu 0/17'`; ajuste slot e porta a
 
 Na MA5800-X15, o resumo mostrou `Select 2`, `Standby 2`, `Load YES`, `Backup NO`; na MA5800-X17, `Select 2`, `Standby 0`, `Load YES`, `Backup NO`. O `display link-aggregation <master>` listou exatamente as portas acima. `STANDBY/Non-C&D` indica membro que não encaminha no momento; verifique estado da porta, módulo óptico, potência, fibra e configuração LACP no equipamento vizinho antes de atribuir a causa. A existência de membros STANDBY não prova defeito sozinha. Na MA5680T testada **não havia agregação configurada**; esse erro não significa que o firmware não suporta LACP.
 
+O código de alerta `lacp_no_selected_members` foi validado com uma resposta de teste contendo `Select 0`; nenhuma agregação real apresentou esse estado durante as leituras. Não interrompa um membro de uplink apenas para produzir esse alerta.
+
 ## Alertas operacionais
 
 | Achado | Verificação seguinte |

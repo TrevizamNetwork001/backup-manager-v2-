@@ -7,6 +7,7 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | Arquivo | Finalidade |
 | --- | --- |
 | [scripts/read_olt.py](scripts/read_olt.py) | Driver e programa de linha de comando |
+| [scripts/audit_inventory.py](scripts/audit_inventory.py) | Auditoria reproduzível de todas as placas GPON, sem SN ou MAC na saída |
 | [references/commands.md](references/commands.md) | Comandos por assunto, modo de CLI e resultados de campo |
 | [references/ertechnol.md](references/ertechnol.md) | Consultas das páginas ERtech e compatibilidade observada |
 | [references/diagnostico-onu.md](references/diagnostico-onu.md) | Diagnóstico de cliente, alertas e evidências reais anonimizadas |
@@ -16,6 +17,7 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | [references/validacao-real-2026-12-15.json](references/validacao-real-2026-12-15.json) | Registro anonimizado de 170 consultas nas três OLTs |
 | [references/compatibilidade-versoes.md](references/compatibilidade-versoes.md) | Comandos corrigidos e testados em R018, R019 e R021 |
 | [references/ocorrencias-reais.md](references/ocorrencias-reais.md) | ONTs offline e falha de configuração observadas em alarmes reais |
+| [references/inventario-gpon-real-2026-12-15.json](references/inventario-gpon-real-2026-12-15.json) | Contagens e saúde de todas as 22 placas GPON testadas |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |
@@ -175,6 +177,17 @@ print(filtered_data(resultado))
 
 `read_commands` retorna a estrutura bruta sem imprimir nada. `filtered_data` a converte para o formato filtrado. Para `interface gpon`, use `gpon="0/1"`; para uplink, use `interface="mpu 0/8"` ou `interface="giu 0/17"`, conforme a placa. `gpon` e `interface` não podem ser usados juntos.
 
+## 9. Auditar todas as placas GPON
+
+Depois de configurar `OLT_HOST`, `OLT_USER`, `OLT_PASS` e a chave SSH aprovada, execute:
+
+```bash
+python scripts/audit_inventory.py > auditoria-gpon.json
+python -m json.tool auditoria-gpon.json > /dev/null
+```
+
+O auditor descobre placas GPON em `display board 0` e, para cada uma, lê `display board F/S`, CPU, memória, temperatura e `display port state all`. Ele emite no JSON apenas contagens de ONTs por estado, contagem de portas PON, estado da placa e métricas; não grava SN, ONT-ID, MAC, IP ou descrições. O progresso por placa vai para `stderr`. A leitura de todas as placas pode demorar alguns minutos; nenhuma configuração é alterada.
+
 ## Problemas comuns
 
 | Sintoma | Verificação |
@@ -191,6 +204,8 @@ print(filtered_data(resultado))
 Em 15/12/2026, uma bateria ampliada de leitura foi executada nas MA5800-X15, MA5800-X17 e MA5680T cadastradas no Backup Manager: 170 consultas registradas, cobrindo chassi, placas, alarmes, portas PON, amostras de ONT online/offline, serviço, VLAN, MAC, uplink e LACP. Os três formatos da CLI também passaram nas três OLTs. Consulte [references/validacao-real.md](references/validacao-real.md) para os resultados, limites da amostragem e reprodução.
 
 O JSON estruturado de placas, alarmes e LACP foi repetido nas três OLTs. Os totais de alarmes são instantâneos e variaram entre leituras. A bateria de comandos amostrou uma porta PON e uma ONT online/offline por OLT. Uma consulta posterior a ONTs citadas nos alarmes ativos validou `power_loss`, `optical_loss`, `signal_fail` e `config_not_normal` em ocorrências reais; veja [references/ocorrencias-reais.md](references/ocorrencias-reais.md). `profile_mismatch` e falha real de grupo LACP sem membro selecionado ainda não tiveram ocorrência disponível para validação.
+
+O auditor completo percorreu as **22 placas GPON e 352 portas PON** instaladas nas três OLTs, contando 6.371 ONTs configuradas e nenhum `Match state: mismatch` naquela leitura. O [registro anonimizado por placa](references/inventario-gpon-real-2026-12-15.json) permite repetir e comparar os resultados. O ramo `lacp_no_selected_members` passou em teste local com uma resposta simulada; os grupos reais da X15 e X17 tinham dois membros selecionados, portanto uma falha real desse tipo não estava disponível para observação sem interromper a rede.
 
 As referências externas usadas na escolha dos comandos estão no fim do [catálogo](references/commands.md).
 O resultado comando a comando da comparação com a skill Hermes está em [references/hermes-audit.md](references/hermes-audit.md).

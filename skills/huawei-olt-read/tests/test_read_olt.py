@@ -175,6 +175,10 @@ class ReaderTests(unittest.TestCase):
             "1 32768 5413-102a-c5d0 2 2 YES NO 0 /8 /0 1\n")
         self.assertEqual({"id": 1, "selected": 2, "standby": 2}, lacp["groups"][0])
         self.assertEqual("info", lacp["alerts"][0]["severity"])
+        no_link = reader.filter_output("display lacp link-aggregation summary",
+            "1 32768 5413-102a-c5d0 0 2 NO NO 0 /8 /0 1\n")
+        self.assertEqual("lacp_no_selected_members", no_link["alerts"][0]["code"])
+        self.assertEqual("warning", no_link["alerts"][0]["severity"])
 
 
 if __name__ == "__main__":

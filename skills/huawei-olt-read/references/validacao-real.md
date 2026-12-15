@@ -86,3 +86,17 @@ O teste cobriu os **comandos** em amostras reais, não todas as portas, placas G
 Uma rodada posterior, documentada em [compatibilidade-versoes.md](compatibilidade-versoes.md), repetiu 15 consultas adicionais da documentação MA56xx/MA5800 nas três versões reais e confirmou as formas corretas de memória, patch, detalhe de placa, porta PON e tráfego instantâneo de ONT. Essa rodada é adicional aos 170 registros JSON acima.
 
 Após a revisão final, o JSON filtrado de `display board 0`, `display alarm active all` e `display lacp link-aggregation summary` foi validado novamente nas três OLTs. Retornou 10/10/14 placas e grupos LACP de 2 selected + 2 standby, 2 selected + 0 standby e nenhum grupo, respectivamente. A contagem dos alarmes ativos variou entre leituras, como esperado para uma informação em tempo real; ela não deve ser tratada como número fixo deste relatório.
+
+## 6. Varredura posterior de todas as placas GPON
+
+O script [audit_inventory.py](../scripts/audit_inventory.py) foi executado nas três OLTs para fechar a lacuna da amostragem por placa. Ele descobriu as placas GPON instaladas em `display board 0`, consultou `display board F/S`, CPU, memória e temperatura por slot, e entrou em cada `interface gpon F/S` para ler `display port state all`. O [JSON anonimizado](inventario-gpon-real-2026-12-15.json) registra cada placa, sem serial, MAC, IP ou ONT-ID.
+
+| OLT | Placas GPON | ONTs configuradas | Online | Offline | `Config state: failed` | `Match state: mismatch` | Portas PON online/total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| MA5800-X15 R021 | 6 | 4.324 | 3.491 | 833 | 12 | 0 | 96/96 |
+| MA5800-X17 R019 | 6 | 724 | 510 | 214 | 0 | 0 | 76/96 |
+| MA5680T R018 | 10 | 1.323 | 712 | 611 | 0 | 0 | 94/160 |
+
+As 22 consultas de estado de portas responderam, uma por placa. As leituras indicaram módulo óptico online em 96/96 portas da X15, 96/96 da X17 e 156/160 da MA5680T; laser normal nas mesmas quantidades. Uma porta PON marcada offline ou sem módulo pode estar desabilitada ou sem uso: o resumo não a classifica automaticamente como defeito. As contagens de ONTs são instantâneas; uma ONT offline pode estar desligada, sem fibra, desativada ou em outra condição. A varredura não encontrou `mismatch` entre as 6.371 ONTs listadas naquele instante, mas o alerta foi verificado em teste local com resposta simulada.
+
+O caso de grupo LACP sem membro `SELECTED` também foi verificado com resposta simulada; as duas agregações reais tinham dois membros selecionados. Uma ocorrência real desse estado não estava disponível nas OLTs testadas. Induzir a queda de um uplink alteraria a rede e está fora desta skill de leitura.
