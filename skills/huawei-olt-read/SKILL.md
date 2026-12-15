@@ -1,0 +1,42 @@
+---
+name: huawei-olt-read
+description: Consultar OLTs Huawei MA5600/MA5800 por SSH com comandos display e devolver texto ou JSON. Use para leituras sob demanda, sem alterar configuração.
+---
+
+# Leitura de OLT Huawei
+
+Use `scripts/read_olt.py` para consultas sob demanda em Huawei MA5600 e MA5800. O script usa Paramiko, assim como o motor SSH de backup do projeto, executa somente comandos `display` e imprime texto ou JSON. A saída JSON preserva a resposta de cada comando; não presuma que tabelas de firmwares diferentes tenham o mesmo formato.
+
+Antes de consultar, identifique a OLT, o comando e, se necessário, a interface GPON no formato `frame/slot`. Se o pedido for uma pergunta operacional, escolha o comando `display` apropriado a partir da documentação do modelo e da versão da CLI. Exemplos iniciais: `display board 0`, `display ont info by-sn <SN>` e, dentro de `interface gpon 0/1`, `display ont optical-info 0 1`. Não adivinhe parâmetros quando faltarem porta, ID ou serial.
+
+Para escolher comandos por assunto e saber quando usar `--gpon`, consulte [references/commands.md](references/commands.md). A lista foi curada a partir das referências fornecidas pelo usuário; confirme no firmware da OLT os comandos ainda não testados.
+
+## Uso
+
+Requer Python 3.10+ e `paramiko` (`python3 -m pip install 'paramiko>=4,<5'`) no ambiente em que o script roda. Forneça host e credenciais por variáveis de ambiente, sem colocá-las nos argumentos ou no código:
+
+```bash
+export OLT_HOST=192.0.2.10 OLT_USER=operador OLT_PASS='senha'
+python3 skills/huawei-olt-read/scripts/read_olt.py --command 'display board 0' --format txt
+python3 skills/huawei-olt-read/scripts/read_olt.py --command 'display version' --format json-filtrado
+python3 skills/huawei-olt-read/scripts/read_olt.py --gpon 0/1 --command 'display ont optical-info 0 1' --format json-bruto
+python3 skills/huawei-olt-read/scripts/read_olt.py --interface 'mpu 0/8' --command 'display port state all' --format txt
+python3 skills/huawei-olt-read/scripts/read_olt.py --interface 'giu 0/17' --command 'display port traffic 1' --format json-filtrado
+```
+
+É possível repetir `--command` na mesma sessão. `--format txt` imprime só as respostas da OLT, sem rótulo do comando. `--format json-bruto` gera `host`, `gpon`, `interface` e `results` com `command` e `output`. `--format json-filtrado` substitui `output` por `data`: extrai versão/patch, uptime, CPU, temperatura, busca por SN e DDM quando reconhece o formato; para outros comandos, devolve linhas úteis em `data.lines`, sem linhas decorativas. `--format text` e `--format json` continuam como aliases de `txt` e `json-bruto`. Uma falha encerra a execução com código diferente de zero, sem imprimir resultados parciais. `--read-timeout` aumenta a espera para consultas longas.
+
+Para integrar em outra ferramenta, importe `read_commands` de `scripts/read_olt.py`. Ela recebe `host`, `username`, `password`, lista de comandos e, opcionalmente, `port`, `gpon`, `interface` e `read_timeout`; retorna um dicionário no mesmo formato do JSON. Não imprime nem grava credenciais. O arquivo funciona como módulo Python e CLI, sem depender do Backup Manager.
+
+```python
+from read_olt import read_commands  # copie read_olt.py para o pacote da ferramenta
+
+dados = read_commands(host, usuario, senha, ["display board 0"], known_hosts="/caminho/known_hosts")
+print(dados["results"][0]["output"])
+```
+
+A chave SSH da OLT precisa estar previamente validada em `~/.ssh/known_hosts` ou em um arquivo indicado por `OLT_KNOWN_HOSTS`. O script rejeita chave desconhecida ou diferente; confira o fingerprint por um canal confiável antes de cadastrá-la. Use uma conta da OLT com acesso mínimo de leitura. Como no backup SSH existente, o script prepara a sessão com `undo interactive`, `undo smart` e `scroll`. Com `--gpon`, ele entra temporariamente em `config` e na interface solicitada para executar o `display`; não salva configuração.
+
+Não reutilize a conexão entre threads nem inicie consultas em massa à mesma OLT. Saídas de `display` podem conter dados sensíveis: compartilhe apenas os campos necessários. Este utilitário é independente do fluxo de backup do projeto em `engine/drivers/huawei_olt_ssh.py`.
+
+Referências: [guia de SSH para OLT Huawei](https://iatecnologia.net/netmiko-python-olt-huawei/), [comandos básicos da MA5800](https://iatecnologia.net/comandos-basicos-olt-huawei-ma5800/) e [catálogo de operações Huawei](https://github.com/clfigueiredo/hermes-infra-skills/blob/main/.hermes/skills/forumtelecom/olt-huawei-ops/SKILL.md).
