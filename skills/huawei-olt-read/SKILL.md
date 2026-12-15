@@ -43,7 +43,7 @@ dados = read_commands(host, usuario, senha, ["display board 0"], known_hosts="/c
 print(dados["results"][0]["output"])
 ```
 
-A chave SSH da OLT precisa estar previamente validada em `~/.ssh/known_hosts` ou em um arquivo indicado por `OLT_KNOWN_HOSTS`. O script rejeita chave desconhecida ou diferente; confira o fingerprint por um canal confiável antes de cadastrá-la. Use uma conta da OLT com acesso mínimo de leitura. Como no backup SSH existente, o script prepara a sessão com `undo interactive`, `undo smart` e `scroll`. Com `--gpon`, ele entra temporariamente em `config` e na interface solicitada para executar o `display`; não salva configuração.
+A chave SSH da OLT precisa estar previamente validada em `~/.ssh/known_hosts` ou em um arquivo indicado por `OLT_KNOWN_HOSTS`. O script rejeita chave desconhecida ou diferente; confira o fingerprint por um canal confiável antes de cadastrá-la. Use uma conta da OLT com acesso mínimo de leitura. Como no backup SSH existente, o script prepara a sessão com `undo interactive`, `undo smart` e `scroll`, usa `enable` quando o prompt é `>` e entra em `config` antes das consultas. Com `--gpon` ou `--interface`, entra também na interface solicitada. Os comandos informados pelo operador continuam limitados a `display`; o script não salva configuração.
 
 Não reutilize a conexão entre threads nem inicie consultas em massa à mesma OLT. Saídas de `display` podem conter dados sensíveis: compartilhe apenas os campos necessários. Este utilitário é independente do fluxo de backup do projeto em `engine/drivers/huawei_olt_ssh.py`.
 

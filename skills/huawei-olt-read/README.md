@@ -66,6 +66,8 @@ Evite colocar a senha no comando executado, em arquivos versionados ou em captur
 
 ## 4. Fazer a primeira leitura
 
+O driver prepara cada sessão com `undo interactive`, `undo smart`, `scroll`, `enable` se o prompt inicial for `>`, e `config`. Esse é o mesmo fluxo de entrada usado nos testes reais; `config` apenas seleciona a visão da CLI. Depois, executa os comandos `display` solicitados. Com `--gpon` ou `--interface`, entra na interface correspondente antes da consulta.
+
 Comece com versão e inventário de placas. Os três formatos usam os mesmos comandos:
 
 ```bash

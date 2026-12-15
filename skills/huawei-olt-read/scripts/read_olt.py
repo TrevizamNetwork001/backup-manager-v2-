@@ -217,8 +217,8 @@ def read_commands(host, username, password, commands, *, port=22, gpon=None, int
                 run(channel, setup, 30)
             if initial.rstrip().endswith(">"):
                 run(channel, "enable", 30)
+            run(channel, "config", 30)
             if interface:
-                run(channel, "config", 30)
                 run(channel, f"interface {interface}", 30)
             results = []
             for command in commands:

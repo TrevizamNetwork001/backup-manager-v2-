@@ -58,6 +58,23 @@ class FakeClient:
 
 
 class ReaderTests(unittest.TestCase):
+    def test_display_without_interface_uses_config_view(self):
+        channel = FakeChannel(
+            "OLT#",
+            "OLT#undo interactive\r\nOLT#",
+            "OLT#undo smart\r\nOLT#",
+            "OLT#scroll\r\nOLT#",
+            "OLT#config\r\nOLT(config)#",
+            "display version\r\nVERSION : MA5800V100R021C11\r\nOLT(config)#",
+        )
+        data = reader.read_commands(
+            "192.0.2.10", "operator", "password", ["display version"],
+            ssh_client_factory=lambda: FakeClient(channel),
+        )
+        self.assertEqual("VERSION : MA5800V100R021C11\n", data["results"][0]["output"])
+        self.assertEqual(["undo interactive", "undo smart", "scroll", "config", "display version"],
+                         channel.sent)
+
     def test_single_session_and_gpon_mode(self):
         channel = FakeChannel(
             "OLT>",
