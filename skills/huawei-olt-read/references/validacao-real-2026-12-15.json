@@ -1,0 +1,1357 @@
+{
+  "date": "2026-12-15",
+  "scope": "Consultas display em OLTs reais cadastradas no Backup Manager; amostras de uma porta PON e ONTs online/offline por OLT",
+  "status_meaning": {
+    "ok": "CLI aceitou e retornou resposta",
+    "empty": "consulta válida sem registros",
+    "absent": "recurso ou objeto não existente no caso testado",
+    "rejected": "consulta rejeitada ou não disponível para a amostra"
+  },
+  "results": [
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display version",
+      "status": "ok",
+      "bytes": 926,
+      "fact": {
+        "version": "MA5800V100R021C11",
+        "patch": "SPH306"
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display board 0",
+      "status": "ok",
+      "bytes": 939,
+      "fact": {
+        "board_rows": 10
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display sysuptime",
+      "status": "ok",
+      "bytes": 51
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display alarm active all",
+      "status": "ok",
+      "bytes": 238506
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display alarm history all",
+      "status": "ok",
+      "bytes": 697607
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display ont autofind all",
+      "status": "empty",
+      "bytes": 51
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display autosave configuration",
+      "status": "ok",
+      "bytes": 354
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display ntp-service status",
+      "status": "ok",
+      "bytes": 323
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display time",
+      "status": "ok",
+      "bytes": 26
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display syslog priority",
+      "status": "ok",
+      "bytes": 683
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display ont-lineprofile gpon all",
+      "status": "ok",
+      "bytes": 540
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display ont-srvprofile gpon all",
+      "status": "ok",
+      "bytes": 465
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display service-port all",
+      "status": "ok",
+      "bytes": 346948
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display log all",
+      "status": "ok",
+      "bytes": 349346
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display link-aggregation all",
+      "status": "ok",
+      "bytes": 476
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display lacp link-aggregation summary",
+      "status": "ok",
+      "bytes": 644,
+      "fact": {
+        "selected": 2,
+        "standby": 2
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display cpu 0/8",
+      "status": "ok",
+      "bytes": 18,
+      "fact": {
+        "cpu_percent": 6
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display temperature 0/8",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 19
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display cpu 0/1",
+      "status": "ok",
+      "bytes": 101,
+      "fact": {
+        "cpu_percent": 29
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display temperature 0/1",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 26
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display vlan 1001",
+      "status": "ok",
+      "bytes": 47922
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display service-port vlan 1001",
+      "status": "ok",
+      "bytes": 51586
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display mac-address vlan 1001",
+      "status": "ok",
+      "bytes": 46710
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display service-port port 0/1/0",
+      "status": "ok",
+      "bytes": 2864
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display mac-address port 0/1/0",
+      "status": "ok",
+      "bytes": 2564
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display link-aggregation 0/8/0",
+      "status": "ok",
+      "bytes": 525
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display lacp link-aggregation verbose 1",
+      "status": "ok",
+      "bytes": 926
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display ont info summary 0",
+      "status": "ok",
+      "bytes": 4414
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display ont info 0 all",
+      "status": "ok",
+      "bytes": 3146,
+      "fact": {
+        "listed": 22,
+        "online": 21,
+        "offline": 1
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display ont optical-info 0 all",
+      "status": "ok",
+      "bytes": 2050
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 9681
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display port opticstate all",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display port traffic 0",
+      "status": "ok",
+      "bytes": 887
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1",
+      "command": "display port period-traffic 0",
+      "status": "ok",
+      "bytes": 895
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 10178,
+      "fact": {
+        "fields": {
+          "run_state": "online",
+          "config_state": "normal",
+          "match_state": "match",
+          "distance_m": "2586",
+          "last_down_cause": "LOSi/LOBi"
+        },
+        "alerts": [
+          "historical_optical_loss"
+        ]
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont optical-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 1526
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont register-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 3781
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont port state <P> <ONT-ID> eth-port all",
+      "status": "ok",
+      "bytes": 638
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont port attribute <P> <ONT-ID> eth 1",
+      "status": "ok",
+      "bytes": 471
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont version <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 562
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont ipconfig <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 511
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 online",
+      "command": "display ont capability <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 2212
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 9948,
+      "fact": {
+        "fields": {
+          "run_state": "offline",
+          "config_state": "initial",
+          "match_state": "initial",
+          "distance_m": "-",
+          "last_down_cause": "-"
+        },
+        "alerts": [
+          "offline_unknown_cause"
+        ]
+      }
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont optical-info <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont register-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 11
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont port state <P> <ONT-ID> eth-port all",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont port attribute <P> <ONT-ID> eth 1",
+      "status": "ok",
+      "bytes": 471
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont version <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont ipconfig <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "gpon 0/1 offline",
+      "command": "display ont capability <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display ont info by-sn <SN>",
+      "status": "ok",
+      "bytes": 10379
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "config",
+      "command": "display service-port port 0/1/0 ont <ONT-ID>",
+      "status": "ok",
+      "bytes": 1183
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "mpu 0/8",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 2227
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "mpu 0/8",
+      "command": "display port opticstate all",
+      "status": "ok",
+      "bytes": 815
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "mpu 0/8",
+      "command": "display port ddm-info 0",
+      "status": "ok",
+      "bytes": 365
+    },
+    {
+      "model": "MA5800-X15",
+      "context": "mpu 0/8",
+      "command": "display port traffic 0",
+      "status": "ok",
+      "bytes": 1022
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display version",
+      "status": "ok",
+      "bytes": 925,
+      "fact": {
+        "version": "MA5800V100R019C11",
+        "patch": "SPH308"
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display board 0",
+      "status": "ok",
+      "bytes": 957,
+      "fact": {
+        "board_rows": 10
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display sysuptime",
+      "status": "ok",
+      "bytes": 50
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display alarm active all",
+      "status": "ok",
+      "bytes": 50273
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display alarm history all",
+      "status": "ok",
+      "bytes": 516611
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display ont autofind all",
+      "status": "empty",
+      "bytes": 51
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display autosave configuration",
+      "status": "ok",
+      "bytes": 354
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display ntp-service status",
+      "status": "ok",
+      "bytes": 323
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display time",
+      "status": "ok",
+      "bytes": 26
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display syslog priority",
+      "status": "ok",
+      "bytes": 619
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display ont-lineprofile gpon all",
+      "status": "ok",
+      "bytes": 468
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display ont-srvprofile gpon all",
+      "status": "ok",
+      "bytes": 465
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display service-port all",
+      "status": "ok",
+      "bytes": 59027
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display log all",
+      "status": "ok",
+      "bytes": 354524
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display link-aggregation all",
+      "status": "ok",
+      "bytes": 476
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display lacp link-aggregation summary",
+      "status": "ok",
+      "bytes": 644,
+      "fact": {
+        "selected": 2,
+        "standby": 0
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display cpu 0/9",
+      "status": "ok",
+      "bytes": 18,
+      "fact": {
+        "cpu_percent": 8
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display temperature 0/9",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 33
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display cpu 0/1",
+      "status": "ok",
+      "bytes": 101,
+      "fact": {
+        "cpu_percent": 11
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display temperature 0/1",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 32
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display vlan 1001",
+      "status": "absent",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display service-port vlan 1001",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display mac-address vlan 1001",
+      "status": "absent",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display service-port port 0/1/0",
+      "status": "ok",
+      "bytes": 1743
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display mac-address port 0/1/0",
+      "status": "ok",
+      "bytes": 1305
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display link-aggregation 0/9/0",
+      "status": "ok",
+      "bytes": 514
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display lacp link-aggregation verbose 1",
+      "status": "ok",
+      "bytes": 657
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display ont info summary 0",
+      "status": "ok",
+      "bytes": 2144
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display ont info 0 all",
+      "status": "ok",
+      "bytes": 1552,
+      "fact": {
+        "listed": 8,
+        "online": 6,
+        "offline": 2
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display ont optical-info 0 all",
+      "status": "ok",
+      "bytes": 865
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 9685
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display port opticstate all",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display port traffic 0",
+      "status": "ok",
+      "bytes": 884
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1",
+      "command": "display port period-traffic 0",
+      "status": "ok",
+      "bytes": 895
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 9543,
+      "fact": {
+        "fields": {
+          "run_state": "online",
+          "config_state": "normal",
+          "match_state": "match",
+          "distance_m": "943",
+          "last_down_cause": "LOSi/LOBi"
+        },
+        "alerts": [
+          "historical_optical_loss"
+        ]
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont optical-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 1526
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont register-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 3801
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont port state <P> <ONT-ID> eth-port all",
+      "status": "ok",
+      "bytes": 413
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont port attribute <P> <ONT-ID> eth 1",
+      "status": "ok",
+      "bytes": 471
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont version <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 577
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont ipconfig <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 511
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 online",
+      "command": "display ont capability <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 2867
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 9344,
+      "fact": {
+        "fields": {
+          "run_state": "offline",
+          "config_state": "initial",
+          "match_state": "initial",
+          "distance_m": "-",
+          "last_down_cause": "-"
+        },
+        "alerts": [
+          "offline_unknown_cause"
+        ]
+      }
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont optical-info <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont register-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 11
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont port state <P> <ONT-ID> eth-port all",
+      "status": "ok",
+      "bytes": 938
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont port attribute <P> <ONT-ID> eth 1",
+      "status": "ok",
+      "bytes": 471
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont version <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont ipconfig <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "gpon 0/1 offline",
+      "command": "display ont capability <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display ont info by-sn <SN>",
+      "status": "ok",
+      "bytes": 9741
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "config",
+      "command": "display service-port port 0/1/0 ont <ONT-ID>",
+      "status": "ok",
+      "bytes": 1183
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "mpu 0/9",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 2229
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "mpu 0/9",
+      "command": "display port opticstate all",
+      "status": "ok",
+      "bytes": 815
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "mpu 0/9",
+      "command": "display port ddm-info 0",
+      "status": "ok",
+      "bytes": 365
+    },
+    {
+      "model": "MA5800-X17",
+      "context": "mpu 0/9",
+      "command": "display port traffic 0",
+      "status": "ok",
+      "bytes": 1011
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display version",
+      "status": "ok",
+      "bytes": 923,
+      "fact": {
+        "version": "MA5600V800R018C10",
+        "patch": "SPH102"
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display board 0",
+      "status": "ok",
+      "bytes": 1132,
+      "fact": {
+        "board_rows": 14
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display sysuptime",
+      "status": "ok",
+      "bytes": 51
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display alarm active all",
+      "status": "ok",
+      "bytes": 101750
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display alarm history all",
+      "status": "ok",
+      "bytes": 567716
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display ont autofind all",
+      "status": "empty",
+      "bytes": 51
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display autosave configuration",
+      "status": "ok",
+      "bytes": 352
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display ntp-service status",
+      "status": "ok",
+      "bytes": 330
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display time",
+      "status": "ok",
+      "bytes": 26
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display syslog priority",
+      "status": "ok",
+      "bytes": 555
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display ont-lineprofile gpon all",
+      "status": "ok",
+      "bytes": 2266
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display ont-srvprofile gpon all",
+      "status": "ok",
+      "bytes": 2698
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display service-port all",
+      "status": "ok",
+      "bytes": 106936
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display log all",
+      "status": "ok",
+      "bytes": 1464857
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display link-aggregation all",
+      "status": "absent",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display lacp link-aggregation summary",
+      "status": "ok",
+      "bytes": 172
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display cpu 0/7",
+      "status": "ok",
+      "bytes": 19,
+      "fact": {
+        "cpu_percent": 39
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display temperature 0/7",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 45
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display cpu 0/9",
+      "status": "ok",
+      "bytes": 101,
+      "fact": {
+        "cpu_percent": 12
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display temperature 0/9",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 38
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display cpu 0/17",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display temperature 0/17",
+      "status": "ok",
+      "bytes": 42,
+      "fact": {
+        "temperature_c": 38
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display vlan 1000",
+      "status": "ok",
+      "bytes": 99065
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display service-port vlan 1000",
+      "status": "ok",
+      "bytes": 106936
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display mac-address vlan 1000",
+      "status": "ok",
+      "bytes": 53522
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display service-port port 0/9/0",
+      "status": "ok",
+      "bytes": 2052
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display mac-address port 0/9/0",
+      "status": "ok",
+      "bytes": 939
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display ont info summary 0",
+      "status": "ok",
+      "bytes": 2793
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display ont info 0 all",
+      "status": "ok",
+      "bytes": 1929,
+      "fact": {
+        "listed": 12,
+        "online": 4,
+        "offline": 8
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display ont optical-info 0 all",
+      "status": "ok",
+      "bytes": 707
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 9683
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display port opticstate all",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display port traffic 0",
+      "status": "ok",
+      "bytes": 696
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9",
+      "command": "display port period-traffic 0",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 9581,
+      "fact": {
+        "fields": {
+          "run_state": "online",
+          "config_state": "normal",
+          "match_state": "match",
+          "distance_m": "2224",
+          "last_down_cause": "dying-gasp"
+        },
+        "alerts": [
+          "historical_power_loss"
+        ]
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont optical-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 1588
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont register-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 3676
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont port state <P> <ONT-ID> eth-port all",
+      "status": "ok",
+      "bytes": 638
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont port attribute <P> <ONT-ID> eth 1",
+      "status": "ok",
+      "bytes": 471
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont version <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 496
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont ipconfig <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 511
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 online",
+      "command": "display ont capability <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 2064
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 9343,
+      "fact": {
+        "fields": {
+          "run_state": "offline",
+          "config_state": "initial",
+          "match_state": "initial",
+          "distance_m": "-",
+          "last_down_cause": "-"
+        },
+        "alerts": [
+          "offline_unknown_cause"
+        ]
+      }
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont optical-info <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont register-info <P> <ONT-ID>",
+      "status": "ok",
+      "bytes": 11
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont port state <P> <ONT-ID> eth-port all",
+      "status": "ok",
+      "bytes": 938
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont port attribute <P> <ONT-ID> eth 1",
+      "status": "ok",
+      "bytes": 471
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont version <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont ipconfig <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "gpon 0/9 offline",
+      "command": "display ont capability <P> <ONT-ID>",
+      "status": "rejected",
+      "bytes": 0
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display ont info by-sn <SN>",
+      "status": "ok",
+      "bytes": 9780
+    },
+    {
+      "model": "MA5680T",
+      "context": "config",
+      "command": "display service-port port 0/9/0 ont <ONT-ID>",
+      "status": "ok",
+      "bytes": 1171
+    },
+    {
+      "model": "MA5680T",
+      "context": "giu 0/17",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 1709
+    },
+    {
+      "model": "MA5680T",
+      "context": "giu 0/17",
+      "command": "display port opticstate all",
+      "status": "ok",
+      "bytes": 655
+    },
+    {
+      "model": "MA5680T",
+      "context": "giu 0/17",
+      "command": "display port ddm-info 1",
+      "status": "ok",
+      "bytes": 251
+    },
+    {
+      "model": "MA5680T",
+      "context": "giu 0/17",
+      "command": "display port traffic 1",
+      "status": "ok",
+      "bytes": 1015
+    },
+    {
+      "model": "MA5680T",
+      "context": "scu 0/7",
+      "command": "display port state all",
+      "status": "ok",
+      "bytes": 2113
+    },
+    {
+      "model": "MA5680T",
+      "context": "scu 0/7",
+      "command": "display port traffic 0",
+      "status": "ok",
+      "bytes": 966
+    }
+  ]
+}
