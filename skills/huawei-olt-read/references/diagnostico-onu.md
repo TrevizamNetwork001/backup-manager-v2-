@@ -53,12 +53,15 @@ Nas amostras offline das duas OLTs, a resposta foi `Run state: offline`, `Config
 | `offline` e `dying-gasp` | Provável perda de alimentação da ONT | `display ont register-info <P> <ONT-ID>`; confirmar fonte e energia no local |
 | `online` e último motivo `dying-gasp` | Queda elétrica histórica; ONT recuperada | Histórico de registro para frequência das quedas |
 | `offline` e `LOSi/LOBi` | Possível perda óptica | Histórico, estado da PON e inspeção de fibra/conectores |
+| `offline` e `SFi` | Falha de sinal da ONT; causa física específica ainda precisa ser localizada | Histórico de registro, estado PON e caminho óptico |
 | `online` e último motivo `LOSi/LOBi` | Falha óptica histórica | Potência atual e histórico de registro |
 | `offline` e causa `-` | Motivo não demonstrado | Histórico, alarmes ativos e estado da PON; manter causa indeterminada |
 | `online` com `Config state` diferente de `normal` ou `Match state` diferente de `match` | Possível problema de provisionamento ou perfil | `display ont capability <P> <ONT-ID>`, versão e serviço associado |
 | `online` e nenhuma porta Ethernet `up` | Pode ser uso só de Wi-Fi ou porta de cliente desligada | Confirmar topologia do cliente antes de classificar como falha |
 
-`data.alerts[].severity` distingue `warning` para ONT atualmente offline e `info` para último motivo de queda em ONT online. É uma hipótese operacional baseada na resposta da OLT, não diagnóstico definitivo da instalação do cliente.
+Para **motivos de queda**, `data.alerts[].severity` usa `warning` quando a ONT está offline e `info` quando mostra apenas a última queda de uma ONT online. `Config state: failed` ou perfil sem correspondência em ONT online gera `warning`. Cada alerta é uma hipótese operacional baseada na resposta da OLT, não diagnóstico definitivo da instalação do cliente.
+
+Além das amostras iniciais desta página, uma revisão dos alarmes ativos encontrou **ONTs realmente offline** com `Last down cause: dying-gasp` e `LOSi/LOBi` nas três OLTs. Na MA5680T apareceu também `SFi`, identificado pela [documentação de alarmes da Huawei](https://info.support.huawei.com/network/ptmngsys/Web/tsrev_access/en/content/access/20_gpononu_frequently_goes_online_and_offline/trouble_510802.html) como falha de sinal da ONT. O driver emitiu `power_loss`, `optical_loss` e `signal_fail`, respectivamente. Veja [ocorrencias-reais.md](ocorrencias-reais.md) para a evidência anonimizada.
 
 ## 4. Sinal, serviços e portas
 

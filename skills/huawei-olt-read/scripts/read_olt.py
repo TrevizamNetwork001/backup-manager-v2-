@@ -96,6 +96,54 @@ def run(channel, command, timeout):
 def filter_output(command, output):
     """Extract stable fields; keep useful lines for firmware-specific tables."""
     lower = command.lower()
+    if lower == "display board 0":
+        boards = []
+        for line in output.splitlines():
+            match = re.match(r"^\s*(\d+)\s+(H\w+)\s+(Normal|Active_normal|Standby_normal|Fault|Offline)\b", line, re.I)
+            if match:
+                boards.append({"slot": int(match.group(1)), "board": match.group(2),
+                               "status": match.group(3)})
+        if boards:
+            return {"boards": boards, "count": len(boards)}
+    if lower == "display alarm active all":
+        names = re.findall(r"(?im)^\s*ALARM NAME\s*:\s*(.+?)\s*$", output)
+        counts = {}
+        for name in names:
+            counts[name] = counts.get(name, 0) + 1
+        alerts = []
+        for name, count in counts.items():
+            kind = name.lower()
+            if "dying-gasp" in kind:
+                code = "ont_power_events"
+            elif "losi" in kind or "lobi" in kind or "distribute fiber is broken" in kind:
+                code = "ont_optical_events"
+            elif "feeder fiber" in kind or "ethernet optical port" in kind:
+                code = "fiber_or_uplink_alarm"
+            elif "configuration recovery fails" in kind:
+                code = "ont_config_recovery_alarm"
+            else:
+                continue
+            alerts.append({"code": code, "severity": "warning", "count": count,
+                           "message": "Registros ativos desta categoria; confira parâmetros e estado atual antes de atribuir a causa a um cliente."})
+        return {"total": len(names), "categories": [
+            {"name": name, "count": count} for name, count in counts.items()], "alerts": alerts}
+    if lower == "display lacp link-aggregation summary":
+        groups = []
+        alerts = []
+        for line in output.splitlines():
+            match = re.match(r"^\s*(\d+)\s+\d+\s+[0-9a-f]+(?:-[0-9a-f]+)+\s+(\d+)\s+(\d+)\s+", line, re.I)
+            if not match:
+                continue
+            group = {"id": int(match.group(1)), "selected": int(match.group(2)),
+                     "standby": int(match.group(3))}
+            groups.append(group)
+            if group["selected"] == 0:
+                alerts.append({"code": "lacp_no_selected_members", "severity": "warning",
+                               "group": group["id"], "message": "Grupo sem membros SELECTED; confira portas e par LACP."})
+            elif group["standby"]:
+                alerts.append({"code": "lacp_standby_members", "severity": "info",
+                               "group": group["id"], "message": "Há membros STANDBY; confira estado físico e par LACP antes de classificar como falha."})
+        return {"groups": groups, "alerts": alerts}
     if lower == "display version":
         version = re.search(r"(?im)^\s*VERSION\s*:\s*(\S+)", output)
         patch = re.search(r"(?im)^\s*PATCH\s*:\s*(\S+)", output)
@@ -150,6 +198,11 @@ def filter_output(command, output):
                 alerts.append({"code": "optical_loss" if state == "offline" else "historical_optical_loss",
                                "severity": "warning" if state == "offline" else "info",
                                "message": "Última queda indica possível perda de sinal óptico; confira fibra, conectores e potência." if state == "offline" else "Última queda indicou possível perda de sinal óptico; a ONT está online agora.",
+                               "next_command": "display ont register-info <P> <ONT-ID>"})
+            elif re.search(r"\bsfi\b", cause):
+                alerts.append({"code": "signal_fail" if state == "offline" else "historical_signal_fail",
+                               "severity": "warning" if state == "offline" else "info",
+                               "message": "Última queda indica falha de sinal da ONT (SFi); confira histórico e caminho óptico." if state == "offline" else "Última queda indicou falha de sinal da ONT (SFi); ela está online agora.",
                                "next_command": "display ont register-info <P> <ONT-ID>"})
             elif state == "offline":
                 alerts.append({"code": "offline_unknown_cause", "severity": "warning",

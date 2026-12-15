@@ -15,6 +15,7 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | [references/validacao-real.md](references/validacao-real.md) | Bateria real de chassi, placas, PON, ONT, portas, alarmes e formatos |
 | [references/validacao-real-2026-12-15.json](references/validacao-real-2026-12-15.json) | Registro anonimizado de 170 consultas nas três OLTs |
 | [references/compatibilidade-versoes.md](references/compatibilidade-versoes.md) | Comandos corrigidos e testados em R018, R019 e R021 |
+| [references/ocorrencias-reais.md](references/ocorrencias-reais.md) | ONTs offline e falha de configuração observadas em alarmes reais |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |
@@ -85,7 +86,7 @@ python scripts/read_olt.py --command 'display version' --format json-filtrado
 {"host":"192.0.2.10","gpon":null,"interface":null,"results":[{"command":"display version","data":{"version":"MA5800V100R021C11","patch":"SPH306"}}]}
 ```
 
-Para `display ont info <P> <ONT-ID>`, o JSON filtrado traz `data.fields` e `data.alerts`, distinguindo falha atual de último motivo histórico. Para tabelas ou saídas de firmware sem parser específico, usa `data.lines`, removendo linhas vazias e separadores. Assim ele não inventa nomes de colunas. Para ver a resposta completa, use `json-bruto` ou `txt`. Os formatos antigos `json` e `text` continuam aceitos como aliases de `json-bruto` e `txt`.
+Para `display ont info <P> <ONT-ID>`, o JSON filtrado traz `data.fields` e `data.alerts`, distinguindo falha atual de último motivo histórico. `display board 0` retorna `data.boards`; `display alarm active all` retorna `data.total`, categorias e alertas agregados; o resumo LACP retorna grupos com contagens `selected`/`standby`. Para saídas sem parser específico, usa `data.lines`, removendo linhas vazias e separadores. Para ver a resposta completa, use `json-bruto` ou `txt`. Os formatos antigos `json` e `text` continuam aceitos como aliases de `json-bruto` e `txt`.
 
 ## 5. Consultar placa, alarmes e uplink
 
@@ -188,6 +189,8 @@ print(filtered_data(resultado))
 ## Validação realizada
 
 Em 15/12/2026, uma bateria ampliada de leitura foi executada nas MA5800-X15, MA5800-X17 e MA5680T cadastradas no Backup Manager: 170 consultas registradas, cobrindo chassi, placas, alarmes, portas PON, amostras de ONT online/offline, serviço, VLAN, MAC, uplink e LACP. Os três formatos da CLI também passaram nas três OLTs. Consulte [references/validacao-real.md](references/validacao-real.md) para os resultados, limites da amostragem e reprodução.
+
+O JSON estruturado de placas, alarmes e LACP foi repetido nas três OLTs. Os totais de alarmes são instantâneos e variaram entre leituras. A bateria de comandos amostrou uma porta PON e uma ONT online/offline por OLT. Uma consulta posterior a ONTs citadas nos alarmes ativos validou `power_loss`, `optical_loss`, `signal_fail` e `config_not_normal` em ocorrências reais; veja [references/ocorrencias-reais.md](references/ocorrencias-reais.md). `profile_mismatch` e falha real de grupo LACP sem membro selecionado ainda não tiveram ocorrência disponível para validação.
 
 As referências externas usadas na escolha dos comandos estão no fim do [catálogo](references/commands.md).
 O resultado comando a comando da comparação com a skill Hermes está em [references/hermes-audit.md](references/hermes-audit.md).

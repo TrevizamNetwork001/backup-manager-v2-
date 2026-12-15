@@ -40,6 +40,6 @@ Na MA5800-X15, o resumo mostrou `Select 2`, `Standby 2`, `Load YES`, `Backup NO`
 | Grupo ausente | Confirme `display link-aggregation all` e inventário de uplinks; não suponha falha de LACP |
 | Tráfego só em um membro | Colete contadores em dois instantes e avalie política de distribuição antes de concluir falha |
 
-O JSON filtrado devolve `data.lines` para os comandos de LACP, preservando as linhas úteis sem supor colunas iguais entre versões. Use `json-bruto` para a saída completa. As respostas podem conter MAC do parceiro LACP; remova-o antes de publicar.
+O JSON filtrado de `display lacp link-aggregation summary` devolve `data.groups` com `id`, `selected` e `standby`, sem o MAC do parceiro, e `data.alerts` para grupo sem membros selecionados ou com membros standby. O primeiro caso é aviso; standby é informação que exige verificação física e do par remoto. Para `verbose` e outras saídas sem parser específico, o JSON filtrado devolve `data.lines`; use `json-bruto` para a resposta completa. A saída bruta pode conter o MAC do parceiro LACP.
 
 Referências de sintaxe: [guia MA5600/MA5603T](https://disnetern.ru/wp-content/uploads/2016/11/MA5600TMA5603T-V800R011C00-Commissioning-and-Configuration-Guide-04.pdf) e [exemplo MA5800](https://iatecnologia.net/configurando-agregacao-de-link-olt-huawei-ma5800-e-no-switch-huawei/). Os estados e números acima vieram das leituras reais, não desses exemplos.

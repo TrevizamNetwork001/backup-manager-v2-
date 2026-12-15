@@ -129,8 +129,10 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual({"version": "MA5800V100R021C11", "patch": "SPH306"},
                          data["results"][0]["data"])
         self.assertEqual({"cpu_percent": 8}, data["results"][1]["data"])
-        self.assertEqual(["SlotID BoardName", "1 H901GPUF Normal"],
-                         data["results"][2]["data"]["lines"])
+        self.assertEqual({"boards": [{"slot": 1, "board": "H901GPUF", "status": "Normal"}],
+                          "count": 1}, data["results"][2]["data"])
+        self.assertEqual({"lines": ["Unknown table"]},
+                         reader.filter_output("display board 1", "-----\nUnknown table\n-----\n"))
         self.assertEqual({"memory_percent": 75},
                          reader.filter_output("display mem 0/7", "Memory occupancy: 75%\n"))
         self.assertEqual({"up_kbps": 0, "down_kbps": 12},
@@ -149,6 +151,30 @@ class ReaderTests(unittest.TestCase):
         los = reader.filter_output("display ont info 0 7",
             "Run state : offline\nLast down cause : LOSi/LOBi\n")
         self.assertEqual("optical_loss", los["alerts"][0]["code"])
+        sfi = reader.filter_output("display ont info 0 7",
+            "Run state : offline\nLast down cause : SFi\n")
+        self.assertEqual("signal_fail", sfi["alerts"][0]["code"])
+        provisioning = reader.filter_output("display ont info 0 7",
+            "Run state : online\nConfig state : failed\nMatch state : mismatch\nLast down cause : -\n")
+        self.assertEqual({"config_not_normal", "profile_mismatch"},
+                         {alert["code"] for alert in provisioning["alerts"]})
+
+    def test_chassis_alarm_and_lacp_filtered_data(self):
+        boards = reader.filter_output("display board 0",
+            "SlotID BoardName Status\n1 H901GPUF Normal\n8 H902MPLA Active_normal\n")
+        self.assertEqual(2, boards["count"])
+        self.assertEqual("H902MPLA", boards["boards"][1]["board"])
+        alarms = reader.filter_output("display alarm active all",
+            "ALARM NAME : The dying-gasp of GPON ONTi (DGi) is generated\n"
+            "ALARM NAME : The dying-gasp of GPON ONTi (DGi) is generated\n"
+            "ALARM NAME : The distribute fiber is broken (LOSi/LOBi)\n")
+        self.assertEqual(3, alarms["total"])
+        self.assertEqual(2, alarms["alerts"][0]["count"])
+        lacp = reader.filter_output("display lacp link-aggregation summary",
+            "Agg Partner Select Standby\n"
+            "1 32768 5413-102a-c5d0 2 2 YES NO 0 /8 /0 1\n")
+        self.assertEqual({"id": 1, "selected": 2, "standby": 2}, lacp["groups"][0])
+        self.assertEqual("info", lacp["alerts"][0]["severity"])
 
 
 if __name__ == "__main__":
