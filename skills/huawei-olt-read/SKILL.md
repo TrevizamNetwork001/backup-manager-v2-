@@ -13,6 +13,10 @@ Para escolher comandos por assunto e saber quando usar `--gpon`, consulte [refer
 
 Para os comandos adicionais de gerência, ONT e uplink encontrados nas páginas ERtech, consulte [references/ertechnol.md](references/ertechnol.md). Ela distingue sintaxes que responderam nos modelos testados das que a CLI rejeitou.
 
+Para atendimento de ONT, siga [references/diagnostico-onu.md](references/diagnostico-onu.md): localize a ONT, leia estado e última queda, consulte histórico e só então sinal, portas e serviço. `dying-gasp` sugere perda de alimentação; `LOSi/LOBi` sugere perda óptica. Se a ONT estiver online, o último motivo é histórico. Se estiver offline e a causa for `-`, não atribua causa sem evidência. `json-filtrado` retorna `data.alerts` com hipótese, gravidade e próxima consulta.
+
+Para link aggregation/LACP no uplink, siga [references/link-aggregation.md](references/link-aggregation.md): descubra o master, leia resumo e membros `SELECTED`/`STANDBY`, depois consulte estado físico e DDM de cada porta. A MA5680T testada não tinha grupo configurado. Não confunda ausência de grupo com falha de protocolo.
+
 ## Uso
 
 Requer Python 3.10+ e `paramiko` (`python3 -m pip install 'paramiko>=4,<5'`) no ambiente em que o script roda. Forneça host e credenciais por variáveis de ambiente, sem colocá-las nos argumentos ou no código:

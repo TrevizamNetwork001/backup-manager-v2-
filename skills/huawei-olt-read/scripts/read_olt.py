@@ -116,6 +116,45 @@ def filter_output(command, output):
             "The automatically found ONTs do not exist" in output):
         return {"items": []}
 
+    if re.fullmatch(r"display ont info \d+ \d+", lower):
+        wanted = {"run state": "run_state", "config state": "config_state",
+                  "match state": "match_state", "last down cause": "last_down_cause",
+                  "ont distance(m)": "distance_m"}
+        fields = {}
+        for line in output.splitlines():
+            match = re.fullmatch(r"\s*([^:]+?)\s*:\s*(.*?)\s*", line)
+            if match:
+                key = wanted.get(match.group(1).strip().lower())
+                if key:
+                    fields[key] = match.group(2).strip()
+        if fields:
+            state = fields.get("run_state", "").lower()
+            cause = fields.get("last_down_cause", "").lower()
+            alerts = []
+            if "dying-gasp" in cause:
+                alerts.append({"code": "power_loss" if state == "offline" else "historical_power_loss",
+                               "severity": "warning" if state == "offline" else "info",
+                               "message": "Última queda indica provável perda de alimentação da ONT; confirme a fonte e a energia no local." if state == "offline" else "Última queda indicou provável perda de alimentação; a ONT está online agora.",
+                               "next_command": "display ont register-info <P> <ONT-ID>"})
+            elif "los" in cause or "lob" in cause:
+                alerts.append({"code": "optical_loss" if state == "offline" else "historical_optical_loss",
+                               "severity": "warning" if state == "offline" else "info",
+                               "message": "Última queda indica possível perda de sinal óptico; confira fibra, conectores e potência." if state == "offline" else "Última queda indicou possível perda de sinal óptico; a ONT está online agora.",
+                               "next_command": "display ont register-info <P> <ONT-ID>"})
+            elif state == "offline":
+                alerts.append({"code": "offline_unknown_cause", "severity": "warning",
+                               "message": "ONT offline; a causa da queda não foi identificada nesta resposta.",
+                               "next_command": "display ont register-info <P> <ONT-ID>"})
+            if state == "online" and fields.get("config_state", "").lower() not in ("", "normal"):
+                alerts.append({"code": "config_not_normal", "severity": "warning",
+                               "message": "ONT online com estado de configuração diferente de normal; verifique provisionamento.",
+                               "next_command": "display ont capability <P> <ONT-ID>"})
+            if state == "online" and fields.get("match_state", "").lower() not in ("", "match"):
+                alerts.append({"code": "profile_mismatch", "severity": "warning",
+                               "message": "ONT online com perfil sem correspondência; verifique modelo e perfil provisionado.",
+                               "next_command": "display ont capability <P> <ONT-ID>"})
+            return {"fields": fields, "alerts": alerts}
+
     fields = {}
     if lower.startswith("display ont info by-sn") or lower.startswith("display port ddm-info"):
         for line in output.splitlines():

@@ -17,10 +17,12 @@ Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CL
 | MACs | `display mac-address vlan 3713`, `display mac-address service-port 100` | Sem `--gpon` |
 | Uplink da MA5800 | `display port state all`, `display port ddm-info 0`, `display port traffic 0` | `--interface 'mpu 0/8'`; use o slot da placa de controle |
 | Uplink da MA5680T com X2CS | `display port state all`, `display port ddm-info 1`, `display port opticstate 1`, `display port traffic 1` | `--interface 'giu 0/17'`; confirme slot e porta online em `display board 0` e `display port state all` |
+| Agregação/LACP | `display link-aggregation all`, `display lacp link-aggregation summary`, `display link-aggregation 0/8/0`, `display lacp link-aggregation verbose 1` | Sem interface; descubra master e grupo antes dos detalhes; veja [link-aggregation.md](link-aggregation.md) |
 | Portas da SCUN na MA5680T | `display port state all`, `display port traffic 0` | `--interface 'scu 0/7'`; nesse equipamento, as quatro portas da SCUN estavam sem módulo |
 | Logs | `display log all` | Sem interface; atenção ao volume |
 
 Para consultas adicionais de gerência, GPON e VLAN extraídas das páginas ERtech, com o resultado de testes por modelo, veja [ertechnol.md](ertechnol.md).
+Para atendimento de ONT e interpretação de `dying-gasp`/`LOSi`, veja [diagnostico-onu.md](diagnostico-onu.md).
 
 Exemplo de diagnóstico por SN: consulte `display ont info by-sn <SN>` para obter F/S/P e ONT-ID. Depois use `--gpon <F>/<S>` com `display ont optical-info <P> <ONT-ID>` e, se necessário, `display ont port state <P> <ONT-ID> eth-port all`. Faça as consultas em duas invocações porque o primeiro comando roda fora da interface GPON.
 

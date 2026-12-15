@@ -109,6 +109,19 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual(["SlotID BoardName", "1 H901GPUF Normal"],
                          data["results"][2]["data"]["lines"])
 
+    def test_ont_alerts_distinguish_current_from_historical_failure(self):
+        online = reader.filter_output("display ont info 0 7",
+            "Run state : online\nConfig state : normal\nMatch state : match\nLast down cause : dying-gasp\n")
+        self.assertEqual("historical_power_loss", online["alerts"][0]["code"])
+        self.assertEqual("info", online["alerts"][0]["severity"])
+        self.assertEqual("display ont register-info <P> <ONT-ID>", online["alerts"][0]["next_command"])
+        offline = reader.filter_output("display ont info 0 7",
+            "Run state : offline\nConfig state : initial\nLast down cause : -\n")
+        self.assertEqual("offline_unknown_cause", offline["alerts"][0]["code"])
+        los = reader.filter_output("display ont info 0 7",
+            "Run state : offline\nLast down cause : LOSi/LOBi\n")
+        self.assertEqual("optical_loss", los["alerts"][0]["code"])
+
 
 if __name__ == "__main__":
     unittest.main()

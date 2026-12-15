@@ -9,6 +9,8 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | [scripts/read_olt.py](scripts/read_olt.py) | Driver e programa de linha de comando |
 | [references/commands.md](references/commands.md) | Comandos por assunto, modo de CLI e resultados de campo |
 | [references/ertechnol.md](references/ertechnol.md) | Consultas das páginas ERtech e compatibilidade observada |
+| [references/diagnostico-onu.md](references/diagnostico-onu.md) | Diagnóstico de cliente, alertas e evidências reais anonimizadas |
+| [references/link-aggregation.md](references/link-aggregation.md) | Diagnóstico LACP e testes reais de membros |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |
@@ -77,7 +79,7 @@ python scripts/read_olt.py --command 'display version' --format json-filtrado
 {"host":"192.0.2.10","gpon":null,"interface":null,"results":[{"command":"display version","data":{"version":"MA5800V100R021C11","patch":"SPH306"}}]}
 ```
 
-Para tabelas ou saídas de firmware sem parser específico, o JSON filtrado usa `data.lines`, removendo linhas vazias e separadores. Assim ele não inventa nomes de colunas. Para ver a resposta completa, use `json-bruto` ou `txt`. Os formatos antigos `json` e `text` continuam aceitos como aliases de `json-bruto` e `txt`.
+Para `display ont info <P> <ONT-ID>`, o JSON filtrado traz `data.fields` e `data.alerts`, distinguindo falha atual de último motivo histórico. Para tabelas ou saídas de firmware sem parser específico, usa `data.lines`, removendo linhas vazias e separadores. Assim ele não inventa nomes de colunas. Para ver a resposta completa, use `json-bruto` ou `txt`. Os formatos antigos `json` e `text` continuam aceitos como aliases de `json-bruto` e `txt`.
 
 ## 5. Consultar placa, alarmes e uplink
 
@@ -123,6 +125,10 @@ python scripts/read_olt.py --gpon 0/1 --command 'display ont port state 0 1 eth-
 ```
 
 Consulte [references/commands.md](references/commands.md) para mais comandos. A sintaxe varia por modelo e firmware.
+
+Para investigar a ONT de um cliente, siga [references/diagnostico-onu.md](references/diagnostico-onu.md). O guia mostra a sequência testada e exemplos reais anonimizados de `dying-gasp`, `LOSi/LOBi` e ONT offline sem causa identificada. `Last down cause` é histórico quando a ONT está online.
+
+Para checar agregação de uplinks e LACP, siga [references/link-aggregation.md](references/link-aggregation.md). O guia registra os membros `SELECTED` e `STANDBY` observados nas duas MA5800 e a ausência de grupo na MA5680T testada.
 
 ## 7. Testar e verificar
 
@@ -175,6 +181,6 @@ print(filtered_data(resultado))
 
 ## Validação realizada
 
-Em 15/12/2026, consultas somente de leitura foram executadas em uma MA5800-X15, uma MA5800-X17 e uma MA5680T cadastradas no Backup Manager. Foram confirmados versão, placas, alarmes, CPU e temperatura por slot, estado e tráfego do uplink, sinal óptico e portas de ONT. A MA5680T também respondeu à busca por SN. Os resultados variam conforme o modelo e o firmware; consulte [references/commands.md](references/commands.md) para o escopo de cada comando.
+Em 15/12/2026, consultas somente de leitura foram executadas em uma MA5800-X15, uma MA5800-X17 e uma MA5680T cadastradas no Backup Manager. Foram confirmados versão, placas, alarmes, CPU e temperatura por slot, estado e tráfego do uplink, sinal óptico e portas de ONT. A MA5680T também respondeu à busca por SN. Diagnóstico detalhado de ONT foi executado na X15 e na MA5680T; agregação/LACP foi consultada nas três. Os resultados variam conforme o modelo e o firmware; consulte as referências desta pasta para o escopo de cada comando.
 
 As referências externas usadas na escolha dos comandos estão no fim do [catálogo](references/commands.md).
