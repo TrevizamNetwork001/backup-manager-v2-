@@ -14,6 +14,7 @@ Driver Python independente para executar consultas `display` por SSH e receber a
 | [references/hermes-audit.md](references/hermes-audit.md) | Matriz de validação dos comandos de leitura da skill Hermes |
 | [references/validacao-real.md](references/validacao-real.md) | Bateria real de chassi, placas, PON, ONT, portas, alarmes e formatos |
 | [references/validacao-real-2026-12-15.json](references/validacao-real-2026-12-15.json) | Registro anonimizado de 170 consultas nas três OLTs |
+| [references/compatibilidade-versoes.md](references/compatibilidade-versoes.md) | Comandos corrigidos e testados em R018, R019 e R021 |
 | [SKILL.md](SKILL.md) | Instruções para um agente escolher e executar consultas |
 | [tests/test_read_olt.py](tests/test_read_olt.py) | Testes locais sem acesso à OLT |
 | [requirements.txt](requirements.txt) | Dependência Python |
@@ -190,3 +191,4 @@ Em 15/12/2026, uma bateria ampliada de leitura foi executada nas MA5800-X15, MA5
 
 As referências externas usadas na escolha dos comandos estão no fim do [catálogo](references/commands.md).
 O resultado comando a comando da comparação com a skill Hermes está em [references/hermes-audit.md](references/hermes-audit.md).
+As formas de memória, patch, placa e porta PON confirmadas por versão estão em [references/compatibilidade-versoes.md](references/compatibilidade-versoes.md).

@@ -10,14 +10,14 @@ Fonte comparada: [olt-huawei-ops](https://github.com/clfigueiredo/hermes-infra-s
 | --- | --- | --- | --- |
 | `display version`, `display board 0`, `display sysuptime` | Respondeu | Respondeu | Também testados na X17 |
 | `display cpu` | Rejeitado sem parâmetro | Rejeitado sem parâmetro | `display cpu F/S` respondeu nas três OLTs |
-| `display memory` | Rejeitado | Rejeitado | `display memory F/S` também rejeitado nos slots testados |
-| `display patch-information` | Rejeitado | Rejeitado | `display version` forneceu versão e patch |
+| `display memory` | Rejeitado | Rejeitado | `display memory F/S` também rejeitado; a forma correta `display mem F/S` respondeu nas três versões, veja [compatibilidade-versoes.md](compatibilidade-versoes.md) |
+| `display patch-information` | Rejeitado | Rejeitado | `display patch all` respondeu nas três versões; `display version` também forneceu versão e patch |
 | `display alarm active`, `display alarm history` | Incompleto | Incompleto | Acrescentar `all`; ambos responderam nas três OLTs |
 | `display log` | Incompleto | Incompleto | `display log all` respondeu em ambas, com saída grande |
 | `display saved-configuration` | Respondeu, ~1,48 MB | Respondeu, ~0,43 MB | Saída sensível; não publicada e não incluída em relatórios de clientes |
 | `display ont-lineprofile gpon all` | Respondeu | Respondeu | Leitura de perfis |
 | `display ont-srvprofile gpon all` | Respondeu | Respondeu | Leitura de perfis |
-| `display traffic-table ip` | Rejeitado | Rejeitado | Sintaxe da fonte não validada nesses firmwares |
+| `display traffic-table ip` | Rejeitado | Rejeitado | `display traffic table ip from-index 0` respondeu nas três versões, veja [compatibilidade-versoes.md](compatibilidade-versoes.md) |
 
 ## ONT e PON
 

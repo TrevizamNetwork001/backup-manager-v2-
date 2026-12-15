@@ -6,11 +6,15 @@ Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CL
 | --- | --- | --- |
 | Versão e placas | `display version`, `display board 0`, `display sysuptime` | Sem `--gpon` |
 | CPU e temperatura da placa | `display cpu 0/8`, `display temperature 0/8` | Sem interface; substitua pelo slot mostrado em `display board 0` |
+| Memória da placa | `display mem 0/8` | Sem interface; `display memory` foi rejeitado, `display mem F/S` respondeu em R018/R019/R021 |
+| Patch e detalhe da placa | `display patch all`, `display board 0/1` | Sem interface; o detalhe da placa pode ser grande |
 | Alarmes ativos | `display alarm active all` | Sem interface; pode retornar uma lista grande |
 | Histórico de alarmes | `display alarm history all` | Sem interface; pode retornar uma lista grande |
 | ONT por serial | `display ont info by-sn 48575443A1B2C3D4` | Sem `--gpon` |
 | ONTs descobertas | `display ont autofind all` | Sem `--gpon`; confira suporte no firmware |
 | ONTs da porta | `display ont info 0 all` | `--gpon 0/1` para a porta PON 0 do slot 1 |
+| Estado/configuração da PON | `display port info 0`, `display port state 0` | `--gpon F/S`; responderam em R018/R019/R021 |
+| Tráfego instantâneo da ONT | `display ont traffic 0 1` | `--gpon F/S`; não confunda uma amostra de 0 kbps com falha |
 | Sinal óptico | `display ont optical-info 0 1` | `--gpon 0/1` para PON 0, ONT-ID 1 |
 | Portas Ethernet da ONT | `display ont port state 0 1 eth-port all` | `--gpon 0/1` para PON 0, ONT-ID 1 |
 | Serviços | `display service-port all`, `display service-port vlan 3713` | Sem `--gpon`; consultas grandes podem demorar |
@@ -24,6 +28,7 @@ Exemplos para `--command`. Os comandos dependem do modelo, firmware e modo de CL
 Para consultas adicionais de gerência, GPON e VLAN extraídas das páginas ERtech, com o resultado de testes por modelo, veja [ertechnol.md](ertechnol.md).
 Para atendimento de ONT e interpretação de `dying-gasp`/`LOSi`, veja [diagnostico-onu.md](diagnostico-onu.md).
 Para a bateria real ampliada em três OLTs, veja [validacao-real.md](validacao-real.md) e o [registro JSON](validacao-real-2026-12-15.json).
+Para as formas confirmadas por firmware, inclusive `display resource occupancy mem`, `display data sync state` e `display traffic table ip from-index 0`, veja [compatibilidade-versoes.md](compatibilidade-versoes.md).
 
 Exemplo de diagnóstico por SN: consulte `display ont info by-sn <SN>` para obter F/S/P e ONT-ID. Depois use `--gpon <F>/<S>` com `display ont optical-info <P> <ONT-ID>` e, se necessário, `display ont port state <P> <ONT-ID> eth-port all`. Faça as consultas em duas invocações porque o primeiro comando roda fora da interface GPON.
 

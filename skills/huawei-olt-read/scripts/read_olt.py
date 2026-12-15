@@ -109,6 +109,10 @@ def filter_output(command, output):
         cpu = re.search(r"(?im)^\s*CPU occupancy\s*:\s*(\d+)%", output)
         if cpu:
             return {"cpu_percent": int(cpu.group(1))}
+    if re.fullmatch(r"display mem \d+/\d+", lower):
+        memory = re.search(r"(?im)^\s*Memory occupancy\s*:\s*(\d+)%", output)
+        if memory:
+            return {"memory_percent": int(memory.group(1))}
     if re.fullmatch(r"display temperature \d+/\d+", lower):
         temperature = re.search(r"(?im)The temperature of the board\s*:\s*(-?\d+)C", output)
         if temperature:
@@ -116,6 +120,11 @@ def filter_output(command, output):
     if (lower.startswith("display ont autofind") and
             "The automatically found ONTs do not exist" in output):
         return {"items": []}
+
+    if re.fullmatch(r"display ont traffic \d+ \d+", lower):
+        rates = re.findall(r"(?im)^\s*(up|down) traffic \(kbps\)\s*:\s*(\d+)", output)
+        if len(rates) == 2:
+            return {f"{direction.lower()}_kbps": int(value) for direction, value in rates}
 
     if re.fullmatch(r"display ont info \d+ \d+", lower):
         wanted = {"run state": "run_state", "config state": "config_state",

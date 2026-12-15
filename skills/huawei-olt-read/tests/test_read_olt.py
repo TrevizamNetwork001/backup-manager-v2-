@@ -131,6 +131,11 @@ class ReaderTests(unittest.TestCase):
         self.assertEqual({"cpu_percent": 8}, data["results"][1]["data"])
         self.assertEqual(["SlotID BoardName", "1 H901GPUF Normal"],
                          data["results"][2]["data"]["lines"])
+        self.assertEqual({"memory_percent": 75},
+                         reader.filter_output("display mem 0/7", "Memory occupancy: 75%\n"))
+        self.assertEqual({"up_kbps": 0, "down_kbps": 12},
+                         reader.filter_output("display ont traffic 0 7",
+                                              "Up traffic (kbps) : 0\nDown traffic (kbps) : 12\n"))
 
     def test_ont_alerts_distinguish_current_from_historical_failure(self):
         online = reader.filter_output("display ont info 0 7",

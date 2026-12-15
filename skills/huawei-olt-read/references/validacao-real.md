@@ -82,3 +82,5 @@ python scripts/read_olt.py --interface 'mpu 0/8' --command 'display port state a
 Substitua slot, PON e ONT-ID conforme `display board 0` e `display ont info <P> all`. O exemplo `display ont info 0 1` exige que essa ONT exista na porta escolhida. Os comandos de alarmes, logs, MAC, inventário e configuração salva podem produzir saídas grandes ou sensíveis; compartilhe apenas campos necessários.
 
 O teste cobriu os **comandos** em amostras reais, não todas as portas, placas GPON ou ONTs de cada chassi. CPU/temperatura foram medidas nos slots indicados, e o diagnóstico detalhado de ONT foi feito em uma amostra online e uma offline por OLT. Isso permite verificar sintaxe, saída e diferenças de firmware sem inferir que todas as instalações de clientes foram diagnosticadas.
+
+Uma rodada posterior, documentada em [compatibilidade-versoes.md](compatibilidade-versoes.md), repetiu 15 consultas adicionais da documentação MA56xx/MA5800 nas três versões reais e confirmou as formas corretas de memória, patch, detalhe de placa, porta PON e tráfego instantâneo de ONT. Essa rodada é adicional aos 170 registros JSON acima.

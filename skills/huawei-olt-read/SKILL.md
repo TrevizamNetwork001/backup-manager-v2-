@@ -21,6 +21,8 @@ Para saber quais comandos da referência externa `olt-huawei-ops` foram aceitos 
 
 Para a bateria completa em três OLTs reais, consulte [references/validacao-real.md](references/validacao-real.md) e o [registro JSON](references/validacao-real-2026-12-15.json). Ele distingue leitura válida, objeto ausente e consulta rejeitada. A bateria amostrou uma porta PON e uma ONT online/offline por equipamento; não infira que todos os clientes foram diagnosticados.
 
+Para escolher a sintaxe de memória, patch, detalhe de placa, porta PON e tráfego de ONT nos firmwares MA5680T R018 e MA5800 R019/R021, consulte [references/compatibilidade-versoes.md](references/compatibilidade-versoes.md). `display mem F/S` e `display patch all` responderam nas três versões; `display memory` e `display patch-information` foram rejeitados nos testes anteriores.
+
 ## Uso
 
 Requer Python 3.10+ e `paramiko` (`python3 -m pip install 'paramiko>=4,<5'`) no ambiente em que o script roda. Forneça host e credenciais por variáveis de ambiente, sem colocá-las nos argumentos ou no código:
