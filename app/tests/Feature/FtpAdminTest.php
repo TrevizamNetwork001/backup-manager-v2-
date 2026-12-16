@@ -46,7 +46,7 @@ class FtpAdminTest extends TestCase
         $response->assertSee($account->secret);
         $this->assertNotSame($account->secret, DB::table('ftp_accounts')->where('id', $account->id)->value('secret'));
         $this->get(route('ftp.show', $account))->assertOk()->assertSee('Path remoto')->assertDontSee($account->secret);
-        $this->get(route('ftp.show', ['ftpAccount' => $account, 'deletion_preview' => 1]))->assertOk()->assertSee($account->homePath());
+        $this->get(route('ftp.show', ['ftpAccount' => $account, 'deletion_preview' => 1]))->assertOk()->assertDontSee($account->homePath());
         $this->get(route('ftp.index'))->assertOk()->assertDontSee($account->secret);
         Artisan::call('ftp:accounts');
         $rows = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
