@@ -81,9 +81,6 @@ class TelegramBackupCopy
             $isHuaweiPart = $this->huaweiBundle->isPart($artifact);
             $members = $isZtePart ? $this->zteBundle->members($artifact)
                 : ($isHuaweiPart ? $this->huaweiBundle->members($artifact) : collect());
-            if ($isHuaweiPart && $members->isEmpty() && $artifact->backupExecution->received_at?->greaterThan(now()->subHours(6))) {
-                continue;
-            }
             if ($members->isNotEmpty() && $members->every(fn ($member) => $member->validated_at >= $since)
                 && ! DB::table('telegram_backup_sends')->whereIn('backup_artifact_id', $members->pluck('id'))->exists()) {
                 foreach ($members as $member) {

@@ -271,16 +271,16 @@ class TelegramBackupCopyTest extends TestCase
             app(HuaweiBackupBundle::class)->filename($data)));
     }
 
-    public function test_huawei_configuration_waits_for_data_before_single_file_fallback(): void
+    public function test_huawei_configuration_is_sent_immediately_without_data(): void
     {
         $this->enable();
         [$configuration, $data] = $this->huaweiPair();
         $data->delete();
         $copy = app(TelegramBackupCopy::class);
-        $this->assertSame(0, $copy->enqueueNew());
-
-        $configuration->backupExecution->update(['received_at' => now()->subHours(7)]);
         $this->assertSame(['queued' => 1, 'sent' => 1, 'failed' => 0], $copy->run());
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => $request->hasFile('document', null, $copy->filename($configuration).'.zip')
+            && str_contains($this->field($request, 'caption'), $configuration->original_filename));
     }
 
     public function test_huawei_zip_rejects_other_dates_and_changed_files(): void
