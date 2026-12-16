@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.101 — 16/12/2026
+
+Somente a wiki Huawei OLT foi atualizada com os logs de autenticação e recebimento FTP da MA5800-X7, separando teste manual, acionamento manual do auto-backup e disparo periódico ainda pendente. Sem alteração de código ou dados. Verificação: `git diff --check`.
+
 ## Código v2.6.100 — 16/12/2026
 
 O `setup.sh` passa os quatro CIDRs privados e CGNAT para a primeira instalação. `install.sh` grava a lista também no banco por `ftp:acl-bootstrap` antes de iniciar o aplicador do host; o comando não substitui uma lista já configurada, inclusive em `--resume`. O guia de instalação e a wiki Huawei OLT foram atualizados. O ciclo FTP automático de 01:00 permanece pendente de observação; o teste manual não o comprova. Verificações: teste `FtpAccessSettingsTest` com SQLite em memória, Pint nos arquivos PHP alterados, `bash -n` e `git diff --check`. Sem migration.

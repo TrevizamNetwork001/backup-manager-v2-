@@ -52,6 +52,14 @@ O servidor FTP e a conta devem vir do painel; `203.0.113.10` é apenas exemplo. 
 
 Para concluir a validação, após **01:00 no relógio da OLT**, confirme em **Contas FTP → Recebimentos recentes** um arquivo novo dessa conta, a execução **FTP recebido / Concluído** e a integridade do artefato. Compare nome e horário com o teste manual. Se não chegar, confira a origem vista após NAT, as portas FTP, a conta e os registros da OLT. O backup de dados (`data`) é um agendamento separado e não foi incluído neste procedimento.
 
+#### MA5800-X7 V100R023C11 SPH205: teste do caminho de auto-backup
+
+Em outra OLT, a consulta inicial mostrou **nenhum servidor de auto-backup**, envio periódico da configuração **desativado** com horário já gravado em **01:00**, e autosave local com `data` como tipo em operação. Foi configurado um servidor FTP primário e habilitado o envio periódico da configuração com intervalo 1, mantendo o horário 01:00. O autosave local dessa OLT **não foi alterado**.
+
+O primeiro teste manual falhou porque o usuário FTP foi digitado com um espaço no final; o log do servidor registrou a recusa desse nome. Após corrigir o usuário em `ftp set`, `backup configuration ftp` concluiu na OLT, e o servidor registrou login bem-sucedido e upload do arquivo de teste. A credencial de `file-server auto-backup configuration` foi corrigida separadamente. Após `save` terminar, `auto-backup manual configuration` gerou login bem-sucedido e upload de um arquivo `CONFIGURATION_...txt` de 68.196 bytes no log do FTP. Uma tentativa desse comando durante `save` havia sido recusada por conflito de operação. Não repita os comandos enquanto a OLT estiver salvando ou transferindo arquivos.
+
+Esses logs confirmam **autenticação e entrega dos arquivos ao receptor FTP** nos dois caminhos. Ainda é preciso conferir no painel o recebimento, a execução e a integridade do artefato dessa OLT. O disparo **sem intervenção às 01:00** também continua pendente de observação. Os horários do log do servidor e do relógio da OLT podem estar em fusos diferentes; compare o instante após converter o fuso.
+
 O teste manual e o auto-backup usam destinos configurados separadamente. `ftp set` prepara o envio manual; `file-server auto-backup configuration` prepara o agendado. A CLI observada solicitou usuário e senha em prompts após a escolha de `ftp user`; confirme a sintaxe com `?` antes de digitar a credencial.
 
 ```text
