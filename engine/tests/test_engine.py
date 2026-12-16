@@ -24,7 +24,7 @@ import drivers.mikrotik_ssh as mikrotik_ssh
 import drivers.huawei_vrp_ssh as huawei_vrp_ssh
 import drivers.vsol_ssh as vsol_ssh
 from drivers.mikrotik_ssh import BackupError, VerifiedHostKeyPolicy, _mikrotik_transport, export_config
-from drivers.huawei_vrp_ssh import export_config as export_huawei_config
+from drivers.huawei_vrp_ssh import export_config as export_huawei_config, probe_connection as probe_huawei_connection
 from drivers.huawei_vrp_ssh import _read_prompt
 from storage import store, validate, analyze_content, validate_received_file_integrity
 from ftp_incoming import receive, directory, existing_files, scan_orphans
@@ -422,6 +422,43 @@ class EngineTests(unittest.TestCase):
                 self.assertNotIn(b'display current', output)
                 factory.return_value.load_system_host_keys.assert_not_called()
                 self.assertNotIn('transport_factory', factory.return_value.connect.call_args.kwargs)
+
+    def test_huawei_initial_password_warning_is_skipped_only_at_login(self):
+        class Channel:
+            closed = False
+            def __init__(self):
+                self.pending = [
+                    b'\r\nWarning: The initial password poses security risks.\r\nThe password needs',
+                    b' to be changed. Change now? [Y/N]:',
+                ]
+                self.commands = []
+            def settimeout(self, value): pass
+            def recv_ready(self): return bool(self.pending)
+            def recv(self, count): return self.pending.pop(0)
+            def exit_status_ready(self): return False
+            def close(self): pass
+            def sendall(self, data):
+                command = data.strip()
+                self.commands.append(command)
+                if command == 'N':
+                    self.pending.append(b'N\r\n<EDGE-1>')
+                elif command == 'screen-length 0 temporary':
+                    self.pending.append(b'\r\nscreen-length 0 temporary\r\n<EDGE-1>')
+                else:
+                    self.pending.append(b'\r\ndisplay current-configuration\r\n#\r\nsysname Lab\r\n#\r\n<EDGE-1>')
+        with patch('drivers.huawei_vrp_ssh.paramiko.SSHClient') as factory:
+            channel = Channel()
+            factory.return_value.invoke_shell.return_value = channel
+            latency = probe_huawei_connection('192.0.2.1', 22, 'backup', 'private', observe=lambda *_: None)
+            self.assertGreaterEqual(latency, 0)
+            self.assertEqual(['N'], channel.commands)
+        with patch('drivers.huawei_vrp_ssh.paramiko.SSHClient') as factory:
+            channel = Channel()
+            factory.return_value.invoke_shell.return_value = channel
+            output = export_huawei_config('192.0.2.1', 22, 'backup', 'private', observe=lambda *_: None)
+            self.assertIn(b'sysname Lab', output)
+            self.assertEqual(['N', 'screen-length 0 temporary', 'display current-configuration'], channel.commands)
+            self.assertNotIn(b'Change now?', output)
 
     def test_huawei_host_key_errors_auth_timeout_and_paging_are_sanitized(self):
         key = unittest.mock.Mock()

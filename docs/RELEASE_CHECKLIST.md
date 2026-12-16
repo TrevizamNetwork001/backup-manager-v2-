@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.99 — 16/12/2026
+
+O driver Huawei VRP SSH responde `N` somente ao aviso observado no NE8000 F1A após autenticação, antes de executar qualquer comando. O teste da credencial e o backup usam a mesma leitura inicial; sem o aviso, nenhum comando extra é enviado. A política AAA e a senha do roteador permanecem iguais. Passaram 157 testes Python do motor, incluindo regressão com aviso fragmentado e fluxo sem aviso.
+
 ## Código v2.6.98 — 16/12/2026
 
 Documentação do primeiro acesso após a instalação: usuário inicial, senha única exibida no terminal e renovação pelo comando `app:create-admin --bootstrap` somente enquanto o cadastro inicial não foi concluído. O README aponta para o procedimento. Nenhum código de aplicação, migration ou configuração operacional foi alterado. Verificação: `git diff --check` e conferência do comando com `CreateAdminUser`.

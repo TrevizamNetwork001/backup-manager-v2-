@@ -16,13 +16,18 @@ from results import AnalysisResult, BackupResult, ProbeResult
 PROMPT = re.compile(r'(?m)^(?:<[^>\r\n]+>|\[[^\]\r\n]+\])[ \t]*$')
 PAGING = re.compile(r'(?i)(?:-{3,}\s*more\s*-{3,}|\bmore\s*:\s*|press\s+(?:any key|space))')
 CLI_ERROR = re.compile(r'(?im)^\s*(?:Error:|%\s*(?:Error|Unrecognized|Unknown)|Unrecognized command|Unknown command|Incomplete command)')
+INITIAL_PASSWORD_CHANGE = re.compile(
+    r'Warning: The initial password poses security risks\.\s*'
+    r'The password needs to be changed\.\s*Change now\? \[Y/N\]:\s*\Z'
+)
 
 
-def _read_prompt(channel, timeout, failure_code):
+def _read_prompt(channel, timeout, failure_code, allow_initial_password_skip=False):
     deadline = time.monotonic() + timeout
     data = bytearray()
     decoder = codecs.getincrementaldecoder('utf-8')('strict')
     decoded_chunks = []
+    skipped_initial_password_change = False
     while time.monotonic() < deadline:
         if channel.recv_ready():
             chunk = channel.recv(min(65536, MAX_BYTES + 1 - len(data)))
@@ -40,6 +45,11 @@ def _read_prompt(channel, timeout, failure_code):
             if PAGING.search(output):
                 raise BackupError('HUAWEI_PAGING_FAILED')
             normalized = output.replace('\r', '').rstrip('\n')
+            if (allow_initial_password_skip and not skipped_initial_password_change
+                    and INITIAL_PASSWORD_CHANGE.search(normalized)):
+                channel.sendall('N\n')
+                skipped_initial_password_change = True
+                continue
             prompt = PROMPT.search(normalized)
             if prompt and prompt.end() == len(normalized):
                 return normalized
@@ -85,7 +95,7 @@ def export_config(host, port, username, password, algorithm=None, fingerprint=No
         channel = client.invoke_shell(width=160, height=48)
         channel.settimeout(20)
         try:
-            _read_prompt(channel, 30, 'HUAWEI_PROMPT_FAILED')
+            _read_prompt(channel, 30, 'HUAWEI_PROMPT_FAILED', allow_initial_password_skip=True)
             paging = _run(channel, 'screen-length 0 temporary', 'HUAWEI_PAGING_FAILED')
             if CLI_ERROR.search(paging):
                 # The V1 router profile used this command without screen-length.
@@ -144,7 +154,7 @@ def probe_connection(host, port, username, password, algorithm=None, fingerprint
         channel = client.invoke_shell(width=160, height=48)
         channel.settimeout(20)
         try:
-            _read_prompt(channel, 30, 'HUAWEI_PROMPT_FAILED')
+            _read_prompt(channel, 30, 'HUAWEI_PROMPT_FAILED', allow_initial_password_skip=True)
         finally:
             channel.close()
         return round((time.monotonic() - started) * 1000, 1)

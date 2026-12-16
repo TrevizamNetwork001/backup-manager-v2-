@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.99 · 16/12/2026
+
+- No login SSH de equipamentos Huawei VRP de rede, o motor responde `N` somente ao aviso exato de troca da senha inicial e continua até o prompt normal. O teste da credencial e o backup compartilham esse tratamento. Equipamentos que não mostram o aviso seguem o fluxo anterior. A senha e a política de segurança do equipamento não são alteradas.
+
 ## v2.6.98 · 16/12/2026
 
 - O guia de pós-instalação informa o usuário `backup_manager`, a senha aleatória exibida pelo instalador e como gerar outra no servidor antes de concluir o primeiro acesso. A documentação esclarece que não existe senha fixa compartilhada entre clientes. Não há mudança no código da aplicação ou no banco.
