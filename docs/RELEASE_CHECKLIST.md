@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.97 — 16/12/2026
+
+A branch padrão passa a conter a árvore validada da v2.6.96 e a descender tanto da antiga `main` quanto da release. O `setup.sh` da instalação nova, quando executado na `main`, seleciona a tag estável mais recente e confere `VERSION`; falha de consulta interrompe a instalação. O checkout explícito de tag e o `--resume` não trocam release. O código da aplicação não mudou em relação à v2.6.96. Publique as próximas releases a partir desta linha de histórico para manter o `upgrade.sh` compatível com clientes instalados pela `main`. Verificação: `bash -n setup.sh` e ancestralidade de v2.6.77 para v2.6.97.
+
 ## Código v2.6.96 — 16/12/2026
 
 Na auditoria ponta a ponta, a suíte completa encontrou um erro 500 ao recriar conta FTP com vínculo legado desativado da política selecionada: a tentativa de criar outro vínculo violava a unicidade por equipamento e política. `HuaweiFtpBackupPolicy::ensure()` agora reutiliza esse vínculo, remove a credencial FTP legada e o reativa; backups e recibos anteriores permanecem. O teste de login por proxy deixou de depender da `APP_URL` externa ao teste. Passaram 647 testes Laravel (4.808 asserções), 156 testes Python do motor e Pint. `system:recovery-check` e `engine:health` da homologação estavam saudáveis. A release descende da v2.6.95 e não inclui skills da main.

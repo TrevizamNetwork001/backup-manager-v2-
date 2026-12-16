@@ -58,6 +58,30 @@ else
         echo 'Nenhuma instalação anterior para retomar.' >&2
         exit 1
     fi
+    if [[ "$(git -C "$PROJECT" symbolic-ref --quiet --short HEAD 2>/dev/null || true)" == main ]]; then
+        if [[ -n "$(git -C "$PROJECT" status --porcelain)" ]]; then
+            echo 'O checkout contém alterações locais. Revise-as antes de instalar a release mais recente.' >&2
+            exit 1
+        fi
+        if ! git -C "$PROJECT" fetch --tags origin; then
+            echo 'Não foi possível consultar as releases publicadas. Verifique o acesso ao GitHub e tente novamente.' >&2
+            exit 1
+        fi
+        latest_tag=''
+        while IFS= read -r candidate; do
+            if [[ "$candidate" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                latest_tag=$candidate
+            fi
+        done < <(git -C "$PROJECT" tag --list | sort -V)
+        if [[ -z "$latest_tag" || "$(git -C "$PROJECT" show "$latest_tag:VERSION" 2>/dev/null)" != "${latest_tag#v}" ]]; then
+            echo 'Nenhuma release válida foi encontrada. Instalação interrompida.' >&2
+            exit 1
+        fi
+        if [[ "$(git -C "$PROJECT" rev-parse HEAD)" != "$(git -C "$PROJECT" rev-parse "$latest_tag^{commit}")" ]]; then
+            git -C "$PROJECT" checkout --detach "$latest_tag"
+        fi
+        echo "Release selecionada para instalação: $latest_tag"
+    fi
     if [[ ! -t 0 ]]; then
         echo 'Execute setup.sh em um terminal para informar os dados de rede.' >&2
         exit 1

@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.97 · 16/12/2026
+
+- O clone padrão agora parte da release validada. Em uma instalação nova iniciada pela branch `main`, `setup.sh` consulta as tags publicadas e seleciona a versão estável mais recente antes de instalar; se a consulta falhar, interrompe a instalação. Uma tag escolhida explicitamente continua respeitada.
+- A release reúne os históricos da antiga `main` e da v2.6.96 para que instalações na v2.6.77 possam atualizar pelo menu `upgrade.sh` sem desabilitar a verificação de ancestralidade. O código da aplicação permanece o mesmo da v2.6.96.
+
 ## v2.6.96 · 16/12/2026
 
 - Ao recriar uma conta FTP de backup, o sistema reaproveita um vínculo antigo da mesma política, limpa a credencial FTP legada desse vínculo e evita erro 500 por associação duplicada. O histórico de backups e recibos é preservado.

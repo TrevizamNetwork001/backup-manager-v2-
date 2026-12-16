@@ -24,7 +24,7 @@ sudo git clone https://github.com/TrevizamNetwork001/backup-manager-v2-.git /opt
 cd /opt/backup-manager-v2
 ```
 
-O clone deve ser novo: não copie `.env`, `app/.env` nem dados de outra instância. O instalador exige exatamente o caminho `/opt/backup-manager-v2`. Se quiser instalar uma versão específica, selecione a tag publicada com `sudo git checkout NOME_DA_TAG` antes do próximo passo.
+O clone deve ser novo: não copie `.env`, `app/.env` nem dados de outra instância. O instalador exige exatamente o caminho `/opt/backup-manager-v2`. Ao executar `setup.sh` na branch padrão `main`, ele consulta as tags e seleciona a release estável mais recente. Se quiser instalar uma versão específica, selecione a tag publicada com `sudo git checkout NOME_DA_TAG` antes do próximo passo.
 
 ## 3. Execute o instalador guiado
 
