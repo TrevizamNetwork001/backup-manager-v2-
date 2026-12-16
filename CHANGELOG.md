@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.98 · 16/12/2026
+
+- O guia de pós-instalação informa o usuário `backup_manager`, a senha aleatória exibida pelo instalador e como gerar outra no servidor antes de concluir o primeiro acesso. A documentação esclarece que não existe senha fixa compartilhada entre clientes. Não há mudança no código da aplicação ou no banco.
+
 ## v2.6.97 · 16/12/2026
 
 - O clone padrão agora parte da release validada. Em uma instalação nova iniciada pela branch `main`, `setup.sh` consulta as tags publicadas e seleciona a versão estável mais recente antes de instalar; se a consulta falhar, interrompe a instalação. Uma tag escolhida explicitamente continua respeitada.

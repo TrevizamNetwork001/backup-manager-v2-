@@ -59,12 +59,23 @@ O instalador cadastra estas sete políticas ativas, com retenção inicial de 30
 
 Os horários usam o fuso configurado na instância. As políticas não criam equipamentos, vínculos, credenciais ou contas FTP. Configure cada equipamento e teste a coleta antes de depender do agendamento; na FiberHome com envio FTP, crie também a conta FTP de backup.
 
-## 4. Entre no painel e ative o FTP
+## 4. Pós-instalação: primeiro acesso e FTP
 
-1. Abra a URL mostrada ao final da instalação. O usuário inicial é `backup_manager`; use a senha exibida no terminal.
+1. Abra a URL mostrada ao final da instalação. O usuário inicial é `backup_manager` (com sublinhado). Use a senha aleatória exibida na mensagem `Primeiro acesso` ao fim do instalador. Não existe senha fixa, como `admin123`.
 2. Cadastre seu e-mail e uma nova senha quando o painel pedir. A nova senha deve ter ao menos 12 caracteres, incluindo maiúscula, minúscula, número e símbolo. Depois, entre novamente com esses dados.
 3. Vá a **Configurações → Origens permitidas no FTP** e salve os IPv4/CIDRs das redes dos equipamentos autorizados. O timer do host aplica as regras antes de iniciar o receptor FTP. Veja o [exemplo de preenchimento](FTP_ACCESS_CONTROL.md#exemplo-de-preenchimento).
 4. No firewall externo, libere FTP TCP 21 e 30000–30009 somente para essas origens. Libere a porta HTTPS para as origens que devem acessar o painel.
+
+### Perdeu a senha antes do primeiro acesso?
+
+Enquanto o cadastro inicial ainda não foi concluído, gere outra senha no próprio servidor:
+
+```bash
+cd /opt/backup-manager-v2
+sudo docker compose exec -T app php artisan app:create-admin --bootstrap
+```
+
+O comando mostra a nova senha uma vez no terminal e substitui a anterior. Entre com `backup_manager` e essa senha; depois cadastre seu e-mail e a senha definitiva no painel. Não compartilhe a senha nem publique a saída do comando. Depois que o primeiro usuário for configurado, esse comando recusa renovar o acesso inicial.
 
 Se o instalador gerar um certificado local, o navegador avisará que ele não é assinado por uma autoridade confiável. Confira o endereço e a impressão digital do certificado antes de aceitá-lo, ou instale sua CA interna nos computadores que acessarão o painel. Para usar um certificado próprio, veja as opções avançadas no [README](../README.md#instalacao).
 

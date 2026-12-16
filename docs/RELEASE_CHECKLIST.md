@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.98 — 16/12/2026
+
+Documentação do primeiro acesso após a instalação: usuário inicial, senha única exibida no terminal e renovação pelo comando `app:create-admin --bootstrap` somente enquanto o cadastro inicial não foi concluído. O README aponta para o procedimento. Nenhum código de aplicação, migration ou configuração operacional foi alterado. Verificação: `git diff --check` e conferência do comando com `CreateAdminUser`.
+
 ## Código v2.6.97 — 16/12/2026
 
 A branch padrão passa a conter a árvore validada da v2.6.96 e a descender tanto da antiga `main` quanto da release. O `setup.sh` da instalação nova, quando executado na `main`, seleciona a tag estável mais recente e confere `VERSION`; falha de consulta interrompe a instalação. O checkout explícito de tag e o `--resume` não trocam release. O código da aplicação não mudou em relação à v2.6.96. Publique as próximas releases a partir desta linha de histórico para manter o `upgrade.sh` compatível com clientes instalados pela `main`. Verificação: `bash -n setup.sh` e ancestralidade de v2.6.77 para v2.6.97.
