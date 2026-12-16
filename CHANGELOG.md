@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.84 · 16/12/2026
+
+- As ajudas da coleta SSH e do agendamento diário descrevem o que a política faz e evitam citar opções de agendamento que não estejam selecionadas. Não há alteração no agendamento nem migration.
+
 ## v2.6.83 · 16/12/2026
 
 - O atalho **FTP** no menu Ações de um equipamento aparece somente quando ele pode usar o assistente e ainda não possui conta FTP atribuída. Depois que a conta é cadastrada, ativa ou inativa, o atalho e sua janela deixam de aparecer; a conta continua acessível na área de contas FTP. Não há migration.

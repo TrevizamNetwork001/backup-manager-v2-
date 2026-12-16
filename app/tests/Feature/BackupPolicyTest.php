@@ -98,7 +98,7 @@ class BackupPolicyTest extends TestCase
         $this->assertSame('config', $policy->artifact_mode);
 
         $response = $this->get(route('backup-policies.edit', $policy))->assertOk()
-            ->assertSee('Huawei: o Backup Manager acessa o equipamento por SSH')
+            ->assertSee('Esta política coleta por SSH a configuração dos equipamentos Huawei vinculados')
             ->assertDontSee('OLT Huawei: o Backup Manager acessa a OLT');
         $document = new \DOMDocument;
         @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);

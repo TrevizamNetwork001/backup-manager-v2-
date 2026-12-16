@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.84 — 16/12/2026
+
+A ajuda exibida ao selecionar agendamento diário na política usa uma frase curta e sem repetição. É apenas uma alteração de texto; não há mudança no agendador nem migration. A release descende da v2.6.83 e não inclui skills da main.
+
 ## Código v2.6.83 — 16/12/2026
 
 O menu Ações de equipamentos elegíveis mostra o atalho FTP somente se não existir conta FTP atribuída ao equipamento. A janela associada segue a mesma condição. A área de contas FTP continua disponível para consultar ou reativar contas existentes. Passaram 31 testes Laravel de equipamentos (442 asserções) e Pint. Não há migration. A release descende da v2.6.82 e não inclui skills da main.

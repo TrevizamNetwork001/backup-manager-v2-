@@ -64,11 +64,11 @@
         <small>Use a conta FTP exclusiva do equipamento. Configure no próprio dispositivo o IP do servidor, usuário, senha e, se necessário, o caminho e a frequência de envio. O Backup Manager apenas recebe o arquivo; as instruções de configuração variam por fabricante e modelo.</small>
     </div>
     <div id="ssh-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ssh_pull') hidden @endif>
-        <small data-ssh-note="Huawei" hidden>Huawei: o Backup Manager acessa o equipamento por SSH e coleta a configuração conforme o tipo de equipamento vinculado. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="MikroTik" hidden>MikroTik: o Backup Manager acessa o RouterOS por SSH e coleta o export da configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="VSOL" hidden>VSOL: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="ZTE" hidden>ZTE: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="generic" hidden>O Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="Huawei" hidden>Esta política coleta por SSH a configuração dos equipamentos Huawei vinculados, respeitando o tipo de cada equipamento.</small>
+        <small data-ssh-note="MikroTik" hidden>Esta política coleta por SSH o export da configuração dos equipamentos MikroTik vinculados.</small>
+        <small data-ssh-note="VSOL" hidden>Esta política coleta por SSH a configuração dos equipamentos VSOL vinculados.</small>
+        <small data-ssh-note="ZTE" hidden>Esta política coleta por SSH a configuração dos equipamentos ZTE vinculados.</small>
+        <small data-ssh-note="generic" hidden>Esta política coleta por SSH a configuração dos equipamentos vinculados.</small>
     </div>
     <div id="telnet-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif><small>FiberHome OLT: o Backup Manager entra por Telnet e executa enable. Escolha abaixo entre ler show startup-config ou mandar a configuração salva por FTP. Mantenha o autosave ativo.</small></div>
     <div id="fiberhome-transfer-field" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif>
@@ -80,7 +80,7 @@
         <small class="form-help">FTP exige uma conta de backup FTP exclusiva para esta OLT, portas FTP liberadas e confirmação do arquivo recebido. A senha FTP é enviada no comando Telnet sem criptografia.</small>
     </div>
     <div id="a10-scp-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'a10_system') hidden @endif><small>Backup system do A10: conexão SSH de controle, envio do arquivo binário .tar.gz ao servidor. A execução só termina quando o arquivo é recebido e validado. O driver foi validado no TH1040 com ACOS 4.1.4-GR1-P14; confirme outros modelos e versões antes de usá-los.</small></div>
-    <div id="daily-schedule-note" class="form-field form-span-2" @if(old('schedule_type', $backupPolicy->schedule_type ?? '') !== 'daily') hidden @endif><small>Diário: o backup é programado todos os dias, de domingo a sábado, no horário escolhido.</small></div>
+    <div id="daily-schedule-note" class="form-field form-span-2" @if(old('schedule_type', $backupPolicy->schedule_type ?? '') !== 'daily') hidden @endif><small>Esta política agenda o backup dos equipamentos vinculados para todos os dias, no horário definido.</small></div>
     <div class="form-field"><label class="form-label" for="schedule_time">Horário do backup</label><input class="form-control" id="schedule_time" name="schedule_time" type="time" value="{{ old('schedule_time', isset($backupPolicy) ? substr($backupPolicy->schedule_time ?? '', 0, 5) : '') }}"><small class="form-help">Horário local da instância em que o backup será iniciado.</small>@error('schedule_time') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="schedule_start_date">Primeira data (a cada 15 dias)</label><input class="form-control" id="schedule_start_date" name="schedule_start_date" type="date" value="{{ old('schedule_start_date', $backupPolicy->schedule_start_date ?? '') }}"><small class="form-help">Escolha no calendário. O backup se repetirá a cada 15 dias a partir desta data.</small>@error('schedule_start_date') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="schedule_weekday">Dia da semana (somente semanal)</label><select class="form-control" id="schedule_weekday" name="schedule_weekday">
