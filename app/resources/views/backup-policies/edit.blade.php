@@ -20,7 +20,7 @@
 <dialog class="modal form-create-modal" id="policy-edit-dialog" aria-labelledby="policy-edit-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="policy-edit-title">Editar política</h2><p class="modal__description">{{ $backupPolicy->method === 'ftp_push' ? 'Atualize nome, retenção e observações da recepção FTP.' : 'Atualize método, artefato, agendamento e retenção.' }}</p></div>
+            <div><h2 class="modal__title" id="policy-edit-title">Editar política</h2><p class="modal__description">{{ $backupPolicy->method === 'ftp_push' ? 'Atualize nome, retenção e observações da recepção FTP.' : ($backupPolicy->method === 'ssh_pull' ? 'Atualize nome, fabricante, agendamento e retenção da coleta SSH.' : 'Atualize método, artefato, agendamento e retenção.') }}</p></div>
             <button type="button" class="modal__close" data-close-policy-edit aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('backup-policies.update', $backupPolicy) }}">@include('backup-policies._form', ['editModal' => true])</form>

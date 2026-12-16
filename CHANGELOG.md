@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.82 · 16/12/2026
+
+- Uma política SSH por fabricante atende os tipos de equipamento compatíveis. A política padrão **Huawei SSH** serve para OLTs e equipamentos de rede; o engine escolhe o driver pelo fabricante e tipo do equipamento vinculado. Tipo de equipamento, método e artefato deixam de aparecer na edição SSH; o texto explicativo não presume que seja uma OLT.
+- A atualização migra os vínculos ativos e inativos da política Huawei de rede para a política Huawei SSH baseada na antiga política OLT. Os cinco equipamentos Huawei da homologação passam a usar o agendamento diário das 01h, conforme solicitado. Política e vínculos antigos ficam arquivados, com o histórico preservado. Vínculos com execuções em andamento ou conflito ficam para revisão.
+- A lista de políticas mostra o nome completo, sem subtítulo de escopo e sem a coluna Método. O cadastro inicial continua distinguindo SSH, FTP e Telnet para gravar o protocolo correto.
+
 ## v2.6.81 · 16/12/2026
 
 - As janelas de criar e editar política não fecham ao clicar fora. O usuário continua usando os botões para salvar, cancelar ou fechar.

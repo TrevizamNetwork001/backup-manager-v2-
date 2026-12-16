@@ -23,10 +23,10 @@ class BackupPolicyTest extends TestCase
     {
         config()->set('backup.a10_enabled', false);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 8);
+        $this->assertDatabaseCount('backup_policies', 7);
         $this->assertDatabaseCount('users', 0);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei Roteadores e Switches SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => null, 'schedule_time' => '01:00']);
+        $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei OLT SSH']);
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Switch SSH']);
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Roteador SSH']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP Geral', 'method' => 'ftp_push', 'vendor_scope' => null, 'platform_scope' => null]);
@@ -36,7 +36,7 @@ class BackupPolicyTest extends TestCase
 
         BackupPolicy::query()->where('name', 'FTP Geral')->update(['name' => 'FTP personalizado']);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 8);
+        $this->assertDatabaseCount('backup_policies', 7);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
     }
 
@@ -54,9 +54,8 @@ class BackupPolicyTest extends TestCase
         $document = new \DOMDocument;
         @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
         $html = new \DOMXPath($document);
-        foreach (['vendor_scope', 'platform_scope'] as $field) {
-            $this->assertSame(1, $html->query('//div[@data-policy-scope-field][@hidden]//select[@name="'.$field.'"][@disabled]')->length);
-        }
+        $this->assertSame(1, $html->query('//div[@data-policy-scope-field][@hidden]//select[@name="vendor_scope"][@disabled]')->length);
+        $this->assertSame(1, $html->query('//div[@data-policy-platform-field][@hidden]//select[@name="platform_scope"][@disabled]')->length);
         foreach (['method', 'artifact_mode', 'schedule_type'] as $field) {
             $this->assertSame(0, $html->query('//select[@name="'.$field.'"]')->length);
         }
@@ -85,6 +84,75 @@ class BackupPolicyTest extends TestCase
             'name' => 'FTP antigo editado', 'method' => 'ftp_push', 'retention_days' => 90, 'is_active' => 1,
         ])->assertSessionHasNoErrors();
         $this->assertSame('Huawei', $legacy->fresh()->vendor_scope);
+    }
+
+    public function test_huawei_ssh_policy_uses_one_vendor_rule_for_olt_and_network(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.store'), [
+            'name' => 'Huawei SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei',
+            'schedule_type' => 'daily', 'schedule_time' => '01:00', 'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $policy = BackupPolicy::where('name', 'Huawei SSH')->firstOrFail();
+        $this->assertNull($policy->platform_scope);
+        $this->assertSame('config', $policy->artifact_mode);
+
+        $response = $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Huawei: o Backup Manager acessa o equipamento por SSH')
+            ->assertDontSee('OLT Huawei: o Backup Manager acessa a OLT');
+        $document = new \DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
+        $html = new \DOMXPath($document);
+        $this->assertSame(1, $html->query('//div[@data-policy-platform-field][@hidden]//select[@name="platform_scope"][@disabled]')->length);
+        foreach (['method', 'artifact_mode'] as $field) {
+            $this->assertSame(0, $html->query('//select[@name="'.$field.'"]')->length);
+        }
+        $this->assertSame(1, $html->query('//select[@name="schedule_type"]')->length);
+
+        $site = Site::create(['name' => 'Huawei', 'is_active' => true]);
+        foreach (['olt', 'network'] as $platform) {
+            $device = Device::create([
+                'site_id' => $site->id, 'name' => 'Huawei '.$platform,
+                'management_ip' => $platform === 'olt' ? '192.0.2.61' : '192.0.2.62',
+                'vendor' => 'Huawei', 'platform' => $platform, 'is_active' => true,
+            ]);
+            $credential = $this->credential($device);
+            $this->post(route('backup-policies.associations.store', $policy), $this->attach($policy, $device, $credential))
+                ->assertSessionHasNoErrors();
+        }
+        $this->assertSame(2, $policy->deviceBackupPolicies()->where('is_active', true)->count());
+        $this->get(route('backup-policies.index'))->assertOk()->assertSee('Huawei SSH')
+            ->assertDontSee('Uso geral · Equipamentos de rede ou OLTs');
+    }
+
+    public function test_huawei_ssh_migration_moves_network_link_and_preserves_old_policy(): void
+    {
+        $oltPolicy = $this->policy([
+            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt',
+            'schedule_time' => '01:00',
+        ]);
+        $networkPolicy = $this->policy([
+            'name' => 'Huawei Roteadores e Switches SSH', 'vendor_scope' => 'Huawei',
+            'platform_scope' => 'network', 'schedule_time' => '03:00',
+        ]);
+        $device = $this->device();
+        $device->update(['vendor' => 'Huawei', 'platform' => 'network']);
+        $credential = $this->credential($device);
+        $oldLink = $networkPolicy->deviceBackupPolicies()->create($this->attach($networkPolicy, $device, $credential));
+
+        $migration = require database_path('migrations/2026_12_16_000003_consolidate_huawei_ssh_policy.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('backup_policies', [
+            'id' => $oltPolicy->id, 'name' => 'Huawei SSH', 'platform_scope' => null,
+            'schedule_time' => '01:00', 'is_active' => true,
+        ]);
+        $this->assertNotNull($networkPolicy->fresh()->archived_at);
+        $this->assertNotNull($oldLink->fresh()->archived_at);
+        $this->assertDatabaseHas('device_backup_policies', [
+            'device_id' => $device->id, 'backup_policy_id' => $oltPolicy->id,
+            'credential_id' => $credential->id, 'is_active' => true, 'archived_at' => null,
+        ]);
     }
 
     public function test_update_adds_inactive_a10_policy_without_a10_device_or_duplicate(): void
@@ -585,7 +653,7 @@ class BackupPolicyTest extends TestCase
         $this->post(route('backup-policies.associations.store', $huaweiOltPolicy), $this->attach($huaweiOltPolicy, $huaweiOlt, $huaweiCredential))
             ->assertSessionHasNoErrors();
         $this->put(route('backup-policies.update', $huaweiOltPolicy), $this->payload([
-            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt',
+            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'ZTE',
         ]))->assertSessionHasErrors('vendor_scope');
     }
 

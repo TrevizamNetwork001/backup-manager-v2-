@@ -47,21 +47,14 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Nome</th><th>Método</th><th>Artefato</th><th>Início do backup</th>
+                        <th>Nome</th><th>Artefato</th><th>Início do backup</th>
                         <th>Retenção</th><th>Equipamentos</th><th>Status</th><th class="table-actions-column">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($policies as $policy)
-                        @php
-                            $methodSuffix = ['ssh_pull' => ' SSH', 'telnet_pull' => ' Telnet', 'ftp_push' => ' FTP'][$policy->method] ?? null;
-                            $displayName = $methodSuffix && str_ends_with($policy->name, $methodSuffix)
-                                ? substr($policy->name, 0, -strlen($methodSuffix))
-                                : $policy->name;
-                        @endphp
                         <tr>
-                            <td data-label="Nome"><span class="entity-cell__title">{{ $displayName }}</span><small class="muted-text">{{ $policy->vendor_scope ?? 'Uso geral' }} · {{ $policy->platform_scope === 'olt' ? 'OLT' : ($policy->platform_scope === 'network' ? 'Equipamentos de rede (inclui firewalls)' : 'Equipamentos de rede ou OLTs') }}</small></td>
-                            <td data-label="Método">{{ \App\Support\OperationalLabels::METHODS[$policy->method] ?? $policy->method }}</td>
+                            <td data-label="Nome"><span class="entity-cell__title">{{ $policy->name }}</span></td>
                             <td data-label="Artefato">{{ ['config' => 'Configuração', 'binary' => 'Binário', 'both' => 'Ambos'][$policy->artifact_mode] }}</td>
                             <td data-label="Início do backup">
                                 @if($policy->method === 'ftp_push') Envio pelo equipamento

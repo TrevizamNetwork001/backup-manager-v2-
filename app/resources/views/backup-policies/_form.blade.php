@@ -20,13 +20,13 @@
             <option value="{{ $vendor }}" @selected(old('vendor_scope', $backupPolicy->vendor_scope ?? '') === $vendor)>{{ $vendor }}</option>
         @endforeach
     </select><small class="form-help">Escolha um fabricante para limitar os equipamentos compatíveis; “Todos” permite qualquer fabricante.</small>@error('vendor_scope') <span class="form-error">{{ $message }}</span> @enderror</div>
-    <div class="form-field" data-policy-scope-field @if($selectedMethod === 'ftp_push') hidden @endif><label class="form-label" for="platform_scope">Tipo de equipamento</label><select class="form-control" id="platform_scope" name="platform_scope" @if($selectedMethod === 'ftp_push') disabled @endif>
+    <div class="form-field" data-policy-platform-field @if(in_array($selectedMethod, ['ftp_push', 'ssh_pull'], true)) hidden @endif><label class="form-label" for="platform_scope">Tipo de equipamento</label><select class="form-control" id="platform_scope" name="platform_scope" @if(in_array($selectedMethod, ['ftp_push', 'ssh_pull'], true)) disabled @endif>
         <option value="">Todos os tipos</option>
         <option value="network" @selected(old('platform_scope', $backupPolicy->platform_scope ?? '') === 'network')>Equipamento de rede (inclui firewall)</option>
         <option value="olt" @selected(old('platform_scope', $backupPolicy->platform_scope ?? '') === 'olt')>OLT</option>
     </select><small class="form-help">Limita a regra a OLTs ou a equipamentos de rede, como roteadores, switches e firewalls. “Todos” aceita ambos.</small>@error('platform_scope') <span class="form-error">{{ $message }}</span> @enderror</div>
-    @if(($backupPolicy->method ?? null) === 'ftp_push')
-        <input type="hidden" id="method" name="method" value="ftp_push">
+    @if(in_array($backupPolicy->method ?? null, ['ftp_push', 'ssh_pull'], true))
+        <input type="hidden" id="method" name="method" value="{{ $backupPolicy->method }}">
     @else
     <div class="form-field"><label class="form-label" for="method">Método *</label><select class="form-control" id="method" name="method" required>
         <option value="" disabled @selected(old('method', $backupPolicy->method ?? '') === '')>Selecione...</option>
@@ -38,10 +38,10 @@
         @endif
     </select><small class="form-help" id="method-help">SSH ou Telnet: o sistema busca a configuração. FTP: o equipamento envia o arquivo ao servidor.</small>@error('method') <span class="form-error">{{ $message }}</span> @enderror</div>
     @endif
-    @if(($backupPolicy->method ?? null) === 'ftp_push')
+    @if(in_array($backupPolicy->method ?? null, ['ftp_push', 'ssh_pull'], true))
         <input type="hidden" id="artifact_mode" name="artifact_mode" value="config">
     @else
-    <div class="form-field" data-policy-ftp-fixed-field @if($selectedMethod === 'ftp_push') hidden @endif><label class="form-label" for="artifact_mode">Artefato *</label><select class="form-control" id="artifact_mode" name="artifact_mode" required @if($selectedMethod === 'ftp_push') disabled @endif>
+    <div class="form-field" data-policy-artifact-field @if(in_array($selectedMethod, ['ftp_push', 'ssh_pull'], true)) hidden @endif><label class="form-label" for="artifact_mode">Artefato *</label><select class="form-control" id="artifact_mode" name="artifact_mode" required @if(in_array($selectedMethod, ['ftp_push', 'ssh_pull'], true)) disabled @endif>
         <option value="" disabled @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === '')>Selecione...</option>
         <option value="config" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'config')>Configuração</option>
         @if(($backupPolicy->method ?? null) === 'a10_system')
@@ -52,7 +52,7 @@
     @if(($backupPolicy->method ?? null) === 'ftp_push')
         <input type="hidden" id="schedule_type" name="schedule_type" value="manual">
     @else
-    <div class="form-field" data-policy-ftp-fixed-field @if($selectedMethod === 'ftp_push') hidden @endif><label class="form-label" for="schedule_type">Como o backup começa *</label><select class="form-control" id="schedule_type" name="schedule_type" required @if($selectedMethod === 'ftp_push') disabled @endif>
+    <div class="form-field" data-policy-schedule-field @if($selectedMethod === 'ftp_push') hidden @endif><label class="form-label" for="schedule_type">Como o backup começa *</label><select class="form-control" id="schedule_type" name="schedule_type" required @if($selectedMethod === 'ftp_push') disabled @endif>
         <option value="" disabled @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === '')>Selecione...</option>
         <option value="manual" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'manual')>{{ old('method', $backupPolicy->method ?? '') === 'ftp_push' ? 'Envio pelo equipamento' : 'Manual' }}</option>
         <option value="daily" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'daily')>Diário</option>
@@ -64,11 +64,10 @@
         <small>Use a conta FTP exclusiva do equipamento. Configure no próprio dispositivo o IP do servidor, usuário, senha e, se necessário, o caminho e a frequência de envio. O Backup Manager apenas recebe o arquivo; as instruções de configuração variam por fabricante e modelo.</small>
     </div>
     <div id="ssh-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ssh_pull') hidden @endif>
-        <small data-ssh-note="Huawei:network" hidden>Huawei, roteadores e switches: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="Huawei:olt" hidden>OLT Huawei: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="MikroTik:network" hidden>MikroTik: o Backup Manager acessa o RouterOS por SSH e coleta o export da configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="VSOL:olt" hidden>OLT VSOL: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
-        <small data-ssh-note="ZTE:olt" hidden>OLT ZTE: o Backup Manager acessa a OLT por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="Huawei" hidden>Huawei: o Backup Manager acessa o equipamento por SSH e coleta a configuração conforme o tipo de equipamento vinculado. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="MikroTik" hidden>MikroTik: o Backup Manager acessa o RouterOS por SSH e coleta o export da configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="VSOL" hidden>VSOL: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
+        <small data-ssh-note="ZTE" hidden>ZTE: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
         <small data-ssh-note="generic" hidden>O Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
     </div>
     <div id="telnet-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif><small>FiberHome OLT: o Backup Manager entra por Telnet e executa enable. Escolha abaixo entre ler show startup-config ou mandar a configuração salva por FTP. Mantenha o autosave ativo.</small></div>
@@ -127,11 +126,16 @@ function syncPolicyScheduleFields() {
 }
 function syncPolicyMethodFields() {
     const ftp = document.getElementById('method').value === 'ftp_push';
+    const ssh = document.getElementById('method').value === 'ssh_pull';
     const telnet = document.getElementById('method').value === 'telnet_pull';
     const a10 = document.getElementById('method').value === 'a10_system';
-    for (const field of document.querySelectorAll('[data-policy-scope-field], [data-policy-ftp-fixed-field]')) {
+    for (const field of document.querySelectorAll('[data-policy-scope-field], [data-policy-schedule-field]')) {
         field.hidden = ftp;
         field.querySelector('select').disabled = ftp;
+    }
+    for (const field of document.querySelectorAll('[data-policy-platform-field], [data-policy-artifact-field]')) {
+        field.hidden = ftp || ssh;
+        field.querySelector('select').disabled = ftp || ssh;
     }
     document.getElementById('policy-intro-help').textContent = ftp
         ? 'Defina a retenção dos arquivos recebidos. Vincule esta política ao equipamento; a conta FTP é configurada para cada equipamento.'
@@ -161,11 +165,10 @@ function syncPolicyMethodFields() {
     document.getElementById('ssh-method-note').hidden = document.getElementById('method').value !== 'ssh_pull';
     document.getElementById('telnet-method-note').hidden = !telnet;
     document.getElementById('fiberhome-transfer-field').hidden = !telnet;
-    const sshScope = `${vendor}:${document.getElementById('platform_scope').value}`;
     const sshNotes = document.querySelectorAll('[data-ssh-note]');
-    const hasSpecificSshNote = Array.from(sshNotes).some(note => note.dataset.sshNote === sshScope);
+    const hasSpecificSshNote = Array.from(sshNotes).some(note => note.dataset.sshNote === vendor);
     for (const note of sshNotes) {
-        note.hidden = note.dataset.sshNote !== (hasSpecificSshNote ? sshScope : 'generic');
+        note.hidden = note.dataset.sshNote !== (hasSpecificSshNote ? vendor : 'generic');
     }
     document.getElementById('a10-scp-note').hidden = !a10;
     syncPolicyScheduleFields();
