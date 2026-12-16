@@ -67,7 +67,7 @@
         <small data-ssh-note="Huawei" hidden>Esta política coleta por SSH a configuração dos equipamentos Huawei vinculados, respeitando o tipo de cada equipamento.</small>
         <small data-ssh-note="MikroTik" hidden>Esta política coleta por SSH o export da configuração dos equipamentos MikroTik vinculados.</small>
         <small data-ssh-note="VSOL" hidden>Esta política coleta por SSH a configuração dos equipamentos VSOL vinculados.</small>
-        <small data-ssh-note="ZTE" hidden>Esta política coleta por SSH a configuração dos equipamentos ZTE vinculados.</small>
+        <small data-ssh-note="ZTE" hidden>Esta política coleta por SSH a configuração das OLTs ZTE vinculadas.</small>
         <small data-ssh-note="generic" hidden>Esta política coleta por SSH a configuração dos equipamentos vinculados.</small>
     </div>
     <div id="telnet-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'telnet_pull') hidden @endif><small>FiberHome OLT: o Backup Manager entra por Telnet e executa enable. Escolha abaixo entre ler show startup-config ou mandar a configuração salva por FTP. Mantenha o autosave ativo.</small></div>

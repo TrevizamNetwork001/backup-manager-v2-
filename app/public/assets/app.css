@@ -2141,6 +2141,9 @@ body { background: radial-gradient(circle at 75% 12%, #0b1a35 0, #07111e 45%, #0
 .ftp-summary dl { margin: 12px 0 0; }.ftp-summary dl > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--color-border-soft); font-size: 12px; }
 .ftp-summary dt { display: flex; align-items: center; gap: 10px; color: var(--color-text-secondary); }.ftp-summary dt .icon { color: #4d9dff; }.ftp-summary dd { margin: 0; font-weight: 700; }
 .dashboard-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }.dashboard-bottom .reference-panel { padding-bottom: 4px; }
+.dashboard-overdue .table-shell { overflow-x: auto; }
+.dashboard-overdue .data-table { min-width: 650px; }
+.dashboard-overdue__empty { margin: 0; color: var(--color-text-secondary); }
 .dashboard-bottom .data-table th, .dashboard-bottom .data-table td { padding: 9px 7px; font-size: 11px; }
 .dashboard-bottom .data-table th { background: #102238; }.dashboard-bottom .data-table a { color: #56a4ff; }
 .filename-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.empty-table { color: var(--color-text-muted); text-align: center !important; }
@@ -3434,6 +3437,7 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .health-meter__track--critical span { background: #ff525e; }
 .health-kpi__capacity { margin-top: 4px; text-align: right; }
 .health-columns { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 18px; }
+.health-summary-stack { display: grid; align-content: start; gap: 18px; min-width: 0; }
 .health-panel__heading { display: flex; align-items: center; gap: 18px; min-width: 0; margin-bottom: 16px; }
 .health-panel__heading > div { flex: 1; min-width: 0; }
 .health-panel__heading h2 { margin: 0; font-size: var(--font-size-section-title); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); }

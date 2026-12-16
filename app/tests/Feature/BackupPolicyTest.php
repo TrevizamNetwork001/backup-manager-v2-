@@ -30,6 +30,7 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Switch SSH']);
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Roteador SSH']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP Geral', 'method' => 'ftp_push', 'vendor_scope' => null, 'platform_scope' => null]);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt']);
         $this->assertSame(1, BackupPolicy::query()->where('method', 'ftp_push')->count());
         $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
@@ -152,6 +153,45 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('device_backup_policies', [
             'device_id' => $device->id, 'backup_policy_id' => $oltPolicy->id,
             'credential_id' => $credential->id, 'is_active' => true, 'archived_at' => null,
+        ]);
+    }
+
+    public function test_zte_ssh_policy_only_accepts_olts(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.store'), [
+            'name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'ZTE',
+            'schedule_type' => 'daily', 'schedule_time' => '01:00', 'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $policy = BackupPolicy::where('name', 'ZTE OLT SSH')->firstOrFail();
+        $this->assertSame('olt', $policy->platform_scope);
+        $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Esta política coleta por SSH a configuração das OLTs ZTE vinculadas.');
+
+        $site = Site::create(['name' => 'ZTE', 'is_active' => true]);
+        $network = Device::create(['site_id' => $site->id, 'name' => 'Switch ZTE',
+            'management_ip' => '192.0.2.71', 'vendor' => 'ZTE', 'platform' => 'network', 'is_active' => true]);
+        $olt = Device::create(['site_id' => $site->id, 'name' => 'OLT ZTE',
+            'management_ip' => '192.0.2.72', 'vendor' => 'ZTE', 'platform' => 'olt', 'is_active' => true]);
+        $this->post(route('backup-policies.associations.store', $policy),
+            $this->attach($policy, $network, $this->credential($network)))->assertSessionHasErrors('device_id');
+        $this->post(route('backup-policies.associations.store', $policy),
+            $this->attach($policy, $olt, $this->credential($olt)))->assertSessionHasNoErrors();
+    }
+
+    public function test_existing_zte_ssh_policy_becomes_olt_only_without_changing_schedule(): void
+    {
+        $policy = $this->policy([
+            'name' => 'ZTE SSH', 'vendor_scope' => 'ZTE', 'platform_scope' => null,
+            'schedule_type' => 'daily', 'schedule_time' => '02:30',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_16_000004_limit_zte_ssh_policy_to_olts.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('backup_policies', [
+            'id' => $policy->id, 'name' => 'ZTE OLT SSH', 'vendor_scope' => 'ZTE',
+            'platform_scope' => 'olt', 'schedule_type' => 'daily', 'schedule_time' => '02:30',
         ]);
     }
 

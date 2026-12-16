@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.85 · 16/12/2026
+
+- A política **ZTE OLT SSH** explicita que a coleta SSH atende OLTs ZTE. O tipo OLT é fixado internamente ao criar ou editar essa política; o vínculo com equipamento ZTE de rede é recusado. A migration renomeia a política ZTE SSH existente e aplica a restrição sem alterar seu agendamento ou histórico.
+- O dashboard lista até cinco equipamentos com backup atrasado, mostrando política, último backup válido e link para o histórico. A lista usa o mesmo diagnóstico por equipamento da página de saúde.
+- Na página de saúde, **Alertas e atenção** fica alinhado ao lado de **Backups armazenados** em telas largas. A verificação da homologação continua apontando a olt-fiberhome por atraso de backup; os serviços e a fila estão saudáveis.
+
 ## v2.6.84 · 16/12/2026
 
 - As ajudas da coleta SSH e do agendamento diário descrevem o que a política faz e evitam citar opções de agendamento que não estejam selecionadas. Não há alteração no agendamento nem migration.

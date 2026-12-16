@@ -175,7 +175,7 @@ class BackupPolicyController extends Controller
             throw ValidationException::withMessages(['method' => 'O método da política SSH não pode ser alterado.']);
         }
         if ($ssh && $request->filled('platform_scope')) {
-            throw ValidationException::withMessages(['platform_scope' => 'A política SSH atende todos os tipos de equipamento do fabricante.']);
+            throw ValidationException::withMessages(['platform_scope' => 'O tipo de equipamento compatível com a política SSH é definido pelo fabricante.']);
         }
         $legacyFtpScope = $ftp && $backupPolicy?->method === 'ftp_push' &&
             ($backupPolicy->vendor_scope !== null || $backupPolicy->platform_scope !== null);
@@ -195,7 +195,7 @@ class BackupPolicyController extends Controller
             'schedule_type' => $ftp ? $request->input('schedule_type', 'manual') : $request->input('schedule_type'),
             'vendor_scope' => $ftp ? ($legacyFtpScope ? $backupPolicy->vendor_scope : null)
                 : ($request->has('vendor_scope') ? ($request->input('vendor_scope') ?: null) : $backupPolicy?->vendor_scope),
-            'platform_scope' => $ssh ? null : ($ftp ? ($legacyFtpScope ? $backupPolicy->platform_scope : null)
+            'platform_scope' => $ssh ? ($request->input('vendor_scope', $backupPolicy?->vendor_scope) === 'ZTE' ? 'olt' : null) : ($ftp ? ($legacyFtpScope ? $backupPolicy->platform_scope : null)
                 : ($request->has('platform_scope') ? ($request->input('platform_scope') ?: null) : $backupPolicy?->platform_scope)),
             'fiberhome_transfer' => $request->input('fiberhome_transfer', $backupPolicy?->fiberhome_transfer ?? 'terminal'),
         ]);

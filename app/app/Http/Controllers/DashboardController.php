@@ -63,6 +63,12 @@ class DashboardController extends Controller
         $activeDevices = Device::query()->where('is_active', true)->count();
         $inactiveDevices = Device::query()->where('is_active', false)->count();
         $failedBackupDevices = $backupHealth->failedDeviceCount();
+        $overdueBackups = collect($backupHealth->rows())
+            ->filter(fn (array $row) => in_array($row['reason'], [
+                'backup_delayed', 'backup_stale', 'ftp_backup_delayed', 'ftp_backup_stale',
+            ], true))
+            ->sortByDesc(fn (array $row) => $row['status'] === 'critical')
+            ->values();
         $activeWithoutFailure = max(0, $activeDevices - $failedBackupDevices);
         $deviceTotal = $activeDevices + $inactiveDevices;
         $activeWithoutFailurePercent = $deviceTotal > 0 ? $activeWithoutFailure / $deviceTotal * 100 : 0;
@@ -86,6 +92,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'localNow' => $localNow,
+            'timezone' => $timezone,
             'instanceTimezone' => $instanceTimezone,
             'siteCount' => Site::count(),
             'deviceCount' => Device::count(),
@@ -97,6 +104,8 @@ class DashboardController extends Controller
             'activeDevices' => $activeDevices,
             'inactiveDevices' => $inactiveDevices,
             'failedBackupDevices' => $failedBackupDevices,
+            'overdueBackups' => $overdueBackups->take(5),
+            'overdueBackupsCount' => $overdueBackups->count(),
             'activeWithoutFailure' => $activeWithoutFailure,
             'activeWithoutFailurePercent' => (int) round($activeWithoutFailurePercent),
             'failedDevicePercent' => (int) round($failedDevicePercent),

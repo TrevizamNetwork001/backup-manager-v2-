@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.85 — 16/12/2026
+
+A política ZTE SSH passa a se chamar ZTE OLT SSH e fica limitada a OLTs ZTE; a migration preserva o agendamento e o histórico. O dashboard apresenta uma lista de até cinco backups atrasados com acesso ao histórico, baseada no serviço de saúde dos equipamentos. Na página de saúde, o painel de alertas se alinha ao lado de Backups armazenados em telas largas e empilha em telas menores. Passaram 56 testes Laravel (453 asserções) e Pint. A homologação registrava uma atenção para olt-fiberhome por backup atrasado antes desta release. A release descende da v2.6.84 e não inclui skills da main.
+
 ## Código v2.6.84 — 16/12/2026
 
 A ajuda exibida ao selecionar agendamento diário na política usa uma frase curta e sem repetição. É apenas uma alteração de texto; não há mudança no agendador nem migration. A release descende da v2.6.83 e não inclui skills da main.
