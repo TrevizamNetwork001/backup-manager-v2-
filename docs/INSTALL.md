@@ -43,6 +43,22 @@ O `setup.sh` chama `install.sh`. O instalador prepara os pacotes necessários, D
 
 O modo guiado deixa o receptor FTP desligado até que você configure as origens permitidas no painel. O assistente não pede os CIDRs durante a instalação.
 
+### Políticas criadas na instalação
+
+O instalador cadastra estas sete políticas ativas, com retenção inicial de 30 dias:
+
+| Política | Agendamento inicial | Coleta |
+| --- | --- | --- |
+| Huawei SSH | Diária, 01:00 | SSH, conforme o tipo de equipamento Huawei vinculado |
+| ZTE OLT SSH | Diária, 01:30 | SSH em OLT ZTE |
+| MikroTik SSH | Diária, 02:00 | SSH em MikroTik |
+| OLT-VSOL | Diária, 02:00 | SSH em VSOL |
+| FiberHome OLT | Diária, 01:00 | Telnet com envio FTP comandado pela OLT |
+| FTP Geral | Recebimento pelo equipamento | FTP, sem agendamento pelo Backup Manager |
+| A10 Backup do Sistema | Manual | Backup completo A10 |
+
+Os horários usam o fuso configurado na instância. As políticas não criam equipamentos, vínculos, credenciais ou contas FTP. Configure cada equipamento e teste a coleta antes de depender do agendamento; na FiberHome com envio FTP, crie também a conta FTP de backup.
+
 ## 4. Entre no painel e ative o FTP
 
 1. Abra a URL mostrada ao final da instalação. O usuário inicial é `backup_manager`; use a senha exibida no terminal.

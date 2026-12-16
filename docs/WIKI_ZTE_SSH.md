@@ -6,7 +6,7 @@ Este guia cobre o método `ssh_pull/config` para OLTs ZTE. A implementação usa
 
 1. Cadastre a OLT como **ZTE / OLT** com o IP de gerenciamento alcançável pelo Backup Manager.
 2. Cadastre uma credencial SSH ativa com a porta correta e teste a conexão. Confira e autorize a chave do host pelo fluxo do painel.
-3. Associe a política **ZTE SSH** com método `ssh_pull` e artefato `config`. O usuário precisa alcançar o prompt privilegiado `#` e poder ler a configuração.
+3. Associe a política **ZTE OLT SSH** com método `ssh_pull` e artefato `config`. Em instalação nova, ela vem com agenda diária às **01:30**. O usuário precisa alcançar o prompt privilegiado `#` e poder ler a configuração.
 
 ## Testar a coleta
 

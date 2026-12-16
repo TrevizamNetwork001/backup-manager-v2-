@@ -6,11 +6,11 @@ Este guia cobre a linha **Huawei MA5800 / OLT**. Roteadores, switches e BNG com 
 
 ## Coleta de configuração por SSH
 
-A política **Huawei OLT SSH** usa `ssh_pull/config` e começa como **manual**, sem associar automaticamente nenhuma OLT. Cadastre uma credencial SSH ativa, confirme a chave do host pelo fluxo de segurança SSH e associe a política ao equipamento. Em **Equipamentos → Ações → Política de backup**, use **Testar backup SSH** somente na OLT escolhida. Confira a execução concluída e a integridade do artefato antes de configurar agenda.
+A política **Huawei SSH** usa `ssh_pull/config` para OLTs e equipamentos de rede Huawei. Em instalação nova, ela vem com agenda diária às **01:00**, mas sem equipamentos associados. Cadastre uma credencial SSH ativa, confirme a chave do host pelo fluxo de segurança SSH e associe a política ao equipamento. Em **Equipamentos → Ações → Política de backup**, use **Testar backup SSH** na OLT escolhida. Confira a execução concluída e a integridade do artefato antes de depender da agenda.
 
 O motor executa `undo interactive`, `undo smart` e `scroll` na sessão, entra em `enable` se recebeu prompt `>`, e coleta `display current-configuration` em modo privilegiado. Não entra em `config` e não altera a configuração persistente da OLT. `scroll` remove as pausas por página. Se aparecer um pedido de senha adicional para `enable`, o teste falha; não coloque a senha na política nem na documentação.
 
-Essa política é compartilhada entre OLTs Huawei, mas cada modelo e firmware precisa de validação própria. Faça um teste manual e verifique o arquivo antes de agendar. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
+Essa política pode ser compartilhada entre OLTs e equipamentos de rede Huawei, mas cada modelo e firmware precisa de validação própria. Faça um teste manual e verifique o arquivo antes de depender da agenda. O artefato SSH é textual; o arquivo ZIP de backup via FTP permanece um fluxo separado.
 
 ### Evidência e limite do SSH
 

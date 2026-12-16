@@ -4,13 +4,13 @@
 
 ## SSH Pull: configuração textual
 
-Cadastre a OLT como **Huawei / OLT**, com credencial SSH ativa e chave de host aprovada. Associe a política compartilhada **Huawei OLT SSH** (`ssh_pull/config/manual`) apenas a este equipamento e use **Testar backup SSH**. A política pode ser a mesma usada por uma MA5800; cada OLT possui sua própria associação e credencial.
+Cadastre a OLT como **Huawei / OLT**, com credencial SSH ativa e chave de host aprovada. Associe a política compartilhada **Huawei SSH** (`ssh_pull/config`) ao equipamento e use **Testar backup SSH**. Em instalação nova, a agenda dessa política é diária às 01:00. A política pode ser a mesma usada por uma MA5800; cada OLT possui sua própria associação e credencial.
 
 O motor executa `undo interactive`, `undo smart` e `scroll`, seguido de `display current-configuration`. Duas coletas manuais nessa versão concluíram e geraram artefatos textuais com tamanho e SHA-256 válidos, mesmo hash e sem marcadores de paginação. Uma tentativa anterior retornou `SSH_AUTH_FAILED` enquanto havia outra sessão SSH aberta; após seu encerramento, as duas coletas concluíram. Isso sugere possível limite de sessões, mas não confirma a causa do erro. A agenda SSH não foi ativada e a restauração não foi testada.
 
 ## FTP Push: envio manual da configuração
 
-1. Crie uma conta FTP de finalidade **Backup** exclusiva para a OLT e confirme **Pronto para receber**. A criação prepara a associação à política **Huawei FTP** (`ftp_push/config/manual`); confira se conta, política e associação estão ativas.
+1. Crie uma conta FTP de finalidade **Backup** exclusiva para a OLT e confirme **Pronto para receber**. Associe a política **FTP Geral** (`ftp_push/config/manual`) ao equipamento; confira se conta, política e associação estão ativas.
 2. Em **Configurações → Origens permitidas no FTP**, cadastre o IPv4 de origem que o servidor vê **depois do NAT** e aguarde **Aplicada no firewall**. O IP de gerenciamento da OLT e o destino FTP podem ser diferentes dessa origem.
 3. Na OLT, configure o usuário e a senha mostrados na conta FTP do painel. Nesta release, `ftp set` pede os dados em prompts, sem parâmetros na linha:
 

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.95 — 16/12/2026
+
+O instalador já executa `migrate` e `db:seed` em banco novo; o seeder foi alinhado às sete políticas ativas da homologação. MikroTik SSH passa a diário 02:00, ZTE OLT SSH a diário 01:30, e FiberHome OLT a diário 01:00 com `fiberhome_transfer=ftp`. Huawei SSH, FTP Geral, OLT-VSOL e A10 Backup do Sistema já coincidiam. Todas ficam ativas, com retenção de 30 dias. Não são criados equipamentos, vínculos, credenciais ou contas FTP. O seeder continua a preservar qualquer instalação com políticas existentes, portanto a atualização não troca configurações de clientes. Passaram 68 testes Laravel (493 asserções) de políticas e agendamento; Pint passou. A release descende da v2.6.94 e não inclui skills da main.
+
 ## Código v2.6.94 — 16/12/2026
 
 A mensagem MA5600 esclarece que `sysname` não aparece no arquivo FTP, sem inferir ausência de nome no equipamento. Coleta SSH de leitura #2348 da MA5680T concluiu com artefato íntegro e confirmou a presença de `sysname` na configuração atual; o FTP #2347 segue íntegro e sem esse campo. A mensagem não expõe o nome. É apenas texto, sem migration ou alteração da análise. Passaram 44 testes Laravel (564 asserções) de FTP Huawei. A release descende da v2.6.93 e não inclui skills da main.

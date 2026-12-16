@@ -20,6 +20,6 @@ O scheduler deve estar habilitado, com o horário escolhido e intervalo de um di
 
 ## Opção B — SSH Pull
 
-Cadastre credencial SSH e associe a política **MikroTik SSH** `ssh_pull/config` ativa. O Backup Manager entra no RouterOS e coleta o export textual `.rsc`; o equipamento não precisa de conta FTP para essa opção. Faça uma execução manual pelo painel e confira execução concluída e artefato. Na instância de campo, a política SSH existente tinha agenda diária às **03:00**.
+Cadastre credencial SSH e associe a política **MikroTik SSH** `ssh_pull/config` ativa. O Backup Manager entra no RouterOS e coleta o export textual `.rsc`; o equipamento não precisa de conta FTP para essa opção. Faça uma execução manual pelo painel e confira execução concluída e artefato. Em instalação nova, a política vem com agenda diária às **02:00**.
 
 As duas políticas podem coexistir. Revise a necessidade de manter ambas para evitar cópias duplicadas sem confundir o histórico de cada método. Para migrar entre elas, siga o [procedimento de troca de método](FTP_SSH_METHOD_SWITCH.md).

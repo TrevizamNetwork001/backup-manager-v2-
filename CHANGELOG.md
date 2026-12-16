@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.95 · 16/12/2026
+
+- Uma instalação nova cria as mesmas sete políticas ativas da homologação. O seeder ajusta **MikroTik SSH** para diário às 02:00, **ZTE OLT SSH** para diário às 01:30 e **FiberHome OLT** para diário às 01:00 com transferência FTP; as demais políticas já coincidiam. A retenção inicial continua em 30 dias. Instalações existentes e políticas personalizadas não são alteradas.
+- O guia de instalação e as wikis operacionais foram atualizados com os nomes, métodos e horários atuais. Nenhum equipamento, vínculo ou credencial é copiado para uma nova instalação.
+
 ## v2.6.94 · 16/12/2026
 
 - A explicação da análise MA5600 deixa claro que a ausência de `sysname` se refere ao arquivo FTP, não ao nome configurado na OLT. Na homologação, uma coleta SSH nova da MA5680T confirmou que o equipamento apresenta `sysname`, enquanto o arquivo FTP da execução 2347 não contém esse campo. A classificação **Reconhecido** permanece.

@@ -30,10 +30,14 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Switch SSH']);
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Roteador SSH']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP Geral', 'method' => 'ftp_push', 'vendor_scope' => null, 'platform_scope' => null]);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik SSH', 'method' => 'ssh_pull', 'schedule_type' => 'daily', 'schedule_time' => '02:00', 'vendor_scope' => 'MikroTik']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'OLT-VSOL', 'method' => 'ssh_pull', 'schedule_type' => 'daily', 'schedule_time' => '02:00', 'vendor_scope' => 'VSOL']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'schedule_type' => 'daily', 'schedule_time' => '01:30', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt']);
         $this->assertSame(1, BackupPolicy::query()->where('method', 'ftp_push')->count());
-        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT', 'method' => 'telnet_pull', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT', 'method' => 'telnet_pull', 'schedule_type' => 'daily', 'schedule_time' => '01:00', 'fiberhome_transfer' => 'ftp', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
         $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup do Sistema', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
+        $this->assertSame(7, BackupPolicy::query()->where('is_active', true)->whereNull('archived_at')->where('retention_days', 30)->count());
+        $this->assertSame(6, BackupPolicy::query()->where('fiberhome_transfer', 'terminal')->count());
 
         BackupPolicy::query()->where('name', 'FTP Geral')->update(['name' => 'FTP personalizado']);
         $this->seed();
