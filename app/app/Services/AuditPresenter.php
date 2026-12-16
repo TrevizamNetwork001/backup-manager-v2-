@@ -227,6 +227,17 @@ class AuditPresenter
         return $actor?->name ?? 'Sistema';
     }
 
+    public function ipLabel(?string $ipAddress, ?int $actorUserId, string $action): string
+    {
+        if ($ipAddress) {
+            return $ipAddress;
+        }
+
+        return $actorUserId === null && ! str_starts_with($action, 'auth.')
+            ? 'Ação interna (sem IP)'
+            : 'Não informado';
+    }
+
     /**
      * Recursively redacts values behind sensitive keys, defensively — even
      * though producers of audit events should never emit secrets in the first place.

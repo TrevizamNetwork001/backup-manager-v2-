@@ -12,6 +12,9 @@
 @endsection
 
 @section('content')
+@php
+    $presenter = app(\App\Services\AuditPresenter::class);
+@endphp
 <div class="audit-page stack">
 
     <section class="card audit-security" aria-labelledby="audit-security-title">
@@ -81,7 +84,7 @@
                             <td data-label="Data e hora">{{ app(\App\Services\InstanceTimezone::class)->format($authEvent->created_at, 'd/m/Y H:i') }}</td>
                             <td data-label="Evento"><span class="badge badge--{{ $authEvent->action === 'auth.login' ? 'success' : 'danger' }}">{{ match ($authEvent->action) { 'auth.login' => 'Login válido', 'auth.login_throttled' => 'Tentativa bloqueada', default => 'Tentativa inválida' } }}</span></td>
                             <td data-label="Conta"><span class="audit-account">{{ $authEvent->resource_label ?: 'Não informado' }}</span></td>
-                            <td data-label="IP de origem"><span class="tech-value audit-ip">{{ $authEvent->ip_address ?: '—' }}</span></td>
+                            <td data-label="IP de origem"><span class="tech-value audit-ip">{{ $presenter->ipLabel($authEvent->ip_address, $authEvent->actor_user_id, $authEvent->action) }}</span></td>
                             <td data-label="País">@include('audit._country', ['geo' => $security['geo'][$authEvent->ip_address ?? '']])</td>
                             <td data-label="ASN">@include('audit._asn', ['geo' => $security['geo'][$authEvent->ip_address ?? '']])</td>
                         </tr>
@@ -199,7 +202,6 @@
                 <tbody>
                     @foreach($events as $event)
                         @php
-                            $presenter = app(\App\Services\AuditPresenter::class);
                             $badge = $presenter->resultBadge($event->result, $event->action);
                         @endphp
                         <tr>
@@ -208,7 +210,7 @@
                             <td data-label="Ação">{{ $presenter->actionLabel($event->action) }}</td>
                             <td data-label="Recurso">{{ $presenter->resourceTypeLabel($event->resource_type) }} @if($event->resource_label)· <code class="tech-value audit-account">{{ $event->resource_label }}</code>@endif</td>
                             <td data-label="Resultado"><span class="badge badge--{{ $badge['variant'] }}">{{ $badge['label'] }}</span></td>
-                            <td data-label="IP"><span class="audit-ip">{{ $event->ip_address ?? '—' }}</span></td>
+                            <td data-label="IP"><span class="audit-ip">{{ $presenter->ipLabel($event->ip_address, $event->actor_user_id, $event->action) }}</span></td>
                             <td data-label="Detalhes"><a class="btn btn--ghost btn--sm" href="{{ route('audit.show', $event) }}">Ver</a></td>
                         </tr>
                     @endforeach

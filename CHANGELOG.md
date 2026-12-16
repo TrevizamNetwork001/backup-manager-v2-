@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.89 · 16/12/2026
+
+- A página de execução destaca equipamento, resultado, horários e arquivo do backup; o download fica junto do arquivo. Dados de identificação técnica ficam em uma seção expansível. As orientações FTP da página não presumem um fabricante.
+- A auditoria identifica eventos internos sem IP como **Ação interna (sem IP)**; eventos de autenticação sem endereço mostram **Não informado**. Nenhum IP local é inventado.
+- As políticas padrão passam a se chamar **FiberHome OLT** e **A10 Backup do Sistema**. A migration renomeia somente os nomes padrão existentes, preservando métodos, agendamentos, vínculos e nomes personalizados.
+
 ## v2.6.88 · 16/12/2026
 
 - O bloco **Backups em atraso** do dashboard aparece somente quando há ao menos um equipamento com backup atrasado. Com zero atrasos, o bloco inteiro fica oculto. Não há alteração no cálculo dos atrasos nem migration.

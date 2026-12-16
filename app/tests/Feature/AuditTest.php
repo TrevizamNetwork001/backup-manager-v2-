@@ -197,6 +197,27 @@ class AuditTest extends TestCase
         $this->get(route('audit.index'))->assertOk()->assertSeeText('Sistema');
     }
 
+    public function test_internal_audit_event_explains_why_it_has_no_origin_ip(): void
+    {
+        $this->admin();
+        $eventId = $this->insertEvent(['actor_user_id' => null, 'ip_address' => null,
+            'action' => 'backup_execution.succeeded']);
+
+        $this->get(route('audit.index'))->assertOk()
+            ->assertSeeText('Sistema')
+            ->assertSeeText('Ação interna (sem IP)')
+            ->assertDontSee('127.0.0.1');
+        $this->get(route('audit.show', $eventId))->assertOk()
+            ->assertSeeText('IP de origem')
+            ->assertSeeText('Ação interna (sem IP)');
+
+        $authEventId = $this->insertEvent(['actor_user_id' => null, 'ip_address' => null,
+            'action' => 'auth.login_failed']);
+        $this->get(route('audit.show', $authEventId))->assertOk()
+            ->assertSeeText('Não informado')
+            ->assertDontSee('Ação interna (sem IP)');
+    }
+
     // FILTROS
 
     public function test_filters_by_actor_user(): void

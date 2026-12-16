@@ -31,34 +31,41 @@
             <div class="execution-overview__identity">
                 <span class="execution-overview__icon execution-overview__icon--{{ $statusVariant }}"><x-icon name="backup-status" size="lg" /></span>
                 <div>
-                <p class="execution-eyebrow">Execução #{{ $backupExecution->id }}</p>
-                <h2 class="card__title" id="execution-overview-title">{{ $backupExecution->backupPolicy->name }}</h2>
-                <p class="card__description">{{ $backupExecution->device->name }} · {{ $backupExecution->device->management_ip }} · {{ $backupExecution->device->site?->name ?? 'Sem site' }}</p>
+                    <p class="execution-eyebrow">Execução #{{ $backupExecution->id }}</p>
+                    <h2 class="card__title" id="execution-overview-title">{{ $backupExecution->device->name }}</h2>
+                    <p class="card__description">{{ $backupExecution->backupPolicy->name }} · {{ $backupExecution->device->site?->name ?? 'Sem site' }}</p>
                 </div>
             </div>
             <span class="badge badge--{{ $statusVariant }}" data-execution-status="{{ $backupExecution->status }}" @if($isActive) data-status-url="{{ route('backup-executions.status', $backupExecution) }}" @endif aria-live="polite">{{ $statusLabel }}</span>
         </div>
         <div class="execution-overview__tags"><span>{{ \App\Support\OperationalLabels::EXECUTION_ORIGINS[$backupExecution->origin] ?? $backupExecution->origin }}</span><span>Tentativa {{ $backupExecution->attempt }}</span><span class="vendor-cell"><span>{{ $backupExecution->device->vendor }}{{ $backupExecution->device->model ? ' · '.$backupExecution->device->model : '' }}</span></span></div>
         <div class="card__body execution-overview__body">
-            <dl class="execution-detail-grid execution-detail-grid--overview">
-                <div class="execution-detail-field"><dt>Equipamento</dt><dd>{{ $backupExecution->device->name }} <span>#{{ $backupExecution->device_id }}</span></dd></div>
-                <div class="execution-detail-field"><dt>Política</dt><dd>{{ $backupExecution->backupPolicy->name }} <span>#{{ $backupExecution->backup_policy_id }}</span></dd></div>
-                <div class="execution-detail-field"><dt>Credencial</dt><dd>{{ $backupExecution->credential ? $backupExecution->credential->name.' · '.$backupExecution->credential->username.' · '.strtoupper($backupExecution->credential->type) : 'Conta FTP do equipamento' }}</dd></div>
-                <div class="execution-detail-field"><dt>Associação</dt><dd>#{{ $backupExecution->device_backup_policy_id }}</dd></div>
+            <dl class="execution-detail-grid execution-detail-grid--overview @if($backupExecution->origin === 'scheduler') is-scheduled @endif" aria-label="Horários da execução">
                 <div class="execution-detail-field"><dt>Criada em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->created_at) }}</dd></div>
                 <div class="execution-detail-field"><dt>Iniciada em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->started_at) ?? 'Aguardando início' }}</dd></div>
                 <div class="execution-detail-field"><dt>Finalizada em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->finished_at) ?? '—' }}</dd></div>
                 @if($backupExecution->origin === 'scheduler')
-                    <div class="execution-detail-field"><dt>Agendado para:</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->scheduled_for) ?? '—' }}</dd></div>
+                    <div class="execution-detail-field"><dt>Agendado para</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->scheduled_for) ?? '—' }}</dd></div>
                 @endif
             </dl>
         </div>
     </section>
 
+    @if($backupExecution->error_code || $backupExecution->error_message)
+        <section class="alert alert--danger execution-error" aria-labelledby="execution-error-title">
+            <h3 class="alert__title" id="execution-error-title">Detalhes do erro</h3>
+            @if($backupExecution->error_code)<p class="alert__description"><strong>Código:</strong> <code>{{ $backupExecution->error_code }}</code></p>@endif
+            @if($backupExecution->error_message)<p class="alert__description">{{ $backupExecution->error_message }}</p>@endif
+            @if(in_array($backupExecution->error_code, ['SSH_HOST_KEY_UNKNOWN', 'SSH_HOST_KEY_MISMATCH'], true) && $backupExecution->credential_id && auth()->user()->can('credentials.manage'))
+                <a href="{{ route('credentials.index') }}" class="btn btn--secondary">Ver chave SSH em Credenciais</a>
+            @endif
+        </section>
+    @endif
+
     @if($backupExecution->origin === 'manual' && $backupExecution->backupPolicy->method === 'ftp_push' && $backupExecution->device->platform === 'olt')
         <section class="alert alert--info execution-instruction" aria-label="Orientação de envio FTP">
             <h3 class="alert__title">Envio manual pela OLT</h3>
-            <p class="alert__description">Na OLT previamente configurada, envie o arquivo <code>bm-exec-{{ $backupExecution->id }}.cfg</code> para <code>{{ app(\App\Services\FtpServerSettings::class)->get()['host'] ?: 'IP_DO_SERVIDOR_FTP' }}</code>. O arquivo precisa chegar enquanto esta execução estiver ativa; a V2 não inicia o envio pela OLT.</p>
+            <p class="alert__description">Na OLT previamente configurada, envie o arquivo <code>bm-exec-{{ $backupExecution->id }}.cfg</code> para <code>{{ app(\App\Services\FtpServerSettings::class)->get()['host'] ?: 'IP_DO_SERVIDOR_FTP' }}</code>. O arquivo precisa chegar enquanto esta execução estiver ativa; a política FTP não inicia o envio pela OLT.</p>
             <p class="alert__description">Execute manualmente: <code>backup configuration ftp {{ app(\App\Services\FtpServerSettings::class)->get()['host'] ?: 'IP_DO_SERVIDOR_FTP' }} bm-exec-{{ $backupExecution->id }}.cfg</code></p>
         </section>
     @endif
@@ -73,44 +80,24 @@
     @if($backupExecution->origin === 'manual' && $backupExecution->backupPolicy->method === 'ftp_push' && $backupExecution->device->platform === 'network')
         <section class="alert alert--info execution-instruction" aria-label="Orientação de envio FTP">
             <h3 class="alert__title">Envio FTP automático pelo roteador</h3>
-            <p class="alert__description">Este equipamento envia os backups conforme o intervalo configurado no próprio Huawei. Não use uma execução manual FTP para roteadores ou switches; aguarde o próximo envio automático, que aparecerá como uma execução com origem “FTP recebido”.</p>
-        </section>
-    @endif
-
-    @if($backupExecution->origin === 'ftp_received')
-        <section class="card" aria-labelledby="ftp-received-title">
-            <div class="card__header"><div><h2 class="card__title" id="ftp-received-title">Recebimento FTP</h2><p class="card__description">Dados do arquivo recebido e processado.</p></div></div>
-            <div class="card__body">
-                <dl class="execution-detail-grid execution-detail-grid--compact">
-                    <div class="execution-detail-field"><dt>Conta FTP</dt><dd>#{{ $backupExecution->ftp_account_id }}</dd></div>
-                    <div class="execution-detail-field"><dt>Arquivo</dt><dd class="text-technical">{{ $backupExecution->received_filename }}</dd></div>
-                    <div class="execution-detail-field"><dt>Recebido em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->received_at) ?? '—' }}</dd></div>
-                    <div class="execution-detail-field"><dt>Processado em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->processing_at) ?? '—' }}</dd></div>
-                </dl>
-            </div>
-        </section>
-    @endif
-
-    @if($backupExecution->error_code || $backupExecution->error_message)
-        <section class="alert alert--danger execution-error" aria-labelledby="execution-error-title">
-            <h3 class="alert__title" id="execution-error-title">Detalhes do erro</h3>
-            @if($backupExecution->error_code)<p class="alert__description"><strong>Código:</strong> <code>{{ $backupExecution->error_code }}</code></p>@endif
-            @if($backupExecution->error_message)<p class="alert__description">{{ $backupExecution->error_message }}</p>@endif
-            @if(in_array($backupExecution->error_code, ['SSH_HOST_KEY_UNKNOWN', 'SSH_HOST_KEY_MISMATCH'], true) && $backupExecution->credential_id && auth()->user()->can('credentials.manage'))
-                <a href="{{ route('credentials.index') }}" class="btn btn--secondary">Ver chave SSH em Credenciais</a>
-            @endif
+            <p class="alert__description">Este equipamento envia os backups conforme o intervalo configurado nele. Aguarde o próximo envio automático, que aparecerá como uma execução com origem “FTP recebido”.</p>
         </section>
     @endif
 
     @if($backupExecution->artifact)
-        <section class="card" aria-labelledby="execution-artifact-title">
-            <div class="card__header"><div><h2 class="card__title" id="execution-artifact-title">Artefato gerado</h2><p class="card__description">Arquivo associado a esta execução.</p></div><span class="badge badge--{{ $backupExecution->artifact->status === 'available' ? 'success' : ($backupExecution->artifact->status === 'deleted' ? 'neutral' : 'warning') }}">{{ $backupExecution->artifact->statusLabel() }}</span></div>
+        <section class="card execution-file-card" aria-labelledby="execution-artifact-title">
+            <div class="card__header">
+                <div><h2 class="card__title" id="execution-artifact-title">Arquivo do backup</h2><p class="card__description execution-file-card__name">{{ $backupExecution->artifact->original_filename ?: 'Artefato #'.$backupExecution->artifact->id }}</p></div>
+                <div class="execution-file-card__actions">
+                    <span class="badge badge--{{ $backupExecution->artifact->status === 'available' ? 'success' : ($backupExecution->artifact->status === 'deleted' ? 'neutral' : 'warning') }}">{{ $backupExecution->artifact->statusLabel() }}</span>
+                    @can('backup_artifacts.download')
+                        @if($backupExecution->artifact->status === 'available')
+                            <a href="{{ route('backup-artifacts.download', $backupExecution->artifact) }}" class="btn btn--primary">{{ $backupExecution->backupPolicy->method === 'a10_system' ? 'Baixar backup A10' : 'Baixar arquivo' }}</a>
+                        @endif
+                    @endcan
+                </div>
+            </div>
             <div class="card__body">
-                @can('backup_artifacts.download')
-                    @if($backupExecution->artifact->status === 'available')
-                        <a href="{{ route('backup-artifacts.download', $backupExecution->artifact) }}" class="btn btn--primary">{{ $backupExecution->backupPolicy->method === 'a10_system' ? 'Baixar backup A10' : 'Baixar arquivo' }}</a>
-                    @endif
-                @endcan
                 <dl class="execution-detail-grid execution-detail-grid--compact">
                     <div class="execution-detail-field"><dt>Tipo</dt><dd><a class="link" href="{{ route('backup-artifacts.show', $backupExecution->artifact) }}">{{ $backupExecution->artifact->type === 'binary' ? 'Binário' : 'Configuração' }}</a></dd></div>
                     <div class="execution-detail-field"><dt>Tamanho</dt><dd>{{ $backupExecution->artifact->size_bytes >= 1048576 ? number_format($backupExecution->artifact->size_bytes / 1048576, 1, ',', '.').' MB' : number_format($backupExecution->artifact->size_bytes / 1024, 1, ',', '.').' KB' }}</dd></div>
@@ -132,6 +119,35 @@
             </div>
         </section>
     @endif
+
+    @if($backupExecution->origin === 'ftp_received')
+        <section class="card" aria-labelledby="ftp-received-title">
+            <div class="card__header"><div><h2 class="card__title" id="ftp-received-title">Recebimento FTP</h2><p class="card__description">Dados do arquivo recebido e processado.</p></div></div>
+            <div class="card__body">
+                <dl class="execution-detail-grid execution-detail-grid--compact">
+                    <div class="execution-detail-field"><dt>Conta FTP</dt><dd>#{{ $backupExecution->ftp_account_id }}</dd></div>
+                    @unless($backupExecution->artifact)
+                        <div class="execution-detail-field"><dt>Arquivo</dt><dd class="text-technical">{{ $backupExecution->received_filename }}</dd></div>
+                    @endunless
+                    <div class="execution-detail-field"><dt>Recebido em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->received_at) ?? '—' }}</dd></div>
+                    <div class="execution-detail-field"><dt>Processado em</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($backupExecution->processing_at) ?? '—' }}</dd></div>
+                </dl>
+            </div>
+        </section>
+    @endif
+
+    <details class="card execution-context" aria-label="Dados técnicos da execução">
+        <summary>Dados técnicos da execução <x-icon name="chevron-down" size="sm" /></summary>
+        <div class="card__body">
+            <dl class="execution-detail-grid execution-detail-grid--compact">
+                <div class="execution-detail-field"><dt>Equipamento</dt><dd>{{ $backupExecution->device->name }} <span>#{{ $backupExecution->device_id }}</span></dd></div>
+                <div class="execution-detail-field"><dt>IP de gerenciamento</dt><dd class="text-technical">{{ $backupExecution->device->management_ip }}</dd></div>
+                <div class="execution-detail-field"><dt>Política</dt><dd>{{ $backupExecution->backupPolicy->name }} <span>#{{ $backupExecution->backup_policy_id }}</span></dd></div>
+                <div class="execution-detail-field"><dt>Credencial</dt><dd>{{ $backupExecution->credential ? $backupExecution->credential->name.' · '.$backupExecution->credential->username.' · '.strtoupper($backupExecution->credential->type) : 'Conta FTP do equipamento' }}</dd></div>
+                <div class="execution-detail-field"><dt>Associação</dt><dd>#{{ $backupExecution->device_backup_policy_id }}</dd></div>
+            </dl>
+        </div>
+    </details>
 
     @if($backupExecution->origin === 'manual' && in_array($backupExecution->status, ['pending', 'queued'], true))
         <section class="card execution-manual-actions" aria-labelledby="manual-actions-title">

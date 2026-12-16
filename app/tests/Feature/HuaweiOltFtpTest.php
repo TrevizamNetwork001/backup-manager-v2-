@@ -87,8 +87,9 @@ class HuaweiOltFtpTest extends TestCase
                     ->where('resource_id', (string) $received['id'])->value('metadata'), true)['status']);
                 $this->actingAs(User::factory()->create())->get(route('backup-executions.show', $received['id']))
                     ->assertOk()->assertSeeInOrder([
-                        'Armazenamento', 'OK', 'Integridade', 'OK',
+                        'Arquivo do backup', 'Baixar arquivo', 'Armazenamento', 'OK', 'Integridade', 'OK',
                         'Análise de conteúdo', $status === 'warning' ? 'Aviso' : 'Não reconhecido',
+                        'Recebimento FTP', 'Dados técnicos da execução',
                     ]);
             }
             $this->assertDatabaseCount('backup_artifacts', 2);

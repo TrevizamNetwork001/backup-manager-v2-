@@ -32,8 +32,8 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP Geral', 'method' => 'ftp_push', 'vendor_scope' => null, 'platform_scope' => null]);
         $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt']);
         $this->assertSame(1, BackupPolicy::query()->where('method', 'ftp_push')->count());
-        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT', 'method' => 'telnet_pull', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup do Sistema', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
 
         BackupPolicy::query()->where('name', 'FTP Geral')->update(['name' => 'FTP personalizado']);
         $this->seed();
@@ -306,7 +306,7 @@ class BackupPolicyTest extends TestCase
         $this->seed();
 
         $this->assertDatabaseHas('backup_policies', [
-            'name' => 'A10 Backup Completo', 'method' => 'a10_system', 'is_active' => true,
+            'name' => 'A10 Backup do Sistema', 'method' => 'a10_system', 'is_active' => true,
         ]);
     }
 
@@ -348,6 +348,32 @@ class BackupPolicyTest extends TestCase
         $this->assertSame('A10 Backup Completo', $stock->fresh()->name);
         $this->assertSame('A10 personalizado', $custom->fresh()->name);
         $this->assertDatabaseCount('backup_policies', 2);
+    }
+
+    public function test_policy_name_update_preserves_methods_and_custom_names(): void
+    {
+        $fiberhome = $this->policy([
+            'name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull',
+            'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt',
+        ]);
+        $a10 = $this->policy([
+            'name' => 'A10 Backup Completo', 'method' => 'a10_system',
+            'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+        ]);
+        $custom = $this->policy([
+            'name' => 'A10 personalizado', 'method' => 'a10_system',
+            'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_16_000006_rename_fiberhome_and_a10_policies.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame('FiberHome OLT', $fiberhome->fresh()->name);
+        $this->assertSame('telnet_pull', $fiberhome->fresh()->method);
+        $this->assertSame('A10 Backup do Sistema', $a10->fresh()->name);
+        $this->assertSame('a10_system', $a10->fresh()->method);
+        $this->assertSame('A10 personalizado', $custom->fresh()->name);
     }
 
     public function test_update_preserves_existing_a10_policy_and_association(): void

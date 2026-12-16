@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.89 — 16/12/2026
+
+A tela de execução prioriza resultado, horários e arquivo com download; dados técnicos ficam em painel expansível. A auditoria explica a ausência de IP em ações internas e de autenticação sem endereço. A migration renomeia apenas as políticas padrão FiberHome OLT Telnet e A10 Backup Completo; não altera vínculos, método ou programação. Passaram 142 testes Laravel (1.135 asserções) e Pint. A release descende da v2.6.88 e não inclui skills da main.
+
 ## Código v2.6.88 — 16/12/2026
 
 O dashboard oculta o bloco Backups em atraso quando a contagem é zero e o exibe normalmente quando há algum atraso. Passaram 5 testes de dashboard (34 asserções) e Pint. Não há migration. A release descende da v2.6.87 e não inclui skills da main.
