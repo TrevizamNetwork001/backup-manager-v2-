@@ -56,12 +56,11 @@ class HuaweiFtpBackupPolicy
                 ->whereNull('vendor_scope')->whereNull('platform_scope')
                 ->orderBy('id')->first();
             if ($policy) {
-                $archived = $locked->deviceBackupPolicies()->where('backup_policy_id', $policy->id)
-                    ->whereNotNull('archived_at')->whereNull('credential_id')->first();
-                if ($archived) {
-                    $archived->update(['archived_at' => null, 'is_active' => true]);
+                $existing = $locked->deviceBackupPolicies()->where('backup_policy_id', $policy->id)->first();
+                if ($existing) {
+                    $existing->update(['credential_id' => null, 'archived_at' => null, 'is_active' => true]);
 
-                    return $archived;
+                    return $existing;
                 }
             }
             if (! $policy) {

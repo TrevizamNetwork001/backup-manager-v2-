@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.96 · 16/12/2026
+
+- Ao recriar uma conta FTP de backup, o sistema reaproveita um vínculo antigo da mesma política, limpa a credencial FTP legada desse vínculo e evita erro 500 por associação duplicada. O histórico de backups e recibos é preservado.
+- O teste do formulário de login com porta pública de proxy usa uma URL explícita, independente da URL fictícia do ambiente de testes. A verificação completa passou: 647 testes Laravel (4.808 asserções) e 156 testes do motor Python. A homologação passou em recuperação e saúde do motor.
+
 ## v2.6.95 · 16/12/2026
 
 - Uma instalação nova cria as mesmas sete políticas ativas da homologação. O seeder ajusta **MikroTik SSH** para diário às 02:00, **ZTE OLT SSH** para diário às 01:30 e **FiberHome OLT** para diário às 01:00 com transferência FTP; as demais políticas já coincidiam. A retenção inicial continua em 30 dias. Instalações existentes e políticas personalizadas não são alteradas.
