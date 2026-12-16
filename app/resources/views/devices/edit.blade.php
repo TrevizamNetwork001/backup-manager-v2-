@@ -54,7 +54,6 @@
         document.querySelectorAll('[data-open-device-edit]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
         const returnToList = () => location.replace(@json(route('devices.index')));
         dialog.querySelectorAll('[data-close-device-edit]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); returnToList(); }));
-        dialog.addEventListener('click', event => { if (event.target === dialog) returnToList(); });
         dialog.addEventListener('cancel', event => { event.preventDefault(); returnToList(); });
         @if($autoOpenDeviceEdit) dialog.showModal(); @endif
     })();

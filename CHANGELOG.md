@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## Não lançado · 16/12/2026
+
+- Os formulários de criação e edição de equipamentos e credenciais não enviam ao pressionar Enter em campos de texto. Suas janelas não fecham ao clicar fora; o salvamento e o cancelamento continuam disponíveis pelos botões.
+- A janela de criação de conta FTP e a de troca de senha FTP seguem a mesma proteção contra fechamento por clique fora e envio por Enter nos campos.
+- Mensagens padrão de validação, autenticação e redefinição de senha exibidas pelo painel foram traduzidas para português. O erro de IP inválido agora identifica o campo como **IP de gerenciamento**. Não há migration.
+
 ## v2.6.77 · 14/12/2026
 
 - Alertas individuais de backup no Telegram aguardam 24 horas após o cadastro de um equipamento enquanto ele ainda não tem o primeiro backup válido. Isso cobre falhas de teste durante a homologação e a ausência do primeiro recebimento FTP. Após o primeiro backup, falhas novas alertam normalmente; avisos do sistema e do servidor FTP não são adiados. O painel de saúde continua mostrando a situação real.

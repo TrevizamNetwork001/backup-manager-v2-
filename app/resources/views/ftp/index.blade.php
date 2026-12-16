@@ -98,7 +98,9 @@
  purpose.addEventListener('change', sync); device.addEventListener('change', sync); sync();
  document.querySelectorAll('[data-open-ftp-create]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
  dialog.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => dialog.close()));
- dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+ form.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'submit') event.preventDefault();
+ });
  form.querySelector('[data-generate-password]').addEventListener('click', () => { const pools = isHillstone() ? ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghjkmnpqrstuvwxyz', '23456789'] : ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghjkmnpqrstuvwxyz', '23456789', '!@#$%^*-_=+']; const all = pools.join(''); const length = isHillstone() ? 24 : 16; const randomBytes = (count) => { const b = new Uint8Array(count); crypto.getRandomValues(b); return b; }; const chars = Array.from(randomBytes(length), (b) => all[b % all.length]); const picks = randomBytes(pools.length); pools.forEach((pool, i) => { chars[i] = pool[picks[i] % pool.length]; }); const shuffleBytes = randomBytes(length); for (let i = chars.length - 1; i > 0; i--) { const j = shuffleBytes[i] % (i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; } const value = chars.join(''); form.elements.password.value = value; form.elements.password_confirmation.value = value; password.dispatchEvent(new Event('input', {bubbles: true})); });
  form.querySelectorAll('[data-toggle-password]').forEach(button => button.addEventListener('click', () => { const input = form.elements[button.dataset.togglePassword]; input.type = input.type === 'password' ? 'text' : 'password'; button.setAttribute('aria-label', input.type === 'password' ? 'Mostrar senha' : 'Ocultar senha'); }));
  @if ($errors->any())
