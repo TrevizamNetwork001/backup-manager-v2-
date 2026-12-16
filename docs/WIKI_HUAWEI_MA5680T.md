@@ -35,6 +35,8 @@ As primeiras tentativas não chegaram ao receptor porque a origem ainda não est
 
 ## Agendamento automático: configurado, primeiro ciclo pendente
 
+Há também um [procedimento de campo com salvamento às 00:30 e envio FTP às 01:00](WIKI_HUAWEI_OLT.md#procedimento-em-validação-salvamento-0030-e-envio-ftp-0100), ainda pendente de confirmação do primeiro envio automático. O agendamento de 06:00 descrito abaixo pertence à homologação anterior desta MA5680T; não substitua um pelo outro sem conferir o equipamento e seu relógio.
+
 O envio manual e o auto-backup usam configurações de credencial separadas. Na versão validada, a ajuda da CLI confirmou `file-server auto-backup configuration primary <IP> ftp user`; esse comando pede usuário e senha em prompts. A conta FTP da OLT tem raiz isolada, então deixe `Path` vazio. Após configurar o servidor, confirme com `display file-server auto-backup configuration` que o primário usa FTP e a conta correta, ocultando IP e usuário antes de compartilhar a saída.
 
 O agendamento foi salvo com intervalo **1 dia**, hora **06:00** e estado **enable**:

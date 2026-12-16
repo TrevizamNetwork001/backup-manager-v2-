@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.100 — 16/12/2026
+
+O `setup.sh` passa os quatro CIDRs privados e CGNAT para a primeira instalação. `install.sh` grava a lista também no banco por `ftp:acl-bootstrap` antes de iniciar o aplicador do host; o comando não substitui uma lista já configurada, inclusive em `--resume`. O guia de instalação e a wiki Huawei OLT foram atualizados. O ciclo FTP automático de 01:00 permanece pendente de observação; o teste manual não o comprova. Verificações: teste `FtpAccessSettingsTest` com SQLite em memória, Pint nos arquivos PHP alterados, `bash -n` e `git diff --check`. Sem migration.
+
 ## Código v2.6.99 — 16/12/2026
 
 O driver Huawei VRP SSH responde `N` somente ao aviso observado no NE8000 F1A após autenticação, antes de executar qualquer comando. O teste da credencial e o backup usam a mesma leitura inicial; sem o aviso, nenhum comando extra é enviado. A política AAA e a senha do roteador permanecem iguais. Passaram 157 testes Python do motor, incluindo regressão com aviso fragmentado e fluxo sem aviso.

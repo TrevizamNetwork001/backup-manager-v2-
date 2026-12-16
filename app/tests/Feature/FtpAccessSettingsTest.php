@@ -11,6 +11,20 @@ class FtpAccessSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_installer_seeds_ftp_origins_once_and_preserves_later_changes(): void
+    {
+        $this->artisan('ftp:acl-bootstrap', [
+            'cidrs' => ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10'],
+        ])->assertExitCode(0);
+
+        $settings = app(FtpAccessSettings::class)->get();
+        $this->assertSame(['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10'], $settings['cidrs']);
+        $this->assertSame(1, $settings['revision']);
+
+        $this->artisan('ftp:acl-bootstrap', ['cidrs' => ['192.0.2.0/24']])->assertExitCode(0);
+        $this->assertSame($settings['cidrs'], app(FtpAccessSettings::class)->get()['cidrs']);
+    }
+
     public function test_admin_can_save_canonical_cidrs_and_sees_pending_application(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));

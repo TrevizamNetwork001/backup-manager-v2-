@@ -104,7 +104,7 @@ Use a tag desejada em instalações futuras. O `setup.sh` e o `install.sh` insta
 
 ### 2. Instalar
 
-Na VM limpa, o modo guiado pede a URL HTTPS e confirma a interface e o IPv4 recebido pelo host após NAT. Se os equipamentos acessarem outro IPv4 público, informe-o como endereço passivo do FTP; caso contrário, aceite o valor sugerido. O assistente instala os serviços, mas deixa o receptor FTP desligado e sem regra de firewall até um administrador salvar as origens permitidas em **Configurações → Origens permitidas no FTP**. O timer do host aplica a regra antes de iniciar o receptor. Para conferir os dados sem instalar, use `sudo bash setup.sh --preflight`.
+Na VM limpa, o modo guiado pede a URL HTTPS e confirma a interface e o IPv4 recebido pelo host após NAT. Se os equipamentos acessarem outro IPv4 público, informe-o como endereço passivo do FTP; caso contrário, aceite o valor sugerido. O assistente inicia o receptor FTP e libera inicialmente as origens `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `100.64.0.0/10`. A lista aparece em **Configurações → Origens permitidas no FTP** e pode ser ajustada conforme a origem vista após NAT. Para conferir os dados sem instalar, use `sudo bash setup.sh --preflight`.
 
 ```bash
 sudo bash setup.sh
@@ -130,7 +130,7 @@ Na instalação nova, entre pelo navegador com usuário `backup_manager` e a sen
 
 A sessão do painel expira após 30 minutos sem interação. Um aviso aparece no último minuto e permite continuar conectado; o navegador encerra a sessão ao terminar o prazo. O instalador compila as views com o usuário da aplicação e só anuncia a instalação pronta depois de verificar os serviços, o receptor FTP, o login e o CSS no proxy interno e no HTTPS do host. As páginas e os arquivos estáticos do painel já fazem parte do checkout.
 
-Se uma etapa falhar, corrija a causa e execute o mesmo comando com `--resume`. Depois do primeiro acesso, ajuste a lista de origens em **Configurações → Origens permitidas no FTP**; o timer do host aplica as mudanças. Veja o [exemplo de preenchimento do firewall](docs/FTP_ACCESS_CONTROL.md#exemplo-de-preenchimento), com origem privada RFC 1918 e prefixo público ilustrativo.
+Se uma etapa falhar, corrija a causa e execute o mesmo comando com `--resume`. Depois do primeiro acesso, confira e ajuste a lista de origens em **Configurações → Origens permitidas no FTP**; o timer do host aplica as mudanças. Veja o [exemplo de preenchimento do firewall](docs/FTP_ACCESS_CONTROL.md#exemplo-de-preenchimento), com origem privada RFC 1918 e prefixo público ilustrativo.
 
 Para mostrar país, bandeira e ASN dos IPs na Auditoria, o instalador reutiliza as bases `GeoLite2-Country.mmdb` e `GeoLite2-ASN.mmdb` já presentes em `/usr/share/GeoIP`. Em um servidor novo, forneça os dois arquivos locais com `--geoip-country-db` e `--geoip-asn-db`, ou um ZIP privado com ambos na raiz usando `--geoip-archive /caminho/GeoIP.zip`. O instalador copia as bases para `/usr/share/GeoIP` e as monta somente para leitura no container. Sem elas, a instalação continua e a Auditoria indica país e ASN não identificados. Mantenha as bases atualizadas e fora do Git; um ZIP não muda as regras de redistribuição da [MaxMind](https://www.maxmind.com/en/geolite/eula).
 
@@ -148,7 +148,7 @@ sudo systemctl status backup-manager-ftp-acl.timer
 sudo bash scripts/system-backup.sh
 ```
 
-Confirme login e certificado HTTPS. Depois de salvar as origens FTP pela web e ver **Aplicada no firewall**, confira a conexão FTP a partir de uma origem autorizada e de uma não autorizada. Guarde a `APP_KEY` de `app/.env` em um cofre fora do servidor; faça cópia externa do dump de `database/backups/` e do volume de artefatos. O dump do banco sozinho não permite recuperação completa. Consulte [recuperação](docs/DISASTER_RECOVERY.md) e [atualização](docs/UPGRADE.md).
+Confirme login e certificado HTTPS. Confira as origens FTP iniciais no painel e o estado **Aplicada no firewall**; teste a conexão FTP a partir de uma origem autorizada e de uma não autorizada. Guarde a `APP_KEY` de `app/.env` em um cofre fora do servidor; faça cópia externa do dump de `database/backups/` e do volume de artefatos. O dump do banco sozinho não permite recuperação completa. Consulte [recuperação](docs/DISASTER_RECOVERY.md) e [atualização](docs/UPGRADE.md).
 
 ---
 

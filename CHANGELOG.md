@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.100 · 16/12/2026
+
+- Instalações novas pelo `setup.sh` iniciam o FTP com quatro origens permitidas: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `100.64.0.0/10`. O instalador grava a mesma lista no painel e no firewall. `--resume` preserva a configuração existente; instalações já em uso não recebem novos CIDRs automaticamente.
+- A wiki Huawei OLT registra o salvamento local às 00:30 e o envio FTP às 01:00 como **pendente de validação do primeiro ciclo automático**. O envio manual já funcionou; a chegada automática ainda precisa ser conferida após o horário na OLT e no painel.
+
 ## v2.6.99 · 16/12/2026
 
 - No login SSH de equipamentos Huawei VRP de rede, o motor responde `N` somente ao aviso exato de troca da senha inicial e continua até o prompt normal. O teste da credencial e o backup compartilham esse tratamento. Equipamentos que não mostram o aviso seguem o fluxo anterior. A senha e a política de segurança do equipamento não são alteradas.

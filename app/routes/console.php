@@ -282,6 +282,19 @@ Artisan::command('ftp:acl-export', function (FtpAccessSettings $settings) {
     $this->line(json_encode(['cidrs' => $current['cidrs'], 'revision' => $current['revision']], JSON_THROW_ON_ERROR));
 });
 
+Artisan::command('ftp:acl-bootstrap {cidrs*}', function (FtpAccessSettings $settings) {
+    $current = $settings->get();
+    if ($current['revision'] !== 0 || $current['cidrs'] !== []) {
+        $this->line('Origens FTP já configuradas; lista preservada.');
+
+        return 0;
+    }
+
+    $cidrs = $settings->normalize(implode("\n", $this->argument('cidrs')));
+    $revision = $settings->set($cidrs);
+    $this->info('Origens FTP iniciais salvas na revisão '.$revision.'.');
+});
+
 Artisan::command('ftp:acl-applied {revision}', function (FtpAccessSettings $settings) {
     $settings->markApplied((int) $this->argument('revision'));
 });

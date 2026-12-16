@@ -110,7 +110,9 @@ if [[ "$RESUME" == true ]]; then
         done
     fi
 else
-    arguments+=(--defer-ftp)
+    for cidr in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10; do
+        arguments+=(--ftp-allow-cidr "$cidr")
+    done
 fi
 if [[ "$PREFLIGHT" == true ]]; then
     arguments+=(--preflight)

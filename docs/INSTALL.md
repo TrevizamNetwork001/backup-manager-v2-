@@ -41,7 +41,7 @@ Responda às quatro perguntas exibidas no terminal:
 
 O `setup.sh` chama `install.sh`. O instalador prepara os pacotes necessários, Docker Engine e Compose, certificado HTTPS local quando você não fornece um próprio, segredos da instância, banco de dados, aplicação, migrações, serviços e Nginx. Aguarde a mensagem `Instalação pronta em ...` antes de abrir o painel. O instalador exibe a senha inicial **uma vez no terminal**; guarde-a para o primeiro acesso.
 
-O modo guiado deixa o receptor FTP desligado até que você configure as origens permitidas no painel. O assistente não pede os CIDRs durante a instalação.
+O modo guiado inicia o receptor FTP com quatro origens permitidas: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `100.64.0.0/10`. O assistente não pede os CIDRs durante a instalação. Confira a origem real após NAT no painel e ajuste a lista quando necessário.
 
 ### Políticas criadas na instalação
 
@@ -63,7 +63,7 @@ Os horários usam o fuso configurado na instância. As políticas não criam equ
 
 1. Abra a URL mostrada ao final da instalação. O usuário inicial é `backup_manager` (com sublinhado). Use a senha aleatória exibida na mensagem `Primeiro acesso` ao fim do instalador. Não existe senha fixa, como `admin123`.
 2. Cadastre seu e-mail e uma nova senha quando o painel pedir. A nova senha deve ter ao menos 12 caracteres, incluindo maiúscula, minúscula, número e símbolo. Depois, entre novamente com esses dados.
-3. Vá a **Configurações → Origens permitidas no FTP** e salve os IPv4/CIDRs das redes dos equipamentos autorizados. O timer do host aplica as regras antes de iniciar o receptor FTP. Veja o [exemplo de preenchimento](FTP_ACCESS_CONTROL.md#exemplo-de-preenchimento).
+3. Vá a **Configurações → Origens permitidas no FTP** e confira os quatro CIDRs iniciais. Ajuste as origens conforme os endereços vistos pelo servidor após NAT. O timer do host aplica as mudanças. Veja o [exemplo de preenchimento](FTP_ACCESS_CONTROL.md#exemplo-de-preenchimento).
 4. No firewall externo, libere FTP TCP 21 e 30000–30009 somente para essas origens. Libere a porta HTTPS para as origens que devem acessar o painel.
 
 ### Perdeu a senha antes do primeiro acesso?
@@ -89,7 +89,7 @@ sudo docker compose exec -T app php artisan system:recovery-check
 sudo docker compose exec -T app php artisan engine:health
 ```
 
-O instalador já verifica o login, o CSS e os serviços antes de anunciar que está pronto. O serviço `ftp` pode aparecer parado até você salvar as origens permitidas no painel.
+O instalador já verifica o login, o CSS e os serviços antes de anunciar que está pronto. Em instalação nova guiada, o serviço `ftp` deve estar ativo e a revisão inicial da lista deve aparecer como **Aplicada no firewall**.
 
 ## Se a instalação for interrompida
 

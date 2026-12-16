@@ -25,10 +25,32 @@ Essa política pode ser compartilhada entre OLTs e equipamentos de rede Huawei, 
 ### Preparar no Backup Manager
 
 1. Cadastre `OLT-EXEMPLO` como **Huawei / OLT**, ativa e no POP correto. Substitua o nome e o POP pelos dados reais.
-2. Crie uma conta FTP **Backup** vinculada a ela e aguarde o provisionamento. Confirme associação ativa à política Huawei FTP (`ftp_push/config/manual`).
+2. Crie uma conta FTP **Backup** vinculada a ela e aguarde o provisionamento. Confirme associação ativa à política **FTP Geral** (`ftp_push/config/manual`).
 3. Consulte host, usuário e senha em **Contas FTP**. O destino `203.0.113.10` abaixo é ilustrativo; use o host exibido no painel. O FTP usa TCP 21 e portas passivas TCP 30000–30009. Libere o IP de origem visto após NAT em **Configurações → Origens permitidas no FTP**.
 
 ### Configurar na OLT
+
+#### Procedimento em validação: salvamento 00:30 e envio FTP 01:00
+
+Em 16/12/2026, uma OLT Huawei foi configurada para salvar a configuração local diariamente às **00:30** e enviar o arquivo de configuração ao FTP às **01:00**, conforme o relógio da OLT (`display time` mostrou fuso `-03:00`). O envio manual ao mesmo servidor funcionou após liberar a origem no firewall. **O primeiro envio automático às 01:00 ainda não foi observado; este procedimento permanece pendente de validação.**
+
+```text
+autosave time 00:30:00
+autosave time on
+display autosave configuration
+file-server auto-backup configuration primary 203.0.113.10 ftp user
+display file-server auto-backup configuration
+auto-backup period configuration disable
+auto-backup period configuration interval 1 time 01:00
+display auto-backup period configuration config
+auto-backup period configuration enable
+display auto-backup period configuration config
+save
+```
+
+O servidor FTP e a conta devem vir do painel; `203.0.113.10` é apenas exemplo. Na OLT observada, o servidor primário já estava configurado, por isso não foi necessário cadastrá-lo novamente. A sintaxe do horário é `hh:mm`; `02:00:00` foi rejeitado. Uma tentativa de usar `02:00` recebeu aviso de intervalo inferior a 30 minutos entre tipos de backup; `01:00` foi aceito após conferir os horários configurados. Verifique também `display auto-backup period data config`, `alarm-event` e `log` antes de alterar horários. Não interprete a aceitação de `enable` como prova de que o novo horário foi salvo: confira o `display` depois de cada mudança.
+
+Para concluir a validação, após **01:00 no relógio da OLT**, confirme em **Contas FTP → Recebimentos recentes** um arquivo novo dessa conta, a execução **FTP recebido / Concluído** e a integridade do artefato. Compare nome e horário com o teste manual. Se não chegar, confira a origem vista após NAT, as portas FTP, a conta e os registros da OLT. O backup de dados (`data`) é um agendamento separado e não foi incluído neste procedimento.
 
 O teste manual e o auto-backup usam destinos configurados separadamente. `ftp set` prepara o envio manual; `file-server auto-backup configuration` prepara o agendado. A CLI observada solicitou usuário e senha em prompts após a escolha de `ftp user`; confirme a sintaxe com `?` antes de digitar a credencial.
 
@@ -49,7 +71,7 @@ save
 Para validar o destino manual configurado por `ftp set`, use um nome novo e verifique a confirmação na CLI:
 
 ```text
-backup configuration ftp 203.0.113.10 teste-config.zip format zip
+backup configuration ftp 203.0.113.10 teste-config
 ```
 
 Se a versão suportar, teste também **o destino do auto-backup** por `auto-backup manual configuration`. Confira a sintaxe com `auto-backup manual ?`; esse disparo é diferente do `backup configuration ftp` acima. Uma execução de teste aberta no painel que exige `bm-exec-<ID>.cfg` só termina com o nome exato indicado naquela tentativa.

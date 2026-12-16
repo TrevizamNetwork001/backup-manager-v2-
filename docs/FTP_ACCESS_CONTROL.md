@@ -6,6 +6,8 @@ Este documento cobre somente o controle de origens do **FTP de recebimento** do 
 
 ## Configuração no painel
 
+Uma instalação nova feita por `setup.sh` inicia com `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` e `100.64.0.0/10` no painel e no firewall. Esses blocos não incluem origens públicas após NAT; inclua a origem pública efetiva quando necessário. O `--resume` conserva a lista existente. A instalação avançada por `install.sh` usa os CIDRs passados por `--ftp-allow-cidr`.
+
 Em **Configurações → Origens permitidas no FTP**, um administrador informa um IPv4 ou bloco CIDR por linha e clica em **Salvar origens FTP**. Para um único endereço, use `/32`, por exemplo `198.51.100.10/32`. Informe o **IP de origem visto pelo servidor depois do NAT**. A aplicação aceita de 1 a 32 entradas IPv4, com prefixo de `/8` a `/32`; normaliza endereços de rede e remove duplicatas. A alteração é auditada como `ftp.access.changed`. Outros papéis podem consultar a lista, mas não alterá-la.
 
 ### Exemplo de preenchimento
