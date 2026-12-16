@@ -42,6 +42,19 @@ class HuaweiOltFtpTest extends TestCase
         $this->assertDatabaseCount('backup_executions', 0);
     }
 
+    public function test_historical_temporary_upload_is_explained_as_incomplete(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'ftp-upload-test-');
+        try {
+            file_put_contents($path, 'partial upload');
+            $method = new \ReflectionMethod(EngineJobService::class, 'analyzeFtpContentPath');
+            $result = $method->invoke(app(EngineJobService::class), $path, 'huawei', 'olt', '.pureftpd-upload.123');
+            $this->assertSame(['status' => 'warning', 'message' => 'incomplete_ftp_upload'], $result);
+        } finally {
+            unlink($path);
+        }
+    }
+
     public function test_received_r19_and_unknown_content_are_stored_with_analysis(): void
     {
         [$device, $policy] = $this->fixture();
@@ -54,14 +67,27 @@ class HuaweiOltFtpTest extends TestCase
         $known = file_get_contents($this->ma5800FixturePath());
         $r19 = str_replace([' sysname OLT-LAB', 'MA5800V100R021C10B066'],
             [' no-sysname OLT-LAB', 'MA5800V100R019C11B072'], $known);
+        $ma5600 = str_replace([' sysname OLT-LAB', '[!Software Version MA5800V100R021C10B066]',
+            '[MA5800V100R021: synthetic]'], [' no-sysname OLT-LAB', '[Source: synthetic]',
+                '[MA5600V800R018: synthetic]'], $known);
+        $zipPath = $root.'/sample.zip';
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($zipPath, \ZipArchive::CREATE));
+        $zip->addFromString('config.txt', 'sample configuration');
+        $zip->close();
+        $zipContents = file_get_contents($zipPath);
+        unlink($zipPath);
         try {
-            foreach (['r19.cfg' => [$r19, 'warning'], 'unknown.cfg' => ['opaque text backup', 'unknown']] as $name => [$data, $status]) {
+            foreach (['r19.cfg' => [$r19, 'warning'], 'ma5600.cfg' => [$ma5600, 'recognized'],
+                'dbv2.dat' => ["DBv2\x00sample", 'warning'], 'archive.zip' => [$zipContents, 'warning'],
+                'unknown.cfg' => ['opaque text backup', 'unknown']] as $name => [$data, $status]) {
                 $worker = bin2hex(random_bytes(16));
                 $token = bin2hex(random_bytes(16));
                 $receivedAt = time();
                 $received = $engine->receiveFtp($device->id, $token, $name, $receivedAt, $worker);
-                $relative = $name === 'unknown.cfg'
-                    ? substr($received['relative_path'], 0, -4).'-exec-'.$received['id'].'.cfg'
+                $extension = '.'.pathinfo($received['relative_path'], PATHINFO_EXTENSION);
+                $relative = $name !== 'r19.cfg'
+                    ? substr($received['relative_path'], 0, -strlen($extension)).'-exec-'.$received['id'].$extension
                     : $received['relative_path'];
                 $path = $root.'/'.$relative;
                 if (! is_dir(dirname($path))) {
@@ -83,17 +109,33 @@ class HuaweiOltFtpTest extends TestCase
                 $this->assertDatabaseHas('ftp_received_files', ['claim_token' => $token, 'status' => 'stored',
                     'size_bytes' => strlen($data), 'sha256' => hash('sha256', $data),
                     'relative_path' => $relative, 'error_code' => null]);
-                $this->assertSame($status, json_decode(DB::table('audit_events')->where('action', 'backup.content_analyzed')
-                    ->where('resource_id', (string) $received['id'])->value('metadata'), true)['status']);
+                $analysis = json_decode(DB::table('audit_events')->where('action', 'backup.content_analyzed')
+                    ->where('resource_id', (string) $received['id'])->value('metadata'), true);
+                $this->assertSame($status, $analysis['status']);
+                if ($name === 'dbv2.dat') {
+                    $this->assertSame('huawei_dbv2_uninspected', $analysis['message']);
+                }
+                if ($name === 'archive.zip') {
+                    $this->assertSame('zip_archive_uninspected', $analysis['message']);
+                }
+                if ($name === 'ma5600.cfg') {
+                    $analysis = $engine->reanalyzeStoredFtp($received['id']);
+                    $this->assertSame('ma5600_without_sysname', $analysis['message']);
+                    $this->assertSame('recognized', $analysis['status']);
+                    $this->assertSame(2, DB::table('audit_events')->where('action', 'backup.content_analyzed')
+                        ->where('resource_id', (string) $received['id'])->count());
+                }
                 $this->actingAs(User::factory()->create())->get(route('backup-executions.show', $received['id']))
                     ->assertOk()->assertSeeInOrder([
-                        'Armazenamento', 'OK', 'Integridade', 'OK',
-                        'Análise de conteúdo', $status === 'warning' ? 'Aviso' : 'Não reconhecido',
-                    ]);
+                        'Arquivo do backup', 'Baixar arquivo', 'Armazenamento', 'OK', 'Integridade', 'OK',
+                        'Análise de conteúdo', ['recognized' => 'Reconhecido', 'warning' => 'Aviso', 'unknown' => 'Não reconhecido'][$status],
+                        'Recebimento FTP', 'Dados técnicos da execução',
+                    ])->when($name === 'ma5600.cfg', fn ($response) => $response
+                        ->assertSeeText('Configuração Huawei MA5600 reconhecida. Este arquivo FTP não contém o campo sysname; isso não significa que a OLT esteja sem nome.'));
             }
-            $this->assertDatabaseCount('backup_artifacts', 2);
+            $this->assertDatabaseCount('backup_artifacts', 5);
         } finally {
-            foreach (glob($root.'/Backup Manager/*/*/*/*.cfg') as $path) {
+            foreach (glob($root.'/Backup Manager/*/*/*/*') as $path) {
                 unlink($path);
             }
             foreach (glob($root.'/Backup Manager/*/*/*', GLOB_ONLYDIR) as $dir) {
@@ -938,7 +980,7 @@ class HuaweiOltFtpTest extends TestCase
         $this->get(route('backup-policies.create'))->assertOk()
             ->assertDontSee('Modelo pré-definido')
             ->assertSee('Envio via FTP')
-            ->assertSee('Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.');
+            ->assertSee('Configure no próprio dispositivo o IP do servidor, usuário, senha');
         $this->post(route('backup-policies.store'), $payload)->assertSessionHasNoErrors();
         $policy = BackupPolicy::firstOrFail();
         $this->assertSame('manual', $policy->schedule_type);

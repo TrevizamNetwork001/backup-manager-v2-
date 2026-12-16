@@ -230,7 +230,7 @@ class BackupSchedulerTest extends TestCase
         $this->get(route('backup-executions.index', ['origin' => 'manual']))
             ->assertOk()->assertDontSee(route('backup-executions.show', $job));
         $this->get(route('backup-executions.show', $job))
-            ->assertOk()->assertSee('Agendado para:')->assertDontSee('secret-never-display');
+            ->assertOk()->assertSee('Agendado para')->assertDontSee('secret-never-display');
         $engine = app(EngineJobService::class);
         $claimed = $engine->claim(str_repeat('a', 32));
         $this->assertSame($job->id, $claimed->id);

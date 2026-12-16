@@ -163,6 +163,7 @@ class FtpAdminTest extends TestCase
             'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk();
         $account = $device->ftpAccount()->firstOrFail();
         DB::table('ftp_accounts')->where('id', $account->id)->update(['provisioned_at' => now(), 'sync_error' => null]);
+        $device->deviceBackupPolicies()->delete();
 
         $this->get(route('ftp.show', $account))->assertOk()
             ->assertSee('Política ftp_push</dt><dd>Ausente', false)
@@ -178,9 +179,9 @@ class FtpAdminTest extends TestCase
         $device->update(['vendor' => 'ZTE']);
         $this->post(route('ftp.store'), ['device_id' => $device->id, 'username' => 'ztebackup',
             'password' => 'ValidPassword123!', 'password_confirmation' => 'ValidPassword123!'])->assertOk()
-            ->assertSee('Falta vincular a política de backup ao equipamento.')
-            ->assertSee('uma política FTP Push ativa');
+            ->assertDontSee('Falta vincular a política de backup ao equipamento.');
         $account = $device->ftpAccount()->firstOrFail();
+        $device->deviceBackupPolicies()->delete();
         DB::table('ftp_accounts')->where('id', $account->id)->update(['provisioned_at' => now()]);
         DB::table('ftp_received_files')->insert(['ftp_account_id' => $account->id,
             'claim_token' => str_repeat('a', 32), 'original_filename' => 'startrun.dat', 'size_bytes' => 1024,

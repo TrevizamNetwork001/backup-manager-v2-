@@ -30,7 +30,6 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
             autofocus
         >
 
-        <small class="form-help">Identificador principal nas telas e no histórico.</small>
         @error('name')
             <span class="form-error">{{ $message }}</span>
         @enderror
@@ -117,14 +116,19 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         @php
             $vendorValue = old('vendor', $device->vendor ?? '');
             $selectedVendor = is_string($vendorValue) ? \App\Models\Device::normalizeVendor($vendorValue) : '';
+            $vendorOptions = \App\Models\Device::vendorOptions($device->vendor ?? null);
+            if ($selectedVendor !== '' && ! in_array($selectedVendor, $vendorOptions, true)) {
+                $vendorOptions[] = $selectedVendor;
+            }
         @endphp
         <select class="form-control" id="vendor" name="vendor" required>
             <option value="" @selected($selectedVendor === '')>Selecione...</option>
-            @foreach(\App\Models\Device::vendorOptions($device->vendor ?? null) as $vendor)
-                <option value="{{ $vendor }}" @selected($selectedVendor === $vendor)>{{ $vendor }}{{ in_array($vendor, \App\Models\Device::VENDORS, true) ? '' : ' (legado)' }}</option>
+            @foreach($vendorOptions as $vendor)
+                <option value="{{ $vendor }}" @selected($selectedVendor === $vendor)>{{ $vendor }}</option>
             @endforeach
+            <option value="__other__" @selected(old('vendor_other') !== null)>Outro fabricante...</option>
         </select>
-
+        <input class="form-control" id="vendor_other" name="vendor_other" type="text" maxlength="100" placeholder="Digite o fabricante" value="{{ old('vendor_other', '') }}" hidden disabled>
         @error('vendor')
             <span class="form-error">{{ $message }}</span>
         @enderror
@@ -190,7 +194,7 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         <input class="form-control" id="expected_ftp_interval_hours" name="expected_ftp_interval_hours" type="number"
             min="1" max="720" value="{{ old('expected_ftp_interval_hours', isset($device) ? ($device->expected_ftp_interval_hours ?? '') : 24) }}"
             placeholder="24">
-        <small class="form-help">Monitora a chegada dos arquivos, sem agendar o envio. Em Huawei, a gravação automática pode depender de mudanças na configuração; o alerta indica ausência de arquivo novo, não comprova falha. Deixe vazio se não houver prazo esperado.</small>
+        <small class="form-help">Este campo não agenda o envio. Ele sinaliza atraso quando não chega um arquivo no prazo esperado. Deixe vazio se o equipamento enviar apenas após mudanças na configuração ou não houver periodicidade definida.</small>
         @error('expected_ftp_interval_hours') <span class="form-error">{{ $message }}</span> @enderror
     </div>
 
@@ -247,6 +251,20 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         select.required = a10;
     };
     vendor.addEventListener('change', sync);
+    sync();
+})();
+(() => {
+    const form = document.currentScript.closest('form');
+    const select = form?.querySelector('[name="vendor"]');
+    const other = form?.querySelector('[name="vendor_other"]');
+    if (!select || !other) return;
+    const sync = () => {
+        const custom = select.value === '__other__';
+        other.hidden = !custom;
+        other.disabled = !custom;
+        other.required = custom;
+    };
+    select.addEventListener('change', sync);
     sync();
 })();
 </script>

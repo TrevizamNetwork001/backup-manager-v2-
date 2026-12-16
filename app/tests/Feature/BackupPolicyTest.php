@@ -6,6 +6,7 @@ use App\Models\BackupExecution;
 use App\Models\BackupPolicy;
 use App\Models\Credential;
 use App\Models\Device;
+use App\Models\DeviceBackupPolicy;
 use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
@@ -22,23 +23,180 @@ class BackupPolicyTest extends TestCase
     {
         config()->set('backup.a10_enabled', false);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 11);
+        $this->assertDatabaseCount('backup_policies', 7);
         $this->assertDatabaseCount('users', 0);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei Roteadores e Switches SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'network']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei', 'platform_scope' => null, 'schedule_time' => '01:00']);
+        $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei OLT SSH']);
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Switch SSH']);
         $this->assertDatabaseMissing('backup_policies', ['name' => 'Huawei Roteador SSH']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'Huawei FTP', 'method' => 'ftp_push']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik FTP', 'method' => 'ftp_push']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE FTP', 'method' => 'ftp_push']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'Hillstone FTP', 'method' => 'ftp_push', 'vendor_scope' => 'Hillstone', 'platform_scope' => 'network']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
-        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup Completo', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'FTP Geral', 'method' => 'ftp_push', 'vendor_scope' => null, 'platform_scope' => null]);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'MikroTik SSH', 'method' => 'ssh_pull', 'schedule_type' => 'daily', 'schedule_time' => '02:00', 'vendor_scope' => 'MikroTik']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'OLT-VSOL', 'method' => 'ssh_pull', 'schedule_type' => 'daily', 'schedule_time' => '02:00', 'vendor_scope' => 'VSOL']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'schedule_type' => 'daily', 'schedule_time' => '01:30', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt']);
+        $this->assertSame(1, BackupPolicy::query()->where('method', 'ftp_push')->count());
+        $this->assertDatabaseHas('backup_policies', ['name' => 'FiberHome OLT', 'method' => 'telnet_pull', 'schedule_type' => 'daily', 'schedule_time' => '01:00', 'fiberhome_transfer' => 'ftp', 'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt']);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'A10 Backup do Sistema', 'method' => 'a10_system', 'artifact_mode' => 'binary', 'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network', 'is_active' => true]);
+        $this->assertSame(7, BackupPolicy::query()->where('is_active', true)->whereNull('archived_at')->where('retention_days', 30)->count());
+        $this->assertSame(6, BackupPolicy::query()->where('fiberhome_transfer', 'terminal')->count());
 
-        BackupPolicy::query()->where('name', 'Huawei FTP')->update(['name' => 'FTP personalizado']);
+        BackupPolicy::query()->where('name', 'FTP Geral')->update(['name' => 'FTP personalizado']);
         $this->seed();
-        $this->assertDatabaseCount('backup_policies', 11);
+        $this->assertDatabaseCount('backup_policies', 7);
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
+    }
+
+    public function test_ftp_general_edit_has_no_vendor_type_method_artifact_or_schedule_fields(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.store'), [
+            'name' => 'FTP Geral', 'method' => 'ftp_push', 'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $policy = BackupPolicy::where('name', 'FTP Geral')->firstOrFail();
+        $response = $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Defina a retenção dos arquivos recebidos.')
+            ->assertDontSee('Nome para identificar a regra. Ex.:')
+            ->assertDontSee('Atualize método, artefato, agendamento e retenção.');
+        $document = new \DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
+        $html = new \DOMXPath($document);
+        $this->assertSame(1, $html->query('//div[@data-policy-scope-field][@hidden]//select[@name="vendor_scope"][@disabled]')->length);
+        $this->assertSame(1, $html->query('//div[@data-policy-platform-field][@hidden]//select[@name="platform_scope"][@disabled]')->length);
+        foreach (['method', 'artifact_mode', 'schedule_type'] as $field) {
+            $this->assertSame(0, $html->query('//select[@name="'.$field.'"]')->length);
+        }
+        $this->assertSame('ftp_push', $html->evaluate('string(//input[@name="method"]/@value)'));
+        $this->assertSame('config', $html->evaluate('string(//input[@name="artifact_mode"]/@value)'));
+        $this->assertSame('manual', $html->evaluate('string(//input[@name="schedule_type"]/@value)'));
+
+        $this->put(route('backup-policies.update', $policy), [
+            'name' => 'Recepção FTP', 'method' => 'ftp_push', 'retention_days' => 45, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'name' => 'Recepção FTP',
+            'method' => 'ftp_push', 'artifact_mode' => 'config', 'schedule_type' => 'manual',
+            'vendor_scope' => null, 'platform_scope' => null, 'retention_days' => 45]);
+        $this->put(route('backup-policies.update', $policy), [
+            'name' => 'Recepção FTP', 'method' => 'ssh_pull', 'retention_days' => 45, 'is_active' => 1,
+        ])->assertSessionHasErrors('method');
+        $this->post(route('backup-policies.store'), [
+            'name' => 'FTP Huawei', 'method' => 'ftp_push', 'vendor_scope' => 'Huawei',
+            'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasErrors('vendor_scope');
+
+        $legacy = BackupPolicy::create(['name' => 'FTP antigo', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'vendor_scope' => 'Huawei',
+            'retention_days' => 90, 'is_active' => true]);
+        $this->put(route('backup-policies.update', $legacy), [
+            'name' => 'FTP antigo editado', 'method' => 'ftp_push', 'retention_days' => 90, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Huawei', $legacy->fresh()->vendor_scope);
+    }
+
+    public function test_huawei_ssh_policy_uses_one_vendor_rule_for_olt_and_network(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.store'), [
+            'name' => 'Huawei SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'Huawei',
+            'schedule_type' => 'daily', 'schedule_time' => '01:00', 'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $policy = BackupPolicy::where('name', 'Huawei SSH')->firstOrFail();
+        $this->assertNull($policy->platform_scope);
+        $this->assertSame('config', $policy->artifact_mode);
+
+        $response = $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Esta política coleta por SSH a configuração dos equipamentos Huawei vinculados')
+            ->assertDontSee('OLT Huawei: o Backup Manager acessa a OLT');
+        $document = new \DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
+        $html = new \DOMXPath($document);
+        $this->assertSame(1, $html->query('//div[@data-policy-platform-field][@hidden]//select[@name="platform_scope"][@disabled]')->length);
+        foreach (['method', 'artifact_mode'] as $field) {
+            $this->assertSame(0, $html->query('//select[@name="'.$field.'"]')->length);
+        }
+        $this->assertSame(1, $html->query('//select[@name="schedule_type"]')->length);
+
+        $site = Site::create(['name' => 'Huawei', 'is_active' => true]);
+        foreach (['olt', 'network'] as $platform) {
+            $device = Device::create([
+                'site_id' => $site->id, 'name' => 'Huawei '.$platform,
+                'management_ip' => $platform === 'olt' ? '192.0.2.61' : '192.0.2.62',
+                'vendor' => 'Huawei', 'platform' => $platform, 'is_active' => true,
+            ]);
+            $credential = $this->credential($device);
+            $this->post(route('backup-policies.associations.store', $policy), $this->attach($policy, $device, $credential))
+                ->assertSessionHasNoErrors();
+        }
+        $this->assertSame(2, $policy->deviceBackupPolicies()->where('is_active', true)->count());
+        $this->get(route('backup-policies.index'))->assertOk()->assertSee('Huawei SSH')
+            ->assertDontSee('Uso geral · Equipamentos de rede ou OLTs');
+    }
+
+    public function test_huawei_ssh_migration_moves_network_link_and_preserves_old_policy(): void
+    {
+        $oltPolicy = $this->policy([
+            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'Huawei', 'platform_scope' => 'olt',
+            'schedule_time' => '01:00',
+        ]);
+        $networkPolicy = $this->policy([
+            'name' => 'Huawei Roteadores e Switches SSH', 'vendor_scope' => 'Huawei',
+            'platform_scope' => 'network', 'schedule_time' => '03:00',
+        ]);
+        $device = $this->device();
+        $device->update(['vendor' => 'Huawei', 'platform' => 'network']);
+        $credential = $this->credential($device);
+        $oldLink = $networkPolicy->deviceBackupPolicies()->create($this->attach($networkPolicy, $device, $credential));
+
+        $migration = require database_path('migrations/2026_12_16_000003_consolidate_huawei_ssh_policy.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('backup_policies', [
+            'id' => $oltPolicy->id, 'name' => 'Huawei SSH', 'platform_scope' => null,
+            'schedule_time' => '01:00', 'is_active' => true,
+        ]);
+        $this->assertNotNull($networkPolicy->fresh()->archived_at);
+        $this->assertNotNull($oldLink->fresh()->archived_at);
+        $this->assertDatabaseHas('device_backup_policies', [
+            'device_id' => $device->id, 'backup_policy_id' => $oltPolicy->id,
+            'credential_id' => $credential->id, 'is_active' => true, 'archived_at' => null,
+        ]);
+    }
+
+    public function test_zte_ssh_policy_only_accepts_olts(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.store'), [
+            'name' => 'ZTE OLT SSH', 'method' => 'ssh_pull', 'vendor_scope' => 'ZTE',
+            'schedule_type' => 'daily', 'schedule_time' => '01:00', 'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $policy = BackupPolicy::where('name', 'ZTE OLT SSH')->firstOrFail();
+        $this->assertSame('olt', $policy->platform_scope);
+        $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Esta política coleta por SSH a configuração das OLTs ZTE vinculadas.');
+
+        $site = Site::create(['name' => 'ZTE', 'is_active' => true]);
+        $network = Device::create(['site_id' => $site->id, 'name' => 'Switch ZTE',
+            'management_ip' => '192.0.2.71', 'vendor' => 'ZTE', 'platform' => 'network', 'is_active' => true]);
+        $olt = Device::create(['site_id' => $site->id, 'name' => 'OLT ZTE',
+            'management_ip' => '192.0.2.72', 'vendor' => 'ZTE', 'platform' => 'olt', 'is_active' => true]);
+        $this->post(route('backup-policies.associations.store', $policy),
+            $this->attach($policy, $network, $this->credential($network)))->assertSessionHasErrors('device_id');
+        $this->post(route('backup-policies.associations.store', $policy),
+            $this->attach($policy, $olt, $this->credential($olt)))->assertSessionHasNoErrors();
+    }
+
+    public function test_existing_zte_ssh_policy_becomes_olt_only_without_changing_schedule(): void
+    {
+        $policy = $this->policy([
+            'name' => 'ZTE SSH', 'vendor_scope' => 'ZTE', 'platform_scope' => null,
+            'schedule_type' => 'daily', 'schedule_time' => '02:30',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_16_000004_limit_zte_ssh_policy_to_olts.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('backup_policies', [
+            'id' => $policy->id, 'name' => 'ZTE OLT SSH', 'vendor_scope' => 'ZTE',
+            'platform_scope' => 'olt', 'schedule_type' => 'daily', 'schedule_time' => '02:30',
+        ]);
     }
 
     public function test_update_adds_inactive_a10_policy_without_a10_device_or_duplicate(): void
@@ -60,13 +218,99 @@ class BackupPolicyTest extends TestCase
         $this->get(route('backup-policies.index'))->assertOk()->assertSee('A10 TH1040');
     }
 
+    public function test_update_adds_general_ftp_policy_without_changing_existing_vendor_policy(): void
+    {
+        $existing = BackupPolicy::create(['name' => 'Huawei FTP', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 90,
+            'vendor_scope' => 'Huawei', 'is_active' => true]);
+        $inactive = BackupPolicy::create(['name' => 'Teste FTP geral', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_count' => 1,
+            'is_active' => false]);
+        $migration = require database_path('migrations/2026_12_16_000001_add_global_ftp_policy_to_existing_installations.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertDatabaseCount('backup_policies', 3);
+        $this->assertDatabaseHas('backup_policies', ['name' => 'FTP Geral', 'method' => 'ftp_push',
+            'vendor_scope' => null, 'platform_scope' => null, 'retention_days' => 30]);
+        $this->assertSame(90, $existing->fresh()->retention_days);
+        $this->assertFalse($inactive->fresh()->is_active);
+    }
+
+    public function test_update_moves_matching_ftp_links_and_preserves_history_and_exceptions(): void
+    {
+        $site = Site::create(['name' => 'Lab', 'is_active' => true]);
+        $huawei = Device::create(['site_id' => $site->id, 'name' => 'Huawei', 'management_ip' => '192.0.2.10',
+            'vendor' => 'Huawei', 'platform' => 'network', 'is_active' => true]);
+        $mikrotik = Device::create(['site_id' => $site->id, 'name' => 'MikroTik', 'management_ip' => '192.0.2.11',
+            'vendor' => 'MikroTik', 'platform' => 'network', 'is_active' => true]);
+        $custom = Device::create(['site_id' => $site->id, 'name' => 'Custom', 'management_ip' => '192.0.2.12',
+            'vendor' => 'Acme', 'platform' => 'network', 'is_active' => true]);
+        $fiberhome = Device::create(['site_id' => $site->id, 'name' => 'FiberHome', 'management_ip' => '192.0.2.13',
+            'vendor' => 'FiberHome', 'platform' => 'olt', 'is_active' => true]);
+        $huaweiPolicy = BackupPolicy::create(['name' => 'Huawei FTP', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+            'vendor_scope' => 'Huawei', 'notes' => 'Configure o envio no equipamento.', 'is_active' => true]);
+        $mikrotikPolicy = BackupPolicy::create(['name' => 'MikroTik FTP', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+            'vendor_scope' => 'MikroTik', 'is_active' => true]);
+        $customPolicy = BackupPolicy::create(['name' => 'Acme FTP 90 dias', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 90,
+            'vendor_scope' => 'Acme', 'is_active' => true]);
+        $fiberhomePolicy = BackupPolicy::create(['name' => 'FiberHome FTP antigo', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+            'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt', 'is_active' => true]);
+        $unusedPolicy = BackupPolicy::create(['name' => 'ZTE FTP', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+            'vendor_scope' => 'ZTE', 'platform_scope' => 'olt',
+            'notes' => 'Aguardando homologação.', 'is_active' => true]);
+        $huaweiLink = DeviceBackupPolicy::create(['device_id' => $huawei->id,
+            'backup_policy_id' => $huaweiPolicy->id, 'is_active' => true]);
+        $mikrotikLink = DeviceBackupPolicy::create(['device_id' => $mikrotik->id,
+            'backup_policy_id' => $mikrotikPolicy->id, 'is_active' => true]);
+        $customLink = DeviceBackupPolicy::create(['device_id' => $custom->id,
+            'backup_policy_id' => $customPolicy->id, 'is_active' => true]);
+        $fiberhomeLink = DeviceBackupPolicy::create(['device_id' => $fiberhome->id,
+            'backup_policy_id' => $fiberhomePolicy->id, 'is_active' => true]);
+        $history = BackupExecution::create(['device_backup_policy_id' => $huaweiLink->id,
+            'backup_policy_id' => $huaweiPolicy->id, 'device_id' => $huawei->id,
+            'origin' => 'ftp_received', 'status' => 'succeeded']);
+        $running = BackupExecution::create(['device_backup_policy_id' => $mikrotikLink->id,
+            'backup_policy_id' => $mikrotikPolicy->id, 'device_id' => $mikrotik->id,
+            'origin' => 'ftp_received', 'status' => 'running']);
+
+        $create = require database_path('migrations/2026_12_16_000001_add_global_ftp_policy_to_existing_installations.php');
+        $migrate = require database_path('migrations/2026_12_16_000002_migrate_vendor_ftp_links_to_global_policy.php');
+        $create->up();
+        $migrate->up();
+        $migrate->up();
+        $global = BackupPolicy::where('name', 'FTP Geral')->firstOrFail();
+
+        $this->assertDatabaseHas('device_backup_policies', ['device_id' => $huawei->id,
+            'backup_policy_id' => $global->id, 'is_active' => true]);
+        $this->assertNotNull($huaweiLink->fresh()->archived_at);
+        $this->assertSame($huaweiLink->id, $history->fresh()->device_backup_policy_id);
+        $this->assertSame($huaweiPolicy->id, $history->fresh()->backup_policy_id);
+        $this->assertNotNull($huaweiPolicy->fresh()->archived_at);
+        $this->assertSame('Configure o envio no equipamento.', $huaweiPolicy->fresh()->notes);
+        $this->assertNotNull($unusedPolicy->fresh()->archived_at);
+        $this->assertSame('Aguardando homologação.', $unusedPolicy->fresh()->notes);
+        $this->assertNull($mikrotikPolicy->fresh()->archived_at);
+        $this->assertNull($mikrotikLink->fresh()->archived_at);
+        $this->assertSame('running', $running->fresh()->status);
+        $this->assertNull($customLink->fresh()->archived_at);
+        $this->assertSame(90, $customPolicy->fresh()->retention_days);
+        $this->assertNull($fiberhomeLink->fresh()->archived_at);
+        $this->assertDatabaseCount('device_backup_policies', 5);
+    }
+
     public function test_default_a10_policy_is_active_when_integration_is_enabled(): void
     {
         config()->set('backup.a10_enabled', true);
         $this->seed();
 
         $this->assertDatabaseHas('backup_policies', [
-            'name' => 'A10 Backup Completo', 'method' => 'a10_system', 'is_active' => true,
+            'name' => 'A10 Backup do Sistema', 'method' => 'a10_system', 'is_active' => true,
         ]);
     }
 
@@ -108,6 +352,32 @@ class BackupPolicyTest extends TestCase
         $this->assertSame('A10 Backup Completo', $stock->fresh()->name);
         $this->assertSame('A10 personalizado', $custom->fresh()->name);
         $this->assertDatabaseCount('backup_policies', 2);
+    }
+
+    public function test_policy_name_update_preserves_methods_and_custom_names(): void
+    {
+        $fiberhome = $this->policy([
+            'name' => 'FiberHome OLT Telnet', 'method' => 'telnet_pull',
+            'vendor_scope' => 'FiberHome', 'platform_scope' => 'olt',
+        ]);
+        $a10 = $this->policy([
+            'name' => 'A10 Backup Completo', 'method' => 'a10_system',
+            'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+        ]);
+        $custom = $this->policy([
+            'name' => 'A10 personalizado', 'method' => 'a10_system',
+            'vendor_scope' => 'A10 Networks', 'platform_scope' => 'network',
+        ]);
+
+        $migration = require database_path('migrations/2026_12_16_000006_rename_fiberhome_and_a10_policies.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame('FiberHome OLT', $fiberhome->fresh()->name);
+        $this->assertSame('telnet_pull', $fiberhome->fresh()->method);
+        $this->assertSame('A10 Backup do Sistema', $a10->fresh()->name);
+        $this->assertSame('a10_system', $a10->fresh()->method);
+        $this->assertSame('A10 personalizado', $custom->fresh()->name);
     }
 
     public function test_update_preserves_existing_a10_policy_and_association(): void
@@ -453,7 +723,7 @@ class BackupPolicyTest extends TestCase
         $this->post(route('backup-policies.associations.store', $huaweiOltPolicy), $this->attach($huaweiOltPolicy, $huaweiOlt, $huaweiCredential))
             ->assertSessionHasNoErrors();
         $this->put(route('backup-policies.update', $huaweiOltPolicy), $this->payload([
-            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'ZTE', 'platform_scope' => 'olt',
+            'name' => 'Huawei OLT SSH', 'vendor_scope' => 'ZTE',
         ]))->assertSessionHasErrors('vendor_scope');
     }
 
@@ -472,6 +742,22 @@ class BackupPolicyTest extends TestCase
         $this->put(route('backup-policies.update', $policy), $this->payload([
             'name' => 'MikroTik Produção', 'schedule_time' => '01:30', 'return_page' => 2,
         ]))->assertRedirect(route('backup-policies.index', ['page' => 2]));
+    }
+
+    public function test_schedule_change_is_tracked_without_resetting_on_name_edit(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $policy = $this->policy(['name' => 'Huawei SSH', 'vendor_scope' => 'Huawei']);
+
+        $this->put(route('backup-policies.update', $policy), $this->payload([
+            'name' => 'Huawei SSH atualizado', 'vendor_scope' => 'Huawei',
+        ]))->assertSessionHasNoErrors();
+        $this->assertNull($policy->fresh()->schedule_changed_at);
+
+        $this->put(route('backup-policies.update', $policy), $this->payload([
+            'name' => 'Huawei SSH atualizado', 'vendor_scope' => 'Huawei', 'schedule_time' => '01:00',
+        ]))->assertSessionHasNoErrors();
+        $this->assertNotNull($policy->fresh()->schedule_changed_at);
     }
 
     public function test_duplicate_association_and_foreign_credential_are_rejected(): void

@@ -284,7 +284,8 @@ class EngineJobService
     {
         $vendor = mb_strtolower(trim($job->device->vendor));
         $extension = $vendor === 'a10 networks' && $job->backupPolicy->method === 'a10_system'
-            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte', 'hillstone', 'fiberhome'], true) ? 'cfg' : 'rsc');
+            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte', 'hillstone', 'fiberhome'], true) ||
+                ($job->origin === 'ftp_received' && $vendor !== 'mikrotik') ? 'cfg' : 'rsc');
         if ($job->origin === 'ftp_received' && preg_match('/\.zip\z/i', (string) $job->received_filename)) {
             $extension = 'zip';
         }
@@ -637,13 +638,16 @@ class EngineJobService
                     'updated_at' => $receivedAt,
                 ]);
             }
-            if ($contents !== null && ($payload['method'] === 'ftp_push' || ($vendor === 'mikrotik' && $payload['platform'] === 'network'))) {
+            if ($payload['method'] === 'ftp_push') {
+                $analysisPath = $path;
+                $analysisVendor = $vendor;
+                $analysisPlatform = $payload['platform'];
+                $analysisFilename = $artifact->original_filename;
+            } elseif ($contents !== null && $vendor === 'mikrotik' && $payload['platform'] === 'network') {
                 $analysisData = $contents;
                 $analysisVendor = $vendor;
                 $analysisPlatform = $payload['platform'];
                 $analysisFilename = $artifact->original_filename;
-            } elseif ($payload['method'] === 'ftp_push' && $vendor === 'huawei') {
-                $analysisPath = $path;
             }
             $job->status = 'succeeded';
             $job->finished_at = now();
@@ -655,7 +659,7 @@ class EngineJobService
         $this->audit('backup_execution.succeeded', $id, 'success', []);
         if ($analysisData !== null || $analysisPath !== null) {
             try {
-                $analysis = $analysisPath !== null ? $this->analyzeHuaweiContentStream($analysisPath)
+                $analysis = $analysisPath !== null ? $this->analyzeFtpContentPath($analysisPath, $analysisVendor, $analysisPlatform, $analysisFilename)
                     : $this->analyzeContent($analysisData, $analysisVendor, $analysisPlatform, $analysisFilename);
                 if (Schema::hasTable('audit_events')) {
                     app(AuditEvents::class)->record('backup.content_analyzed', 'backup_execution', (string) $id,
@@ -689,16 +693,46 @@ class EngineJobService
 
             return $analysis;
         }
-        if ($vendor === 'huawei' && $platform === 'olt' && mb_check_encoding($contents, 'UTF-8') &&
-            str_contains($contents, '[!Software Version MA5800') && str_contains($contents, '[Saving time:') &&
-            str_contains($contents, '[global-config]') && str_contains($contents, '<global-config>')) {
-            $hasSysname = (bool) preg_match('/^\s*sysname\s+\S+/mi', $contents);
-
-            return ['status' => $hasSysname ? 'recognized' : 'warning',
-                'message' => $hasSysname ? 'ma5800_config' : 'ma5800_without_sysname'];
-        }
 
         return ['status' => 'unknown', 'message' => 'unrecognized_format'];
+    }
+
+    private function analyzeFtpContentPath(string $path, string $vendor, string $platform, ?string $filename): array
+    {
+        if (str_starts_with(strtolower($filename ?? ''), '.pureftpd-upload.')) {
+            return ['status' => 'warning', 'message' => 'incomplete_ftp_upload'];
+        }
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return ['status' => 'unknown', 'message' => 'unrecognized_format'];
+        }
+        try {
+            $signature = fread($handle, 4);
+        } finally {
+            fclose($handle);
+        }
+        if ($signature === "PK\x03\x04") {
+            $zip = new \ZipArchive;
+            if ($zip->open($path, \ZipArchive::RDONLY) === true) {
+                $entries = $zip->numFiles;
+                $zip->close();
+                if ($entries > 0) {
+                    return ['status' => 'warning', 'message' => 'zip_archive_uninspected', 'entry_count' => $entries];
+                }
+            }
+        }
+        if ($vendor === 'huawei' && $platform === 'olt' && $signature === 'DBv2' &&
+            strtolower(pathinfo($filename ?? '', PATHINFO_EXTENSION)) === 'dat') {
+            return ['status' => 'warning', 'message' => 'huawei_dbv2_uninspected'];
+        }
+        if ($vendor === 'huawei' && $platform === 'olt') {
+            return $this->analyzeHuaweiContentStream($path);
+        }
+
+        $contents = file_get_contents($path);
+
+        return $contents === false ? ['status' => 'unknown', 'message' => 'unrecognized_format']
+            : $this->analyzeContent($contents, $vendor, $platform, $filename);
     }
 
     private function analyzeHuaweiContentStream(string $path): array
@@ -707,16 +741,22 @@ class EngineJobService
         if ($handle === false) {
             return ['status' => 'unknown', 'message' => 'unrecognized_format'];
         }
-        $markers = ['[!Software Version MA5800', '[Saving time:', '[global-config]', '<global-config>'];
+        $markers = ['[Saving time:', '[global-config]', '<global-config>'];
         $found = [];
         $tail = '';
         $sysname = false;
+        $family = null;
         try {
             while (($line = fgets($handle, 8192)) !== false) {
                 if (! mb_check_encoding($line, 'UTF-8')) {
                     return ['status' => 'unknown', 'message' => 'unrecognized_format'];
                 }
                 $window = $tail.$line;
+                if ($family === null && preg_match('/\[!Software Version (MA5600|MA5800)/', $window, $match)) {
+                    $family = $match[1];
+                } elseif ($family === null && preg_match('/^\[MA5600V[A-Za-z0-9._-]{4,30}:/', $line)) {
+                    $family = 'MA5600';
+                }
                 foreach ($markers as $marker) {
                     if (str_contains($window, $marker)) {
                         $found[$marker] = true;
@@ -729,10 +769,30 @@ class EngineJobService
             fclose($handle);
         }
 
-        return count($found) === count($markers)
-            ? ['status' => $sysname ? 'recognized' : 'warning',
-                'message' => $sysname ? 'ma5800_config' : 'ma5800_without_sysname']
+        return $family !== null && count($found) === count($markers)
+            ? ['status' => $sysname || $family === 'MA5600' ? 'recognized' : 'warning',
+                'message' => strtolower($family).($sysname ? '_config' : '_without_sysname')]
             : ['status' => 'unknown', 'message' => 'unrecognized_format'];
+    }
+
+    public function reanalyzeStoredFtp(int $executionId): array
+    {
+        $job = BackupExecution::query()->with(['device', 'backupPolicy', 'artifact'])->findOrFail($executionId);
+        if ($job->status !== 'succeeded' || $job->backupPolicy->method !== 'ftp_push' ||
+            $job->artifact?->status !== 'available') {
+            throw ValidationException::withMessages(['execution' => 'Execução FTP indisponível para nova análise.']);
+        }
+        $verified = app(ArtifactStorage::class)->verify($job->artifact);
+        if ($verified['result'] !== 'valid') {
+            throw ValidationException::withMessages(['artifact' => 'Arquivo de backup sem integridade confirmada.']);
+        }
+
+        $analysis = $this->analyzeFtpContentPath($verified['path'], mb_strtolower(trim($job->device->vendor)),
+            $job->device->platform, $job->artifact->original_filename);
+        app(AuditEvents::class)->record('backup.content_analyzed', 'backup_execution', (string) $job->id,
+            null, $analysis['status'], $analysis);
+
+        return $analysis;
     }
 
     private function analyzeZteOltContent(string $contents, ?string $filename): array

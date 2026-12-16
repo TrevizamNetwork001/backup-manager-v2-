@@ -84,9 +84,9 @@ class AuthRateLimitTest extends TestCase
             'REMOTE_ADDR' => '127.0.0.1',
         ]);
 
-        $this->get('/login')
+        $this->get('https://backup.trevizamnetwork.com.br/login')
             ->assertSee('action="https://backup.trevizamnetwork.com.br:8443/login"', false);
-        $this->post('/login', ['email' => $user->email, 'password' => 'ValidPassword123!'])
+        $this->post('https://backup.trevizamnetwork.com.br/login', ['email' => $user->email, 'password' => 'ValidPassword123!'])
             ->assertRedirect('https://backup.trevizamnetwork.com.br:8443/dashboard');
     }
 }

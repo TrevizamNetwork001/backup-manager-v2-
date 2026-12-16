@@ -35,7 +35,7 @@
                 <tr><th>ID do recurso</th><td>{{ $auditEvent->resource_id ?? '—' }}</td></tr>
                 <tr><th>Rótulo do recurso</th><td><span class="audit-account">{{ $auditEvent->resource_label ?? '—' }}</span></td></tr>
                 <tr><th>Resultado</th><td><span class="badge badge--{{ $badge['variant'] }}">{{ $badge['label'] }}</span> <code class="tech-value">{{ $auditEvent->result }}</code></td></tr>
-                <tr><th>IP</th><td><span class="audit-ip">{{ $auditEvent->ip_address ?? '—' }}</span></td></tr>
+                <tr><th>IP de origem</th><td><span class="audit-ip">{{ $presenter->ipLabel($auditEvent->ip_address, $auditEvent->actor_user_id, $auditEvent->action) }}</span></td></tr>
                 @if($geo !== null)
                     <tr><th>País</th><td>@include('audit._country', ['geo' => $geo])</td></tr>
                     <tr><th>ASN</th><td>@include('audit._asn', ['geo' => $geo])</td></tr>

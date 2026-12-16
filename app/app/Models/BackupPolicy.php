@@ -17,7 +17,7 @@ class BackupPolicy extends Model
 
     protected $fillable = [
         'name', 'method', 'artifact_mode', 'schedule_type', 'schedule_time',
-        'schedule_weekday', 'schedule_start_date', 'retention_days', 'retention_count', 'notes', 'is_active', 'archived_at',
+        'schedule_weekday', 'schedule_start_date', 'schedule_changed_at', 'retention_days', 'retention_count', 'notes', 'is_active', 'archived_at',
         'vendor_scope', 'platform_scope', 'fiberhome_transfer',
     ];
 
@@ -25,6 +25,7 @@ class BackupPolicy extends Model
     {
         return [
             'schedule_weekday' => 'integer',
+            'schedule_changed_at' => 'datetime',
             'retention_days' => 'integer',
             'retention_count' => 'integer',
             'is_active' => 'boolean',

@@ -78,7 +78,7 @@ class DeviceController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'hostname' => ['nullable', 'string', 'max:255'],
             'management_ip' => ['required', 'ip', 'max:45', 'unique:devices,management_ip'],
-            'vendor' => ['required', 'string', 'max:100', Rule::in(Device::VENDORS)],
+            'vendor' => ['required', 'string', 'max:100', 'not_regex:/[\x00-\x1F\x7F]/'],
             'platform' => ['required', Rule::in(['network', 'olt'])],
             'device_kind' => ['nullable', Rule::in(['router', 'switch', 'firewall', 'olt', 'network'])],
             'device_function' => ['nullable', 'string', 'max:100'],
@@ -142,7 +142,7 @@ class DeviceController extends Controller
                 'max:45',
                 Rule::unique('devices', 'management_ip')->ignore($device->id),
             ],
-            'vendor' => ['required', 'string', 'max:100', Rule::in(Device::vendorOptions($device->vendor))],
+            'vendor' => ['required', 'string', 'max:100', 'not_regex:/[\x00-\x1F\x7F]/'],
             'platform' => ['required', Rule::in(['network', 'olt'])],
             'device_kind' => ['nullable', Rule::in(['router', 'switch', 'firewall', 'olt', 'network'])],
             'device_function' => ['nullable', 'string', 'max:100'],
@@ -292,12 +292,14 @@ class DeviceController extends Controller
 
     private function normalize(Request $request): void
     {
+        $vendorInput = $request->input('vendor') === '__other__'
+            ? $request->input('vendor_other') : $request->input('vendor');
         $request->merge([
             'name' => preg_replace('/\s+/u', ' ', trim((string) $request->input('name'))),
             'management_ip' => trim((string) $request->input('management_ip')),
-            'vendor' => is_string($request->input('vendor'))
-                ? Device::normalizeVendor($request->input('vendor'))
-                : $request->input('vendor'),
+            'vendor' => is_string($vendorInput)
+                ? Device::normalizeVendor($vendorInput)
+                : $vendorInput,
             'platform' => in_array($request->input('device_kind'), ['router', 'switch', 'firewall', 'olt'], true)
                 ? ($request->input('device_kind') === 'olt' ? 'olt' : 'network')
                 : $request->input('platform', 'network'),
@@ -306,8 +308,8 @@ class DeviceController extends Controller
                 : $request->input('device_function'),
             'model' => trim((string) $request->input('model')) ?: null,
             'os_version' => trim((string) $request->input('os_version')) ?: null,
-            'a10_transfer_interface' => is_string($request->input('vendor')) &&
-                Device::normalizeVendor($request->input('vendor')) === 'A10 Networks'
+            'a10_transfer_interface' => is_string($vendorInput) &&
+                Device::normalizeVendor($vendorInput) === 'A10 Networks'
                 ? ($request->input('a10_transfer_interface') ?: null) : null,
             'notes' => trim((string) $request->input('notes')) ?: null,
             'is_active' => $request->boolean('is_active'),

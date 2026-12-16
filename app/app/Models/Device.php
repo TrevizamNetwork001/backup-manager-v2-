@@ -87,10 +87,9 @@ class Device extends Model
 
     public function isBackupFtpEligible(): bool
     {
-        return $this->isHuaweiFtpEligible()
-            || ($this->platform === 'network' && mb_strtolower(trim($this->vendor)) === 'mikrotik')
-            || ($this->platform === 'network' && mb_strtolower(trim($this->vendor)) === 'hillstone')
-            || ($this->platform === 'olt' && mb_strtolower(trim($this->vendor)) === 'zte');
+        return in_array($this->platform, ['network', 'olt'], true)
+            && ! ($this->platform === 'olt' && mb_strtolower(trim($this->vendor)) === 'fiberhome')
+            && ! $this->isVsolV1600Gt();
     }
 
     public function acceptsFtpPolicy(BackupPolicy $policy): bool

@@ -20,7 +20,7 @@
 <dialog class="modal form-create-modal" id="policy-edit-dialog" aria-labelledby="policy-edit-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="policy-edit-title">Editar política</h2><p class="modal__description">Atualize método, artefato, agendamento e retenção.</p></div>
+            <div><h2 class="modal__title" id="policy-edit-title">Editar política</h2><p class="modal__description">{{ $backupPolicy->method === 'ftp_push' ? 'Atualize nome, retenção e observações da recepção FTP.' : ($backupPolicy->method === 'ssh_pull' ? 'Atualize nome, fabricante, agendamento e retenção da coleta SSH.' : 'Atualize método, artefato, agendamento e retenção.') }}</p></div>
             <button type="button" class="modal__close" data-close-policy-edit aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('backup-policies.update', $backupPolicy) }}">@include('backup-policies._form', ['editModal' => true])</form>
@@ -31,7 +31,6 @@
     const dialog = document.getElementById('policy-edit-dialog');
     document.querySelector('[data-open-policy-edit]').addEventListener('click', () => dialog.showModal());
     dialog.querySelectorAll('[data-close-policy-edit]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     @if(request()->boolean('edit'))
     dialog.addEventListener('close', () => {
         window.location.assign(@json(route('backup-policies.index', request('page') > 1 ? ['page' => request('page')] : [])));

@@ -2,11 +2,101 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
-## Não lançado · 16/12/2026
+## v2.6.96 · 16/12/2026
+
+- Ao recriar uma conta FTP de backup, o sistema reaproveita um vínculo antigo da mesma política, limpa a credencial FTP legada desse vínculo e evita erro 500 por associação duplicada. O histórico de backups e recibos é preservado.
+- O teste do formulário de login com porta pública de proxy usa uma URL explícita, independente da URL fictícia do ambiente de testes. A verificação completa passou: 647 testes Laravel (4.808 asserções) e 156 testes do motor Python. A homologação passou em recuperação e saúde do motor.
+
+## v2.6.95 · 16/12/2026
+
+- Uma instalação nova cria as mesmas sete políticas ativas da homologação. O seeder ajusta **MikroTik SSH** para diário às 02:00, **ZTE OLT SSH** para diário às 01:30 e **FiberHome OLT** para diário às 01:00 com transferência FTP; as demais políticas já coincidiam. A retenção inicial continua em 30 dias. Instalações existentes e políticas personalizadas não são alteradas.
+- O guia de instalação e as wikis operacionais foram atualizados com os nomes, métodos e horários atuais. Nenhum equipamento, vínculo ou credencial é copiado para uma nova instalação.
+
+## v2.6.94 · 16/12/2026
+
+- A explicação da análise MA5600 deixa claro que a ausência de `sysname` se refere ao arquivo FTP, não ao nome configurado na OLT. Na homologação, uma coleta SSH nova da MA5680T confirmou que o equipamento apresenta `sysname`, enquanto o arquivo FTP da execução 2347 não contém esse campo. A classificação **Reconhecido** permanece.
+
+## v2.6.93 · 16/12/2026
+
+- A configuração Huawei MA5600/MA5680T com estrutura reconhecida passa a mostrar **Reconhecido** mesmo quando não traz o campo opcional `sysname`. A explicação informa a ausência do nome do equipamento sem sugerir falha do backup. A verificação de integridade do artefato permanece independente.
+
+## v2.6.92 · 16/12/2026
+
+- Em **Configurações → Retenção de backups**, o botão **Ativar limpeza automática** permanece visível quando a rotina está desligada. Até gerar uma prévia recente, ele fica desabilitado e explica o passo necessário. Quando ligada, a tela oferece **Desativar limpeza automática**.
+- Quatro uploads FTP temporários históricos passam a receber o aviso **Arquivo temporário de FTP** na análise. A página de execução identifica esses artefatos como incompletos e não oferece um link de download que retornaria 404. O receptor já bloqueia novos arquivos temporários com esse nome.
+
+## v2.6.91 · 16/12/2026
+
+- A análise da Huawei MA5600/MA5680T também reconhece o cabeçalho `[MA5600V...:]` usado no arquivo real da execução 2347. A v2.6.90 reconhecia apenas a variante `[!Software Version ...]`; por isso a execução continuava como **Não reconhecido**. O novo padrão foi conferido no arquivo existente sem exibir seu conteúdo.
+- Em **Configurações → Retenção de backups**, os textos explicam os limites e a rotina diária com frases mais diretas. Os botões de prévia e desativação ficam lado a lado em telas largas, com rótulos claros; a ativação continua exigindo prévia e confirmação.
+
+## v2.6.90 · 16/12/2026
+
+- A análise de conteúdo FTP identifica a estrutura textual Huawei MA5600/MA5680T. Se faltar `sysname`, mostra **Aviso** e explica que a identificação do equipamento não apareceu no arquivo.
+- Arquivos Huawei DBv2 (`.dat`) e ZIPs com estrutura válida recebem **Aviso** com o formato identificado e a informação de que o conteúdo interno não foi analisado. Isso evita que esses formatos sejam exibidos apenas como **Não reconhecido**. A verificação de tamanho e SHA-256 do artefato continua separada da análise de conteúdo.
+- A página de execução exibe a explicação da análise. Um método de manutenção permite repetir a análise de artefatos FTP disponíveis e íntegros sem modificar os arquivos de backup.
+
+## v2.6.89 · 16/12/2026
+
+- A página de execução destaca equipamento, resultado, horários e arquivo do backup; o download fica junto do arquivo. Dados de identificação técnica ficam em uma seção expansível. As orientações FTP da página não presumem um fabricante.
+- A auditoria identifica eventos internos sem IP como **Ação interna (sem IP)**; eventos de autenticação sem endereço mostram **Não informado**. Nenhum IP local é inventado.
+- As políticas padrão passam a se chamar **FiberHome OLT** e **A10 Backup do Sistema**. A migration renomeia somente os nomes padrão existentes, preservando métodos, agendamentos, vínculos e nomes personalizados.
+
+## v2.6.88 · 16/12/2026
+
+- O bloco **Backups em atraso** do dashboard aparece somente quando há ao menos um equipamento com backup atrasado. Com zero atrasos, o bloco inteiro fica oculto. Não há alteração no cálculo dos atrasos nem migration.
+
+## v2.6.87 · 16/12/2026
+
+- As frases de ajuda dos campos **Nome do equipamento** e **Fabricante** foram removidas do formulário de equipamentos. A opção **Outro fabricante...** continua disponível na lista. Não há alteração de lógica nem migration.
+
+## v2.6.86 · 16/12/2026
+
+- A saúde dos equipamentos considera a data de mudança do agendamento ao avaliar backups antigos. Alterar uma política de semanal para diária não gera um alerta de atraso antes da primeira janela da nova programação. Edições só de nome não reiniciam essa contagem. A migration adiciona `schedule_changed_at`; os agendamentos existentes continuam como estão.
+- Na edição de equipamento, a ajuda de **Intervalo esperado do FTP** não cita Huawei quando o equipamento é MikroTik ou de outro fabricante. Ela explica que o campo monitora o prazo de chegada e não agenda o envio.
+- Na homologação, a política FiberHome OLT Telnet mudou de semanal para diária às 01h em 16/12, após a janela do dia. A data dessa mudança será registrada na nova coluna; a próxima execução está prevista para 17/12 às 01h no horário da instância.
+
+## v2.6.85 · 16/12/2026
+
+- A política **ZTE OLT SSH** explicita que a coleta SSH atende OLTs ZTE. O tipo OLT é fixado internamente ao criar ou editar essa política; o vínculo com equipamento ZTE de rede é recusado. A migration renomeia a política ZTE SSH existente e aplica a restrição sem alterar seu agendamento ou histórico.
+- O dashboard lista até cinco equipamentos com backup atrasado, mostrando política, último backup válido e link para o histórico. A lista usa o mesmo diagnóstico por equipamento da página de saúde.
+- Na página de saúde, **Alertas e atenção** fica alinhado ao lado de **Backups armazenados** em telas largas. A verificação da homologação continua apontando a olt-fiberhome por atraso de backup; os serviços e a fila estão saudáveis.
+
+## v2.6.84 · 16/12/2026
+
+- As ajudas da coleta SSH e do agendamento diário descrevem o que a política faz e evitam citar opções de agendamento que não estejam selecionadas. Não há alteração no agendamento nem migration.
+
+## v2.6.83 · 16/12/2026
+
+- O atalho **FTP** no menu Ações de um equipamento aparece somente quando ele pode usar o assistente e ainda não possui conta FTP atribuída. Depois que a conta é cadastrada, ativa ou inativa, o atalho e sua janela deixam de aparecer; a conta continua acessível na área de contas FTP. Não há migration.
+
+## v2.6.82 · 16/12/2026
+
+- Uma política SSH por fabricante atende os tipos de equipamento compatíveis. A política padrão **Huawei SSH** serve para OLTs e equipamentos de rede; o engine escolhe o driver pelo fabricante e tipo do equipamento vinculado. Tipo de equipamento, método e artefato deixam de aparecer na edição SSH; o texto explicativo não presume que seja uma OLT.
+- A atualização migra os vínculos ativos e inativos da política Huawei de rede para a política Huawei SSH baseada na antiga política OLT. Os cinco equipamentos Huawei da homologação passam a usar o agendamento diário das 01h, conforme solicitado. Política e vínculos antigos ficam arquivados, com o histórico preservado. Vínculos com execuções em andamento ou conflito ficam para revisão.
+- A lista de políticas mostra o nome completo, sem subtítulo de escopo e sem a coluna Método. O cadastro inicial continua distinguindo SSH, FTP e Telnet para gravar o protocolo correto.
+
+## v2.6.81 · 16/12/2026
+
+- As janelas de criar e editar política não fecham ao clicar fora. O usuário continua usando os botões para salvar, cancelar ou fechar.
+
+## v2.6.80 · 16/12/2026
+
+- A edição da FTP Geral mostra somente nome, retenção, observações e estado ativo. Fabricante, tipo de equipamento, método, artefato e forma de início são fixos nessa política e deixam de aparecer como campos editáveis. As ajudas de texto não citam fabricantes ou métodos de outras políticas.
+- Políticas FTP novas são gerais. Políticas FTP antigas que ainda tenham escopo de fabricante ou tipo podem ser editadas sem perder esse escopo. Não há migration.
+
+## v2.6.79 · 16/12/2026
+
+- Uma política **FTP Geral**, sem limite de fabricante ou tipo, recebe arquivos enviados por equipamentos de qualquer fabricante. A conta FTP continua exclusiva por equipamento; IP do servidor, usuário, senha, caminho e frequência são configurados no próprio dispositivo. FiberHome OLT mantém o fluxo especial Telnet + FTP, e VSOL V1600GT continua sem backup FTP.
+- Instalações novas recebem somente a FTP Geral como política FTP padrão. Na atualização, vínculos ativos de políticas FTP compatíveis migram para ela quando a retenção coincide. Vínculos antigos e políticas sem uso ficam arquivados, preservando execuções, observações e retenção do histórico. Políticas com retenção diferente, equipamentos incompatíveis ou execuções em andamento permanecem para revisão.
+- O cadastro aceita outros fabricantes. O formulário de política explica o fluxo FTP sem misturar instruções específicas de Huawei, ZTE, MikroTik, Hillstone ou A10. As validações específicas de arquivos MikroTik e ZTE continuam ativas.
+
+## v2.6.78 · 16/12/2026
 
 - Os formulários de criação e edição de equipamentos e credenciais não enviam ao pressionar Enter em campos de texto. Suas janelas não fecham ao clicar fora; o salvamento e o cancelamento continuam disponíveis pelos botões.
 - A janela de criação de conta FTP e a de troca de senha FTP seguem a mesma proteção contra fechamento por clique fora e envio por Enter nos campos.
 - Mensagens padrão de validação, autenticação e redefinição de senha exibidas pelo painel foram traduzidas para português. O erro de IP inválido agora identifica o campo como **IP de gerenciamento**. Não há migration.
+- A cópia de backup Huawei para o Telegram envia a configuração validada assim que ela chega, mesmo sem o arquivo de dados correspondente. Se os dois arquivos chegarem juntos, o envio segue agrupado. Não há migration.
 
 ## v2.6.77 · 14/12/2026
 

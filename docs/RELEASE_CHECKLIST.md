@@ -1,5 +1,81 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.96 — 16/12/2026
+
+Na auditoria ponta a ponta, a suíte completa encontrou um erro 500 ao recriar conta FTP com vínculo legado desativado da política selecionada: a tentativa de criar outro vínculo violava a unicidade por equipamento e política. `HuaweiFtpBackupPolicy::ensure()` agora reutiliza esse vínculo, remove a credencial FTP legada e o reativa; backups e recibos anteriores permanecem. O teste de login por proxy deixou de depender da `APP_URL` externa ao teste. Passaram 647 testes Laravel (4.808 asserções), 156 testes Python do motor e Pint. `system:recovery-check` e `engine:health` da homologação estavam saudáveis. A release descende da v2.6.95 e não inclui skills da main.
+
+## Código v2.6.95 — 16/12/2026
+
+O instalador já executa `migrate` e `db:seed` em banco novo; o seeder foi alinhado às sete políticas ativas da homologação. MikroTik SSH passa a diário 02:00, ZTE OLT SSH a diário 01:30, e FiberHome OLT a diário 01:00 com `fiberhome_transfer=ftp`. Huawei SSH, FTP Geral, OLT-VSOL e A10 Backup do Sistema já coincidiam. Todas ficam ativas, com retenção de 30 dias. Não são criados equipamentos, vínculos, credenciais ou contas FTP. O seeder continua a preservar qualquer instalação com políticas existentes, portanto a atualização não troca configurações de clientes. Passaram 68 testes Laravel (493 asserções) de políticas e agendamento; Pint passou. A release descende da v2.6.94 e não inclui skills da main.
+
+## Código v2.6.94 — 16/12/2026
+
+A mensagem MA5600 esclarece que `sysname` não aparece no arquivo FTP, sem inferir ausência de nome no equipamento. Coleta SSH de leitura #2348 da MA5680T concluiu com artefato íntegro e confirmou a presença de `sysname` na configuração atual; o FTP #2347 segue íntegro e sem esse campo. A mensagem não expõe o nome. É apenas texto, sem migration ou alteração da análise. Passaram 44 testes Laravel (564 asserções) de FTP Huawei. A release descende da v2.6.93 e não inclui skills da main.
+
+## Código v2.6.93 — 16/12/2026
+
+Uma configuração MA5600 com cabeçalho, horário e estrutura global reconhecidos recebe status de análise Reconhecido mesmo sem `sysname`; a ausência do nome continua informada no detalhe. O critério MA5800 permanece igual. Passaram 79 testes Laravel (676 asserções) de FTP Huawei e auditoria; Pint passou. Depois da atualização, repetir a análise dos cinco artefatos MA5680T disponíveis para atualizar o resultado exibido. A release descende da v2.6.92 e não inclui skills da main.
+
+## Código v2.6.92 — 16/12/2026
+
+A seção Retenção em Configurações mostra o botão de ativação mesmo sem prévia, desabilitado com orientação até haver prévia recente; o botão de desativação aparece quando a limpeza está ligada. A proteção de prévia e confirmação no servidor permanece. A análise identifica uploads temporários Pure-FTPd históricos como incompletos, e a página de execução não exibe download desses artefatos; o endpoint já recusava esse download. Passaram 92 testes Laravel (821 asserções) em FTP, retenção e artefatos; Pint passou. Após a atualização, repetir a análise dos quatro arquivos temporários disponíveis para atualizar seus avisos. A release descende da v2.6.91 e não inclui skills da main.
+
+## Código v2.6.91 — 16/12/2026
+
+Corrige o reconhecimento do cabeçalho MA5600 observado no artefato da execução 2347; a regra exige também os marcadores de horário e configuração global. A interface da retenção melhora textos e organiza botões sem alterar a lógica ou exigir migration. Passaram 99 testes Laravel (799 asserções) nas áreas de análise, auditoria e retenção; Pint passou. Depois da atualização, repetir a análise dos artefatos FTP disponíveis que ainda têm resultado desconhecido, sempre após verificar SHA-256. A release descende da v2.6.90 e não inclui skills da main.
+
+## Código v2.6.90 — 16/12/2026
+
+A análise FTP reconhece a estrutura MA5600, identifica o invólucro DBv2 de arquivos `.dat` Huawei e ZIPs com diretório válido, sem afirmar que o conteúdo interno pode ser restaurado. A tela de execução apresenta o motivo do resultado. A nova análise de históricos usa `EngineJobService::reanalyzeStoredFtp()`, que exige execução concluída, artefato disponível e SHA-256 íntegro antes de registrar um novo evento; arquivos de backup permanecem intactos. Passaram 87 testes Laravel (757 asserções) das áreas FTP e auditoria; Pint passou. A release descende da v2.6.89 e não inclui skills da main.
+
+## Código v2.6.89 — 16/12/2026
+
+A tela de execução prioriza resultado, horários e arquivo com download; dados técnicos ficam em painel expansível. A auditoria explica a ausência de IP em ações internas e de autenticação sem endereço. A migration renomeia apenas as políticas padrão FiberHome OLT Telnet e A10 Backup Completo; não altera vínculos, método ou programação. Passaram 142 testes Laravel (1.135 asserções) e Pint. A release descende da v2.6.88 e não inclui skills da main.
+
+## Código v2.6.88 — 16/12/2026
+
+O dashboard oculta o bloco Backups em atraso quando a contagem é zero e o exibe normalmente quando há algum atraso. Passaram 5 testes de dashboard (34 asserções) e Pint. Não há migration. A release descende da v2.6.87 e não inclui skills da main.
+
+## Código v2.6.87 — 16/12/2026
+
+Remove apenas as frases de ajuda dos campos Nome do equipamento e Fabricante no formulário de equipamentos. A opção de cadastrar outro fabricante permanece no seletor. É uma alteração de texto, sem mudança de comportamento ou migration. A release descende da v2.6.86 e não inclui skills da main.
+
+## Código v2.6.86 — 16/12/2026
+
+A migration adiciona `backup_policies.schedule_changed_at` sem alterar políticas antigas. Ao criar ou editar o agendamento, a aplicação registra a nova data; a saúde compara o último sucesso com essa mudança e evita alertas prematuros após trocar a frequência. Edições apenas de nome não reiniciam o prazo. A ajuda de intervalo FTP no formulário de equipamentos fica genérica. Passaram 94 testes Laravel (585 asserções) de saúde, políticas, notificações e dashboard; Pint passou. No ambiente de homologação, o backup anterior às 10h57 locais mostra a política FiberHome semanal, e a alteração para diária ocorreu às 11h27 locais; preencher `schedule_changed_at` dessa política com esse horário após a atualização, preservando o horário diário das 01h. A release descende da v2.6.85 e não inclui skills da main.
+
+## Código v2.6.85 — 16/12/2026
+
+A política ZTE SSH passa a se chamar ZTE OLT SSH e fica limitada a OLTs ZTE; a migration preserva o agendamento e o histórico. O dashboard apresenta uma lista de até cinco backups atrasados com acesso ao histórico, baseada no serviço de saúde dos equipamentos. Na página de saúde, o painel de alertas se alinha ao lado de Backups armazenados em telas largas e empilha em telas menores. Passaram 56 testes Laravel (453 asserções) e Pint. A homologação registrava uma atenção para olt-fiberhome por backup atrasado antes desta release. A release descende da v2.6.84 e não inclui skills da main.
+
+## Código v2.6.84 — 16/12/2026
+
+A ajuda exibida ao selecionar agendamento diário na política usa uma frase curta e sem repetição. É apenas uma alteração de texto; não há mudança no agendador nem migration. A release descende da v2.6.83 e não inclui skills da main.
+
+## Código v2.6.83 — 16/12/2026
+
+O menu Ações de equipamentos elegíveis mostra o atalho FTP somente se não existir conta FTP atribuída ao equipamento. A janela associada segue a mesma condição. A área de contas FTP continua disponível para consultar ou reativar contas existentes. Passaram 31 testes Laravel de equipamentos (442 asserções) e Pint. Não há migration. A release descende da v2.6.82 e não inclui skills da main.
+
+## Código v2.6.82 — 16/12/2026
+
+A política Huawei SSH aceita OLT e rede com o mesmo fabricante. O engine resolve o driver a partir do fabricante e do tipo gravados no equipamento. A migration consolida vínculos Huawei de rede na política baseada na antiga OLT, preservando as execuções e arquivando políticas e associações antigas. O horário compartilhado da homologação é 01h. Vínculos com execução em andamento ou conflito não são alterados. A edição SSH oculta tipo, método e artefato; a lista mostra somente o nome, sem subtítulo nem coluna Método. Passaram 60 testes Laravel (476 asserções), 39 testes Python e Pint. A release descende da v2.6.81 e não inclui skills da main.
+
+## Código v2.6.81 — 16/12/2026
+
+As janelas de criação e edição de política deixam de fechar por clique fora, como já ocorre em equipamentos e credenciais. A mudança é somente na interação das janelas; não há migration. A release descende da v2.6.80, inclui a simplificação da FTP Geral e não inclui skills da main.
+
+## Código v2.6.80 — 16/12/2026
+
+A edição da FTP Geral exibe nome, retenção, observações, estado ativo e a orientação de envio pelo equipamento. Campos fixos de escopo, método, artefato e início não aparecem na edição. O servidor mantém FTP como configuração manual recebida, sem escopo de fabricante ou tipo, e rejeita a criação de política FTP restrita. Uma política FTP antiga ainda ativa preserva seu escopo ao editar nome ou retenção. Passaram 113 testes Laravel (1.281 asserções) de políticas, Huawei FTP e equipamentos. Não há migration. A release descende diretamente da v2.6.79 e não inclui skills da main.
+
+## Código v2.6.79 — 16/12/2026
+
+A política FTP Geral aceita fabricantes cadastrados e novos, sem escopo de fabricante ou tipo. Cada equipamento mantém sua conta FTP exclusiva; o dispositivo define como gerar e enviar o arquivo. O formulário da política mostra somente instruções gerais de recepção e retenção. FiberHome OLT mantém Telnet + FTP e VSOL V1600GT continua sem FTP; verificações de arquivos MikroTik e ZTE permanecem. Há duas migrations: a primeira cria a política geral ativa em instalações existentes, mesmo quando há uma política geral de teste inativa; a segunda migra vínculos FTP ativos com a mesma retenção. Associações e políticas antigas são arquivadas sem alterar histórico nem observações; a retenção dos arquivos antigos continua ligada à política original. Execuções em andamento e políticas com retenção diferente ficam para revisão. Passaram 151 testes Laravel (1.581 asserções) com SQLite em memória; Pint passou. A tag parte diretamente da v2.6.78 e não inclui as skills da main.
+
+## Código v2.6.78 — 16/12/2026
+
+O cadastro e a edição de equipamentos e credenciais, a criação de conta FTP e a troca de senha FTP deixam de fechar ao clicar fora da janela e não são enviados por Enter nos campos de texto. Os botões continuam executando as ações. As mensagens padrão de validação e autenticação aparecem em português, incluindo o IP de gerenciamento inválido. A cópia Huawei para Telegram envia uma configuração validada mesmo sem o arquivo de dados; pares completos continuam agrupados. Passaram 22 testes de cópia Telegram (130 asserções) e 71 testes de equipamentos, credenciais e FTP (792 asserções), com SQLite em memória. Um teste FTP antigo foi ajustado para verificar que o caminho interno da conta não aparece na prévia de exclusão. Pint passou. Não há migration. Esta tag contém apenas as alterações do painel e Telegram posteriores à v2.6.77; as skills independentes de diagnóstico que estão na main foram excluídas da versão do cliente. A atualização do cliente continua dependente do fluxo `upgrade.sh` com backup e pré-verificação.
+
 ## Código v2.6.77 — 14/12/2026
 
 Notificações individuais de equipamento no Telegram têm tolerância de 24 horas desde `devices.created_at` enquanto não há primeiro backup válido. Falhas de teste antes do primeiro sucesso e ausência do primeiro FTP ficam em espera; após o primeiro sucesso do método, novas falhas voltam a alertar. Estados ativos que passaram a ser adiados são desativados sem emitir uma falsa normalização. Saúde do painel, alertas de sistema/FTP e resumo de falhas do período não mudam. A OLT-BASE do laboratório foi cadastrada às 17:35 UTC e recebeu avisos durante a homologação antes do primeiro backup FTP; a nova regra cobre esse caso. Passaram 36 testes de notificações e saúde de equipamento (126 asserções). Não há migration. Reiniciar `scheduler` para aplicar a regra e `app` para leitura consistente do código.

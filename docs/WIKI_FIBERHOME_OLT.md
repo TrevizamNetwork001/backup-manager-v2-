@@ -6,7 +6,7 @@ Este procedimento foi validado em uma OLT FiberHome com software **V104R002**. O
 
 1. Cadastre a OLT como **FiberHome / OLT** e informe o modelo e o IP de gerenciamento.
 2. Em **Credenciais**, cadastre a conta Telnet e use **Testar conexão TELNET**. O teste confirma login e acesso ao prompt privilegiado `Admin#` após `enable`.
-3. Associe a política **FiberHome OLT Telnet** à OLT e selecione essa credencial. A política padrão começa como **Manual** e com **Ler configuração pelo terminal**.
+3. Associe a política **FiberHome OLT** à OLT e selecione essa credencial. Em instalação nova, ela vem com agendamento diário às **01:00** e com **Disparar envio FTP pela OLT**. Crie a conta FTP de backup e confirme o destino e a ACL antes de depender da agenda. Para usar **Ler configuração pelo terminal**, altere a transferência na mesma política.
 4. Em **Equipamentos → Política de backup**, clique **Testar backup Telnet**. Confirme execução **Concluída**, artefato `.cfg` disponível e integridade válida.
 
 Na opção **Ler configuração pelo terminal**, o driver entra em `Admin#`, passa por `cd service`, executa `terminal length 0`, volta com `cd ..` e lê `show startup-config`. Esta saída representa a **configuração salva**. Na versão validada, `show running-config` sem argumentos retorna comando incompleto; a ajuda exige slot e PON. O autosave observado estava habilitado a cada 1440 minutos. Para verificar na sua OLT:
@@ -20,7 +20,7 @@ Telnet transmite credenciais e configuração sem criptografia. Restrinja o aces
 
 ## Opção Telnet + FTP
 
-Na **mesma política**, selecione **Disparar envio FTP pela OLT**. Crie antes uma conta FTP de finalidade **Backup**, vinculada exclusivamente à FiberHome, e aguarde o provisionamento. Configure no painel o IPv4 de destino FTP alcançável pela OLT e libere na ACL o IPv4 de origem observado após NAT. A senha dessa conta deve conter apenas letras e números.
+Na **mesma política**, mantenha **Disparar envio FTP pela OLT** ou selecione essa opção se a política tiver sido alterada. Crie antes uma conta FTP de finalidade **Backup**, vinculada exclusivamente à FiberHome, e aguarde o provisionamento. Configure no painel o IPv4 de destino FTP alcançável pela OLT e libere na ACL o IPv4 de origem observado após NAT. A senha dessa conta deve conter apenas letras e números.
 
 O motor entra na OLT por Telnet e executa `upload ftp config` com um nome exclusivo da execução. A execução só fica **Concluída** após o arquivo chegar à conta certa, estabilizar, ser armazenado e passar pela validação de conteúdo e integridade. Se o arquivo não chegar no prazo, a execução falha. O agendamento, quando ativado na política, ocorre no Backup Manager.
 

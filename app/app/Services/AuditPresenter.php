@@ -182,6 +182,11 @@ class AuditPresenter
         'routeros_export' => 'Exportação de configuração RouterOS reconhecida.',
         'ma5800_config' => 'Configuração Huawei MA5800 reconhecida.',
         'ma5800_without_sysname' => 'Configuração Huawei MA5800 sem identificação do equipamento.',
+        'ma5600_config' => 'Configuração Huawei MA5600 reconhecida.',
+        'ma5600_without_sysname' => 'Configuração Huawei MA5600 reconhecida. Este arquivo FTP não contém o campo sysname; isso não significa que a OLT esteja sem nome.',
+        'huawei_dbv2_uninspected' => 'Arquivo DBv2 Huawei identificado. O conteúdo interno não foi analisado automaticamente.',
+        'zip_archive_uninspected' => 'Estrutura ZIP identificada. O conteúdo interno não foi analisado automaticamente.',
+        'incomplete_ftp_upload' => 'Arquivo temporário de FTP. O envio não foi concluído; este arquivo não deve ser usado como backup.',
         'zte_c350_config' => 'Configuração ZTE C350 reconhecida.',
         'zte_config_structure_incomplete' => 'Estrutura da configuração ZTE incompleta.',
         'zte_patch_list' => 'Lista de patches ZTE reconhecida.',
@@ -195,6 +200,11 @@ class AuditPresenter
     public function actionLabel(string $action): string
     {
         return self::ACTION_LABELS[$action] ?? $action;
+    }
+
+    public function analysisMessageLabel(string $message): string
+    {
+        return self::ANALYSIS_MESSAGE_LABELS[$message] ?? 'A análise automática não identificou detalhes adicionais.';
     }
 
     public function resultBadge(string $result, ?string $action = null): array
@@ -225,6 +235,17 @@ class AuditPresenter
     public function actorLabel(?User $actor): string
     {
         return $actor?->name ?? 'Sistema';
+    }
+
+    public function ipLabel(?string $ipAddress, ?int $actorUserId, string $action): string
+    {
+        if ($ipAddress) {
+            return $ipAddress;
+        }
+
+        return $actorUserId === null && ! str_starts_with($action, 'auth.')
+            ? 'Ação interna (sem IP)'
+            : 'Não informado';
     }
 
     /**

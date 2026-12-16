@@ -6,6 +6,7 @@ use App\Models\Device;
 use App\Models\FtpAccount;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\DeviceBackupHealth;
 use App\Services\InstanceTimezone;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,6 +17,40 @@ use Tests\TestCase;
 class DashboardTimezoneTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_dashboard_lists_overdue_backups_from_device_health(): void
+    {
+        $health = $this->mock(DeviceBackupHealth::class);
+        $health->shouldReceive('failedDeviceCount')->once()->andReturn(0);
+        $health->shouldReceive('rows')->once()->andReturn([
+            ['device_id' => 18, 'name' => 'OLT atrasada', 'policy_names' => ['FTP Geral'],
+                'reason' => 'ftp_backup_delayed', 'status' => 'warning',
+                'last_success_at' => '2026-12-15 16:00:00', 'last_ftp_success_at' => '2026-12-15 16:00:00'],
+            ['device_id' => 19, 'name' => 'Equipamento em dia', 'policy_names' => ['Huawei SSH'],
+                'reason' => 'recent_success', 'status' => 'healthy',
+                'last_success_at' => '2026-12-16 16:00:00', 'last_ftp_success_at' => null],
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))->assertOk()
+            ->assertSee('Backups em atraso (1)')
+            ->assertSee('OLT atrasada')
+            ->assertSee('FTP Geral')
+            ->assertSee('Atrasado')
+            ->assertSee(route('backup-executions.index', ['device_id' => 18]))
+            ->assertDontSee('Equipamento em dia');
+    }
+
+    public function test_dashboard_hides_overdue_panel_when_there_are_no_delays(): void
+    {
+        $health = $this->mock(DeviceBackupHealth::class);
+        $health->shouldReceive('failedDeviceCount')->once()->andReturn(0);
+        $health->shouldReceive('rows')->once()->andReturn([]);
+
+        $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))->assertOk()
+            ->assertDontSee('Backups em atraso')
+            ->assertDontSee('Nenhum backup em atraso no momento.')
+            ->assertSee('Últimas execuções');
+    }
 
     public function test_dashboard_date_uses_portuguese_and_instance_timezone(): void
     {

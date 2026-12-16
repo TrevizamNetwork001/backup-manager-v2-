@@ -233,22 +233,31 @@
         <summary class="card__header">
             <div>
                 <h2 class="card__title" id="retention-title">Retenção de backups</h2>
-                <p class="card__description">Controle a limpeza automática dos backups antigos.</p>
+                <p class="card__description">Confira o que pode ser removido e controle a limpeza diária.</p>
             </div>
             <span class="settings-collapsible__status"><span class="badge badge--{{ $retentionEnabled ? 'success' : 'neutral' }}">{{ $retentionEnabled ? 'Ligada' : 'Desligada' }}</span><x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" /></span>
         </summary>
         <div class="card__body settings-retention">
-            <p>Os limites de <strong>dias</strong> e <strong>quantidade</strong> são definidos em cada política. Por exemplo, 30 dias mantém os backups dos últimos 30 dias. Se os dois limites forem preenchidos, basta ultrapassar um deles para que um backup entre na limpeza. O backup válido mais recente de cada vínculo é protegido.</p>
-            <p>Quando ligada, a limpeza é verificada diariamente às <strong>{{ config('backup.retention_time') }}</strong>, no fuso <strong>{{ $timezone }}</strong>. O botão <strong>Política ativa</strong> controla os backups agendados; ele não liga esta limpeza.</p>
+            <p>Cada política define por quantos dias e quantos arquivos os backups são guardados. Se os dois limites estiverem preenchidos, um backup pode entrar na limpeza ao ultrapassar qualquer um deles. O backup válido mais recente de cada vínculo é preservado.</p>
+            <p>Com a limpeza automática ligada, a verificação ocorre todos os dias às <strong>{{ config('backup.retention_time') }}</strong> ({{ $timezone }}). O controle <strong>Política ativa</strong> liga ou desliga o agendamento de backups; a limpeza é controlada aqui.</p>
 
             @unless($retentionAvailable)
                 <div class="alert alert--warning" role="status">A configuração da retenção aguarda a atualização do banco.</div>
             @else
                 @can('settings.manage')
-                    <form method="POST" action="{{ route('settings.retention.preview') }}">
-                        @csrf
-                        <button class="btn btn--secondary" type="submit">Ver prévia da limpeza</button>
-                    </form>
+                    <div class="settings-retention__actions">
+                        <form method="POST" action="{{ route('settings.retention.preview') }}">
+                            @csrf
+                            <button class="btn btn--secondary" type="submit">Ver arquivos que seriam removidos</button>
+                        </form>
+                        @if($retentionEnabled)
+                            <form method="POST" action="{{ route('settings.retention.update') }}">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="enabled" value="0">
+                                <button class="btn btn--ghost" type="submit">Desativar limpeza automática</button>
+                            </form>
+                        @endif
+                    </div>
                 @endcan
 
                 @if($retentionPreview)
@@ -267,20 +276,18 @@
                 @endif
 
                 @can('settings.manage')
-                    @if($retentionEnabled)
-                        <form method="POST" action="{{ route('settings.retention.update') }}">
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="enabled" value="0">
-                            <button class="btn btn--secondary" type="submit">Desligar limpeza automática</button>
-                        </form>
-                    @elseif($retentionPreview && $previewFresh)
+                    @unless($retentionEnabled)
                         <form method="POST" action="{{ route('settings.retention.update') }}" class="settings-retention__enable">
                             @csrf @method('PATCH')
                             <input type="hidden" name="enabled" value="1">
-                            <label class="switch-row"><input type="checkbox" name="confirmed" value="1" required><span><strong>Conferi a prévia</strong><small>Entendo que, após ligar, a rotina diária poderá remover os backups que ultrapassarem os limites das políticas.</small></span></label>
-                            <button class="btn btn--primary" type="submit">Ligar limpeza automática</button>
+                            @if($retentionPreview && $previewFresh)
+                                <label class="switch-row"><input type="checkbox" name="confirmed" value="1" required><span><strong>Conferi a prévia</strong><small>Entendo que, após ligar, a rotina diária poderá remover os backups que ultrapassarem os limites das políticas.</small></span></label>
+                            @else
+                                <p class="form-help">Para ativar, veja primeiro os arquivos que seriam removidos.</p>
+                            @endif
+                            <button class="btn btn--primary" type="submit" @disabled(!$retentionPreview || !$previewFresh)>Ativar limpeza automática</button>
                         </form>
-                    @endif
+                    @endunless
                 @endcan
             @endunless
         </div>

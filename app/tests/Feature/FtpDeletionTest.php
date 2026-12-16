@@ -272,6 +272,10 @@ class FtpDeletionTest extends TestCase
                 'username' => 'replacement_'.$layout, 'password' => 'AnotherSecurePassword123!',
                 'password_confirmation' => 'AnotherSecurePassword123!'])->assertOk();
             $this->assertSame('replacement_'.$layout, $account->device->fresh()->ftpAccount->username);
+            if ($layout === 'legacy') {
+                $this->assertDatabaseHas('device_backup_policies', ['id' => $job->device_backup_policy_id,
+                    'is_active' => true, 'credential_id' => null, 'archived_at' => null]);
+            }
         }
     }
 

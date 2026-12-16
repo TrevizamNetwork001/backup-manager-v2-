@@ -95,13 +95,8 @@ class HillstoneFtpTest extends TestCase
         ])->assertOk();
         $account = FtpAccount::where('device_id', $device->id)->firstOrFail();
         DB::table('ftp_accounts')->where('id', $account->id)->update(['provisioned_at' => now()]);
-        $withoutPolicy = app(EngineJobService::class)->receiveFtp($device->id, bin2hex(random_bytes(16)),
-            'config.1', time(), bin2hex(random_bytes(16)));
-        $this->assertSame('rejected', $withoutPolicy['status']);
-        $this->assertSame('missing_backup_policy', $withoutPolicy['error_code']);
-        DeviceBackupPolicy::create([
-            'device_id' => $device->id, 'backup_policy_id' => $policy->id, 'credential_id' => null, 'is_active' => true,
-        ]);
+        $this->assertDatabaseHas('device_backup_policies', ['device_id' => $device->id, 'is_active' => true]);
+        $this->assertSame('FTP Geral', $device->deviceBackupPolicies()->firstOrFail()->backupPolicy->name);
 
         $root = sys_get_temp_dir().'/hillstone-ftp-test-'.bin2hex(random_bytes(8));
         File::makeDirectory($root, 0700);

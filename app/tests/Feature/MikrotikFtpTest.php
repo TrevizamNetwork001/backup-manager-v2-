@@ -12,6 +12,8 @@ use App\Models\Site;
 use App\Models\User;
 use App\Services\ArtifactStorage;
 use App\Services\EngineJobService;
+use App\Services\FtpAccountManager;
+use App\Services\HuaweiFtpBackupPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,6 +23,54 @@ use Tests\TestCase;
 class MikrotikFtpTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_general_ftp_receives_a_new_vendor_without_changing_fiberhome_olt_flow(): void
+    {
+        $site = Site::create(['name' => 'POP', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'Acme SW',
+            'management_ip' => '192.0.2.80', 'vendor' => 'Acme Networks',
+            'platform' => 'network', 'is_active' => true]);
+        $fiberhome = Device::create(['site_id' => $site->id, 'name' => 'FiberHome OLT',
+            'management_ip' => '192.0.2.81', 'vendor' => 'FiberHome',
+            'platform' => 'olt', 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'FTP Geral', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+            'is_active' => true]);
+        $this->assertTrue($device->isBackupFtpEligible());
+        $this->assertFalse($fiberhome->isBackupFtpEligible());
+        $this->assertFalse($fiberhome->acceptsFtpPolicy($policy));
+
+        $actor = User::factory()->admin()->create();
+        [$account] = app(FtpAccountManager::class)->create($device, [
+            'username' => 'acmebackup', 'password' => 'SyntheticPassword123!',
+            'password_confirmation' => 'SyntheticPassword123!',
+        ], $actor->id);
+        $account->provisioned_at = now();
+        $account->save();
+        $this->assertDatabaseHas('device_backup_policies', ['device_id' => $device->id,
+            'backup_policy_id' => $policy->id, 'is_active' => true]);
+        $association = $device->deviceBackupPolicies()->firstOrFail();
+        $association->update(['archived_at' => now(), 'is_active' => false]);
+        $this->assertSame($association->id, app(HuaweiFtpBackupPolicy::class)->ensure($device)->id);
+        $this->assertDatabaseCount('backup_policies', 1);
+
+        $worker = str_repeat('a', 32);
+        $result = app(EngineJobService::class)->receiveFtp($device->id, str_repeat('b', 32),
+            'running-config.txt', time(), $worker);
+        $this->assertSame('running', $result['status'], json_encode($result));
+        $root = sys_get_temp_dir().'/general-ftp-test-'.bin2hex(random_bytes(8));
+        mkdir($root, 0700);
+        config()->set('backup.storage_root', $root);
+        try {
+            $relative = substr($result['relative_path'], 0, -4).'-exec-'.$result['id'].'.cfg';
+            mkdir(dirname($root.'/'.$relative), 0700, true);
+            file_put_contents($root.'/'.$relative, "hostname acme-sw\ninterface ethernet1\n");
+            $artifact = app(EngineJobService::class)->complete($result['id'], $relative, $worker);
+            $this->assertSame('valid', app(ArtifactStorage::class)->verify($artifact)['result']);
+        } finally {
+            exec('rm -rf '.escapeshellarg($root));
+        }
+    }
 
     private function fixture(): array
     {
