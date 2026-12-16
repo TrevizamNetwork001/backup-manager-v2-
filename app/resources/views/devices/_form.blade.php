@@ -1,4 +1,11 @@
 @csrf
+<script>
+document.currentScript.closest('form').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'submit') {
+        event.preventDefault();
+    }
+});
+</script>
 
 @if(isset($device))
     @method('PUT')

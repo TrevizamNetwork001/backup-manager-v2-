@@ -213,7 +213,6 @@
     const dialog = document.getElementById('device-create-dialog');
     document.querySelectorAll('[data-open-device-create]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
     dialog.querySelectorAll('[data-close-device-create]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     @if ($errors->any() && ! old('policy_device_id')) dialog.showModal(); @endif
 })();
 </script>

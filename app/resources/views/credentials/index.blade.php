@@ -189,7 +189,6 @@
     const dialog = document.getElementById('credential-create-dialog');
     document.querySelectorAll('[data-open-credential-create]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
     dialog.querySelectorAll('[data-close-credential-create]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     @if ($errors->any()) dialog.showModal(); @endif
 })();
 </script>
@@ -211,7 +210,6 @@
     const dialog = document.getElementById('credential-edit-dialog');
     const indexUrl = @json(route('credentials.index', ['page' => request('page')]));
     dialog.querySelectorAll('[data-close-credential-edit]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => window.location.assign(indexUrl));
     @unless(request()->filled('ssh_security')) dialog.showModal(); @endunless
     @if(request()->boolean('ssh_test')) dialog.querySelector('[data-run-credential-connection-test]')?.focus(); @endif
