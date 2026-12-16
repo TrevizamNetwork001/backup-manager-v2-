@@ -182,6 +182,10 @@ class AuditPresenter
         'routeros_export' => 'Exportação de configuração RouterOS reconhecida.',
         'ma5800_config' => 'Configuração Huawei MA5800 reconhecida.',
         'ma5800_without_sysname' => 'Configuração Huawei MA5800 sem identificação do equipamento.',
+        'ma5600_config' => 'Configuração Huawei MA5600 reconhecida.',
+        'ma5600_without_sysname' => 'Estrutura Huawei MA5600 reconhecida, mas sem identificação do equipamento (sysname).',
+        'huawei_dbv2_uninspected' => 'Arquivo DBv2 Huawei identificado. O conteúdo interno não foi analisado automaticamente.',
+        'zip_archive_uninspected' => 'Estrutura ZIP identificada. O conteúdo interno não foi analisado automaticamente.',
         'zte_c350_config' => 'Configuração ZTE C350 reconhecida.',
         'zte_config_structure_incomplete' => 'Estrutura da configuração ZTE incompleta.',
         'zte_patch_list' => 'Lista de patches ZTE reconhecida.',
@@ -195,6 +199,11 @@ class AuditPresenter
     public function actionLabel(string $action): string
     {
         return self::ACTION_LABELS[$action] ?? $action;
+    }
+
+    public function analysisMessageLabel(string $message): string
+    {
+        return self::ANALYSIS_MESSAGE_LABELS[$message] ?? 'A análise automática não identificou detalhes adicionais.';
     }
 
     public function resultBadge(string $result, ?string $action = null): array

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.90 — 16/12/2026
+
+A análise FTP reconhece a estrutura MA5600, identifica o invólucro DBv2 de arquivos `.dat` Huawei e ZIPs com diretório válido, sem afirmar que o conteúdo interno pode ser restaurado. A tela de execução apresenta o motivo do resultado. A nova análise de históricos usa `EngineJobService::reanalyzeStoredFtp()`, que exige execução concluída, artefato disponível e SHA-256 íntegro antes de registrar um novo evento; arquivos de backup permanecem intactos. Passaram 87 testes Laravel (757 asserções) das áreas FTP e auditoria; Pint passou. A release descende da v2.6.89 e não inclui skills da main.
+
 ## Código v2.6.89 — 16/12/2026
 
 A tela de execução prioriza resultado, horários e arquivo com download; dados técnicos ficam em painel expansível. A auditoria explica a ausência de IP em ações internas e de autenticação sem endereço. A migration renomeia apenas as políticas padrão FiberHome OLT Telnet e A10 Backup Completo; não altera vínculos, método ou programação. Passaram 142 testes Laravel (1.135 asserções) e Pint. A release descende da v2.6.88 e não inclui skills da main.

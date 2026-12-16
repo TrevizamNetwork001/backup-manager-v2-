@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.90 · 16/12/2026
+
+- A análise de conteúdo FTP identifica a estrutura textual Huawei MA5600/MA5680T. Se faltar `sysname`, mostra **Aviso** e explica que a identificação do equipamento não apareceu no arquivo.
+- Arquivos Huawei DBv2 (`.dat`) e ZIPs com estrutura válida recebem **Aviso** com o formato identificado e a informação de que o conteúdo interno não foi analisado. Isso evita que esses formatos sejam exibidos apenas como **Não reconhecido**. A verificação de tamanho e SHA-256 do artefato continua separada da análise de conteúdo.
+- A página de execução exibe a explicação da análise. Um método de manutenção permite repetir a análise de artefatos FTP disponíveis e íntegros sem modificar os arquivos de backup.
+
 ## v2.6.89 · 16/12/2026
 
 - A página de execução destaca equipamento, resultado, horários e arquivo do backup; o download fica junto do arquivo. Dados de identificação técnica ficam em uma seção expansível. As orientações FTP da página não presumem um fabricante.
