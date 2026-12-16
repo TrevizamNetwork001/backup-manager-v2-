@@ -770,7 +770,7 @@ class EngineJobService
         }
 
         return $family !== null && count($found) === count($markers)
-            ? ['status' => $sysname ? 'recognized' : 'warning',
+            ? ['status' => $sysname || $family === 'MA5600' ? 'recognized' : 'warning',
                 'message' => strtolower($family).($sysname ? '_config' : '_without_sysname')]
             : ['status' => 'unknown', 'message' => 'unrecognized_format'];
     }

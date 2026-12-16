@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.93 · 16/12/2026
+
+- A configuração Huawei MA5600/MA5680T com estrutura reconhecida passa a mostrar **Reconhecido** mesmo quando não traz o campo opcional `sysname`. A explicação informa a ausência do nome do equipamento sem sugerir falha do backup. A verificação de integridade do artefato permanece independente.
+
 ## v2.6.92 · 16/12/2026
 
 - Em **Configurações → Retenção de backups**, o botão **Ativar limpeza automática** permanece visível quando a rotina está desligada. Até gerar uma prévia recente, ele fica desabilitado e explica o passo necessário. Quando ligada, a tela oferece **Desativar limpeza automática**.

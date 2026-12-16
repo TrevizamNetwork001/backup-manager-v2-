@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.93 — 16/12/2026
+
+Uma configuração MA5600 com cabeçalho, horário e estrutura global reconhecidos recebe status de análise Reconhecido mesmo sem `sysname`; a ausência do nome continua informada no detalhe. O critério MA5800 permanece igual. Passaram 79 testes Laravel (676 asserções) de FTP Huawei e auditoria; Pint passou. Depois da atualização, repetir a análise dos cinco artefatos MA5680T disponíveis para atualizar o resultado exibido. A release descende da v2.6.92 e não inclui skills da main.
+
 ## Código v2.6.92 — 16/12/2026
 
 A seção Retenção em Configurações mostra o botão de ativação mesmo sem prévia, desabilitado com orientação até haver prévia recente; o botão de desativação aparece quando a limpeza está ligada. A proteção de prévia e confirmação no servidor permanece. A análise identifica uploads temporários Pure-FTPd históricos como incompletos, e a página de execução não exibe download desses artefatos; o endpoint já recusava esse download. Passaram 92 testes Laravel (821 asserções) em FTP, retenção e artefatos; Pint passou. Após a atualização, repetir a análise dos quatro arquivos temporários disponíveis para atualizar seus avisos. A release descende da v2.6.91 e não inclui skills da main.

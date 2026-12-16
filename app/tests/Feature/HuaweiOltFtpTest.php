@@ -78,7 +78,7 @@ class HuaweiOltFtpTest extends TestCase
         $zipContents = file_get_contents($zipPath);
         unlink($zipPath);
         try {
-            foreach (['r19.cfg' => [$r19, 'warning'], 'ma5600.cfg' => [$ma5600, 'warning'],
+            foreach (['r19.cfg' => [$r19, 'warning'], 'ma5600.cfg' => [$ma5600, 'recognized'],
                 'dbv2.dat' => ["DBv2\x00sample", 'warning'], 'archive.zip' => [$zipContents, 'warning'],
                 'unknown.cfg' => ['opaque text backup', 'unknown']] as $name => [$data, $status]) {
                 $worker = bin2hex(random_bytes(16));
@@ -121,16 +121,17 @@ class HuaweiOltFtpTest extends TestCase
                 if ($name === 'ma5600.cfg') {
                     $analysis = $engine->reanalyzeStoredFtp($received['id']);
                     $this->assertSame('ma5600_without_sysname', $analysis['message']);
+                    $this->assertSame('recognized', $analysis['status']);
                     $this->assertSame(2, DB::table('audit_events')->where('action', 'backup.content_analyzed')
                         ->where('resource_id', (string) $received['id'])->count());
                 }
                 $this->actingAs(User::factory()->create())->get(route('backup-executions.show', $received['id']))
                     ->assertOk()->assertSeeInOrder([
                         'Arquivo do backup', 'Baixar arquivo', 'Armazenamento', 'OK', 'Integridade', 'OK',
-                        'Análise de conteúdo', $status === 'warning' ? 'Aviso' : 'Não reconhecido',
+                        'Análise de conteúdo', ['recognized' => 'Reconhecido', 'warning' => 'Aviso', 'unknown' => 'Não reconhecido'][$status],
                         'Recebimento FTP', 'Dados técnicos da execução',
                     ])->when($name === 'ma5600.cfg', fn ($response) => $response
-                    ->assertSeeText('Estrutura Huawei MA5600 reconhecida, mas sem identificação do equipamento (sysname).'));
+                    ->assertSeeText('Configuração Huawei MA5600 reconhecida. O arquivo não informa o nome do equipamento (sysname).'));
             }
             $this->assertDatabaseCount('backup_artifacts', 5);
         } finally {
