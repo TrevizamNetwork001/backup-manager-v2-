@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.83 · 16/12/2026
+
+- O atalho **FTP** no menu Ações de um equipamento aparece somente quando ele pode usar o assistente e ainda não possui conta FTP atribuída. Depois que a conta é cadastrada, ativa ou inativa, o atalho e sua janela deixam de aparecer; a conta continua acessível na área de contas FTP. Não há migration.
+
 ## v2.6.82 · 16/12/2026
 
 - Uma política SSH por fabricante atende os tipos de equipamento compatíveis. A política padrão **Huawei SSH** serve para OLTs e equipamentos de rede; o engine escolhe o driver pelo fabricante e tipo do equipamento vinculado. Tipo de equipamento, método e artefato deixam de aparecer na edição SSH; o texto explicativo não presume que seja uma OLT.

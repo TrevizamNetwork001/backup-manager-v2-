@@ -111,7 +111,7 @@
                                 <details class="row-menu"><summary>Ações</summary><div class="table-actions">
                                     @can('devices.manage')
                                         <a href="{{ route('devices.edit', $device) }}" class="btn btn--ghost btn--sm">Editar</a>
-                                        @if($device->isHuaweiFtpEligible())
+                                        @if($device->isHuaweiFtpEligible() && ! $device->ftpAccount)
                                             <button type="button" class="btn btn--ghost btn--sm" data-open-device-access="{{ $device->id }}">FTP</button>
                                         @endif
                                     @endcan
@@ -148,7 +148,7 @@
 </div>
 @can('devices.manage')
 @foreach($devices as $device)
-    @if($device->isHuaweiFtpEligible())
+    @if($device->isHuaweiFtpEligible() && ! $device->ftpAccount)
     <dialog class="modal form-create-modal device-access-dialog" id="device-access-dialog-{{ $device->id }}" aria-labelledby="device-access-title-{{ $device->id }}">
         <div class="modal__surface">
             <div class="modal__header">

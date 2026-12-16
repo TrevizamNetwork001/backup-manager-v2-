@@ -745,6 +745,18 @@ class DeviceTest extends TestCase
         $this->assertSame(route('devices.edit', [$huawei, 'olt_wizard' => 1]),
             $html->evaluate('string(//dialog[@id="device-access-dialog-'.$huawei->id.'"]//a[contains(., "Abrir assistente FTP")]/@href)'));
         $this->assertSame(0, $html->query('//dialog[@id="device-access-dialog-'.$vsol->id.'"]')->length);
+
+        $account = new FtpAccount(['device_id' => $huawei->id, 'account_uuid' => (string) Str::uuid(),
+            'home_layout' => 'account', 'purpose' => 'backup', 'username' => 'huawei-ftp', 'is_active' => true]);
+        $account->secret = 'SyntheticPassword123!';
+        $account->save();
+        $html = $this->html($this->get(route('devices.index'))->assertOk()->getContent());
+        $this->assertSame(0, $html->query('//button[@data-open-device-access="'.$huawei->id.'"]')->length);
+        $this->assertSame(0, $html->query('//dialog[@id="device-access-dialog-'.$huawei->id.'"]')->length);
+
+        $account->update(['is_active' => false]);
+        $html = $this->html($this->get(route('devices.index'))->assertOk()->getContent());
+        $this->assertSame(0, $html->query('//button[@data-open-device-access="'.$huawei->id.'"]')->length);
     }
 
     public function test_optional_hostname_is_preserved_when_the_equipment_is_renamed(): void

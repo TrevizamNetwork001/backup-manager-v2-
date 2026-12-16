@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.83 — 16/12/2026
+
+O menu Ações de equipamentos elegíveis mostra o atalho FTP somente se não existir conta FTP atribuída ao equipamento. A janela associada segue a mesma condição. A área de contas FTP continua disponível para consultar ou reativar contas existentes. Passaram 31 testes Laravel de equipamentos (442 asserções) e Pint. Não há migration. A release descende da v2.6.82 e não inclui skills da main.
+
 ## Código v2.6.82 — 16/12/2026
 
 A política Huawei SSH aceita OLT e rede com o mesmo fabricante. O engine resolve o driver a partir do fabricante e do tipo gravados no equipamento. A migration consolida vínculos Huawei de rede na política baseada na antiga OLT, preservando as execuções e arquivando políticas e associações antigas. O horário compartilhado da homologação é 01h. Vínculos com execução em andamento ou conflito não são alterados. A edição SSH oculta tipo, método e artefato; a lista mostra somente o nome, sem subtítulo nem coluna Método. Passaram 60 testes Laravel (476 asserções), 39 testes Python e Pint. A release descende da v2.6.81 e não inclui skills da main.
