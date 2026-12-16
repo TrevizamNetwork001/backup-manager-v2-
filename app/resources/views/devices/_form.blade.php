@@ -197,7 +197,7 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         <input class="form-control" id="expected_ftp_interval_hours" name="expected_ftp_interval_hours" type="number"
             min="1" max="720" value="{{ old('expected_ftp_interval_hours', isset($device) ? ($device->expected_ftp_interval_hours ?? '') : 24) }}"
             placeholder="24">
-        <small class="form-help">Monitora a chegada dos arquivos, sem agendar o envio. Em Huawei, a gravação automática pode depender de mudanças na configuração; o alerta indica ausência de arquivo novo, não comprova falha. Deixe vazio se não houver prazo esperado.</small>
+        <small class="form-help">Este campo não agenda o envio. Ele sinaliza atraso quando não chega um arquivo no prazo esperado. Deixe vazio se o equipamento enviar apenas após mudanças na configuração ou não houver periodicidade definida.</small>
         @error('expected_ftp_interval_hours') <span class="form-error">{{ $message }}</span> @enderror
     </div>
 

@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.86 · 16/12/2026
+
+- A saúde dos equipamentos considera a data de mudança do agendamento ao avaliar backups antigos. Alterar uma política de semanal para diária não gera um alerta de atraso antes da primeira janela da nova programação. Edições só de nome não reiniciam essa contagem. A migration adiciona `schedule_changed_at`; os agendamentos existentes continuam como estão.
+- Na edição de equipamento, a ajuda de **Intervalo esperado do FTP** não cita Huawei quando o equipamento é MikroTik ou de outro fabricante. Ela explica que o campo monitora o prazo de chegada e não agenda o envio.
+- Na homologação, a política FiberHome OLT Telnet mudou de semanal para diária às 01h em 16/12, após a janela do dia. A data dessa mudança será registrada na nova coluna; a próxima execução está prevista para 17/12 às 01h no horário da instância.
+
 ## v2.6.85 · 16/12/2026
 
 - A política **ZTE OLT SSH** explicita que a coleta SSH atende OLTs ZTE. O tipo OLT é fixado internamente ao criar ou editar essa política; o vínculo com equipamento ZTE de rede é recusado. A migration renomeia a política ZTE SSH existente e aplica a restrição sem alterar seu agendamento ou histórico.

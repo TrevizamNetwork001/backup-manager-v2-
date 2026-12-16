@@ -79,7 +79,7 @@ class DeviceBackupHealth
             ->with(['deviceBackupPolicies' => fn ($q) => $q->where('is_active', true)
                 ->whereNull('archived_at')
                 ->whereHas('backupPolicy', fn ($policy) => $policy->where('is_active', true)->whereNull('archived_at'))
-                ->with('backupPolicy:id,is_active,schedule_type,method,name,archived_at')])
+                ->with('backupPolicy:id,is_active,schedule_type,schedule_changed_at,method,name,archived_at')])
             ->get(['id', 'name', 'site_id', 'vendor', 'platform', 'model', 'expected_ftp_interval_hours', 'created_at']);
 
         if ($devices->isEmpty()) {
@@ -135,8 +135,14 @@ class DeviceBackupHealth
             $methods = $device->deviceBackupPolicies->pluck('backupPolicy.method')->unique()->values()->all();
             $policyNames = $device->deviceBackupPolicies->pluck('backupPolicy.name')->unique()->sort()->values()->all();
             $cadence = $this->dominantCadence($device->deviceBackupPolicies);
+            $scheduledPolicies = $device->deviceBackupPolicies
+                ->pluck('backupPolicy')->filter(fn ($policy) => $policy && $policy->schedule_type !== 'manual');
+            $scheduleChangedAt = $scheduledPolicies->isNotEmpty() && $scheduledPolicies
+                ->every(fn ($policy) => $policy->schedule_changed_at !== null)
+                    ? $scheduledPolicies->min(fn ($policy) => $policy->schedule_changed_at->toImmutable()->utc()->format('Y-m-d H:i:s'))
+                    : null;
             $streak = $this->consecutiveFailureStreak($recentByDevice->get($device->id, collect()));
-            [$status, $reason] = $this->classify($cadence, $latestSuccess[$device->id] ?? null, $streak);
+            [$status, $reason] = $this->classify($cadence, $latestSuccess[$device->id] ?? null, $streak, $scheduleChangedAt);
             $hasActiveFtp = $device->deviceBackupPolicies->contains(fn ($item) => $item->backupPolicy?->method === 'ftp_push');
             // Change-driven FTP push (Huawei VRP network gear): no file just means no change, never an alert.
             if ($hasActiveFtp && $device->expected_ftp_interval_hours !== null
@@ -204,7 +210,7 @@ class DeviceBackupHealth
     }
 
     /** @return array{0: HealthStatus, 1: string} */
-    private function classify(?string $cadence, ?string $lastSuccessAt, int $streak): array
+    private function classify(?string $cadence, ?string $lastSuccessAt, int $streak, ?string $scheduleChangedAt): array
     {
         $criticalStreak = (int) config('health.device_consecutive_failures_critical');
         if ($streak >= $criticalStreak) {
@@ -225,7 +231,7 @@ class DeviceBackupHealth
                 : [HealthStatus::Unknown, 'manual_never_backed_up'];
         }
 
-        $ageHours = abs(now()->diffInHours($lastSuccessAt));
+        $ageHours = abs(now()->diffInHours($scheduleChangedAt ? max($lastSuccessAt, $scheduleChangedAt) : $lastSuccessAt));
         $warningHours = (int) config("health.device_{$cadence}_warning_hours");
         $criticalHours = (int) config("health.device_{$cadence}_critical_hours");
 

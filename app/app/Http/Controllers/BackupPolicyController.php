@@ -38,7 +38,11 @@ class BackupPolicyController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->authorize('backup_policies.manage');
-        $policy = BackupPolicy::create($this->validated($request));
+        $validated = $this->validated($request);
+        if ($validated['schedule_type'] !== 'manual') {
+            $validated['schedule_changed_at'] = now();
+        }
+        $policy = BackupPolicy::create($validated);
 
         return redirect()->route('backup-policies.edit', $policy)
             ->with('success', 'Política cadastrada com sucesso.');
@@ -61,6 +65,13 @@ class BackupPolicyController extends Controller
         $this->authorize('backup_policies.manage');
         abort_if($backupPolicy->archived_at !== null, 404);
         $validated = $this->validated($request, $backupPolicy);
+        if ($validated['schedule_type'] !== $backupPolicy->schedule_type ||
+            $validated['schedule_time'] !== ($backupPolicy->schedule_time ? substr($backupPolicy->schedule_time, 0, 5) : null) ||
+            ($validated['schedule_weekday'] === null ? null : (int) $validated['schedule_weekday']) !== $backupPolicy->schedule_weekday ||
+            $validated['schedule_start_date'] !== $backupPolicy->schedule_start_date ||
+            ($validated['is_active'] && ! $backupPolicy->is_active)) {
+            $validated['schedule_changed_at'] = now();
+        }
         $newType = $validated['method'] === 'telnet_pull' ? 'telnet'
             : (in_array($validated['method'], ['ssh_pull', 'a10_system'], true) ? 'ssh' : 'none');
 

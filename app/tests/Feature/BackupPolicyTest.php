@@ -714,6 +714,22 @@ class BackupPolicyTest extends TestCase
         ]))->assertRedirect(route('backup-policies.index', ['page' => 2]));
     }
 
+    public function test_schedule_change_is_tracked_without_resetting_on_name_edit(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $policy = $this->policy(['name' => 'Huawei SSH', 'vendor_scope' => 'Huawei']);
+
+        $this->put(route('backup-policies.update', $policy), $this->payload([
+            'name' => 'Huawei SSH atualizado', 'vendor_scope' => 'Huawei',
+        ]))->assertSessionHasNoErrors();
+        $this->assertNull($policy->fresh()->schedule_changed_at);
+
+        $this->put(route('backup-policies.update', $policy), $this->payload([
+            'name' => 'Huawei SSH atualizado', 'vendor_scope' => 'Huawei', 'schedule_time' => '01:00',
+        ]))->assertSessionHasNoErrors();
+        $this->assertNotNull($policy->fresh()->schedule_changed_at);
+    }
+
     public function test_duplicate_association_and_foreign_credential_are_rejected(): void
     {
         $this->actingAs(User::factory()->create());

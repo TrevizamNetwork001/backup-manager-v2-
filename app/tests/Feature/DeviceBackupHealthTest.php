@@ -98,6 +98,22 @@ class DeviceBackupHealthTest extends TestCase
         $this->assertSame('backup_delayed', $summary['problem_devices'][0]['reason']);
     }
 
+    public function test_recent_schedule_change_does_not_mark_an_old_success_as_delayed(): void
+    {
+        config()->set('health.device_daily_warning_hours', 30);
+        $device = $this->deviceWithPolicy('1', 'daily');
+        $this->succeed($device, now()->subHours(35));
+        $policy = $device->deviceBackupPolicies()->firstOrFail()->backupPolicy;
+
+        $policy->update(['schedule_changed_at' => now()->subHour()]);
+        $this->assertSame('healthy', collect(app(DeviceBackupHealth::class)->rows())
+            ->firstWhere('device_id', $device->id)['status']);
+
+        $policy->update(['schedule_changed_at' => now()->subHours(31)]);
+        $this->assertSame('backup_delayed', collect(app(DeviceBackupHealth::class)->rows())
+            ->firstWhere('device_id', $device->id)['reason']);
+    }
+
     public function test_very_stale_daily_backup_is_critical(): void
     {
         config()->set('health.device_daily_critical_hours', 48);
