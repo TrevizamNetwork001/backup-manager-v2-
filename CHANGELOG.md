@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.87 · 16/12/2026
+
+- As frases de ajuda dos campos **Nome do equipamento** e **Fabricante** foram removidas do formulário de equipamentos. A opção **Outro fabricante...** continua disponível na lista. Não há alteração de lógica nem migration.
+
 ## v2.6.86 · 16/12/2026
 
 - A saúde dos equipamentos considera a data de mudança do agendamento ao avaliar backups antigos. Alterar uma política de semanal para diária não gera um alerta de atraso antes da primeira janela da nova programação. Edições só de nome não reiniciam essa contagem. A migration adiciona `schedule_changed_at`; os agendamentos existentes continuam como estão.

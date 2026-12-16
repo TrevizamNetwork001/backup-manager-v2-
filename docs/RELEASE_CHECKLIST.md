@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.87 — 16/12/2026
+
+Remove apenas as frases de ajuda dos campos Nome do equipamento e Fabricante no formulário de equipamentos. A opção de cadastrar outro fabricante permanece no seletor. É uma alteração de texto, sem mudança de comportamento ou migration. A release descende da v2.6.86 e não inclui skills da main.
+
 ## Código v2.6.86 — 16/12/2026
 
 A migration adiciona `backup_policies.schedule_changed_at` sem alterar políticas antigas. Ao criar ou editar o agendamento, a aplicação registra a nova data; a saúde compara o último sucesso com essa mudança e evita alertas prematuros após trocar a frequência. Edições apenas de nome não reiniciam o prazo. A ajuda de intervalo FTP no formulário de equipamentos fica genérica. Passaram 94 testes Laravel (585 asserções) de saúde, políticas, notificações e dashboard; Pint passou. No ambiente de homologação, o backup anterior às 10h57 locais mostra a política FiberHome semanal, e a alteração para diária ocorreu às 11h27 locais; preencher `schedule_changed_at` dessa política com esse horário após a atualização, preservando o horário diário das 01h. A release descende da v2.6.85 e não inclui skills da main.

@@ -30,7 +30,6 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
             autofocus
         >
 
-        <small class="form-help">Identificador principal nas telas e no histórico.</small>
         @error('name')
             <span class="form-error">{{ $message }}</span>
         @enderror
@@ -130,8 +129,6 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
             <option value="__other__" @selected(old('vendor_other') !== null)>Outro fabricante...</option>
         </select>
         <input class="form-control" id="vendor_other" name="vendor_other" type="text" maxlength="100" placeholder="Digite o fabricante" value="{{ old('vendor_other', '') }}" hidden disabled>
-        <small class="form-help">Para um fabricante novo, escolha “Outro fabricante”.</small>
-
         @error('vendor')
             <span class="form-error">{{ $message }}</span>
         @enderror
