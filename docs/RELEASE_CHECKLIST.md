@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.91 — 16/12/2026
+
+Corrige o reconhecimento do cabeçalho MA5600 observado no artefato da execução 2347; a regra exige também os marcadores de horário e configuração global. A interface da retenção melhora textos e organiza botões sem alterar a lógica ou exigir migration. Passaram 99 testes Laravel (799 asserções) nas áreas de análise, auditoria e retenção; Pint passou. Depois da atualização, repetir a análise dos artefatos FTP disponíveis que ainda têm resultado desconhecido, sempre após verificar SHA-256. A release descende da v2.6.90 e não inclui skills da main.
+
 ## Código v2.6.90 — 16/12/2026
 
 A análise FTP reconhece a estrutura MA5600, identifica o invólucro DBv2 de arquivos `.dat` Huawei e ZIPs com diretório válido, sem afirmar que o conteúdo interno pode ser restaurado. A tela de execução apresenta o motivo do resultado. A nova análise de históricos usa `EngineJobService::reanalyzeStoredFtp()`, que exige execução concluída, artefato disponível e SHA-256 íntegro antes de registrar um novo evento; arquivos de backup permanecem intactos. Passaram 87 testes Laravel (757 asserções) das áreas FTP e auditoria; Pint passou. A release descende da v2.6.89 e não inclui skills da main.

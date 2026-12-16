@@ -751,6 +751,8 @@ class EngineJobService
                 $window = $tail.$line;
                 if ($family === null && preg_match('/\[!Software Version (MA5600|MA5800)/', $window, $match)) {
                     $family = $match[1];
+                } elseif ($family === null && preg_match('/^\[MA5600V[A-Za-z0-9._-]{4,30}:/', $line)) {
+                    $family = 'MA5600';
                 }
                 foreach ($markers as $marker) {
                     if (str_contains($window, $marker)) {

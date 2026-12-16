@@ -54,8 +54,9 @@ class HuaweiOltFtpTest extends TestCase
         $known = file_get_contents($this->ma5800FixturePath());
         $r19 = str_replace([' sysname OLT-LAB', 'MA5800V100R021C10B066'],
             [' no-sysname OLT-LAB', 'MA5800V100R019C11B072'], $known);
-        $ma5600 = str_replace([' sysname OLT-LAB', 'MA5800V100R021C10B066'],
-            [' no-sysname OLT-LAB', 'MA5600V800R018C10SPH102'], $known);
+        $ma5600 = str_replace([' sysname OLT-LAB', '[!Software Version MA5800V100R021C10B066]',
+            '[MA5800V100R021: synthetic]'], [' no-sysname OLT-LAB', '[Source: synthetic]',
+                '[MA5600V800R018: synthetic]'], $known);
         $zipPath = $root.'/sample.zip';
         $zip = new \ZipArchive;
         $this->assertTrue($zip->open($zipPath, \ZipArchive::CREATE));

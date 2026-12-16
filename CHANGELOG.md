@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.91 · 16/12/2026
+
+- A análise da Huawei MA5600/MA5680T também reconhece o cabeçalho `[MA5600V...:]` usado no arquivo real da execução 2347. A v2.6.90 reconhecia apenas a variante `[!Software Version ...]`; por isso a execução continuava como **Não reconhecido**. O novo padrão foi conferido no arquivo existente sem exibir seu conteúdo.
+- Em **Configurações → Retenção de backups**, os textos explicam os limites e a rotina diária com frases mais diretas. Os botões de prévia e desativação ficam lado a lado em telas largas, com rótulos claros; a ativação continua exigindo prévia e confirmação.
+
 ## v2.6.90 · 16/12/2026
 
 - A análise de conteúdo FTP identifica a estrutura textual Huawei MA5600/MA5680T. Se faltar `sysname`, mostra **Aviso** e explica que a identificação do equipamento não apareceu no arquivo.
