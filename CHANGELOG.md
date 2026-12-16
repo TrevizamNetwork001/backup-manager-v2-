@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.80 · 16/12/2026
+
+- A edição da FTP Geral mostra somente nome, retenção, observações e estado ativo. Fabricante, tipo de equipamento, método, artefato e forma de início são fixos nessa política e deixam de aparecer como campos editáveis. As ajudas de texto não citam fabricantes ou métodos de outras políticas.
+- Políticas FTP novas são gerais. Políticas FTP antigas que ainda tenham escopo de fabricante ou tipo podem ser editadas sem perder esse escopo. Não há migration.
+
 ## v2.6.79 · 16/12/2026
 
 - Uma política **FTP Geral**, sem limite de fabricante ou tipo, recebe arquivos enviados por equipamentos de qualquer fabricante. A conta FTP continua exclusiva por equipamento; IP do servidor, usuário, senha, caminho e frequência são configurados no próprio dispositivo. FiberHome OLT mantém o fluxo especial Telnet + FTP, e VSOL V1600GT continua sem backup FTP.

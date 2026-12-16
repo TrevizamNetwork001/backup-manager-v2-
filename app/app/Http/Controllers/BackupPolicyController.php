@@ -166,6 +166,15 @@ class BackupPolicyController extends Controller
 
     private function validated(Request $request, ?BackupPolicy $backupPolicy = null): array
     {
+        $ftp = $request->input('method') === 'ftp_push';
+        if ($backupPolicy?->method === 'ftp_push' && ! $ftp) {
+            throw ValidationException::withMessages(['method' => 'O método da política FTP não pode ser alterado.']);
+        }
+        $legacyFtpScope = $ftp && $backupPolicy?->method === 'ftp_push' &&
+            ($backupPolicy->vendor_scope !== null || $backupPolicy->platform_scope !== null);
+        if ($ftp && ! $legacyFtpScope && ($request->filled('vendor_scope') || $request->filled('platform_scope'))) {
+            throw ValidationException::withMessages(['vendor_scope' => 'A política FTP deve atender todos os fabricantes e tipos de equipamento.']);
+        }
         $request->merge([
             'name' => trim((string) $request->input('name')),
             'notes' => trim((string) $request->input('notes')) ?: null,
@@ -175,8 +184,12 @@ class BackupPolicyController extends Controller
             'retention_days' => $request->input('retention_days') ?: null,
             'retention_count' => $request->input('retention_count') ?: null,
             'is_active' => $request->boolean('is_active'),
-            'vendor_scope' => $request->has('vendor_scope') ? ($request->input('vendor_scope') ?: null) : $backupPolicy?->vendor_scope,
-            'platform_scope' => $request->has('platform_scope') ? ($request->input('platform_scope') ?: null) : $backupPolicy?->platform_scope,
+            'artifact_mode' => $ftp ? $request->input('artifact_mode', 'config') : $request->input('artifact_mode'),
+            'schedule_type' => $ftp ? $request->input('schedule_type', 'manual') : $request->input('schedule_type'),
+            'vendor_scope' => $ftp ? ($legacyFtpScope ? $backupPolicy->vendor_scope : null)
+                : ($request->has('vendor_scope') ? ($request->input('vendor_scope') ?: null) : $backupPolicy?->vendor_scope),
+            'platform_scope' => $ftp ? ($legacyFtpScope ? $backupPolicy->platform_scope : null)
+                : ($request->has('platform_scope') ? ($request->input('platform_scope') ?: null) : $backupPolicy?->platform_scope),
             'fiberhome_transfer' => $request->input('fiberhome_transfer', $backupPolicy?->fiberhome_transfer ?? 'terminal'),
         ]);
 

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.80 — 16/12/2026
+
+A edição da FTP Geral exibe nome, retenção, observações, estado ativo e a orientação de envio pelo equipamento. Campos fixos de escopo, método, artefato e início não aparecem na edição. O servidor mantém FTP como configuração manual recebida, sem escopo de fabricante ou tipo, e rejeita a criação de política FTP restrita. Uma política FTP antiga ainda ativa preserva seu escopo ao editar nome ou retenção. Passaram 113 testes Laravel (1.281 asserções) de políticas, Huawei FTP e equipamentos. Não há migration. A release descende diretamente da v2.6.79 e não inclui skills da main.
+
 ## Código v2.6.79 — 16/12/2026
 
 A política FTP Geral aceita fabricantes cadastrados e novos, sem escopo de fabricante ou tipo. Cada equipamento mantém sua conta FTP exclusiva; o dispositivo define como gerar e enviar o arquivo. O formulário da política mostra somente instruções gerais de recepção e retenção. FiberHome OLT mantém Telnet + FTP e VSOL V1600GT continua sem FTP; verificações de arquivos MikroTik e ZTE permanecem. Há duas migrations: a primeira cria a política geral ativa em instalações existentes, mesmo quando há uma política geral de teste inativa; a segunda migra vínculos FTP ativos com a mesma retenção. Associações e políticas antigas são arquivadas sem alterar histórico nem observações; a retenção dos arquivos antigos continua ligada à política original. Execuções em andamento e políticas com retenção diferente ficam para revisão. Passaram 151 testes Laravel (1.581 asserções) com SQLite em memória; Pint passou. A tag parte diretamente da v2.6.78 e não inclui as skills da main.

@@ -40,6 +40,53 @@ class BackupPolicyTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['name' => 'FTP personalizado']);
     }
 
+    public function test_ftp_general_edit_has_no_vendor_type_method_artifact_or_schedule_fields(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('backup-policies.store'), [
+            'name' => 'FTP Geral', 'method' => 'ftp_push', 'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $policy = BackupPolicy::where('name', 'FTP Geral')->firstOrFail();
+        $response = $this->get(route('backup-policies.edit', $policy))->assertOk()
+            ->assertSee('Defina a retenção dos arquivos recebidos.')
+            ->assertDontSee('Nome para identificar a regra. Ex.:')
+            ->assertDontSee('Atualize método, artefato, agendamento e retenção.');
+        $document = new \DOMDocument;
+        @$document->loadHTML('<?xml encoding="UTF-8"?>'.$response->getContent(), LIBXML_NONET);
+        $html = new \DOMXPath($document);
+        foreach (['vendor_scope', 'platform_scope'] as $field) {
+            $this->assertSame(1, $html->query('//div[@data-policy-scope-field][@hidden]//select[@name="'.$field.'"][@disabled]')->length);
+        }
+        foreach (['method', 'artifact_mode', 'schedule_type'] as $field) {
+            $this->assertSame(0, $html->query('//select[@name="'.$field.'"]')->length);
+        }
+        $this->assertSame('ftp_push', $html->evaluate('string(//input[@name="method"]/@value)'));
+        $this->assertSame('config', $html->evaluate('string(//input[@name="artifact_mode"]/@value)'));
+        $this->assertSame('manual', $html->evaluate('string(//input[@name="schedule_type"]/@value)'));
+
+        $this->put(route('backup-policies.update', $policy), [
+            'name' => 'Recepção FTP', 'method' => 'ftp_push', 'retention_days' => 45, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'name' => 'Recepção FTP',
+            'method' => 'ftp_push', 'artifact_mode' => 'config', 'schedule_type' => 'manual',
+            'vendor_scope' => null, 'platform_scope' => null, 'retention_days' => 45]);
+        $this->put(route('backup-policies.update', $policy), [
+            'name' => 'Recepção FTP', 'method' => 'ssh_pull', 'retention_days' => 45, 'is_active' => 1,
+        ])->assertSessionHasErrors('method');
+        $this->post(route('backup-policies.store'), [
+            'name' => 'FTP Huawei', 'method' => 'ftp_push', 'vendor_scope' => 'Huawei',
+            'retention_days' => 30, 'is_active' => 1,
+        ])->assertSessionHasErrors('vendor_scope');
+
+        $legacy = BackupPolicy::create(['name' => 'FTP antigo', 'method' => 'ftp_push',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'vendor_scope' => 'Huawei',
+            'retention_days' => 90, 'is_active' => true]);
+        $this->put(route('backup-policies.update', $legacy), [
+            'name' => 'FTP antigo editado', 'method' => 'ftp_push', 'retention_days' => 90, 'is_active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Huawei', $legacy->fresh()->vendor_scope);
+    }
+
     public function test_update_adds_inactive_a10_policy_without_a10_device_or_duplicate(): void
     {
         config()->set('backup.a10_enabled', false);
