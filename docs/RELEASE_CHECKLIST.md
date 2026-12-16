@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.102 — 16/12/2026
+
+A wiki da MA5800-X7 foi atualizada com a saída confirmada do autosave de dados e configuração às 00:30 e do envio FTP habilitado às 01:00. O recebimento do primeiro ciclo agendado e a integridade no painel permanecem pendentes. Sem mudança de código ou dados. Verificação: `git diff --check`.
+
 ## Código v2.6.101 — 16/12/2026
 
 Somente a wiki Huawei OLT foi atualizada com os logs de autenticação e recebimento FTP da MA5800-X7, separando teste manual, acionamento manual do auto-backup e disparo periódico ainda pendente. Sem alteração de código ou dados. Verificação: `git diff --check`.

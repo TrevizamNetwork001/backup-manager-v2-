@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.102 · 16/12/2026
+
+- A wiki Huawei OLT registra a configuração confirmada na MA5800-X7: autosave local de dados e configuração às 00:30 e envio FTP periódico da configuração às 01:00. O teste do caminho FTP já passou; o ciclo agendado continua pendente de observação. Somente documentação.
+
 ## v2.6.101 · 16/12/2026
 
 - A wiki Huawei OLT registra o teste da MA5800-X7 V100R023C11 SPH205: após corrigir um espaço no usuário, o FTP recebeu o arquivo manual e um arquivo gerado por `auto-backup manual configuration`. A validação do artefato no painel e o disparo periódico às 01:00 continuam pendentes. Somente documentação; sem mudança no instalador ou na aplicação.
