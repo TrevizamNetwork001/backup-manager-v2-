@@ -284,7 +284,8 @@ class EngineJobService
     {
         $vendor = mb_strtolower(trim($job->device->vendor));
         $extension = $vendor === 'a10 networks' && $job->backupPolicy->method === 'a10_system'
-            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte', 'hillstone', 'fiberhome'], true) ? 'cfg' : 'rsc');
+            ? 'tar.gz' : (in_array($vendor, ['huawei', 'vsol', 'zte', 'hillstone', 'fiberhome'], true) ||
+                ($job->origin === 'ftp_received' && $vendor !== 'mikrotik') ? 'cfg' : 'rsc');
         if ($job->origin === 'ftp_received' && preg_match('/\.zip\z/i', (string) $job->received_filename)) {
             $extension = 'zip';
         }

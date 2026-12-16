@@ -938,7 +938,7 @@ class HuaweiOltFtpTest extends TestCase
         $this->get(route('backup-policies.create'))->assertOk()
             ->assertDontSee('Modelo pré-definido')
             ->assertSee('Envio via FTP')
-            ->assertSee('Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.');
+            ->assertSee('Configure no próprio dispositivo o IP do servidor, usuário, senha');
         $this->post(route('backup-policies.store'), $payload)->assertSessionHasNoErrors();
         $policy = BackupPolicy::firstOrFail();
         $this->assertSame('manual', $policy->schedule_type);

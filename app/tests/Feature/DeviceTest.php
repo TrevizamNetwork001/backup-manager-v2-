@@ -536,7 +536,7 @@ class DeviceTest extends TestCase
             foreach ($options as $option) {
                 $values[] = $option->getAttribute('value');
             }
-            $this->assertSame(['', ...$expected], $values);
+            $this->assertSame(['', ...$expected, '__other__'], $values);
             $this->assertSame(0, $html->query('//input[@name="vendor"]')->length);
             $this->assertSame(1, $html->query('//input[@name="model"][@type="text"]')->length);
             $this->assertSame('Digite o modelo', $html->evaluate('string(//input[@name="model"]/@placeholder)'));
@@ -547,7 +547,7 @@ class DeviceTest extends TestCase
         }
     }
 
-    public function test_creation_normalizes_catalog_vendors_and_rejects_arbitrary_values(): void
+    public function test_creation_normalizes_catalog_vendors_and_accepts_other_manufacturers(): void
     {
         $site = Site::create(['name' => 'POP', 'is_active' => true]);
         $this->actingAs(User::factory()->operator()->create());
@@ -564,11 +564,16 @@ class DeviceTest extends TestCase
             $this->assertDatabaseHas('devices', ['management_ip' => $ip, 'vendor' => Device::normalizeVendor($vendor),
                 'model' => $data['model'], 'a10_transfer_interface' => $interface]);
         }
-        foreach (['Acme Legacy', 'Ubiquiti', '', ['Huawei']] as $vendor) {
+        $this->post(route('devices.store'), array_replace($data, ['vendor' => '__other__',
+            'vendor_other' => 'Ubiquiti', 'management_ip' => '192.0.2.100']))
+            ->assertRedirect(route('devices.index'))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('devices', ['management_ip' => '192.0.2.100', 'vendor' => 'Ubiquiti']);
+        foreach (['', ['Huawei'], "Invalid\nVendor"] as $vendor) {
             $this->post(route('devices.store'), array_replace($data, ['vendor' => $vendor, 'management_ip' => '192.0.2.100']))
                 ->assertSessionHasErrors('vendor');
-            $this->assertDatabaseMissing('devices', ['management_ip' => '192.0.2.100']);
         }
+        $this->post(route('devices.store'), array_replace($data, ['vendor' => '__other__',
+            'vendor_other' => '', 'management_ip' => '192.0.2.101']))->assertSessionHasErrors('vendor');
     }
 
     public function test_a10_requires_an_explicit_transfer_interface(): void
@@ -594,7 +599,7 @@ class DeviceTest extends TestCase
             'vendor' => ' hUaWeI ', 'platform' => 'olt', 'is_active' => true]);
         $html = $this->html($this->get(route('devices.edit', $device))->assertOk()->getContent());
         $this->assertSame('Huawei', $html->evaluate('string(//select[@name="vendor"]/option[@selected]/@value)'));
-        $this->assertSame(count(Device::VENDORS) + 1, $html->query('//select[@name="vendor"]/option')->length);
+        $this->assertSame(count(Device::VENDORS) + 2, $html->query('//select[@name="vendor"]/option')->length);
         $this->assertSame(' hUaWeI ', $device->fresh()->vendor);
         $this->put(route('devices.update', $device), ['site_id' => $site->id, 'name' => 'Router atualizado',
             'management_ip' => $device->management_ip, 'vendor' => 'HUAWEI', 'platform' => 'olt', 'is_active' => 1])
@@ -603,7 +608,7 @@ class DeviceTest extends TestCase
         $this->assertSame('olt', $device->fresh()->platform);
     }
 
-    public function test_unknown_legacy_vendor_can_be_kept_or_replaced_but_not_reused_for_creation(): void
+    public function test_unknown_vendor_can_be_kept_replaced_and_used_for_creation(): void
     {
         $site = Site::create(['name' => 'POP', 'is_active' => true]);
         $this->actingAs(User::factory()->operator()->create());
@@ -613,13 +618,13 @@ class DeviceTest extends TestCase
             'vendor' => 'Acme Legacy', 'model' => 'Modelo legado', 'is_active' => 1];
         $html = $this->html($this->get(route('devices.edit', $device))->assertOk()->getContent());
         $this->assertSame('Acme Legacy', $html->evaluate('string(//select[@name="vendor"]/option[@selected]/@value)'));
-        $this->assertSame('Acme Legacy (legado)', $html->evaluate('string(//select[@name="vendor"]/option[@selected])'));
+        $this->assertSame('Acme Legacy', $html->evaluate('string(//select[@name="vendor"]/option[@selected])'));
         $this->put(route('devices.update', $device), $data)->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('Acme Legacy', $device->fresh()->vendor);
         $this->assertSame('Modelo legado', $device->fresh()->model);
-        $this->put(route('devices.update', $device), array_replace($data, ['vendor' => 'Outra marca']))->assertSessionHasErrors('vendor');
-        $this->assertSame('Acme Legacy', $device->fresh()->vendor);
-        $this->post(route('devices.store'), array_replace($data, ['management_ip' => '192.0.2.11']))->assertSessionHasErrors('vendor');
+        $this->put(route('devices.update', $device), array_replace($data, ['vendor' => 'Outra marca']))->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Outra marca', $device->fresh()->vendor);
+        $this->post(route('devices.store'), array_replace($data, ['name' => 'Legacy 2', 'management_ip' => '192.0.2.11']))->assertRedirect()->assertSessionHasNoErrors();
 
         $this->from(route('devices.edit', $device))->put(route('devices.update', $device), array_replace($data, ['name' => '']))
             ->assertRedirect(route('devices.edit', $device))->assertSessionHasErrors('name');
@@ -629,7 +634,7 @@ class DeviceTest extends TestCase
         $this->put(route('devices.update', $device), array_replace($data, ['vendor' => ' mikrotik ']))
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('MikroTik', $device->fresh()->vendor);
-        $this->put(route('devices.update', $device), $data)->assertSessionHasErrors('vendor');
+        $this->put(route('devices.update', $device), $data)->assertRedirect()->assertSessionHasNoErrors();
     }
 
     public function test_vendor_listing_and_search_preserve_existing_records_without_leaking_legacy_options(): void

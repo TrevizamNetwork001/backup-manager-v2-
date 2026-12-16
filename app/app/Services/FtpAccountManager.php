@@ -34,7 +34,7 @@ class FtpAccountManager
             $account->secret = $secret;
             $account->credential_changed_at = now();
             $account->save();
-            if ($device && $values['purpose'] === 'backup' && $device->isHuaweiFtpEligible()) {
+            if ($device && $values['purpose'] === 'backup' && $device->isBackupFtpEligible()) {
                 app(HuaweiFtpBackupPolicy::class)->ensure($device);
             }
             $this->audit($account, $actorId, 'create');

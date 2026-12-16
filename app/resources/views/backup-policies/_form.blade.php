@@ -10,7 +10,7 @@
     <div class="form-field form-span-2">
         <label class="form-label" for="name">Nome *</label>
         <input class="form-control" id="name" name="name" type="text" maxlength="255" value="{{ old('name', $backupPolicy->name ?? '') }}" required autofocus>
-        <small class="form-help">Nome para identificar a regra. Ex.: OLT ZTE a cada 15 dias.</small>
+        <small class="form-help">Nome para identificar a regra. Ex.: FTP Geral ou Huawei OLT SSH.</small>
         @error('name') <span class="form-error">{{ $message }}</span> @enderror
     </div>
     <div class="form-field"><label class="form-label" for="vendor_scope">Fabricante</label><select class="form-control" id="vendor_scope" name="vendor_scope">
@@ -39,20 +39,16 @@
         @if(($backupPolicy->method ?? null) === 'a10_system')
             <option value="binary" @selected(old('artifact_mode', $backupPolicy->artifact_mode ?? '') === 'binary')>Binário</option>
         @endif
-    </select><small class="form-help">Tipo de arquivo guardado: configuração em texto para SSH/Telnet/FTP; binário para backup completo A10.</small>@error('artifact_mode') <span class="form-error">{{ $message }}</span> @enderror</div>
+    </select><small class="form-help" id="artifact-help">Arquivo de configuração recebido ou coletado do equipamento.</small>@error('artifact_mode') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="schedule_type">Como o backup começa *</label><select class="form-control" id="schedule_type" name="schedule_type" required>
         <option value="" disabled @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === '')>Selecione...</option>
         <option value="manual" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'manual')>{{ old('method', $backupPolicy->method ?? '') === 'ftp_push' ? 'Envio pelo equipamento' : 'Manual' }}</option>
         <option value="daily" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'daily')>Diário</option>
         <option value="weekly" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'weekly')>Semanal</option>
         <option value="every_15_days" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'every_15_days')>A cada 15 dias</option>
-    </select><small class="form-help">Manual executa apenas quando solicitado. Para SSH ou Telnet, escolha diário, semanal ou a cada 15 dias para agendar.</small>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
+    </select><small class="form-help">FTP: configure o envio e a frequência no equipamento. Para SSH ou Telnet, escolha aqui quando coletar.</small>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div id="ftp-manual-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif>
-        <small id="ftp-zte-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'ZTE') hidden @endif>OLT ZTE: configure a conta FTP e o agendamento do backup automático na própria OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio. Para testar o envio agora, execute o backup manual na OLT.</small>
-        <small id="ftp-mikrotik-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'MikroTik') hidden @endif>MikroTik: configure no RouterOS o envio periódico do export textual .rsc para a conta FTP do equipamento. O Backup Manager recebe o arquivo; esta política não inicia nem agenda o envio.</small>
-        <small id="ftp-huawei-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'Huawei') hidden @endif>Huawei FTP: em roteadores e switches, configure o destino FTP e a periodicidade no equipamento. Em OLTs, inicie o envio pelo procedimento manual da OLT. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
-        <small id="ftp-hillstone-note" @if(old('vendor_scope', $backupPolicy->vendor_scope ?? '') !== 'Hillstone') hidden @endif>Hillstone StoneOS: configure o destino FTP no equipamento. O envio automático verifica mudanças na configuração no intervalo definido no StoneOS; esta política apenas recebe os arquivos.</small>
-        <small id="ftp-generic-note" @if(in_array(old('vendor_scope', $backupPolicy->vendor_scope ?? ''), ['ZTE', 'MikroTik', 'Huawei', 'Hillstone'], true)) hidden @endif>Configure o envio no próprio equipamento. O Backup Manager recebe os arquivos; esta política não inicia nem agenda o envio.</small>
+        <small>Use a conta FTP exclusiva do equipamento. Configure no próprio dispositivo o IP do servidor, usuário, senha e, se necessário, o caminho e a frequência de envio. O Backup Manager apenas recebe o arquivo; as instruções de configuração variam por fabricante e modelo.</small>
     </div>
     <div id="ssh-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ssh_pull') hidden @endif>
         <small data-ssh-note="Huawei:network" hidden>Huawei, roteadores e switches: o Backup Manager acessa o equipamento por SSH e coleta a configuração. A execução pode ser manual ou agendada nesta política.</small>
@@ -126,6 +122,7 @@ function syncPolicyMethodFields() {
     }
     const schedule = document.getElementById('schedule_type');
     document.getElementById('artifact_mode').value = a10 ? 'binary' : (document.getElementById('method').value ? 'config' : document.getElementById('artifact_mode').value);
+    document.getElementById('artifact-help').textContent = a10 ? 'Backup completo A10: arquivo binário.' : 'Arquivo de configuração recebido ou coletado do equipamento.';
     schedule.querySelector('[value="manual"]').textContent = ftp ? 'Envio pelo equipamento' : 'Manual';
     for (const value of ['daily', 'weekly', 'every_15_days']) {
         const option = schedule.querySelector(`[value="${value}"]`);
@@ -135,11 +132,6 @@ function syncPolicyMethodFields() {
     if (ftp) schedule.value = 'manual';
     document.getElementById('ftp-manual-note').hidden = !ftp;
     const vendor = document.getElementById('vendor_scope').value;
-    document.getElementById('ftp-zte-note').hidden = vendor !== 'ZTE';
-    document.getElementById('ftp-mikrotik-note').hidden = vendor !== 'MikroTik';
-    document.getElementById('ftp-huawei-note').hidden = vendor !== 'Huawei';
-    document.getElementById('ftp-hillstone-note').hidden = vendor !== 'Hillstone';
-    document.getElementById('ftp-generic-note').hidden = ['ZTE', 'MikroTik', 'Huawei', 'Hillstone'].includes(vendor);
     document.getElementById('ssh-method-note').hidden = document.getElementById('method').value !== 'ssh_pull';
     document.getElementById('telnet-method-note').hidden = !telnet;
     document.getElementById('fiberhome-transfer-field').hidden = !telnet;

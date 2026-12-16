@@ -14,7 +14,8 @@ class HuaweiFtpBackupPolicy
     {
         $policy = $association->backupPolicy;
 
-        return $policy?->is_active && $policy->method === 'ftp_push' &&
+        return $policy?->is_active && $policy->archived_at === null &&
+            $policy->supportsDevice($association->device) && $policy->method === 'ftp_push' &&
             $policy->artifact_mode === 'config' && $policy->schedule_type === 'manual' &&
             $association->credential_id === null;
     }
@@ -29,8 +30,8 @@ class HuaweiFtpBackupPolicy
     {
         return DB::transaction(function () use ($device) {
             $locked = Device::query()->lockForUpdate()->findOrFail($device->id);
-            if (! $locked->is_active || ! $locked->isHuaweiFtpEligible()) {
-                throw new \InvalidArgumentException('Equipamento incompatível com backup Huawei FTP.');
+            if (! $locked->is_active || ! $locked->isBackupFtpEligible()) {
+                throw new \InvalidArgumentException('Equipamento incompatível com backup FTP.');
             }
             if ($active = $this->active($locked)) {
                 return $active;
@@ -52,11 +53,25 @@ class HuaweiFtpBackupPolicy
             }
             $policy = BackupPolicy::query()->where('is_active', true)->whereNull('archived_at')->where('method', 'ftp_push')
                 ->where('artifact_mode', 'config')->where('schedule_type', 'manual')
-                ->whereDoesntHave('deviceBackupPolicies', fn ($query) => $query->where('device_id', $locked->id))
+                ->whereNull('vendor_scope')->whereNull('platform_scope')
                 ->orderBy('id')->first();
+            if ($policy) {
+                $archived = $locked->deviceBackupPolicies()->where('backup_policy_id', $policy->id)
+                    ->whereNotNull('archived_at')->whereNull('credential_id')->first();
+                if ($archived) {
+                    $archived->update(['archived_at' => null, 'is_active' => true]);
+
+                    return $archived;
+                }
+            }
             if (! $policy) {
-                $policy = BackupPolicy::create(['name' => 'FTP Push Manual', 'method' => 'ftp_push',
-                    'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+                if (BackupPolicy::query()->where('method', 'ftp_push')->whereNull('vendor_scope')
+                    ->whereNull('platform_scope')->whereNull('archived_at')->exists()) {
+                    throw ValidationException::withMessages(['device_id' => 'Ative a política FTP Geral antes de preparar o backup deste equipamento.']);
+                }
+                $policy = BackupPolicy::create(['name' => 'FTP Geral', 'method' => 'ftp_push',
+                    'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30,
+                    'vendor_scope' => null, 'platform_scope' => null, 'is_active' => true]);
             }
 
             return DeviceBackupPolicy::create(['device_id' => $locked->id, 'backup_policy_id' => $policy->id,

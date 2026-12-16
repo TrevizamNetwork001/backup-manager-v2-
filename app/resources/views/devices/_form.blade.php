@@ -117,13 +117,20 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         @php
             $vendorValue = old('vendor', $device->vendor ?? '');
             $selectedVendor = is_string($vendorValue) ? \App\Models\Device::normalizeVendor($vendorValue) : '';
+            $vendorOptions = \App\Models\Device::vendorOptions($device->vendor ?? null);
+            if ($selectedVendor !== '' && ! in_array($selectedVendor, $vendorOptions, true)) {
+                $vendorOptions[] = $selectedVendor;
+            }
         @endphp
         <select class="form-control" id="vendor" name="vendor" required>
             <option value="" @selected($selectedVendor === '')>Selecione...</option>
-            @foreach(\App\Models\Device::vendorOptions($device->vendor ?? null) as $vendor)
-                <option value="{{ $vendor }}" @selected($selectedVendor === $vendor)>{{ $vendor }}{{ in_array($vendor, \App\Models\Device::VENDORS, true) ? '' : ' (legado)' }}</option>
+            @foreach($vendorOptions as $vendor)
+                <option value="{{ $vendor }}" @selected($selectedVendor === $vendor)>{{ $vendor }}</option>
             @endforeach
+            <option value="__other__" @selected(old('vendor_other') !== null)>Outro fabricante...</option>
         </select>
+        <input class="form-control" id="vendor_other" name="vendor_other" type="text" maxlength="100" placeholder="Digite o fabricante" value="{{ old('vendor_other', '') }}" hidden disabled>
+        <small class="form-help">Para um fabricante novo, escolha “Outro fabricante”.</small>
 
         @error('vendor')
             <span class="form-error">{{ $message }}</span>
@@ -247,6 +254,20 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         select.required = a10;
     };
     vendor.addEventListener('change', sync);
+    sync();
+})();
+(() => {
+    const form = document.currentScript.closest('form');
+    const select = form?.querySelector('[name="vendor"]');
+    const other = form?.querySelector('[name="vendor_other"]');
+    if (!select || !other) return;
+    const sync = () => {
+        const custom = select.value === '__other__';
+        other.hidden = !custom;
+        other.disabled = !custom;
+        other.required = custom;
+    };
+    select.addEventListener('change', sync);
     sync();
 })();
 </script>
