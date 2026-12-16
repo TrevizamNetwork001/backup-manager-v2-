@@ -183,7 +183,7 @@ class AuditPresenter
         'ma5800_config' => 'Configuração Huawei MA5800 reconhecida.',
         'ma5800_without_sysname' => 'Configuração Huawei MA5800 sem identificação do equipamento.',
         'ma5600_config' => 'Configuração Huawei MA5600 reconhecida.',
-        'ma5600_without_sysname' => 'Configuração Huawei MA5600 reconhecida. O arquivo não informa o nome do equipamento (sysname).',
+        'ma5600_without_sysname' => 'Configuração Huawei MA5600 reconhecida. Este arquivo FTP não contém o campo sysname; isso não significa que a OLT esteja sem nome.',
         'huawei_dbv2_uninspected' => 'Arquivo DBv2 Huawei identificado. O conteúdo interno não foi analisado automaticamente.',
         'zip_archive_uninspected' => 'Estrutura ZIP identificada. O conteúdo interno não foi analisado automaticamente.',
         'incomplete_ftp_upload' => 'Arquivo temporário de FTP. O envio não foi concluído; este arquivo não deve ser usado como backup.',

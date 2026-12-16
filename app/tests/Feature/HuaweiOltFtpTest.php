@@ -131,7 +131,7 @@ class HuaweiOltFtpTest extends TestCase
                         'Análise de conteúdo', ['recognized' => 'Reconhecido', 'warning' => 'Aviso', 'unknown' => 'Não reconhecido'][$status],
                         'Recebimento FTP', 'Dados técnicos da execução',
                     ])->when($name === 'ma5600.cfg', fn ($response) => $response
-                    ->assertSeeText('Configuração Huawei MA5600 reconhecida. O arquivo não informa o nome do equipamento (sysname).'));
+                        ->assertSeeText('Configuração Huawei MA5600 reconhecida. Este arquivo FTP não contém o campo sysname; isso não significa que a OLT esteja sem nome.'));
             }
             $this->assertDatabaseCount('backup_artifacts', 5);
         } finally {

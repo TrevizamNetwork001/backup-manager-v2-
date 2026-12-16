@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.94 — 16/12/2026
+
+A mensagem MA5600 esclarece que `sysname` não aparece no arquivo FTP, sem inferir ausência de nome no equipamento. Coleta SSH de leitura #2348 da MA5680T concluiu com artefato íntegro e confirmou a presença de `sysname` na configuração atual; o FTP #2347 segue íntegro e sem esse campo. A mensagem não expõe o nome. É apenas texto, sem migration ou alteração da análise. Passaram 44 testes Laravel (564 asserções) de FTP Huawei. A release descende da v2.6.93 e não inclui skills da main.
+
 ## Código v2.6.93 — 16/12/2026
 
 Uma configuração MA5600 com cabeçalho, horário e estrutura global reconhecidos recebe status de análise Reconhecido mesmo sem `sysname`; a ausência do nome continua informada no detalhe. O critério MA5800 permanece igual. Passaram 79 testes Laravel (676 asserções) de FTP Huawei e auditoria; Pint passou. Depois da atualização, repetir a análise dos cinco artefatos MA5680T disponíveis para atualizar o resultado exibido. A release descende da v2.6.92 e não inclui skills da main.
