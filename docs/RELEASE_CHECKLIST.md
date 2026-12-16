@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.81 — 16/12/2026
+
+As janelas de criação e edição de política deixam de fechar por clique fora, como já ocorre em equipamentos e credenciais. A mudança é somente na interação das janelas; não há migration. A release descende da v2.6.80, inclui a simplificação da FTP Geral e não inclui skills da main.
+
 ## Código v2.6.80 — 16/12/2026
 
 A edição da FTP Geral exibe nome, retenção, observações, estado ativo e a orientação de envio pelo equipamento. Campos fixos de escopo, método, artefato e início não aparecem na edição. O servidor mantém FTP como configuração manual recebida, sem escopo de fabricante ou tipo, e rejeita a criação de política FTP restrita. Uma política FTP antiga ainda ativa preserva seu escopo ao editar nome ou retenção. Passaram 113 testes Laravel (1.281 asserções) de políticas, Huawei FTP e equipamentos. Não há migration. A release descende diretamente da v2.6.79 e não inclui skills da main.

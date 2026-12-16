@@ -31,7 +31,6 @@
     const dialog = document.getElementById('policy-edit-dialog');
     document.querySelector('[data-open-policy-edit]').addEventListener('click', () => dialog.showModal());
     dialog.querySelectorAll('[data-close-policy-edit]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     @if(request()->boolean('edit'))
     dialog.addEventListener('close', () => {
         window.location.assign(@json(route('backup-policies.index', request('page') > 1 ? ['page' => request('page')] : [])));

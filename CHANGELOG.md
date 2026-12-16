@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.81 · 16/12/2026
+
+- As janelas de criar e editar política não fecham ao clicar fora. O usuário continua usando os botões para salvar, cancelar ou fechar.
+
 ## v2.6.80 · 16/12/2026
 
 - A edição da FTP Geral mostra somente nome, retenção, observações e estado ativo. Fabricante, tipo de equipamento, método, artefato e forma de início são fixos nessa política e deixam de aparecer como campos editáveis. As ajudas de texto não citam fabricantes ou métodos de outras políticas.

@@ -124,7 +124,6 @@
     const dialog = document.getElementById('policy-create-dialog');
     document.querySelectorAll('[data-open-policy-create]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
     dialog.querySelectorAll('[data-close-policy-create]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     @if ($errors->any()) dialog.showModal(); @endif
 })();
 </script>
