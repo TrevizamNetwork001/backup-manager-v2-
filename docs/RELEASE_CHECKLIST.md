@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.92 — 16/12/2026
+
+A seção Retenção em Configurações mostra o botão de ativação mesmo sem prévia, desabilitado com orientação até haver prévia recente; o botão de desativação aparece quando a limpeza está ligada. A proteção de prévia e confirmação no servidor permanece. A análise identifica uploads temporários Pure-FTPd históricos como incompletos, e a página de execução não exibe download desses artefatos; o endpoint já recusava esse download. Passaram 92 testes Laravel (821 asserções) em FTP, retenção e artefatos; Pint passou. Após a atualização, repetir a análise dos quatro arquivos temporários disponíveis para atualizar seus avisos. A release descende da v2.6.91 e não inclui skills da main.
+
 ## Código v2.6.91 — 16/12/2026
 
 Corrige o reconhecimento do cabeçalho MA5600 observado no artefato da execução 2347; a regra exige também os marcadores de horário e configuração global. A interface da retenção melhora textos e organiza botões sem alterar a lógica ou exigir migration. Passaram 99 testes Laravel (799 asserções) nas áreas de análise, auditoria e retenção; Pint passou. Depois da atualização, repetir a análise dos artefatos FTP disponíveis que ainda têm resultado desconhecido, sempre após verificar SHA-256. A release descende da v2.6.90 e não inclui skills da main.

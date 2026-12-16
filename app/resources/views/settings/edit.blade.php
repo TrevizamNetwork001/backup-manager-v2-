@@ -276,14 +276,18 @@
                 @endif
 
                 @can('settings.manage')
-                    @if(!$retentionEnabled && $retentionPreview && $previewFresh)
+                    @unless($retentionEnabled)
                         <form method="POST" action="{{ route('settings.retention.update') }}" class="settings-retention__enable">
                             @csrf @method('PATCH')
                             <input type="hidden" name="enabled" value="1">
-                            <label class="switch-row"><input type="checkbox" name="confirmed" value="1" required><span><strong>Conferi a prévia</strong><small>Entendo que, após ligar, a rotina diária poderá remover os backups que ultrapassarem os limites das políticas.</small></span></label>
-                            <button class="btn btn--primary" type="submit">Ativar limpeza automática</button>
+                            @if($retentionPreview && $previewFresh)
+                                <label class="switch-row"><input type="checkbox" name="confirmed" value="1" required><span><strong>Conferi a prévia</strong><small>Entendo que, após ligar, a rotina diária poderá remover os backups que ultrapassarem os limites das políticas.</small></span></label>
+                            @else
+                                <p class="form-help">Para ativar, veja primeiro os arquivos que seriam removidos.</p>
+                            @endif
+                            <button class="btn btn--primary" type="submit" @disabled(!$retentionPreview || !$previewFresh)>Ativar limpeza automática</button>
                         </form>
-                    @endif
+                    @endunless
                 @endcan
             @endunless
         </div>

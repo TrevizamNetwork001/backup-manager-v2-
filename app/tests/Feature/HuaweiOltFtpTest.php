@@ -42,6 +42,19 @@ class HuaweiOltFtpTest extends TestCase
         $this->assertDatabaseCount('backup_executions', 0);
     }
 
+    public function test_historical_temporary_upload_is_explained_as_incomplete(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'ftp-upload-test-');
+        try {
+            file_put_contents($path, 'partial upload');
+            $method = new \ReflectionMethod(EngineJobService::class, 'analyzeFtpContentPath');
+            $result = $method->invoke(app(EngineJobService::class), $path, 'huawei', 'olt', '.pureftpd-upload.123');
+            $this->assertSame(['status' => 'warning', 'message' => 'incomplete_ftp_upload'], $result);
+        } finally {
+            unlink($path);
+        }
+    }
+
     public function test_received_r19_and_unknown_content_are_stored_with_analysis(): void
     {
         [$device, $policy] = $this->fixture();

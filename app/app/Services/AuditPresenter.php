@@ -186,6 +186,7 @@ class AuditPresenter
         'ma5600_without_sysname' => 'Estrutura Huawei MA5600 reconhecida, mas sem identificação do equipamento (sysname).',
         'huawei_dbv2_uninspected' => 'Arquivo DBv2 Huawei identificado. O conteúdo interno não foi analisado automaticamente.',
         'zip_archive_uninspected' => 'Estrutura ZIP identificada. O conteúdo interno não foi analisado automaticamente.',
+        'incomplete_ftp_upload' => 'Arquivo temporário de FTP. O envio não foi concluído; este arquivo não deve ser usado como backup.',
         'zte_c350_config' => 'Configuração ZTE C350 reconhecida.',
         'zte_config_structure_incomplete' => 'Estrutura da configuração ZTE incompleta.',
         'zte_patch_list' => 'Lista de patches ZTE reconhecida.',

@@ -89,9 +89,9 @@
             <div class="card__header">
                 <div><h2 class="card__title" id="execution-artifact-title">Arquivo do backup</h2><p class="card__description execution-file-card__name">{{ $backupExecution->artifact->original_filename ?: 'Artefato #'.$backupExecution->artifact->id }}</p></div>
                 <div class="execution-file-card__actions">
-                    <span class="badge badge--{{ $backupExecution->artifact->status === 'available' ? 'success' : ($backupExecution->artifact->status === 'deleted' ? 'neutral' : 'warning') }}">{{ $backupExecution->artifact->statusLabel() }}</span>
+                    <span class="badge badge--{{ $backupExecution->artifact->status === 'available' && !$backupExecution->artifact->isTemporaryFtpUpload() ? 'success' : ($backupExecution->artifact->status === 'deleted' ? 'neutral' : 'warning') }}">{{ $backupExecution->artifact->statusLabel() }}</span>
                     @can('backup_artifacts.download')
-                        @if($backupExecution->artifact->status === 'available')
+                        @if($backupExecution->artifact->status === 'available' && !$backupExecution->artifact->isTemporaryFtpUpload())
                             <a href="{{ route('backup-artifacts.download', $backupExecution->artifact) }}" class="btn btn--primary">{{ $backupExecution->backupPolicy->method === 'a10_system' ? 'Baixar backup A10' : 'Baixar arquivo' }}</a>
                         @endif
                     @endcan

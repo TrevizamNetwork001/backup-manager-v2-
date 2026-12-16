@@ -699,6 +699,9 @@ class EngineJobService
 
     private function analyzeFtpContentPath(string $path, string $vendor, string $platform, ?string $filename): array
     {
+        if (str_starts_with(strtolower($filename ?? ''), '.pureftpd-upload.')) {
+            return ['status' => 'warning', 'message' => 'incomplete_ftp_upload'];
+        }
         $handle = fopen($path, 'rb');
         if ($handle === false) {
             return ['status' => 'unknown', 'message' => 'unrecognized_format'];

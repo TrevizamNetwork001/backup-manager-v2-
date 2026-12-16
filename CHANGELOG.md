@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.92 · 16/12/2026
+
+- Em **Configurações → Retenção de backups**, o botão **Ativar limpeza automática** permanece visível quando a rotina está desligada. Até gerar uma prévia recente, ele fica desabilitado e explica o passo necessário. Quando ligada, a tela oferece **Desativar limpeza automática**.
+- Quatro uploads FTP temporários históricos passam a receber o aviso **Arquivo temporário de FTP** na análise. A página de execução identifica esses artefatos como incompletos e não oferece um link de download que retornaria 404. O receptor já bloqueia novos arquivos temporários com esse nome.
+
 ## v2.6.91 · 16/12/2026
 
 - A análise da Huawei MA5600/MA5680T também reconhece o cabeçalho `[MA5600V...:]` usado no arquivo real da execução 2347. A v2.6.90 reconhecia apenas a variante `[!Software Version ...]`; por isso a execução continuava como **Não reconhecido**. O novo padrão foi conferido no arquivo existente sem exibir seu conteúdo.

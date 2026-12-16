@@ -120,6 +120,9 @@ class ArtifactDeletionTest extends TestCase
         $this->get(route('backup-artifacts.index'))->assertOk()->assertSee('Upload FTP incompleto');
         $this->get(route('backup-artifacts.show', $artifact))->assertOk()
             ->assertSee('não use este artefato para restauração')->assertSee('6,8 MB');
+        $this->get(route('backup-executions.show', $artifact->backup_execution_id))->assertOk()
+            ->assertSee('Upload FTP incompleto')
+            ->assertDontSee(route('backup-artifacts.download', $artifact), false);
         $this->get(route('backup-artifacts.download', $artifact))->assertNotFound();
     }
 

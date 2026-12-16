@@ -396,13 +396,20 @@ class BackupRetentionTest extends TestCase
         $old = $this->artifact($source, 40);
         $this->artifact($source, 1);
 
-        $this->get(route('settings.edit'))->assertOk()->assertSee('Retenção de backups')->assertSee('Desligada');
+        $settings = $this->get(route('settings.edit'))->assertOk()
+            ->assertSee('Retenção de backups')->assertSee('Desligada')
+            ->assertSee('Ativar limpeza automática')
+            ->assertSee('Para ativar, veja primeiro os arquivos que seriam removidos.');
+        $document = new \DOMDocument;
+        @$document->loadHTML($settings->getContent());
+        $this->assertSame(1, (new \DOMXPath($document))->query('//button[normalize-space()="Ativar limpeza automática"][@disabled]')->length);
         $this->patch(route('settings.retention.update'), ['enabled' => '1', 'confirmed' => '1'])
             ->assertSessionHasErrors('enabled');
         $this->assertDatabaseHas('application_settings', ['id' => 1, 'retention_enabled' => false]);
 
         $this->post(route('settings.retention.preview'))->assertRedirect(route('settings.edit').'#retention');
-        $this->get(route('settings.edit'))->assertOk()->assertSee('Backups que seriam removidos')->assertSee('Conferi a prévia');
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Backups que seriam removidos')
+            ->assertSee('Conferi a prévia')->assertSee('Ativar limpeza automática');
         $this->assertFileExists($this->path($old));
 
         $this->patch(route('settings.retention.update'), ['enabled' => '1'])
@@ -412,6 +419,7 @@ class BackupRetentionTest extends TestCase
         $this->assertDatabaseHas('application_settings', ['id' => 1, 'retention_enabled' => true]);
         $this->assertDatabaseHas('audit_events', ['action' => 'backup_retention.setting_changed']);
         $this->assertFileExists($this->path($old));
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Desativar limpeza automática');
 
         $this->patch(route('settings.retention.update'), ['enabled' => '0'])
             ->assertRedirect(route('settings.edit').'#retention');
