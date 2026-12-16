@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.88 · 16/12/2026
+
+- O bloco **Backups em atraso** do dashboard aparece somente quando há ao menos um equipamento com backup atrasado. Com zero atrasos, o bloco inteiro fica oculto. Não há alteração no cálculo dos atrasos nem migration.
+
 ## v2.6.87 · 16/12/2026
 
 - As frases de ajuda dos campos **Nome do equipamento** e **Fabricante** foram removidas do formulário de equipamentos. A opção **Outro fabricante...** continua disponível na lista. Não há alteração de lógica nem migration.

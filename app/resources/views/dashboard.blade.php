@@ -73,11 +73,9 @@
             </dl>
         </section>
     </div>
+    @if($overdueBackupsCount > 0)
     <section class="reference-panel dashboard-overdue" aria-labelledby="dashboard-overdue-title">
         <div class="reference-panel__heading"><h2 id="dashboard-overdue-title">Backups em atraso ({{ $overdueBackupsCount }})</h2><a href="{{ route('backup-health.index') }}">Ver status dos backups →</a></div>
-        @if($overdueBackups->isEmpty())
-            <p class="dashboard-overdue__empty">Nenhum backup em atraso no momento.</p>
-        @else
             <div class="table-shell" role="region" aria-label="Backups em atraso" tabindex="0"><table class="data-table">
                 <thead><tr><th>Equipamento</th><th>Política</th><th>Último backup válido</th><th>Situação</th><th>Histórico</th></tr></thead>
                 <tbody>
@@ -96,8 +94,8 @@
                     @endforeach
                 </tbody>
             </table></div>
-        @endif
     </section>
+    @endif
     <div class="dashboard-bottom">
         <section class="reference-panel">
             <div class="reference-panel__heading"><h2>Últimas execuções</h2><a href="{{ route('backup-executions.index') }}">Ver todas →</a></div>

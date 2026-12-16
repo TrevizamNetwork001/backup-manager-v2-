@@ -2143,7 +2143,6 @@ body { background: radial-gradient(circle at 75% 12%, #0b1a35 0, #07111e 45%, #0
 .dashboard-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }.dashboard-bottom .reference-panel { padding-bottom: 4px; }
 .dashboard-overdue .table-shell { overflow-x: auto; }
 .dashboard-overdue .data-table { min-width: 650px; }
-.dashboard-overdue__empty { margin: 0; color: var(--color-text-secondary); }
 .dashboard-bottom .data-table th, .dashboard-bottom .data-table td { padding: 9px 7px; font-size: 11px; }
 .dashboard-bottom .data-table th { background: #102238; }.dashboard-bottom .data-table a { color: #56a4ff; }
 .filename-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.empty-table { color: var(--color-text-muted); text-align: center !important; }

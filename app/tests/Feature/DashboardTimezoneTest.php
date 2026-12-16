@@ -40,6 +40,18 @@ class DashboardTimezoneTest extends TestCase
             ->assertDontSee('Equipamento em dia');
     }
 
+    public function test_dashboard_hides_overdue_panel_when_there_are_no_delays(): void
+    {
+        $health = $this->mock(DeviceBackupHealth::class);
+        $health->shouldReceive('failedDeviceCount')->once()->andReturn(0);
+        $health->shouldReceive('rows')->once()->andReturn([]);
+
+        $this->actingAs(User::factory()->admin()->create())->get(route('dashboard'))->assertOk()
+            ->assertDontSee('Backups em atraso')
+            ->assertDontSee('Nenhum backup em atraso no momento.')
+            ->assertSee('Últimas execuções');
+    }
+
     public function test_dashboard_date_uses_portuguese_and_instance_timezone(): void
     {
         CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-26 01:32:00', 'UTC'));

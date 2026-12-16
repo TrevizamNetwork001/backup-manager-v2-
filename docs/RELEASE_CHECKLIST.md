@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.88 — 16/12/2026
+
+O dashboard oculta o bloco Backups em atraso quando a contagem é zero e o exibe normalmente quando há algum atraso. Passaram 5 testes de dashboard (34 asserções) e Pint. Não há migration. A release descende da v2.6.87 e não inclui skills da main.
+
 ## Código v2.6.87 — 16/12/2026
 
 Remove apenas as frases de ajuda dos campos Nome do equipamento e Fabricante no formulário de equipamentos. A opção de cadastrar outro fabricante permanece no seletor. É uma alteração de texto, sem mudança de comportamento ou migration. A release descende da v2.6.86 e não inclui skills da main.
