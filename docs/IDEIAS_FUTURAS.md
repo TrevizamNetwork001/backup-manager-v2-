@@ -9,6 +9,15 @@ Esta página reúne funcionalidades que ainda precisam de implementação na V2.
 | MikroTik `.backup` binário | SSH Pull e FTP Push de export textual `.rsc`, com script e agendamento instalados pelo painel | Recebimento, validação e restauração do formato binário |
 | Arquivar equipamentos | Equipamentos ativos/inativos; políticas e associações já podem ser arquivadas | Terceiro estado para equipamentos e filtro para consultar arquivados |
 | Telegram: resumo executivo e destinos por equipamento | Alertas, normalizações, resumos diário/semanal e cópia de backups para um destino próprio | Resumo executivo, múltiplos destinos/tópicos por equipamento e aviso textual opcional de backup concluído |
+| Cópia externa dos backups dos equipamentos | Artefatos locais com integridade e retenção por política | Escolher destino gratuito para um cliente, enviar cópias, consultar espaço e falhas e testar recuperação |
+
+## Cópia externa dos backups dos equipamentos — decisão pendente
+
+**Retomar em 17/12/2026.** Um cliente pediu uma segunda cópia dos **arquivos de backup dos equipamentos**, acessível fora da VM do Backup Manager. O pedido não inclui reconstruir a instância, exportar o banco nem entregar credenciais. O destino deve ter opção gratuita sem cartão e permitir consultar espaço utilizado e disponível, arquivos enviados e falhas **sem abrir o site do provedor**. A cópia externa e o backup local precisam ter estados separados; a recuperação de um arquivo deve ser testada antes de oferecer o serviço.
+
+Comparar **MEGA** (20 GB gratuitos informados atualmente, MEGAcmd e SDK oficiais; `mega-df`, `mega-du`, `mega-ls` e estado das transferências) com **OneDrive pessoal** (5 GB gratuitos, Microsoft Graph para upload, listagem e quota). No OneDrive, a autorização OAuth pode precisar ser refeita se o token for revogado; isso já foi um problema operacional com a integração anterior do Google Drive. Verificar também limites de transferência, retenção, organização dos arquivos por equipamento, permissões e alertas quando a cópia parar. Nenhum provedor ou integração foi escolhido ou implementado.
+
+Referências: [MEGAcmd](https://github.com/meganz/MEGAcmd), [MEGA SDK](https://github.com/meganz/sdk), [quota do OneDrive no Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/quota?view=graph-rest-1.0) e [renovação de tokens Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens).
 
 ## Exportação e importação de cadastros
 
