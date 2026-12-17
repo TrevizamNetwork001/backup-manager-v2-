@@ -150,6 +150,100 @@ class SystemBackupArchive
         fclose($source);
     }
 
+    /** Compress before encryption; encrypted bytes do not compress usefully. */
+    public function encryptGzipFile(string $input, string $output): void
+    {
+        $compressed = tempnam(sys_get_temp_dir(), 'bm-gzip-');
+        if ($compressed === false) {
+            throw new RuntimeException('temporary_file_unavailable');
+        }
+        chmod($compressed, 0600);
+        $source = fopen($input, 'rb');
+        $target = gzopen($compressed, 'wb6');
+        if ($source === false || $target === false) {
+            if ($source !== false) {
+                fclose($source);
+            }
+            if ($target !== false) {
+                gzclose($target);
+            }
+            @unlink($compressed);
+            throw new RuntimeException('archive_io_failed');
+        }
+        try {
+            while (! feof($source)) {
+                $chunk = fread($source, self::CHUNK);
+                if ($chunk === false) {
+                    throw new RuntimeException('archive_io_failed');
+                }
+                $offset = 0;
+                while ($offset < strlen($chunk)) {
+                    $written = gzwrite($target, substr($chunk, $offset));
+                    if ($written === false || $written === 0) {
+                        throw new RuntimeException('archive_io_failed');
+                    }
+                    $offset += $written;
+                }
+            }
+            if (! gzclose($target)) {
+                $target = null;
+                throw new RuntimeException('archive_io_failed');
+            }
+            $target = null;
+            fclose($source);
+            $source = null;
+            $this->encryptFile($compressed, $output);
+        } finally {
+            if ($source !== null) {
+                fclose($source);
+            }
+            if ($target !== null) {
+                gzclose($target);
+            }
+            @unlink($compressed);
+        }
+    }
+
+    public function decryptGzipFile(string $input, string $output): void
+    {
+        if (file_exists($output)) {
+            throw new RuntimeException('output_already_exists');
+        }
+        $compressed = sys_get_temp_dir().'/bm-gzip-'.bin2hex(random_bytes(16));
+        try {
+            $this->decryptFile($input, $compressed);
+            $source = gzopen($compressed, 'rb');
+            $target = fopen($output, 'xb');
+            if ($source === false || $target === false) {
+                if ($source !== false) {
+                    gzclose($source);
+                }
+                if ($target !== false) {
+                    fclose($target);
+                }
+                throw new RuntimeException('archive_io_failed');
+            }
+            chmod($output, 0600);
+            try {
+                while (! gzeof($source)) {
+                    $chunk = gzread($source, self::CHUNK);
+                    if ($chunk === false || ($chunk === '' && ! gzeof($source))) {
+                        throw new RuntimeException('invalid_archive');
+                    }
+                    $this->write($target, $chunk);
+                }
+            } finally {
+                gzclose($source);
+                fclose($target);
+            }
+        } catch (\Throwable $error) {
+            @unlink($output);
+            throw $error;
+        } finally {
+            @unlink($compressed);
+        }
+    }
+
     private function key(): string
     {
         $configured = config('app.key');

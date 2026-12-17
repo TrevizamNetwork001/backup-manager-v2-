@@ -23,7 +23,7 @@
         </div>
         @error('mega') <div class="alert alert--warning" role="alert">{{ $message }}</div> @enderror
         @if($megaBackup->last_error)
-            <div class="alert alert--warning" role="alert">Última falha: {{ \App\Services\MegaCloudBackup::ERRORS[$megaBackup->last_error] ?? 'Confira o histórico das cópias.' }}</div>
+            <div class="alert alert--warning" role="alert">Última falha: {{ \App\Services\MegaCloudBackup::ERRORS[$megaBackup->last_error] ?? 'Confira a conexão com o MEGA.' }}</div>
         @endif
         <div class="mega-overview">
             <div class="mega-overview__progress">
@@ -34,6 +34,12 @@
             <div class="mega-overview__metric"><span>Espaço usado</span><strong data-mega-used>—</strong><small>na conta MEGA</small></div>
             <div class="mega-overview__metric"><span>Espaço livre</span><strong data-mega-free>—</strong><small data-mega-total-space>Consulte o espaço da conta</small></div>
         </div>
+        @if(($megaProgress['failed_total'] ?? 0) > 0)
+            <div class="mega-failed-actions">
+                <span>{{ $megaProgress['failed_total'] }} cópia(s) com falha após as tentativas automáticas.</span>
+                <form method="POST" action="{{ route('settings.mega-backup.retry-failed') }}">@csrf <button class="btn btn--secondary" type="submit">Tentar novamente</button></form>
+            </div>
+        @endif
         <p class="mega-overview__updated" data-mega-updated>O progresso é atualizado enquanto esta seção estiver aberta.</p>
         <p class="mega-activity">Última tentativa do sistema: <strong>{{ $megaBackup->last_attempt_at ? app(\App\Services\InstanceTimezone::class)->format($megaBackup->last_attempt_at, 'd/m/Y H:i') : 'Ainda não realizada' }}</strong>
             · Último envio verificado: <strong>{{ $megaBackup->last_success_at ? app(\App\Services\InstanceTimezone::class)->format($megaBackup->last_success_at, 'd/m/Y H:i') : 'Nenhum' }}</strong>
@@ -70,7 +76,7 @@
             <div class="mega-section-heading"><h3>O que copiar</h3><p>Escolha os dados que serão enviados para a conta conectada.</p></div>
             <div class="mega-choices">
                 <input type="hidden" name="copy_devices" value="0">
-                <label class="mega-choice"><input type="checkbox" name="copy_devices" value="1" @checked(old('copy_devices', $megaBackup->copy_devices))><span><strong>Backups dos equipamentos</strong><small>Arquivos organizados por equipamento e data.</small></span></label>
+                <label class="mega-choice"><input type="checkbox" name="copy_devices" value="1" @checked(old('copy_devices', $megaBackup->copy_devices))><span><strong>Backups dos equipamentos</strong><small>Novas cópias compactadas e criptografadas, organizadas por equipamento e data.</small></span></label>
                 <input type="hidden" name="copy_system" value="0">
                 <label class="mega-choice"><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))><span><strong>Dados do sistema</strong><small>Uma cópia inicial e novas cópias alguns minutos após alterações em cadastros ou configurações. O histórico normal dos backups não gera outra cópia.</small></span></label>
             </div>
@@ -82,7 +88,7 @@
                     @error('folder') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
             </div>
-            <p class="mega-path-example">Estrutura: <strong>{{ $megaBackup->folder }} / nome do equipamento / DD-MM-AAAA / arquivo criptografado.bmenc</strong>. O nome do arquivo inclui um identificador para evitar colisões.</p>
+            <p class="mega-path-example">Estrutura: <strong>{{ $megaBackup->folder }} / nome do equipamento / DD-MM-AAAA / arquivo.gz.bmenc</strong>. O nome do arquivo inclui um identificador para evitar colisões.</p>
             <div class="mega-section-heading"><h3>Exclusão automática</h3><p>Controle a limpeza das cópias antigas no MEGA.</p></div>
             <div class="mega-retention">
                 <input type="hidden" name="retention_enabled" value="0">
@@ -117,35 +123,7 @@
             </div>
         @endif
 
-        <div class="mega-section-heading"><h3>Últimos resultados</h3><p>As 20 cópias mais recentes concluídas ou com falha.</p></div>
-        @if($megaCopies->isEmpty())
-            <p>Nenhuma cópia concluída ainda.</p>
-        @else
-            <div class="table-shell mega-history" role="region" aria-label="Histórico das cópias no MEGA" tabindex="0">
-                <table class="data-table">
-                    <thead><tr><th>Origem</th><th>Última atividade</th><th>Arquivo original</th><th>Tamanho</th><th>Status</th><th>Ação</th></tr></thead>
-                    <tbody>
-                        @foreach($megaCopies as $copy)
-                            <tr>
-                                <td><span class="entity-cell"><strong class="entity-cell__title">{{ $copy->kind === 'system' ? 'Dados do sistema' : ($copy->device_name ?? 'Equipamento removido') }}</strong><small class="entity-cell__meta">{{ $copy->kind === 'system' ? 'Banco e configurações' : 'Equipamento #'.$copy->device_id }}</small></span></td>
-                                <td class="tech-value">{{ \Carbon\CarbonImmutable::parse($copy->updated_at, 'UTC')->setTimezone(app(\App\Services\InstanceTimezone::class)->get())->format('d/m/Y H:i') }}</td>
-                                <td><span class="mega-history__file" title="{{ $copy->file_name }}">{{ $copy->kind === 'system' ? 'Cópia do sistema' : ($copy->source_filename ?: $copy->file_name) }}</span><small class="mega-history__file-meta">Arquivo criptografado no MEGA</small></td>
-                                <td class="tech-value">@if($copy->size_bytes !== null){{ $copy->size_bytes >= 1048576 ? number_format($copy->size_bytes / 1048576, 1, ',', '.').' MB' : number_format($copy->size_bytes / 1024, 1, ',', '.').' KB' }}@else—@endif</td>
-                                <td><span class="badge badge--{{ match ($copy->status) { 'verified' => 'success', 'failed' => 'danger', 'deleted' => 'neutral', default => 'warning' } }}">{{ match ($copy->status) { 'verified' => 'Verificada', 'failed' => 'Falhou', 'deleted' => 'Removida', default => 'Pendente' } }}</span></td>
-                                <td class="mega-history__action">
-                                    @if($copy->status === 'verified')
-                                        <a class="btn btn--secondary" href="{{ route('settings.mega-backup.copies.download', $copy->id) }}">Baixar</a>
-                                    @elseif($copy->status === 'failed')
-                                        <form method="POST" action="{{ route('settings.mega-backup.copies.retry', $copy->id) }}">@csrf <button class="btn btn--secondary" type="submit">Tentar novamente</button></form>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-        <p>As cópias baixadas são criptografadas. Guarde a APP_KEY fora deste servidor para recuperá-las.</p>
+        <p>As cópias no MEGA são criptografadas. Guarde a APP_KEY fora deste servidor para recuperá-las.</p>
     </div>
 </details>
 @if($megaConnection['email'] ?? null)

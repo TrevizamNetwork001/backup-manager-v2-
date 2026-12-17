@@ -110,7 +110,7 @@ class MegaCloudBackup
         return ['used_bytes' => $used, 'total_bytes' => $total, 'free_bytes' => max(0, $total - $used)];
     }
 
-    /** @return array{device_verified:int,device_pending:int,device_failed:int,device_total:int,system_verified:int,percent:float} */
+    /** @return array{device_verified:int,device_pending:int,device_failed:int,device_total:int,system_verified:int,failed_total:int,percent:float} */
     public function progress(): array
     {
         $counts = DB::table('mega_backup_copies')->where('account_email', $this->settings()?->account_email)
@@ -128,6 +128,7 @@ class MegaCloudBackup
             'device_failed' => $failed,
             'device_total' => $total,
             'system_verified' => $counts['system:verified'] ?? 0,
+            'failed_total' => $failed + ($counts['system:failed'] ?? 0),
             'percent' => $total > 0 ? round(100 * $verified / $total, 1) : 0.0,
         ];
     }
@@ -281,7 +282,9 @@ class MegaCloudBackup
                 if (($check['result'] ?? '') !== 'valid') {
                     throw new RuntimeException('artifact_unavailable');
                 }
-                $this->archive->encryptFile($check['path'], $stage);
+                str_ends_with($copy->file_name, '.gz.bmenc')
+                    ? $this->archive->encryptGzipFile($check['path'], $stage)
+                    : $this->archive->encryptFile($check['path'], $stage);
             } else {
                 $copy->content_fingerprint = $this->systemFingerprint->current();
                 DB::table('mega_backup_copies')->where('id', $copy->id)->update([
@@ -437,7 +440,7 @@ class MegaCloudBackup
         $deviceName = $device ? $this->remoteSegment($device->name, $device->id) : 'Equipamento-'.$artifact->device_id;
         $suffix = preg_match('/_(\d{14}_.+)\z/', $safe, $matches) ? $matches[1] : ($safe !== '' ? $safe : 'backup');
 
-        return substr($deviceName.'_'.$suffix, 0, 160).'-'.$artifact->id.'.bmenc';
+        return substr($deviceName.'_'.$suffix, 0, 140).'-'.$artifact->id.'.gz.bmenc';
     }
 
     private function errorCode(Throwable $error): string

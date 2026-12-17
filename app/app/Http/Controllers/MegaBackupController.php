@@ -142,16 +142,42 @@ class MegaBackupController extends Controller
     {
         $this->requireAdmin($request);
         $account = DB::table('mega_backup_settings')->where('id', 1)->value('account_email');
-        $kind = DB::table('mega_backup_copies')->where('id', $copy)->where('account_email', $account)->value('kind');
+        $record = DB::table('mega_backup_copies')->where('id', $copy)->where('account_email', $account)->first(['kind', 'file_name']);
+        $extension = $record?->kind === 'system' ? '.bmdb'
+            : (str_ends_with((string) $record?->file_name, '.gz.bmenc') ? '.gz.bmenc' : '.bmenc');
         $updated = DB::table('mega_backup_copies')->where('id', $copy)->where('account_email', $account)->where('status', 'failed')
             ->update(['status' => 'pending', 'attempts' => 0, 'next_attempt_at' => now(), 'error_code' => null,
-                'file_name' => 'retry-'.$copy.'-'.bin2hex(random_bytes(8)).($kind === 'system' ? '.bmdb' : '.bmenc'),
+                'file_name' => 'retry-'.$copy.'-'.bin2hex(random_bytes(8)).$extension,
                 'updated_at' => now()]);
         abort_unless($updated === 1, 404);
         $audit->record('mega.copy_retried', 'mega_backup_copies', (string) $copy, 'Cópia MEGA', 'success', [],
             $request->user()->id, $request->ip());
 
         return $this->back()->with('success', 'Nova tentativa agendada.');
+    }
+
+    public function retryFailed(Request $request, AuditEvents $audit): RedirectResponse
+    {
+        $this->requireAdmin($request);
+        $account = DB::table('mega_backup_settings')->where('id', 1)->value('account_email');
+        abort_unless($account, 409);
+        $copies = DB::table('mega_backup_copies')->where('account_email', $account)
+            ->where('status', 'failed')->orderBy('id')->limit(100)->get(['id', 'kind', 'file_name']);
+        foreach ($copies as $copy) {
+            $extension = $copy->kind === 'system' ? '.bmdb'
+                : (str_ends_with($copy->file_name, '.gz.bmenc') ? '.gz.bmenc' : '.bmenc');
+            DB::table('mega_backup_copies')->where('id', $copy->id)->where('status', 'failed')->update([
+                'status' => 'pending', 'attempts' => 0, 'next_attempt_at' => now(), 'error_code' => null,
+                'file_name' => 'retry-'.$copy->id.'-'.bin2hex(random_bytes(8)).$extension,
+                'updated_at' => now(),
+            ]);
+        }
+        $audit->record('mega.failed_copies_retried', 'mega_backup_copies', null, 'Cópias MEGA', 'success',
+            ['count' => $copies->count()], $request->user()->id, $request->ip());
+
+        return $this->back()->with('success', $copies->isEmpty()
+            ? 'Nenhuma cópia com falha para tentar novamente.'
+            : $copies->count().' cópia(s) colocada(s) novamente na fila.');
     }
 
     public function download(Request $request, int $copy, MegaBridgeClient $bridge, AuditEvents $audit): BinaryFileResponse

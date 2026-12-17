@@ -76,6 +76,7 @@ Route::middleware(['auth', 'active', 'initial-setup'])->group(function () {
     Route::get('settings/mega-backup/progress', [MegaBackupController::class, 'progress'])
         ->middleware('throttle:120,1')->name('settings.mega-backup.progress');
     Route::post('settings/mega-backup/run', [MegaBackupController::class, 'run'])->name('settings.mega-backup.run');
+    Route::post('settings/mega-backup/retry-failed', [MegaBackupController::class, 'retryFailed'])->name('settings.mega-backup.retry-failed');
     Route::post('settings/mega-backup/copies/{copy}/retry', [MegaBackupController::class, 'retry'])->name('settings.mega-backup.copies.retry');
     Route::get('settings/mega-backup/copies/{copy}/download', [MegaBackupController::class, 'download'])->name('settings.mega-backup.copies.download');
     Route::put('settings/ftp-access', [InstanceSettingsController::class, 'updateFtpAccess'])->name('settings.ftp-access.update');
