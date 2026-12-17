@@ -1,5 +1,11 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.104 — 17/12/2026
+
+Suspende a integração OneDrive atrás de `BACKUP_ONEDRIVE_ENABLED=false`, oculta o bloco em Configurações, bloqueia as rotas exclusivas e impede envio e renovação OAuth. Instalações com OneDrive ativo deixam de enviar novas cópias após a atualização; as configurações, tokens e arquivos remotos permanecem. A recuperação local de cópias anteriores e os backups dos equipamentos não mudam. Não há migration. A branch experimental do rclone permanece separada.
+
+Homologação isolada: PHPUnit completo (657 testes, 4.860 asserções), Pint, backup criptografado de PostgreSQL 17 sintético restaurado em outro banco com contagem e hash iguais, execução das tarefas agendadas de cada minuto e da retenção diária, inspeção visual de Configurações e ensaio de atualização/rollback da v2.6.103 com configuração sintética preservada. Antes de atualizar uma instância, criar e conferir o backup do banco, confirmar a custódia separada da `APP_KEY` e dos artefatos dos equipamentos, executar `update.sh --tag v2.6.104 --preflight` e interromper em qualquer falha. Após atualizar, conferir recuperação, motor, agendador, interface e logs antes de alterar `latest.json`.
+
 ## Código v2.6.103 — 17/12/2026
 
 Adiciona a cópia criptografada do PostgreSQL para o OneDrive em Configurações, com OAuth, renovação de token, agendamento diário, envio em partes, verificação do tamanho retornado pelo Graph, estado no painel e aviso pelo Telegram quando ativo. O modo pessoal usa `Files.ReadWrite.AppFolder`; o modo Microsoft 365 usa `Files.ReadWrite` e ainda depende de homologação real. A migration `2026_12_17_000001_create_system_backup_settings` é aditiva e inicia com o recurso desligado. O Dockerfile instala `postgresql-client-17` para gerar o dump. A restauração exige o arquivo `.bmdb`, a mesma `APP_KEY` e o comando `system:backup-decrypt`; artefatos dos equipamentos ficam fora dessa cópia. Verificação isolada: 11 testes de integração, painel, criptografia e recuperação (54 asserções). Em PostgreSQL 17 descartável, um dump com dados fictícios foi criptografado, descriptografado e lido por `pg_restore --list`. Ainda falta testar autorização Hotmail, envio e restauração completos com uma conta real antes de habilitar em produção.

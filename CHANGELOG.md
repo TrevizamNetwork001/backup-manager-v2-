@@ -2,6 +2,13 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.104 · 17/12/2026
+
+- A integração OneDrive fica suspensa por padrão. O painel oculta sua configuração, bloqueia as ações exclusivas e não inicia envios manuais ou agendados nem renova a autorização Microsoft.
+- **Instalações que ativaram o OneDrive deixam de realizar novos envios após a atualização.** Configurações, tokens e arquivos remotos existentes são preservados para eventual retomada. A recuperação local dos arquivos `.bmdb` existentes permanece disponível.
+- Backups locais dos equipamentos, criptografia, `APP_KEY`, credenciais e demais tarefas continuam operando. A variável `BACKUP_ONEDRIVE_ENABLED` tem valor padrão `false`.
+- Homologação isolada: PHPUnit completo (657 testes, 4.860 asserções), Pint, backup criptografado de PostgreSQL sintético restaurado com contagem e hash idênticos, ciclo do agendador, inspeção visual de Configurações e ensaio de atualização e rollback a partir da v2.6.103.
+
 ## v2.6.103 · 17/12/2026
 
 - Em **Configurações → Backup do sistema no OneDrive**, o administrador pode conectar uma conta pessoal Microsoft, ativar a cópia diária do banco e solicitar um envio imediato. O banco é criptografado antes do upload; tokens e segredo da aplicação são guardados criptografados. O resultado aparece no painel e gera aviso pelo Telegram quando o canal está ativo. O modo Microsoft 365 está preparado para teste com conta corporativa.
