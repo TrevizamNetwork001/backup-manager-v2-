@@ -12,6 +12,7 @@ use App\Services\FtpAccessSettings;
 use App\Services\FtpAccountDeletionService;
 use App\Services\HuaweiFtpBackupPolicy;
 use App\Services\InstanceTimezone;
+use App\Services\MegaCloudBackup;
 use App\Services\OneDriveSystemBackup;
 use App\Services\RecoveryCheck;
 use App\Services\RetentionSettings;
@@ -469,6 +470,11 @@ if (config('backup.onedrive_enabled')) {
     Schedule::command('system:backup-run')->everyMinute()->withoutOverlapping();
 }
 Schedule::command('telegram-backup:run')->everyMinute()->withoutOverlapping();
+Artisan::command('mega:backup-run', function (MegaCloudBackup $backup) {
+    $result = $backup->runIfDue();
+    $this->line($result === true ? 'Cópia MEGA verificada.' : 'Nenhum envio MEGA concluído neste ciclo.');
+})->purpose('Enviar cópias criptografadas de equipamentos e sistema ao MEGA');
+Schedule::command('mega:backup-run')->everyMinute()->withoutOverlapping(60);
 Schedule::command('devices:finish-purges')->everyMinute()->withoutOverlapping();
 $time = config('backup.retention_time');
 if (! is_string($time) || ! preg_match('/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/D', $time)) {

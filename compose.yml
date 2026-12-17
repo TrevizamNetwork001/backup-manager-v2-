@@ -35,6 +35,8 @@ services:
       BACKUP_ENGINE_STALE_SECONDS: ${BACKUP_ENGINE_STALE_SECONDS:-300}
       BACKUP_RETENTION_ENABLED: ${BACKUP_RETENTION_ENABLED:-false}
       BACKUP_RETENTION_TIME: ${BACKUP_RETENTION_TIME:-04:30}
+      BACKUP_MEGA_SOCKET: /run/mega/bridge.sock
+      BACKUP_MEGA_STAGE: /data/mega-stage
     volumes:
       - ./app:/var/www/html:ro
       - ./VERSION:/var/www/VERSION:ro
@@ -46,6 +48,8 @@ services:
       - backups:/data/backups
       - ftp-data:/data/ftp:ro
       - engine-health:/var/www/html/storage/app/engine-health
+      - mega-socket:/run/mega
+      - mega-stage:/data/mega-stage
     networks:
       - backup-manager-v2
     depends_on:
@@ -131,6 +135,8 @@ services:
     container_name: backup-manager-v2-scheduler
     restart: unless-stopped
     user: nobody
+    group_add:
+      - "33"
     working_dir: /var/www/html
     command: ["php", "artisan", "schedule:work"]
     environment:
@@ -141,12 +147,16 @@ services:
       BACKUP_RETENTION_TIME: ${BACKUP_RETENTION_TIME:-04:30}
       BACKUP_A10_ENABLED: ${BACKUP_A10_ENABLED:-false}
       BACKUP_FTP_PROBE_HOST: ftp
+      BACKUP_MEGA_SOCKET: /run/mega/bridge.sock
+      BACKUP_MEGA_STAGE: /data/mega-stage
     volumes:
       - ./app:/var/www/html:ro
       - ./app/storage:/var/www/html/storage
       - ./app/bootstrap/cache:/var/www/html/bootstrap/cache
       - backups:/data/backups
       - ftp-log:/var/log/backup-ftp:ro
+      - mega-socket:/run/mega
+      - mega-stage:/data/mega-stage
     networks:
       - backup-manager-v2
     depends_on:
@@ -180,6 +190,41 @@ services:
       - backup-manager-v2
     depends_on:
       - ftp-admin
+
+  mega-storage-init:
+    image: busybox:1.37.0
+    network_mode: none
+    command: ["sh", "-c", "chown 33:33 /state /socket /stage && chmod 700 /state && chmod 770 /socket /stage"]
+    volumes:
+      - mega-state:/state
+      - mega-socket:/socket
+      - mega-stage:/stage
+    restart: "no"
+
+  mega:
+    build:
+      context: .
+      dockerfile: docker/mega/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    environment:
+      HOME: /data/mega-state
+    volumes:
+      - mega-state:/data/mega-state
+      - mega-socket:/run/mega
+      - mega-stage:/data/mega-stage
+    networks:
+      - backup-manager-v2
+    depends_on:
+      mega-storage-init:
+        condition: service_completed_successfully
 
   ftp-admin:
     build:
@@ -298,3 +343,6 @@ volumes:
   ftp-log:
   engine-health:
   a10-scp-data:
+  mega-state:
+  mega-socket:
+  mega-stage:

@@ -1,0 +1,321 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\BackupArtifact;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+use Throwable;
+
+class MegaCloudBackup
+{
+    public const ERRORS = [
+        'mega_unavailable' => 'O serviço MEGA não está disponível.',
+        'mega_timeout' => 'O MEGA não respondeu dentro do prazo.',
+        'mega_command_failed' => 'O MEGA recusou a operação. Confira a conta e o espaço disponível.',
+        'not_connected' => 'Conecte a conta MEGA novamente.',
+        'account_mismatch' => 'A conta MEGA conectada não corresponde à configuração salva. Reconecte a conta.',
+        'login_failed' => 'Não foi possível entrar na conta MEGA. Confira os dados e o código de verificação.',
+        'login_prompt_failed' => 'O MEGA não abriu a autenticação.',
+        'verification_failed' => 'O arquivo baixado do MEGA não corresponde à cópia enviada.',
+        'artifact_unavailable' => 'O arquivo local está ausente ou alterado.',
+        'database_dump_failed' => 'Não foi possível criar a cópia do banco.',
+        'stage_unavailable' => 'A área temporária para envio não está disponível.',
+        'unexpected_error' => 'A cópia na nuvem falhou. Confira o histórico.',
+    ];
+
+    public function __construct(
+        private readonly MegaBridgeClient $bridge,
+        private readonly SystemBackupArchive $archive,
+        private readonly ArtifactStorage $storage,
+        private readonly InstanceTimezone $timezone,
+        private readonly NotificationSettings $notificationSettings,
+        private readonly NotificationManager $notifications,
+    ) {}
+
+    public function available(): bool
+    {
+        return Schema::hasTable('mega_backup_settings');
+    }
+
+    public function settings(): ?object
+    {
+        return $this->available() ? DB::table('mega_backup_settings')->where('id', 1)->first() : null;
+    }
+
+    public function connection(): array
+    {
+        try {
+            return $this->bridge->call(['action' => 'status']);
+        } catch (Throwable) {
+            return ['email' => null, 'unavailable' => true];
+        }
+    }
+
+    public function connect(string $email, string $password, ?string $mfa): string
+    {
+        $result = $this->bridge->call([
+            'action' => 'connect', 'email' => $email, 'password' => $password, 'mfa' => $mfa,
+        ], 130);
+        $connected = (string) ($result['email'] ?? '');
+        if ($connected === '') {
+            throw new RuntimeException('login_failed');
+        }
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => strtolower($connected), 'enabled' => false,
+            'run_requested_at' => null, 'updated_at' => now(),
+        ]);
+
+        return $connected;
+    }
+
+    public function disconnect(): void
+    {
+        $this->bridge->call(['action' => 'disconnect'], 40);
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'enabled' => false, 'run_requested_at' => null, 'updated_at' => now(),
+        ]);
+    }
+
+    public function usage(): string
+    {
+        return (string) ($this->bridge->call(['action' => 'usage'], 40)['raw'] ?? '');
+    }
+
+    /** Runs a bounded amount of work; local backups never depend on the result. */
+    public function runIfDue(): ?bool
+    {
+        $settings = $this->settings();
+        if (! $settings?->enabled) {
+            return null;
+        }
+        if (! $settings->account_email) {
+            return false;
+        }
+        $connection = $this->connection();
+        $connected = $connection['email'] ?? null;
+        if (! is_string($connected) || strtolower($connected) !== $settings->account_email) {
+            DB::table('mega_backup_settings')->where('id', 1)->update([
+                'last_error' => isset($connection['unavailable']) ? 'mega_unavailable' : 'account_mismatch',
+                'updated_at' => now(),
+            ]);
+
+            return false;
+        }
+        $lock = Cache::lock('mega-cloud-backup', 2400);
+        if (! $lock->get()) {
+            return null;
+        }
+        try {
+            $this->queueDeviceCopies($settings);
+            $this->queueSystemCopyIfDue($settings);
+            $sent = $this->deliverNext($settings);
+            $this->applyRetention($settings);
+
+            return $sent;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function queueDeviceCopies(object $settings): void
+    {
+        if (! $settings->copy_devices) {
+            return;
+        }
+        $artifacts = BackupArtifact::query()->where('status', 'available')
+            ->whereNotNull('validated_at')
+            ->where('original_filename', 'not like', '.pureftpd-upload.%')
+            ->whereNotIn('id', DB::table('mega_backup_copies')->select('backup_artifact_id')
+                ->where('account_email', $settings->account_email)->whereNotNull('backup_artifact_id'))
+            ->orderBy('id')->limit(200)->get();
+        foreach ($artifacts as $artifact) {
+            DB::table('mega_backup_copies')->insertOrIgnore([
+                'kind' => 'device', 'account_email' => $settings->account_email,
+                'backup_artifact_id' => $artifact->id,
+                'device_id' => $artifact->device_id,
+                'file_name' => 'device-'.$artifact->id.'-'.bin2hex(random_bytes(8)).'.bmenc',
+                'status' => 'pending', 'next_attempt_at' => now(),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    }
+
+    private function queueSystemCopyIfDue(object $settings): void
+    {
+        if (! $settings->copy_system) {
+            return;
+        }
+        $now = $this->timezone->localNow();
+        $lastAttempt = $settings->last_attempt_at
+            ? CarbonImmutable::parse($settings->last_attempt_at, 'UTC')->setTimezone($this->timezone->get()) : null;
+        $daily = $now->format('H:i') >= $settings->scheduled_time
+            && $lastAttempt?->toDateString() !== $now->toDateString();
+        if (! $settings->run_requested_at && ! $daily) {
+            return;
+        }
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'run_requested_at' => null, 'last_attempt_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('mega_backup_copies')->insert([
+            'kind' => 'system', 'account_email' => $settings->account_email,
+            'backup_artifact_id' => null, 'device_id' => null,
+            'file_name' => 'system-'.$now->utc()->format('Ymd-His').'-'.bin2hex(random_bytes(6)).'.bmdb',
+            'status' => 'pending', 'next_attempt_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function deliverNext(object $settings): bool
+    {
+        $kinds = array_values(array_filter([
+            $settings->copy_devices ? 'device' : null,
+            $settings->copy_system ? 'system' : null,
+        ]));
+        if ($kinds === []) {
+            return false;
+        }
+        $copy = DB::table('mega_backup_copies')->where('account_email', $settings->account_email)
+            ->whereIn('kind', $kinds)->where('status', 'pending')
+            ->where('next_attempt_at', '<=', now())->orderByRaw("case when kind = 'system' then 0 else 1 end")
+            ->orderBy('id')->first();
+        if (! $copy) {
+            return false;
+        }
+        $stage = null;
+        $source = null;
+        try {
+            $stage = $this->stagePath($copy->file_name);
+            $handle = @fopen($stage, 'x');
+            if (! $handle) {
+                throw new RuntimeException('stage_unavailable');
+            }
+            fclose($handle);
+            chmod($stage, 0640);
+            if ($copy->kind === 'device') {
+                $artifact = BackupArtifact::query()->find($copy->backup_artifact_id);
+                $check = $artifact && $artifact->status === 'available'
+                    ? $this->storage->verify($artifact) : ['result' => 'missing'];
+                if (($check['result'] ?? '') !== 'valid') {
+                    throw new RuntimeException('artifact_unavailable');
+                }
+                $this->archive->encryptFile($check['path'], $stage);
+            } else {
+                $source = $this->archive->create();
+                if (! copy($source, $stage)) {
+                    throw new RuntimeException('stage_unavailable');
+                }
+            }
+            chmod($stage, 0640);
+            $size = filesize($stage);
+            if ($size === false || $size < 1) {
+                throw new RuntimeException('stage_unavailable');
+            }
+            $sha256 = hash_file('sha256', $stage);
+            if ($sha256 === false) {
+                throw new RuntimeException('stage_unavailable');
+            }
+            $remote = '/'.$settings->folder.'/'.$settings->instance_id.'/'.($copy->kind === 'system' ? 'system' : 'devices');
+            $result = $this->bridge->call([
+                'action' => 'upload', 'local_name' => $copy->file_name,
+                'remote_path' => $remote, 'sha256' => $sha256, 'size' => $size,
+            ], 2200);
+            if (($result['verified'] ?? false) !== true) {
+                throw new RuntimeException('verification_failed');
+            }
+            DB::table('mega_backup_copies')->where('id', $copy->id)->update([
+                'status' => 'verified', 'remote_path' => $result['remote_path'],
+                'size_bytes' => $size, 'sha256' => $sha256, 'attempts' => $copy->attempts + 1,
+                'uploaded_at' => now(), 'verified_at' => now(), 'error_code' => null, 'updated_at' => now(),
+            ]);
+            DB::table('mega_backup_settings')->where('id', 1)->update([
+                'last_success_at' => now(), 'last_error' => null, 'updated_at' => now(),
+            ]);
+
+            return true;
+        } catch (Throwable $error) {
+            $code = $this->errorCode($error);
+            $attempts = $copy->attempts + 1;
+            DB::table('mega_backup_copies')->where('id', $copy->id)->update([
+                'status' => $attempts >= 5 || in_array($code, ['artifact_unavailable', 'verification_failed'], true) ? 'failed' : 'pending',
+                'attempts' => $attempts,
+                'next_attempt_at' => now()->addMinutes(min(60, 2 ** $attempts)),
+                'error_code' => $code, 'updated_at' => now(),
+            ]);
+            DB::table('mega_backup_settings')->where('id', 1)->update([
+                'last_error' => $code, 'updated_at' => now(),
+            ]);
+            try {
+                if ($this->notificationSettings->ready()) {
+                    $this->notifications->enqueue('alert', 'mega-backup-failed', 'warning',
+                        'Falha na cópia MEGA', 'Confira a conexão e o histórico em Configurações → Backup na nuvem.');
+                }
+            } catch (Throwable) {
+                // A notification failure must not alter the retry state.
+            }
+
+            return false;
+        } finally {
+            if ($stage) {
+                @unlink($stage);
+            }
+            if ($source) {
+                @unlink($source);
+            }
+        }
+    }
+
+    private function applyRetention(object $settings): void
+    {
+        $groups = DB::table('mega_backup_copies')->where('account_email', $settings->account_email)->where('status', 'verified')
+            ->select('kind', 'device_id')->distinct()->get();
+        foreach ($groups as $group) {
+            $query = DB::table('mega_backup_copies')->where('account_email', $settings->account_email)
+                ->where('status', 'verified')->where('kind', $group->kind);
+            $group->device_id === null ? $query->whereNull('device_id') : $query->where('device_id', $group->device_id);
+            $copies = $query->orderByDesc('verified_at')->orderByDesc('id')->get();
+            foreach ($copies as $position => $copy) {
+                if ($position === 0 || ($position < $settings->retention_count
+                    && CarbonImmutable::parse($copy->verified_at, 'UTC')->greaterThan(now()->subDays($settings->retention_days)))) {
+                    continue;
+                }
+                try {
+                    $this->bridge->call(['action' => 'delete', 'remote_path' => $copy->remote_path], 130);
+                    DB::table('mega_backup_copies')->where('id', $copy->id)->update([
+                        'status' => 'deleted', 'updated_at' => now(),
+                    ]);
+                } catch (Throwable) {
+                    return;
+                }
+
+                return;
+            }
+        }
+    }
+
+    private function stagePath(string $name): string
+    {
+        $directory = (string) config('backup.mega_stage');
+        if (! preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,180}\z/D', $name)
+            || ! is_dir($directory) || ! is_writable($directory)) {
+            throw new RuntimeException('stage_unavailable');
+        }
+
+        $path = rtrim($directory, '/').'/'.$name;
+        if ((is_file($path) || is_link($path)) && ! @unlink($path)) {
+            throw new RuntimeException('stage_unavailable');
+        }
+
+        return $path;
+    }
+
+    private function errorCode(Throwable $error): string
+    {
+        $message = $error->getMessage();
+
+        return is_string($message) && array_key_exists($message, self::ERRORS) ? $message : 'unexpected_error';
+    }
+}

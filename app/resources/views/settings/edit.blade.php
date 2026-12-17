@@ -141,6 +141,10 @@
         </details>
     @endif
 
+    @if($megaBackup)
+        @include('settings.mega-backup')
+    @endif
+
     <details class="card settings-card settings-collapsible" id="timezone-settings" @if($errors->has('timezone') || request('panel') === 'timezone-settings') open @endif>
         <summary class="card__header">
             <div>

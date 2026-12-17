@@ -1,0 +1,246 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\BackupArtifact;
+use App\Models\BackupExecution;
+use App\Models\BackupPolicy;
+use App\Models\Credential;
+use App\Models\Device;
+use App\Models\DeviceBackupPolicy;
+use App\Models\Site;
+use App\Models\User;
+use App\Services\EngineJobService;
+use App\Services\MegaBridgeClient;
+use App\Services\MegaCloudBackup;
+use App\Services\SystemBackupArchive;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
+use Mockery;
+use RuntimeException;
+use Tests\TestCase;
+
+class MegaCloudBackupTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $root;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.key' => 'base64:'.base64_encode(str_repeat('m', 32))]);
+        $this->withServerVariables(['HTTPS' => 'on']);
+        URL::forceScheme('https');
+        $this->root = sys_get_temp_dir().'/mega-test-'.bin2hex(random_bytes(8));
+        mkdir($this->root, 0700);
+        mkdir($this->root.'/stage', 0700);
+        mkdir($this->root.'/backups', 0700);
+        config(['backup.mega_stage' => $this->root.'/stage', 'backup.storage_root' => $this->root.'/backups']);
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->root) && is_dir($this->root)) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($files as $file) {
+                $file->isDir() && ! $file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+            rmdir($this->root);
+        }
+        parent::tearDown();
+    }
+
+    public function test_new_installation_is_disabled_and_admin_sees_web_configuration(): void
+    {
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => null]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Backup na nuvem · MEGA')->assertSee('Conectar MEGA');
+        $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('enabled'));
+    }
+
+    public function test_admin_connects_without_persisting_password_or_mfa(): void
+    {
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with([
+            'action' => 'connect', 'email' => 'teste@example.com', 'password' => 'senha-sintetica', 'mfa' => '123456',
+        ], 130)->andReturn(['email' => 'teste@example.com']);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->post(route('settings.mega-backup.connect'), [
+            'email' => 'teste@example.com', 'password' => 'senha-sintetica', 'mfa' => '123456',
+        ])->assertRedirect();
+        $row = DB::table('mega_backup_settings')->where('id', 1)->first();
+        $this->assertSame('teste@example.com', $row->account_email);
+        $this->assertFalse((bool) $row->enabled);
+        $this->assertStringNotContainsString('senha-sintetica', json_encode($row));
+        $this->assertStringNotContainsString('123456', json_encode($row));
+    }
+
+    public function test_other_roles_and_http_cannot_connect(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'operator']))
+            ->post(route('settings.mega-backup.connect'), ['email' => 'teste@example.com', 'password' => 'x'])
+            ->assertForbidden();
+        $this->actingAs(User::factory()->admin()->create());
+        $this->withServerVariables(['HTTPS' => 'off', 'SERVER_PORT' => 80, 'HTTP_X_FORWARDED_PROTO' => 'http']);
+        $this->post(route('settings.mega-backup.connect'), ['email' => 'teste@example.com', 'password' => 'x'])
+            ->assertForbidden();
+    }
+
+    public function test_validation_does_not_flash_mega_password_or_verification_code(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('settings.mega-backup.connect'), [
+            'email' => 'invalid', 'password' => 'secret-example', 'mfa' => '123456',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertArrayNotHasKey('password', session()->getOldInput());
+        $this->assertArrayNotHasKey('mfa', session()->getOldInput());
+    }
+
+    public function test_disabled_worker_never_accesses_mega_or_queues_copies(): void
+    {
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldNotReceive('call');
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertNull(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(0, DB::table('mega_backup_copies')->count());
+    }
+
+    public function test_manual_system_copy_requires_system_option(): void
+    {
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true, 'copy_system' => false,
+        ]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->post(route('settings.mega-backup.run'))->assertSessionHasErrors('mega');
+        $this->assertNull(DB::table('mega_backup_settings')->where('id', 1)->value('run_requested_at'));
+    }
+
+    public function test_device_copy_is_encrypted_verified_and_local_artifact_remains_intact(): void
+    {
+        $artifact = $this->artifact();
+        $original = file_get_contents($this->root.'/backups/'.$artifact->relative_path);
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => true, 'copy_system' => false,
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $encrypted = null;
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->once()->withArgs(function (array $request, int $timeout) use ($original, &$encrypted): bool {
+            if (($request['action'] ?? null) !== 'upload' || $timeout !== 2200) {
+                return false;
+            }
+            $bytes = file_get_contents($this->root.'/stage/'.$request['local_name']);
+            $encrypted = $bytes;
+
+            return str_starts_with($bytes, 'BMDB1') && ! str_contains($bytes, $original)
+                && hash('sha256', $bytes) === $request['sha256'] && strlen($bytes) === $request['size'];
+        })->andReturnUsing(fn (array $request): array => [
+            'verified' => true, 'remote_path' => $request['remote_path'].'/'.$request['local_name'],
+        ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame($original, file_get_contents($this->root.'/backups/'.$artifact->relative_path));
+        $this->assertDatabaseHas('mega_backup_copies', [
+            'backup_artifact_id' => $artifact->id, 'status' => 'verified', 'account_email' => 'teste@example.com',
+        ]);
+        $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
+        file_put_contents($this->root.'/encrypted.bmenc', $encrypted);
+        app(SystemBackupArchive::class)->decryptFile($this->root.'/encrypted.bmenc', $this->root.'/recovered.cfg');
+        $this->assertSame($original, file_get_contents($this->root.'/recovered.cfg'));
+    }
+
+    public function test_retention_never_deletes_latest_verified_copy(): void
+    {
+        $settings = DB::table('mega_backup_settings')->where('id', 1)->first();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => false, 'copy_system' => false,
+            'retention_days' => 1, 'retention_count' => 1,
+        ]);
+        foreach ([1, 2] as $number) {
+            DB::table('mega_backup_copies')->insert([
+                'kind' => 'system', 'account_email' => 'teste@example.com',
+                'file_name' => "system-{$number}.bmdb",
+                'remote_path' => "/BackupManager/{$settings->instance_id}/system/system-{$number}.bmdb",
+                'status' => 'verified', 'verified_at' => now()->subDays($number),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->once()->with([
+            'action' => 'delete', 'remote_path' => "/BackupManager/{$settings->instance_id}/system/system-2.bmdb",
+        ], 130)->andReturn(['deleted' => true]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertDatabaseHas('mega_backup_copies', ['file_name' => 'system-1.bmdb', 'status' => 'verified']);
+        $this->assertDatabaseHas('mega_backup_copies', ['file_name' => 'system-2.bmdb', 'status' => 'deleted']);
+    }
+
+    public function test_mega_failure_keeps_local_backup_and_schedules_retry(): void
+    {
+        $artifact = $this->artifact();
+        $original = file_get_contents($this->root.'/backups/'.$artifact->relative_path);
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => true, 'copy_system' => false,
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->once()->withArgs(fn (array $request, int $timeout): bool => ($request['action'] ?? null) === 'upload' && $timeout === 2200)
+            ->andThrow(new RuntimeException('mega_unavailable'));
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame($original, file_get_contents($this->root.'/backups/'.$artifact->relative_path));
+        $this->assertDatabaseHas('mega_backup_copies', [
+            'backup_artifact_id' => $artifact->id, 'status' => 'pending',
+            'attempts' => 1, 'error_code' => 'mega_unavailable',
+        ]);
+        $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
+    }
+
+    private function artifact(): BackupArtifact
+    {
+        $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
+        $device = Device::create(['site_id' => $site->id, 'name' => 'Switch Teste',
+            'management_ip' => '192.0.2.10', 'vendor' => 'MikroTik', 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'Teste SSH', 'method' => 'ssh_pull',
+            'artifact_mode' => 'config', 'schedule_type' => 'manual', 'is_active' => true]);
+        $credential = new Credential(['device_id' => $device->id, 'name' => 'SSH', 'type' => 'ssh',
+            'username' => 'backup', 'is_active' => true]);
+        $credential->secret = 'segredo-local';
+        $credential->save();
+        $association = DeviceBackupPolicy::create(['device_id' => $device->id, 'backup_policy_id' => $policy->id,
+            'credential_id' => $credential->id, 'is_active' => true]);
+        $job = BackupExecution::create(['device_backup_policy_id' => $association->id,
+            'backup_policy_id' => $policy->id, 'device_id' => $device->id,
+            'credential_id' => $credential->id, 'origin' => 'manual', 'status' => 'succeeded', 'attempt' => 1]);
+        $relative = app(EngineJobService::class)->relativePath($job);
+        $path = $this->root.'/backups/'.$relative;
+        mkdir(dirname($path), 0700, true);
+        $content = "/interface bridge\nadd name=bridge1\n";
+        file_put_contents($path, $content);
+
+        return BackupArtifact::create([
+            'backup_execution_id' => $job->id, 'device_id' => $device->id,
+            'backup_policy_id' => $policy->id, 'type' => 'config', 'storage' => 'local',
+            'relative_path' => $relative, 'original_filename' => basename($relative),
+            'size_bytes' => strlen($content), 'sha256' => hash('sha256', $content),
+            'validated_at' => now(),
+        ]);
+    }
+}
