@@ -1,5 +1,11 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.105 — 17/12/2026
+
+Integração MEGA opcional para cópias criptografadas de equipamentos e dados do sistema. As migrations criam as tabelas da integração e adicionam `retention_enabled` com padrão `false`; nenhuma configuração existente é apagada. O serviço MEGA usa imagem com versão e checksum fixados. Novas cópias de equipamentos são organizadas por pasta configurada, equipamento e data; caminhos já gravados no banco continuam disponíveis. A exclusão remota automática só ocorre após ativação explícita no painel e não toca nos backups locais.
+
+Homologação: suíte PHPUnit completa, Pint, envio real de uma cópia de equipamento pelo MEGA com verificação de SHA-256, sessão persistente após reinício, estado de recuperação saudável e interface Blade compilada. Antes da atualização de uma instalação, preservar a `APP_KEY` e os arquivos de backup fora do servidor, criar e conferir um dump atual, executar `update.sh --tag v2.6.105 --preflight` em checkout limpo. Após a atualização, conferir a saúde dos serviços, as rotinas de backup locais, a conexão MEGA caso ativada e os logs. Atualizar `latest.json` somente após validar a release publicada.
+
 ## Código v2.6.104 — 17/12/2026
 
 Suspende a integração OneDrive atrás de `BACKUP_ONEDRIVE_ENABLED=false`, oculta o bloco em Configurações, bloqueia as rotas exclusivas e impede envio e renovação OAuth. Instalações com OneDrive ativo deixam de enviar novas cópias após a atualização; as configurações, tokens e arquivos remotos permanecem. A recuperação local de cópias anteriores e os backups dos equipamentos não mudam. Não há migration. A branch experimental do rclone permanece separada.

@@ -2,6 +2,13 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.105 · 17/12/2026
+
+- Adiciona a cópia criptografada dos backups de equipamentos e dos dados do sistema para o MEGA. A conta, a pasta, os tipos de cópia e o horário são configurados no painel. A conta permanece conectada após reiniciar o serviço. A funcionalidade começa desligada em instalações novas e existentes.
+- A página mostra espaço usado e livre, o progresso da fila de equipamentos, histórico e ações de conexão. Os novos arquivos são organizados por pasta configurada, equipamento e data. Os caminhos de cópias anteriores permanecem válidos.
+- A exclusão automática de cópias antigas do MEGA tem controle próprio e começa desligada, inclusive nas instalações que já usam a integração experimental. Ela não afeta os backups locais. A cópia verificada mais recente de cada equipamento e do sistema é protegida.
+- A integração OneDrive permanece suspensa por padrão. Nenhum cliente é atualizado automaticamente ao publicar esta versão.
+
 ## v2.6.104 · 17/12/2026
 
 - A integração OneDrive fica suspensa por padrão. O painel oculta sua configuração, bloqueia as ações exclusivas e não inicia envios manuais ou agendados nem renova a autorização Microsoft.
