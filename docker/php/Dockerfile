@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libicu-dev \
     libonig-dev \
+    postgresql-client-17 \
     $PHPIZE_DEPS \
     && docker-php-ext-install \
        pdo_pgsql \

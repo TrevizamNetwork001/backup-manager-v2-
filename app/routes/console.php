@@ -12,8 +12,10 @@ use App\Services\FtpAccessSettings;
 use App\Services\FtpAccountDeletionService;
 use App\Services\HuaweiFtpBackupPolicy;
 use App\Services\InstanceTimezone;
+use App\Services\OneDriveSystemBackup;
 use App\Services\RecoveryCheck;
 use App\Services\RetentionSettings;
+use App\Services\SystemBackupArchive;
 use App\Support\HealthStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Inspiring;
@@ -448,6 +450,22 @@ Artisan::command('system:recovery-check {--json}', function (RecoveryCheck $chec
 Schedule::command('backups:schedule')->everyMinute()->withoutOverlapping();
 Schedule::command('engine:recover-stale')->everyMinute()->withoutOverlapping();
 Schedule::command('notifications:run')->everyMinute()->withoutOverlapping();
+Artisan::command('system:backup-run {--force}', function (OneDriveSystemBackup $backup) {
+    $result = $backup->runIfDue((bool) $this->option('force'));
+    if ($result === false) {
+        $this->error('Falha na cópia do sistema. Confira Configurações → Backup do sistema.');
+
+        return 1;
+    }
+    $this->line($result === true ? 'Cópia enviada ao OneDrive.' : 'Nenhuma cópia agendada neste minuto.');
+})->purpose('Enviar cópia criptografada do banco ao OneDrive quando agendada');
+
+Artisan::command('system:backup-decrypt {input} {output}', function (SystemBackupArchive $archive) {
+    $archive->decryptFile($this->argument('input'), $this->argument('output'));
+    $this->line('Dump PostgreSQL descriptografado. Confira com pg_restore --list antes de restaurar.');
+})->purpose('Descriptografar uma cópia do sistema com a APP_KEY desta instância');
+
+Schedule::command('system:backup-run')->everyMinute()->withoutOverlapping();
 Schedule::command('telegram-backup:run')->everyMinute()->withoutOverlapping();
 Schedule::command('devices:finish-purges')->everyMinute()->withoutOverlapping();
 $time = config('backup.retention_time');

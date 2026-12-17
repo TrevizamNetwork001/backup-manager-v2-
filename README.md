@@ -150,6 +150,8 @@ sudo bash scripts/system-backup.sh
 
 Confirme login e certificado HTTPS. Confira as origens FTP iniciais no painel e o estado **Aplicada no firewall**; teste a conexão FTP a partir de uma origem autorizada e de uma não autorizada. Guarde a `APP_KEY` de `app/.env` em um cofre fora do servidor; faça cópia externa do dump de `database/backups/` e do volume de artefatos. O dump do banco sozinho não permite recuperação completa. Consulte [recuperação](docs/DISASTER_RECOVERY.md) e [atualização](docs/UPGRADE.md).
 
+Para automatizar a cópia externa dos cadastros da instância, configure **Configurações → Backup do sistema no OneDrive**. A integração criptografa o dump antes do envio e admite OneDrive pessoal; o modo Microsoft 365 está preparado para teste. Ela não substitui a cópia externa dos arquivos dos equipamentos nem a guarda separada da `APP_KEY`. Consulte [o guia OneDrive](docs/ONEDRIVE_SYSTEM_BACKUP.md).
+
 ---
 
 <a id="versoes"></a>

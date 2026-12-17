@@ -33,6 +33,9 @@
     @error('integration_token')
         <div class="alert alert--warning" role="alert">{{ $message }}</div>
     @enderror
+    @error('system_backup')
+        <div class="alert alert--warning" role="alert">{{ $message }}</div>
+    @enderror
 
     @can('settings.manage')
         <details class="card settings-card settings-collapsible settings-recovery" id="recovery-key" @if($errors->has('current_password')) open @endif>
@@ -69,6 +72,74 @@
             </div>
         </details>
     @endcan
+
+    @if(auth()->user()->hasRole(\App\Support\Rbac::ROLE_ADMIN))
+        <details class="card settings-card settings-collapsible" id="system-backup" @if($errors->hasAny(['account_type', 'client_id', 'client_secret', 'scheduled_time', 'enabled', 'system_backup']) || request('panel') === 'system-backup') open @endif>
+            <summary class="card__header">
+                <div>
+                    <h2 class="card__title">Backup do sistema no OneDrive</h2>
+                    <p class="card__description">Cópia criptografada dos cadastros, usuários, políticas, credenciais e configurações.</p>
+                </div>
+                <span class="badge badge--{{ $systemBackup->enabled ? 'success' : 'muted' }}">{{ $systemBackup->enabled ? 'Ativo' : 'Desativado' }}</span>
+                <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
+            </summary>
+            <div class="card__body stack">
+                <p>Entre na sua conta somente na página da Microsoft. O Backup Manager não recebe sua senha do Hotmail ou Microsoft 365. A cópia inclui o banco de dados; os arquivos de backup dos equipamentos e a chave de recuperação devem ser guardados separadamente.</p>
+                <p>Conta: <strong>{{ $systemBackup->last_error === 'token_refresh_failed' ? 'Reconexão necessária' : ($systemBackup->refresh_token ? 'Conectada' : 'Não conectada') }}</strong>
+                    · Última tentativa: <strong>{{ $systemBackup->last_attempt_at ? app(\App\Services\InstanceTimezone::class)->format($systemBackup->last_attempt_at, 'd/m/Y H:i') : 'Ainda não realizada' }}</strong>
+                    · Último envio: <strong>{{ $systemBackup->last_success_at ? app(\App\Services\InstanceTimezone::class)->format($systemBackup->last_success_at, 'd/m/Y H:i') : 'Nenhum' }}</strong></p>
+                @if($systemBackup->last_error)
+                    <div class="alert alert--warning" role="alert">O último envio falhou. {{ \App\Services\OneDriveSystemBackup::ERRORS[$systemBackup->last_error] ?? 'Confira a conexão e tente novamente.' }}</div>
+                @endif
+                @if($systemBackup->last_file_name)
+                    <p>Último arquivo enviado: <strong>{{ $systemBackup->last_file_name }}</strong></p>
+                @endif
+                <form method="POST" action="{{ route('settings.system-backup.update') }}" class="settings-form stack">
+                    @csrf
+                    @method('PUT')
+                    <div class="form-field">
+                        <label class="form-label" for="system_backup_account_type">Tipo da conta</label>
+                        <select class="form-control" id="system_backup_account_type" name="account_type">
+                            <option value="personal" @selected(old('account_type', $systemBackup->account_type) === 'personal')>Hotmail, Outlook ou OneDrive pessoal</option>
+                            <option value="business" @selected(old('account_type', $systemBackup->account_type) === 'business')>Microsoft 365 corporativo</option>
+                        </select>
+                        @error('account_type') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="system_backup_client_id">ID da aplicação Microsoft</label>
+                        <input class="form-control" id="system_backup_client_id" name="client_id" value="{{ old('client_id', $systemBackup->client_id) }}" required autocomplete="off">
+                        @error('client_id') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="system_backup_client_secret">Segredo da aplicação Microsoft</label>
+                        <input class="form-control" id="system_backup_client_secret" name="client_secret" type="password" autocomplete="new-password" placeholder="{{ $systemBackup->client_secret ? 'Já configurado; deixe vazio para manter' : 'Cole o segredo da aplicação' }}">
+                        <small class="form-help">Este é o segredo do registro da aplicação, não a senha do Hotmail.</small>
+                        @error('client_secret') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="system_backup_scheduled_time">Horário diário</label>
+                        <input class="form-control" id="system_backup_scheduled_time" name="scheduled_time" type="time" value="{{ old('scheduled_time', $systemBackup->scheduled_time) }}" required>
+                        @error('scheduled_time') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                    <label><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $systemBackup->enabled))> Ativar cópia diária</label>
+                    @error('enabled') <span class="form-error">{{ $message }}</span> @enderror
+                    <div class="settings-form__actions"><button class="btn btn--primary" type="submit">Salvar configuração</button></div>
+                </form>
+                <div class="settings-form__actions">
+                    @if($systemBackup->client_id && $systemBackup->client_secret)
+                        <form method="POST" action="{{ route('settings.system-backup.connect') }}">@csrf <button class="btn btn--secondary" type="submit">{{ $systemBackup->refresh_token ? 'Reconectar OneDrive' : 'Conectar OneDrive' }}</button></form>
+                    @endif
+                    @if($systemBackup->enabled)
+                        <form method="POST" action="{{ route('settings.system-backup.run') }}">@csrf <button class="btn btn--secondary" type="submit">Enviar cópia agora</button></form>
+                    @endif
+                    @if($systemBackup->refresh_token)
+                        <form method="POST" action="{{ route('settings.system-backup.disconnect') }}">@csrf <button class="btn btn--secondary" type="submit">Desconectar</button></form>
+                    @endif
+                </div>
+                <p><a href="https://github.com/TrevizamNetwork001/backup-manager-v2-/blob/main/docs/ONEDRIVE_SYSTEM_BACKUP.md" target="_blank" rel="noopener noreferrer">Guia de configuração e recuperação</a></p>
+            </div>
+        </details>
+    @endif
 
     <details class="card settings-card settings-collapsible" id="timezone-settings" @if($errors->has('timezone') || request('panel') === 'timezone-settings') open @endif>
         <summary class="card__header">

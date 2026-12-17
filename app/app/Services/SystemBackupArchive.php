@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Services;
+
+use RuntimeException;
+use Symfony\Component\Process\Process;
+
+class SystemBackupArchive
+{
+    private const MAGIC = 'BMDB1';
+
+    private const CHUNK = 1048576;
+
+    /** Create an encrypted PostgreSQL dump in a private temporary file. Caller removes it. */
+    public function create(): string
+    {
+        $db = config('database.connections.pgsql');
+        if (config('database.default') !== 'pgsql' || ! is_array($db)) {
+            throw new RuntimeException('database_not_postgres');
+        }
+
+        $dump = tempnam(sys_get_temp_dir(), 'bm-db-');
+        $archive = tempnam(sys_get_temp_dir(), 'bm-archive-');
+        if ($dump === false || $archive === false) {
+            if ($dump !== false) {
+                @unlink($dump);
+            }
+            if ($archive !== false) {
+                @unlink($archive);
+            }
+            throw new RuntimeException('temporary_file_unavailable');
+        }
+        chmod($dump, 0600);
+        chmod($archive, 0600);
+
+        try {
+            $process = new Process([
+                'pg_dump', '--format=custom', '--no-owner', '--no-acl',
+                '--host='.(string) $db['host'], '--port='.(string) $db['port'],
+                '--username='.(string) $db['username'], '--dbname='.(string) $db['database'],
+                '--file='.$dump,
+            ], null, ['PGPASSWORD' => (string) $db['password']]);
+            $process->setTimeout(600);
+            $process->run();
+            if (! $process->isSuccessful() || filesize($dump) === 0) {
+                throw new RuntimeException('database_dump_failed');
+            }
+            $this->encryptFile($dump, $archive);
+
+            return $archive;
+        } catch (\Throwable $e) {
+            @unlink($archive);
+            throw $e;
+        } finally {
+            @unlink($dump);
+        }
+    }
+
+    public function encryptFile(string $input, string $output): void
+    {
+        $source = fopen($input, 'rb');
+        $target = fopen($output, 'wb');
+        if ($source === false || $target === false) {
+            throw new RuntimeException('archive_io_failed');
+        }
+        try {
+            [$state, $header] = sodium_crypto_secretstream_xchacha20poly1305_init_push($this->key());
+            $this->write($target, self::MAGIC.$header);
+            $current = fread($source, self::CHUNK);
+            if ($current === false || $current === '') {
+                throw new RuntimeException('empty_database_dump');
+            }
+            do {
+                $next = fread($source, self::CHUNK);
+                if ($next === false) {
+                    throw new RuntimeException('archive_io_failed');
+                }
+                $ciphertext = sodium_crypto_secretstream_xchacha20poly1305_push(
+                    $state, $current, '', $next === ''
+                        ? SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL
+                        : SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE
+                );
+                $this->write($target, pack('N', strlen($ciphertext)).$ciphertext);
+                $current = $next;
+            } while ($current !== '');
+        } finally {
+            fclose($source);
+            fclose($target);
+        }
+    }
+
+    public function decryptFile(string $input, string $output): void
+    {
+        if (file_exists($output)) {
+            throw new RuntimeException('output_already_exists');
+        }
+        $source = fopen($input, 'rb');
+        if ($source === false) {
+            throw new RuntimeException('archive_io_failed');
+        }
+        $target = fopen($output, 'xb');
+        if ($target === false) {
+            fclose($source);
+            throw new RuntimeException('archive_io_failed');
+        }
+        chmod($output, 0600);
+        try {
+            $prefix = $this->readExactly($source, strlen(self::MAGIC) + SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES);
+            if (! str_starts_with($prefix, self::MAGIC)) {
+                throw new RuntimeException('invalid_archive');
+            }
+            $state = sodium_crypto_secretstream_xchacha20poly1305_init_pull(substr($prefix, strlen(self::MAGIC)), $this->key());
+            $final = false;
+            while (! feof($source)) {
+                $lengthBytes = fread($source, 4);
+                if ($lengthBytes === '') {
+                    break;
+                }
+                if ($lengthBytes === false || strlen($lengthBytes) !== 4) {
+                    throw new RuntimeException('invalid_archive');
+                }
+                $length = unpack('N', $lengthBytes)[1];
+                if ($length < SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES || $length > self::CHUNK + SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES) {
+                    throw new RuntimeException('invalid_archive');
+                }
+                $plain = sodium_crypto_secretstream_xchacha20poly1305_pull($state, $this->readExactly($source, $length));
+                if ($plain === false) {
+                    throw new RuntimeException('wrong_key_or_corrupt_archive');
+                }
+                [$bytes, $tag] = $plain;
+                $this->write($target, $bytes);
+                if ($tag === SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL) {
+                    $final = true;
+                    if (fread($source, 1) !== '') {
+                        throw new RuntimeException('invalid_archive');
+                    }
+                    break;
+                }
+            }
+            if (! $final) {
+                throw new RuntimeException('incomplete_archive');
+            }
+        } catch (\Throwable $e) {
+            fclose($target);
+            fclose($source);
+            @unlink($output);
+            throw $e;
+        }
+        fclose($target);
+        fclose($source);
+    }
+
+    private function key(): string
+    {
+        $configured = config('app.key');
+        if (! is_string($configured) || $configured === '') {
+            throw new RuntimeException('app_key_missing');
+        }
+        $key = str_starts_with($configured, 'base64:') ? base64_decode(substr($configured, 7), true) : $configured;
+        if ($key === false || $key === '') {
+            throw new RuntimeException('app_key_invalid');
+        }
+
+        return hash_hkdf('sha256', $key, SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES, 'backup-manager-system-backup-v1');
+    }
+
+    private function readExactly($stream, int $length): string
+    {
+        $value = '';
+        while (strlen($value) < $length) {
+            $chunk = fread($stream, $length - strlen($value));
+            if ($chunk === false || $chunk === '') {
+                throw new RuntimeException('invalid_archive');
+            }
+            $value .= $chunk;
+        }
+
+        return $value;
+    }
+
+    private function write($stream, string $bytes): void
+    {
+        $offset = 0;
+        while ($offset < strlen($bytes)) {
+            $written = fwrite($stream, substr($bytes, $offset));
+            if ($written === false || $written === 0) {
+                throw new RuntimeException('archive_io_failed');
+            }
+            $offset += $written;
+        }
+    }
+}

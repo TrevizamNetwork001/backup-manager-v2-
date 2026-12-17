@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.103 · 17/12/2026
+
+- Em **Configurações → Backup do sistema no OneDrive**, o administrador pode conectar uma conta pessoal Microsoft, ativar a cópia diária do banco e solicitar um envio imediato. O banco é criptografado antes do upload; tokens e segredo da aplicação são guardados criptografados. O resultado aparece no painel e gera aviso pelo Telegram quando o canal está ativo. O modo Microsoft 365 está preparado para teste com conta corporativa.
+- A cópia cobre os cadastros e demais registros do PostgreSQL. Os arquivos de backup dos equipamentos e a `APP_KEY` continuam exigindo guarda externa separada. A integração Microsoft ainda precisa de teste real com Hotmail e de restauração ponta a ponta antes de ser usada como única cópia externa.
+
 ## v2.6.102 · 16/12/2026
 
 - A wiki Huawei OLT registra a configuração confirmada na MA5800-X7: autosave local de dados e configuração às 00:30 e envio FTP periódico da configuração às 01:00. O teste do caminho FTP já passou; o ciclo agendado continua pendente de observação. Somente documentação.

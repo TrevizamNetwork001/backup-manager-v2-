@@ -53,6 +53,12 @@ instalador com `--resume` para atualizar a cópia local.
 
 ## Gerar o backup do sistema
 
+Opcionalmente, **Configurações → Backup do sistema no OneDrive** envia um dump
+criptografado do PostgreSQL para a conta conectada. Veja
+[o guia OneDrive](ONEDRIVE_SYSTEM_BACKUP.md) para configurar e descriptografar
+o arquivo `.bmdb`. Essa cópia também exige a `APP_KEY` exata e não inclui os
+artefatos dos equipamentos.
+
 No host, com Docker Compose, Python 3 e os contêineres `app` e `postgres`
 em execução, rode na raiz do repositório:
 

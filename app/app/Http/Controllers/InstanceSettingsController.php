@@ -8,6 +8,7 @@ use App\Services\BackupRetention;
 use App\Services\FtpAccessSettings;
 use App\Services\InstanceTimezone;
 use App\Services\IntegrationApiSettings;
+use App\Services\OneDriveSystemBackup;
 use App\Services\RetentionSettings;
 use App\Support\Rbac;
 use DateTimeZone;
@@ -23,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class InstanceSettingsController extends Controller
 {
-    public function edit(Request $request, InstanceTimezone $timezone, RetentionSettings $retentionSettings, FtpAccessSettings $ftpAccess, IntegrationApiSettings $integrationApi): View
+    public function edit(Request $request, InstanceTimezone $timezone, RetentionSettings $retentionSettings, FtpAccessSettings $ftpAccess, IntegrationApiSettings $integrationApi, OneDriveSystemBackup $systemBackup): View
     {
         $this->authorize('settings.view');
 
@@ -63,6 +64,7 @@ class InstanceSettingsController extends Controller
             'integrationApiAvailable' => $integrationApi->available(),
             'integrationApi' => $integrationApi->get(),
             'integrationApiEnabled' => $integrationApi->enabled(),
+            'systemBackup' => $systemBackup->settings(),
             'integrationTokens' => $integrationApi->available()
                 ? IntegrationToken::query()->select(['id', 'name', 'scope', 'expires_at', 'revoked_at', 'created_at'])
                     ->orderByDesc('id')->limit(20)->get() : collect(),

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.103 — 17/12/2026
+
+Adiciona a cópia criptografada do PostgreSQL para o OneDrive em Configurações, com OAuth, renovação de token, agendamento diário, envio em partes, verificação do tamanho retornado pelo Graph, estado no painel e aviso pelo Telegram quando ativo. O modo pessoal usa `Files.ReadWrite.AppFolder`; o modo Microsoft 365 usa `Files.ReadWrite` e ainda depende de homologação real. A migration `2026_12_17_000001_create_system_backup_settings` é aditiva e inicia com o recurso desligado. O Dockerfile instala `postgresql-client-17` para gerar o dump. A restauração exige o arquivo `.bmdb`, a mesma `APP_KEY` e o comando `system:backup-decrypt`; artefatos dos equipamentos ficam fora dessa cópia. Verificação isolada: 11 testes de integração, painel, criptografia e recuperação (54 asserções). Em PostgreSQL 17 descartável, um dump com dados fictícios foi criptografado, descriptografado e lido por `pg_restore --list`. Ainda falta testar autorização Hotmail, envio e restauração completos com uma conta real antes de habilitar em produção.
+
 ## Código v2.6.102 — 16/12/2026
 
 A wiki da MA5800-X7 foi atualizada com a saída confirmada do autosave de dados e configuração às 00:30 e do envio FTP habilitado às 01:00. O recebimento do primeiro ciclo agendado e a integridade no painel permanecem pendentes. Sem mudança de código ou dados. Verificação: `git diff --check`.
