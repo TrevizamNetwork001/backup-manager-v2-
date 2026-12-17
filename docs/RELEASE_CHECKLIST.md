@@ -1,5 +1,11 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.107 — 17/12/2026
+
+Restauração web de `.bmdb` do MEGA com validação antes da troca, confirmação por senha, banco temporário para migrações compatíveis, dump local de rollback e `APP_KEY` recuperada em arquivo privado. O limite de upload é 8 MB; os arquivos físicos dos equipamentos não fazem parte da cópia do banco. O indicador MEGA zera após a fila terminar. Não há migration nova nesta release.
+
+Homologação isolada: PHPUnit completo (680 testes, 4.973 asserções), Pint, Blade compilado e restauração real de PostgreSQL 17 sintético, incluindo uma cópia criada na v2.6.105 e recuperada na v2.6.106. Dados anteriores, migração necessária, chave recuperada e dump de rollback foram conferidos. Antes da atualização, confirmar cópia externa da `APP_KEY` e dos artefatos, gerar dump e executar `update.sh --tag v2.6.107 --preflight`. Depois, conferir serviços, agendador, interface, logs e backups locais. Atualizar o canal `latest.json` somente após validar a instância de homologação.
+
 ## Código v2.6.106 — 17/12/2026
 
 MEGA: cópia inicial dos dados do painel e novas cópias somente após mudanças em cadastros e configurações, agrupadas por cinco minutos. Execuções e artefatos de equipamento não disparam a cópia do sistema. O horário diário antigo permanece no banco por compatibilidade, mas deixa de ser usado. A migration `2026_12_17_000004_track_mega_system_changes` adiciona assinaturas para detecção e não remove dados. Instalações MEGA ativas criam uma cópia de referência após a atualização; depois não repetem a cópia se o conteúdo monitorado não mudar. O botão manual ignora essa comparação. Novas cópias de equipamentos passam por gzip antes da criptografia e recebem `.gz.bmenc`; cópias anteriores `.bmenc` continuam compatíveis. A lista de resultados individuais sai da aba MEGA; os registros e a verificação de integridade permanecem no backend. Um controle resumido reenvia cópias com falha da conta ativa.

@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.107 · 17/12/2026
+
+- Em Configurações, administradores podem enviar uma cópia `.bmdb` do sistema baixada do MEGA, informar a `APP_KEY` original, validar o arquivo e restaurar os dados cadastrados. A confirmação exige a senha atual e a palavra `RESTAURAR`. O fluxo cria uma cópia local do banco anterior para reversão e usa um banco temporário para aplicar migrações de versões anteriores antes da troca.
+- Cópias novas do banco usam compressão gzip explícita no formato PostgreSQL customizado antes da criptografia. O painel aceita arquivos de até 8 MB; os arquivos dos equipamentos são recuperados separadamente. Consulte `docs/DISASTER_RECOVERY.md`.
+- O indicador de progresso do envio ao MEGA volta a 0% quando não há cópias de equipamentos pendentes. A contagem de cópias verificadas permanece visível.
+
 ## v2.6.106 · 17/12/2026
 
 - A cópia dos dados do painel no MEGA deixa de ser diária. Após uma cópia inicial, o sistema gera outra quando mudam cadastros, credenciais, políticas ou configurações; edições próximas são agrupadas por cinco minutos. O histórico normal das execuções não dispara uma nova cópia. O botão manual continua disponível para solicitar uma cópia mesmo sem mudanças.
