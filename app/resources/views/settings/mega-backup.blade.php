@@ -1,4 +1,4 @@
-<details class="card settings-card settings-collapsible mega-settings" id="mega-backup" data-mega-progress-url="{{ route('settings.mega-backup.progress') }}" @if($errors->hasAny(['mega', 'folder', 'scheduled_time', 'retention_days', 'retention_count', 'email', 'password', 'mfa']) || request('panel') === 'mega-backup') open @endif>
+<details class="card settings-card settings-collapsible mega-settings" id="mega-backup" data-mega-progress-url="{{ route('settings.mega-backup.progress') }}" @if($errors->hasAny(['mega', 'folder', 'retention_days', 'retention_count', 'email', 'password', 'mfa']) || request('panel') === 'mega-backup') open @endif>
     <summary class="card__header">
         <div>
             <h2 class="card__title">Backup na nuvem · MEGA</h2>
@@ -72,19 +72,14 @@
                 <input type="hidden" name="copy_devices" value="0">
                 <label class="mega-choice"><input type="checkbox" name="copy_devices" value="1" @checked(old('copy_devices', $megaBackup->copy_devices))><span><strong>Backups dos equipamentos</strong><small>Arquivos organizados por equipamento e data.</small></span></label>
                 <input type="hidden" name="copy_system" value="0">
-                <label class="mega-choice"><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))><span><strong>Dados do sistema</strong><small>Cadastros, usuários, políticas, credenciais e configurações.</small></span></label>
+                <label class="mega-choice"><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))><span><strong>Dados do sistema</strong><small>Uma cópia inicial e novas cópias alguns minutos após alterações em cadastros ou configurações. O histórico normal dos backups não gera outra cópia.</small></span></label>
             </div>
-            <div class="mega-section-heading"><h3>Destino e agendamento</h3><p>Use uma pasta principal diferente para cada instalação que compartilhar a mesma conta MEGA.</p></div>
+            <div class="mega-section-heading"><h3>Destino</h3><p>Use uma pasta principal diferente para cada instalação que compartilhar a mesma conta MEGA.</p></div>
             <div class="mega-form-grid">
                 <div class="form-field">
                     <label class="form-label" for="mega-folder">Pasta principal no MEGA</label>
                     <input class="form-control" id="mega-folder" name="folder" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._-]*" value="{{ old('folder', $megaBackup->folder) }}">
                     @error('folder') <span class="form-error">{{ $message }}</span> @enderror
-                </div>
-                <div class="form-field">
-                    <label class="form-label" for="mega-time">Horário diário da cópia do sistema</label>
-                    <input class="form-control" id="mega-time" name="scheduled_time" type="time" required value="{{ old('scheduled_time', $megaBackup->scheduled_time) }}">
-                    @error('scheduled_time') <span class="form-error">{{ $message }}</span> @enderror
                 </div>
             </div>
             <p class="mega-path-example">Estrutura: <strong>{{ $megaBackup->folder }} / nome do equipamento / DD-MM-AAAA / arquivo criptografado.bmenc</strong>. O nome do arquivo inclui um identificador para evitar colisões.</p>
@@ -116,7 +111,7 @@
             <div class="mega-manual">
                 <div>
                     <h3>Cópia manual dos dados do sistema</h3>
-                    <p>Solicite uma cópia criptografada dos cadastros e configurações agora, sem alterar o horário diário. O agendador fará o envio ao MEGA.</p>
+                    <p>Solicite uma cópia criptografada dos cadastros e configurações agora, mesmo sem alterações recentes. O agendador fará o envio ao MEGA.</p>
                 </div>
                 <form method="POST" action="{{ route('settings.mega-backup.run') }}">@csrf <button class="btn btn--secondary" type="submit">Solicitar cópia agora</button></form>
             </div>

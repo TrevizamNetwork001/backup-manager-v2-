@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\EngineJobService;
 use App\Services\MegaBridgeClient;
 use App\Services\MegaCloudBackup;
+use App\Services\MegaSystemFingerprint;
 use App\Services\SystemBackupArchive;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -212,6 +213,62 @@ class MegaCloudBackupTest extends TestCase
 
         $this->post(route('settings.mega-backup.run'))->assertSessionHasErrors('mega');
         $this->assertNull(DB::table('mega_backup_settings')->where('id', 1)->value('run_requested_at'));
+    }
+
+    public function test_system_copy_runs_initially_and_after_configuration_changes_but_not_for_backup_history(): void
+    {
+        $artifact = $this->artifact();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => false, 'copy_system' => true,
+        ]);
+        $archive = Mockery::mock(SystemBackupArchive::class);
+        $archive->shouldReceive('create')->times(3)->andReturnUsing(function (): string {
+            $path = tempnam($this->root, 'system-');
+            file_put_contents($path, 'synthetic-encrypted-archive');
+
+            return $path;
+        });
+        $this->app->instance(SystemBackupArchive::class, $archive);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->times(5)->with(['action' => 'status'])
+            ->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->times(3)->withArgs(fn (array $request): bool => ($request['action'] ?? null) === 'upload')
+            ->andReturnUsing(fn (array $request): array => [
+                'verified' => true, 'remote_path' => $request['remote_path'].'/'.$request['local_name'],
+            ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        DB::table('backup_executions')->where('id', $artifact->backup_execution_id)->update(['updated_at' => now()]);
+        DB::table('backup_artifacts')->where('id', $artifact->id)->update(['updated_at' => now()]);
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $artifact->device->update(['name' => 'Switch Alterado']);
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        DB::table('mega_backup_settings')->where('id', 1)->update(['detected_system_at' => now()->subMinutes(6)]);
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(2, DB::table('mega_backup_copies')->where('kind', 'system')->where('status', 'verified')->count());
+        $this->assertMatchesRegularExpression('/\A[0-9a-f]{64}\z/', DB::table('mega_backup_settings')->where('id', 1)->value('last_system_fingerprint'));
+        DB::table('mega_backup_settings')->where('id', 1)->update(['run_requested_at' => now()]);
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(3, DB::table('mega_backup_copies')->where('kind', 'system')->where('status', 'verified')->count());
+    }
+
+    public function test_configuration_fingerprint_detects_new_and_deleted_credentials(): void
+    {
+        $artifact = $this->artifact();
+        $fingerprint = app(MegaSystemFingerprint::class);
+        $before = $fingerprint->current();
+        $credential = new Credential([
+            'device_id' => $artifact->device_id, 'name' => 'Nova credencial',
+            'type' => 'ssh', 'username' => 'novo', 'is_active' => true,
+        ]);
+        $credential->secret = 'segredo-sintetico';
+        $credential->save();
+
+        $this->assertNotSame($before, $fingerprint->current());
+        $credential->delete();
+        $this->assertSame($before, $fingerprint->current());
     }
 
     public function test_device_copy_is_encrypted_verified_and_local_artifact_remains_intact(): void

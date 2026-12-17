@@ -35,6 +35,7 @@ class MegaCloudBackup
         private readonly InstanceTimezone $timezone,
         private readonly NotificationSettings $notificationSettings,
         private readonly NotificationManager $notifications,
+        private readonly MegaSystemFingerprint $systemFingerprint,
     ) {}
 
     public function available(): bool
@@ -195,14 +196,39 @@ class MegaCloudBackup
         if (! $settings->copy_system) {
             return;
         }
-        $now = $this->timezone->localNow();
-        $lastAttempt = $settings->last_attempt_at
-            ? CarbonImmutable::parse($settings->last_attempt_at, 'UTC')->setTimezone($this->timezone->get()) : null;
-        $daily = $now->format('H:i') >= $settings->scheduled_time
-            && $lastAttempt?->toDateString() !== $now->toDateString();
-        if (! $settings->run_requested_at && ! $daily) {
+        $pending = DB::table('mega_backup_copies')->where('kind', 'system')
+            ->where('account_email', $settings->account_email)->where('status', 'pending')->exists();
+        if ($pending) {
+            if ($settings->run_requested_at) {
+                DB::table('mega_backup_settings')->where('id', 1)->update(['run_requested_at' => null, 'updated_at' => now()]);
+            }
+
             return;
         }
+        $fingerprint = $this->systemFingerprint->current();
+        if (! $settings->run_requested_at) {
+            if ($fingerprint === $settings->last_system_fingerprint
+                || DB::table('mega_backup_copies')->where('kind', 'system')
+                    ->where('account_email', $settings->account_email)->where('status', 'failed')
+                    ->where('content_fingerprint', $fingerprint)->exists()) {
+                return;
+            }
+            if ($settings->last_system_fingerprint !== null) {
+                if ($fingerprint !== $settings->detected_system_fingerprint) {
+                    DB::table('mega_backup_settings')->where('id', 1)->update([
+                        'detected_system_fingerprint' => $fingerprint,
+                        'detected_system_at' => now(), 'updated_at' => now(),
+                    ]);
+
+                    return;
+                }
+                if (! $settings->detected_system_at
+                    || CarbonImmutable::parse($settings->detected_system_at, 'UTC')->greaterThan(now()->subMinutes(5))) {
+                    return;
+                }
+            }
+        }
+        $now = $this->timezone->localNow();
         DB::table('mega_backup_settings')->where('id', 1)->update([
             'run_requested_at' => null, 'last_attempt_at' => now(), 'updated_at' => now(),
         ]);
@@ -210,6 +236,7 @@ class MegaCloudBackup
             'kind' => 'system', 'account_email' => $settings->account_email,
             'backup_artifact_id' => null, 'device_id' => null,
             'file_name' => 'system-'.$now->utc()->format('Ymd-His').'-'.bin2hex(random_bytes(6)).'.bmdb',
+            'content_fingerprint' => $fingerprint,
             'status' => 'pending', 'next_attempt_at' => now(),
             'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -256,6 +283,10 @@ class MegaCloudBackup
                 }
                 $this->archive->encryptFile($check['path'], $stage);
             } else {
+                $copy->content_fingerprint = $this->systemFingerprint->current();
+                DB::table('mega_backup_copies')->where('id', $copy->id)->update([
+                    'content_fingerprint' => $copy->content_fingerprint, 'updated_at' => now(),
+                ]);
                 $source = $this->archive->create();
                 if (! copy($source, $stage)) {
                     throw new RuntimeException('stage_unavailable');
@@ -285,6 +316,7 @@ class MegaCloudBackup
             ]);
             DB::table('mega_backup_settings')->where('id', 1)->update([
                 'last_success_at' => now(), 'last_error' => null, 'updated_at' => now(),
+                ...($copy->kind === 'system' ? ['last_system_fingerprint' => $copy->content_fingerprint] : []),
             ]);
 
             return true;
