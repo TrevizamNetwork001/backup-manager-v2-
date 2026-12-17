@@ -1,5 +1,33 @@
 # Backup do sistema no OneDrive
 
+## Estado: suspenso
+
+A integração OneDrive está desativada por padrão por `BACKUP_ONEDRIVE_ENABLED=false`.
+O painel não mostra a configuração, as rotas respondem 404 e o agendador não
+registra o envio. Mesmo uma instalação antiga com `enabled=true` no banco não
+faz envios nem renova tokens enquanto a flag estiver desligada. O comando
+`system:backup-run --force` também não envia. A suspensão não remove código,
+configurações, tokens criptografados ou arquivos já enviados.
+
+Os backups locais continuam independentes. O comando `system:backup-decrypt`
+continua disponível para recuperar arquivos `.bmdb` existentes com a `APP_KEY`
+original da instância. Não altere nem descarte essa chave por causa da suspensão.
+
+### Retomada futura
+
+1. Revisar a decisão de produto, as permissões Microsoft e os requisitos de
+   segurança. A autorização com conta real ainda não foi homologada.
+2. Verificar, antes de reativar, se há instalações com `enabled=true` e token
+   preservado: elas poderão retomar o agendamento assim que a flag for ligada.
+3. Homologar OAuth, envio, renovação, restauração e atualização em ambiente
+   isolado. Se necessário, desconectar ou reconfigurar autorizações antigas.
+4. Somente após aprovação e publicação, definir
+   `BACKUP_ONEDRIVE_ENABLED=true` na configuração da aplicação e reiniciar os
+   processos com a configuração Laravel atualizada.
+
+As instruções abaixo são históricas e não estão disponíveis no painel enquanto
+a função estiver suspensa.
+
 Esta função copia **o banco de dados do Backup Manager**: POPs, equipamentos,
 políticas, vínculos, contas FTP, credenciais criptografadas, usuários,
 configurações e histórico registrado no banco. Não copia os arquivos de backup

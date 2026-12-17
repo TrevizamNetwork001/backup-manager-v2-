@@ -64,7 +64,7 @@ class InstanceSettingsController extends Controller
             'integrationApiAvailable' => $integrationApi->available(),
             'integrationApi' => $integrationApi->get(),
             'integrationApiEnabled' => $integrationApi->enabled(),
-            'systemBackup' => $systemBackup->settings(),
+            'systemBackup' => config('backup.onedrive_enabled') ? $systemBackup->settings() : null,
             'integrationTokens' => $integrationApi->available()
                 ? IntegrationToken::query()->select(['id', 'name', 'scope', 'expires_at', 'revoked_at', 'created_at'])
                     ->orderByDesc('id')->limit(20)->get() : collect(),

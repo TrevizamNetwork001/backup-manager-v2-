@@ -73,7 +73,7 @@
         </details>
     @endcan
 
-    @if(auth()->user()->hasRole(\App\Support\Rbac::ROLE_ADMIN))
+    @if(config('backup.onedrive_enabled') && auth()->user()->hasRole(\App\Support\Rbac::ROLE_ADMIN))
         <details class="card settings-card settings-collapsible" id="system-backup" @if($errors->hasAny(['account_type', 'client_id', 'client_secret', 'scheduled_time', 'enabled', 'system_backup']) || request('panel') === 'system-backup') open @endif>
             <summary class="card__header">
                 <div>

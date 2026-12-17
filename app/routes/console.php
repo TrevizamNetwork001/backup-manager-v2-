@@ -465,7 +465,9 @@ Artisan::command('system:backup-decrypt {input} {output}', function (SystemBacku
     $this->line('Dump PostgreSQL descriptografado. Confira com pg_restore --list antes de restaurar.');
 })->purpose('Descriptografar uma cópia do sistema com a APP_KEY desta instância');
 
-Schedule::command('system:backup-run')->everyMinute()->withoutOverlapping();
+if (config('backup.onedrive_enabled')) {
+    Schedule::command('system:backup-run')->everyMinute()->withoutOverlapping();
+}
 Schedule::command('telegram-backup:run')->everyMinute()->withoutOverlapping();
 Schedule::command('devices:finish-purges')->everyMinute()->withoutOverlapping();
 $time = config('backup.retention_time');

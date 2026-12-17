@@ -21,6 +21,7 @@ class OneDriveSystemBackupTest extends TestCase
     {
         parent::setUp();
         config(['app.key' => 'base64:'.base64_encode(str_repeat('k', 32))]);
+        config(['backup.onedrive_enabled' => true]);
         $this->withServerVariables(['HTTPS' => 'on']);
         URL::forceScheme('https');
     }
@@ -161,5 +162,43 @@ class OneDriveSystemBackupTest extends TestCase
         $this->assertSame('upload_verification_failed', $row->last_error);
         $this->assertNull($row->last_success_at);
         $this->assertFalse(file_exists($archiveFile));
+    }
+
+    public function test_suspended_integration_is_hidden_and_cannot_send_or_authorize(): void
+    {
+        config(['backup.onedrive_enabled' => false]);
+        $this->actingAs(User::factory()->admin()->create());
+        DB::table('system_backup_settings')->where('id', 1)->update([
+            'client_id' => '12345678-1234-1234-1234-123456789abc',
+            'client_secret' => Crypt::encryptString('test-secret'),
+            'refresh_token' => Crypt::encryptString('refresh-example'),
+            'enabled' => true,
+            'run_requested_at' => now(),
+        ]);
+        $before = DB::table('system_backup_settings')->where('id', 1)->first();
+        Http::fake();
+
+        $this->get(route('settings.edit'))->assertOk()->assertDontSee('Backup do sistema no OneDrive');
+        $this->put(route('settings.system-backup.update'))->assertNotFound();
+        $this->post(route('settings.system-backup.connect'))->assertNotFound();
+        $this->get(route('settings.system-backup.callback'))->assertNotFound();
+        $this->post(route('settings.system-backup.disconnect'))->assertNotFound();
+        $this->post(route('settings.system-backup.run'))->assertNotFound();
+
+        $this->assertNull(app(OneDriveSystemBackup::class)->runIfDue(true));
+        $this->artisan('system:backup-run', ['--force' => true])->assertExitCode(0);
+        Http::assertNothingSent();
+        $this->assertEquals($before, DB::table('system_backup_settings')->where('id', 1)->first());
+    }
+
+    public function test_suspended_integration_has_no_scheduled_send(): void
+    {
+        config(['backup.onedrive_enabled' => false]);
+        $scheduledCommands = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->pluck('command')->filter();
+
+        $this->assertFalse($scheduledCommands->contains(
+            fn (string $command): bool => str_contains($command, 'system:backup-run')
+        ));
     }
 }

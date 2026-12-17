@@ -6,6 +6,7 @@ return [
     'max_artifact_bytes' => 8 * 1024 * 1024,
     'a10_max_bytes' => 64 * 1024 * 1024,
     'a10_enabled' => env('BACKUP_A10_ENABLED', false),
+    'onedrive_enabled' => env('BACKUP_ONEDRIVE_ENABLED', false),
     // Login events written by the FTP container (read-only volume) feed the
     // "login recusado" alert: N refusals of one account inside the window.
     'ftp_log_dir' => env('BACKUP_FTP_LOG_DIR', '/var/log/backup-ftp'),

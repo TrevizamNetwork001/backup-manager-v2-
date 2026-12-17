@@ -16,6 +16,7 @@ class SystemBackupController extends Controller
 {
     private function requireAdmin(Request $request): void
     {
+        abort_unless(config('backup.onedrive_enabled'), 404);
         abort_unless($request->user()->hasRole(Rbac::ROLE_ADMIN), 403);
     }
 

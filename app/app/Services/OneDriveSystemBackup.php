@@ -55,6 +55,7 @@ class OneDriveSystemBackup
 
     public function authorizationUrl(string $state, string $redirectUri): string
     {
+        $this->requireEnabled();
         $settings = $this->settings();
         if (! $settings->client_id || ! $settings->client_secret) {
             throw new RuntimeException('client_not_configured');
@@ -72,6 +73,7 @@ class OneDriveSystemBackup
 
     public function exchangeCode(string $code, string $redirectUri): void
     {
+        $this->requireEnabled();
         $settings = $this->settings();
         $response = Http::timeout(20)->asForm()->post(self::LOGIN.'/token', [
             'client_id' => $settings->client_id,
@@ -95,6 +97,9 @@ class OneDriveSystemBackup
 
     public function runIfDue(bool $force = false): ?bool
     {
+        if (! config('backup.onedrive_enabled')) {
+            return null;
+        }
         if (! Schema::hasTable('system_backup_settings')) {
             return null;
         }
@@ -167,6 +172,13 @@ class OneDriveSystemBackup
         }
 
         return $token;
+    }
+
+    private function requireEnabled(): void
+    {
+        if (! config('backup.onedrive_enabled')) {
+            throw new RuntimeException('onedrive_disabled');
+        }
     }
 
     private function upload(string $token, string $file, string $name): void
