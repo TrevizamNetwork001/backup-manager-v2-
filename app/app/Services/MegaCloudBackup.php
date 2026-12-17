@@ -250,8 +250,13 @@ class MegaCloudBackup
             ]);
             try {
                 if ($this->notificationSettings->ready()) {
-                    $this->notifications->enqueue('alert', 'mega-backup-failed', 'warning',
-                        'Falha na cópia MEGA', 'Confira a conexão e o histórico em Configurações → Backup na nuvem.');
+                    $cooldown = max(1, (int) $this->notificationSettings->get()->cooldown_minutes);
+                    $recentAlert = DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')
+                        ->where('created_at', '>=', now()->subMinutes($cooldown))->exists();
+                    if (! $recentAlert) {
+                        $this->notifications->enqueue('alert', 'mega-backup-failed', 'warning',
+                            'Falha na cópia MEGA', 'Confira a conexão e o histórico em Configurações → Backup na nuvem.');
+                    }
                 }
             } catch (Throwable) {
                 // A notification failure must not alter the retry state.

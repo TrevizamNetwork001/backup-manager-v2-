@@ -194,7 +194,7 @@ services:
   mega-storage-init:
     image: busybox:1.37.0
     network_mode: none
-    command: ["sh", "-c", "chown 33:33 /state /socket /stage && chmod 700 /state && chmod 770 /socket /stage"]
+    command: ["sh", "-c", "chown 33:33 /state /socket /stage && chmod 700 /state && chmod 770 /socket && chmod 2770 /stage"]
     volumes:
       - mega-state:/state
       - mega-socket:/socket

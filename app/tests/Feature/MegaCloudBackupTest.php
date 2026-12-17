@@ -213,6 +213,29 @@ class MegaCloudBackupTest extends TestCase
         $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
     }
 
+    public function test_repeated_mega_failures_queue_only_one_telegram_alert_during_cooldown(): void
+    {
+        $this->artifact();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => true, 'copy_system' => false,
+        ]);
+        DB::table('notification_settings')->where('id', 1)->update([
+            'enabled' => true, 'bot_token' => 'synthetic-token', 'chat_id' => 'synthetic-chat',
+            'cooldown_minutes' => 60,
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->twice()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->twice()->withArgs(fn (array $request, int $timeout): bool => ($request['action'] ?? null) === 'upload' && $timeout === 2200)
+            ->andThrow(new RuntimeException('mega_unavailable'));
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        DB::table('mega_backup_copies')->update(['next_attempt_at' => now()->subMinute()]);
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(1, DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')->count());
+    }
+
     private function artifact(): BackupArtifact
     {
         $site = Site::create(['name' => 'POP Teste', 'is_active' => true]);
