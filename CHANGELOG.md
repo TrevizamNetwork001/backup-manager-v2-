@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.106 · 17/12/2026
+
+- A cópia dos dados do painel no MEGA deixa de ser diária. Após uma cópia inicial, o sistema gera outra quando mudam cadastros, credenciais, políticas ou configurações; edições próximas são agrupadas por cinco minutos. O histórico normal das execuções não dispara uma nova cópia. O botão manual continua disponível para solicitar uma cópia mesmo sem mudanças.
+- A tela MEGA remove o horário diário sem apagar o valor antigo do banco. A migração adiciona assinaturas de conteúdo para reconhecer mudanças; uma instalação que já usa o MEGA recebe uma cópia de referência após a atualização. Backups de equipamentos continuam seguindo suas próprias políticas e envios.
+- Novas cópias dos equipamentos são compactadas antes da criptografia (`.gz.bmenc`); as antigas (`.bmenc`) mantêm o formato anterior. O teste de ida e volta confirmou a recuperação do conteúdo original. A lista de resultados individuais foi retirada da aba MEGA; quando houver cópias com falha, um botão compacto permite reenviá-las sem expor a lista.
+
 ## v2.6.105 · 17/12/2026
 
 - Adiciona a cópia criptografada dos backups de equipamentos e dos dados do sistema para o MEGA. A conta, a pasta, os tipos de cópia e o horário são configurados no painel. A conta permanece conectada após reiniciar o serviço. A funcionalidade começa desligada em instalações novas e existentes.
