@@ -73,6 +73,8 @@ Route::middleware(['auth', 'active', 'initial-setup'])->group(function () {
     Route::post('settings/mega-backup/connect', [MegaBackupController::class, 'connect'])->middleware('throttle:3,1')->name('settings.mega-backup.connect');
     Route::post('settings/mega-backup/disconnect', [MegaBackupController::class, 'disconnect'])->name('settings.mega-backup.disconnect');
     Route::post('settings/mega-backup/test', [MegaBackupController::class, 'test'])->middleware('throttle:6,1')->name('settings.mega-backup.test');
+    Route::get('settings/mega-backup/progress', [MegaBackupController::class, 'progress'])
+        ->middleware('throttle:120,1')->name('settings.mega-backup.progress');
     Route::post('settings/mega-backup/run', [MegaBackupController::class, 'run'])->name('settings.mega-backup.run');
     Route::post('settings/mega-backup/copies/{copy}/retry', [MegaBackupController::class, 'retry'])->name('settings.mega-backup.copies.retry');
     Route::get('settings/mega-backup/copies/{copy}/download', [MegaBackupController::class, 'download'])->name('settings.mega-backup.copies.download');

@@ -21,7 +21,7 @@ STAGE = Path('/data/mega-stage')
 MAX_BODY = 4096
 EMAIL = re.compile(r'\A[^\s@\x00-\x1f]+@[^\s@\x00-\x1f]+\Z')
 EMAIL_IN_OUTPUT = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
-REMOTE_PATH = re.compile(r'\A/[A-Za-z0-9][A-Za-z0-9._-]{0,79}/[a-f0-9-]{36}/(?:system|devices)(?:/[A-Za-z0-9._-]+)*\Z')
+REMOTE_PATH = re.compile(r'\A/[A-Za-z0-9][A-Za-z0-9._-]{0,79}(?:/[a-f0-9-]{36})?/[A-Za-z0-9][A-Za-z0-9._-]{0,79}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,180})*\Z')
 LOCAL_NAME = re.compile(r'\A[A-Za-z0-9][A-Za-z0-9._-]{0,180}\Z')
 
 

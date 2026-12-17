@@ -6,8 +6,10 @@ use App\Services\AuditEvents;
 use App\Services\MegaBridgeClient;
 use App\Services\MegaCloudBackup;
 use App\Support\Rbac;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -44,11 +46,13 @@ class MegaBackupController extends Controller
             'folder' => $data['folder'], 'enabled' => $request->boolean('enabled'),
             'copy_devices' => $request->boolean('copy_devices'), 'copy_system' => $request->boolean('copy_system'),
             'scheduled_time' => $data['scheduled_time'], 'retention_days' => $data['retention_days'],
-            'retention_count' => $data['retention_count'], 'updated_at' => now(),
+            'retention_count' => $data['retention_count'], 'retention_enabled' => $request->boolean('retention_enabled'),
+            'updated_at' => now(),
         ]);
         $audit->record('mega.settings_changed', 'mega_backup_settings', '1', 'Backup MEGA', 'success',
             ['enabled' => $request->boolean('enabled'), 'copy_devices' => $request->boolean('copy_devices'),
-                'copy_system' => $request->boolean('copy_system')], $request->user()->id, $request->ip());
+                'copy_system' => $request->boolean('copy_system'), 'retention_enabled' => $request->boolean('retention_enabled')],
+            $request->user()->id, $request->ip());
 
         return $this->back()->with('success', 'Configuração do MEGA salva.');
     }
@@ -100,6 +104,25 @@ class MegaBackupController extends Controller
 
         return $this->back()->with('success', 'Conexão MEGA testada com sucesso.')
             ->with('mega_usage', $usage);
+    }
+
+    public function progress(Request $request, MegaCloudBackup $backup): JsonResponse
+    {
+        $this->requireAdmin($request);
+        abort_unless($backup->available(), 503);
+        $progress = $backup->progress();
+        $quota = null;
+        $account = $backup->settings()?->account_email;
+        if ($account) {
+            try {
+                $quota = Cache::remember('mega-quota-'.sha1($account), 60, fn (): ?array => $backup->usageMetrics());
+            } catch (Throwable) {
+                // Progress remains available when MEGA cannot report quota.
+            }
+        }
+
+        return response()->json(['progress' => $progress, 'quota' => $quota])
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function run(Request $request, MegaCloudBackup $backup, AuditEvents $audit): RedirectResponse

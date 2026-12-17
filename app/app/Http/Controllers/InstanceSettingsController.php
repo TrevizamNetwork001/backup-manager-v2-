@@ -72,9 +72,8 @@ class InstanceSettingsController extends Controller
             'megaCopies' => $request->user()->hasRole(Rbac::ROLE_ADMIN) && $megaBackup->available()
                 ? DB::table('mega_backup_copies')->where('account_email', $megaBackup->settings()?->account_email)
                     ->where('status', '!=', 'pending')->orderByDesc('updated_at')->limit(20)->get() : collect(),
-            'megaCopyCounts' => $request->user()->hasRole(Rbac::ROLE_ADMIN) && $megaBackup->available()
-                ? DB::table('mega_backup_copies')->where('account_email', $megaBackup->settings()?->account_email)
-                    ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status') : collect(),
+            'megaProgress' => $request->user()->hasRole(Rbac::ROLE_ADMIN) && $megaBackup->available()
+                ? $megaBackup->progress() : null,
             'integrationTokens' => $integrationApi->available()
                 ? IntegrationToken::query()->select(['id', 'name', 'scope', 'expires_at', 'revoked_at', 'created_at'])
                     ->orderByDesc('id')->limit(20)->get() : collect(),

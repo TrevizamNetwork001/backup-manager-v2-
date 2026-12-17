@@ -1,4 +1,4 @@
-<details class="card settings-card settings-collapsible" id="mega-backup" @if($errors->hasAny(['mega', 'folder', 'scheduled_time', 'retention_days', 'retention_count', 'email', 'password', 'mfa']) || request('panel') === 'mega-backup') open @endif>
+<details class="card settings-card settings-collapsible mega-settings" id="mega-backup" data-mega-progress-url="{{ route('settings.mega-backup.progress') }}" @if($errors->hasAny(['mega', 'folder', 'scheduled_time', 'retention_days', 'retention_count', 'email', 'password', 'mfa']) || request('panel') === 'mega-backup') open @endif>
     <summary class="card__header">
         <div>
             <h2 class="card__title">Backup na nuvem · MEGA</h2>
@@ -8,14 +8,36 @@
         <x-icon name="chevron-down" class="settings-collapsible__chevron" size="sm" />
     </summary>
     <div class="card__body stack">
-        <p>Conta: <strong>{{ $megaConnection['email'] ?? (isset($megaConnection['unavailable']) ? 'Serviço indisponível' : 'Não conectada') }}</strong></p>
-        <p>A senha e o código de verificação são usados somente para conectar. A sessão fica protegida nesta instalação e continua após reiniciar o servidor.</p>
+        <div class="mega-account">
+            <div>
+                <span class="mega-eyebrow">Conta MEGA</span>
+                <strong class="mega-account__email">{{ $megaConnection['email'] ?? (isset($megaConnection['unavailable']) ? 'Serviço indisponível' : 'Nenhuma conta') }}</strong>
+                <small>A sessão permanece nesta instalação após reiniciar o servidor.</small>
+            </div>
+            @if($megaConnection['email'] ?? null)
+                <div class="mega-account__actions">
+                    <form method="POST" action="{{ route('settings.mega-backup.test') }}">@csrf <button class="btn btn--secondary" type="submit">Testar conexão</button></form>
+                    <form method="POST" action="{{ route('settings.mega-backup.disconnect') }}">@csrf <button class="btn btn--secondary" type="submit">Desconectar</button></form>
+                </div>
+            @endif
+        </div>
         @error('mega') <div class="alert alert--warning" role="alert">{{ $message }}</div> @enderror
         @if($megaBackup->last_error)
             <div class="alert alert--warning" role="alert">Última falha: {{ \App\Services\MegaCloudBackup::ERRORS[$megaBackup->last_error] ?? 'Confira o histórico das cópias.' }}</div>
         @endif
-        <p>Última tentativa do sistema: <strong>{{ $megaBackup->last_attempt_at ? app(\App\Services\InstanceTimezone::class)->format($megaBackup->last_attempt_at, 'd/m/Y H:i') : 'Ainda não realizada' }}</strong>
-            · Último envio verificado: <strong>{{ $megaBackup->last_success_at ? app(\App\Services\InstanceTimezone::class)->format($megaBackup->last_success_at, 'd/m/Y H:i') : 'Nenhum' }}</strong></p>
+        <div class="mega-overview">
+            <div class="mega-overview__progress">
+                <div class="mega-overview__heading"><span>Progresso dos equipamentos</span><strong data-mega-percent>{{ number_format($megaProgress['percent'] ?? 0, 1, ',', '.') }}%</strong></div>
+                <progress data-mega-progress value="{{ $megaProgress['percent'] ?? 0 }}" max="100" aria-label="Progresso dos backups de equipamentos"></progress>
+                <p><strong data-mega-verified>{{ $megaProgress['device_verified'] ?? 0 }}</strong> de <strong data-mega-total>{{ $megaProgress['device_total'] ?? 0 }}</strong> cópias verificadas · <span data-mega-pending>{{ $megaProgress['device_pending'] ?? 0 }}</span> na fila · <span data-mega-failed>{{ $megaProgress['device_failed'] ?? 0 }}</span> com falha</p>
+            </div>
+            <div class="mega-overview__metric"><span>Espaço usado</span><strong data-mega-used>—</strong><small>na conta MEGA</small></div>
+            <div class="mega-overview__metric"><span>Espaço livre</span><strong data-mega-free>—</strong><small data-mega-total-space>Consulte o espaço da conta</small></div>
+        </div>
+        <p class="mega-overview__updated" data-mega-updated>O progresso é atualizado enquanto esta seção estiver aberta.</p>
+        <p class="mega-activity">Última tentativa do sistema: <strong>{{ $megaBackup->last_attempt_at ? app(\App\Services\InstanceTimezone::class)->format($megaBackup->last_attempt_at, 'd/m/Y H:i') : 'Ainda não realizada' }}</strong>
+            · Último envio verificado: <strong>{{ $megaBackup->last_success_at ? app(\App\Services\InstanceTimezone::class)->format($megaBackup->last_success_at, 'd/m/Y H:i') : 'Nenhum' }}</strong>
+            · Cópias do sistema verificadas: <strong data-mega-system>{{ $megaProgress['system_verified'] ?? 0 }}</strong></p>
 
         @if(!($megaConnection['email'] ?? null))
             <form method="POST" action="{{ route('settings.mega-backup.connect') }}" class="settings-form stack" autocomplete="off">
@@ -37,11 +59,6 @@
                 </div>
                 <div class="settings-form__actions"><button class="btn btn--primary" type="submit">Conectar MEGA</button></div>
             </form>
-        @else
-            <div class="settings-form__actions">
-                <form method="POST" action="{{ route('settings.mega-backup.test') }}">@csrf <button class="btn btn--secondary" type="submit">Testar conexão e ver espaço</button></form>
-                <form method="POST" action="{{ route('settings.mega-backup.disconnect') }}">@csrf <button class="btn btn--secondary" type="submit">Desconectar</button></form>
-            </div>
         @endif
         @if(session('mega_usage'))
             <p role="status">{{ session('mega_usage') }}</p>
@@ -50,39 +67,55 @@
         <form method="POST" action="{{ route('settings.mega-backup.update') }}" class="settings-form stack">
             @csrf
             @method('PUT')
-            <div class="form-field">
-                <label class="form-label" for="mega-folder">Pasta no MEGA</label>
-                <input class="form-control" id="mega-folder" name="folder" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._-]*" value="{{ old('folder', $megaBackup->folder) }}">
-                <small class="form-help">Será criada uma subpasta exclusiva para esta instalação.</small>
-                @error('folder') <span class="form-error">{{ $message }}</span> @enderror
+            <div class="mega-section-heading"><h3>O que copiar</h3><p>Escolha os dados que serão enviados para a conta conectada.</p></div>
+            <div class="mega-choices">
+                <input type="hidden" name="copy_devices" value="0">
+                <label class="mega-choice"><input type="checkbox" name="copy_devices" value="1" @checked(old('copy_devices', $megaBackup->copy_devices))><span><strong>Backups dos equipamentos</strong><small>Arquivos organizados por equipamento e data.</small></span></label>
+                <input type="hidden" name="copy_system" value="0">
+                <label class="mega-choice"><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))><span><strong>Dados do sistema</strong><small>Cadastros, usuários, políticas, credenciais e configurações.</small></span></label>
             </div>
-            <label><input type="checkbox" name="copy_devices" value="1" @checked(old('copy_devices', $megaBackup->copy_devices))> Copiar backups dos equipamentos</label>
-            <label><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))> Copiar cadastros, usuários, políticas, credenciais e configurações</label>
-            <div class="form-field">
-                <label class="form-label" for="mega-time">Horário diário da cópia do sistema</label>
-                <input class="form-control" id="mega-time" name="scheduled_time" type="time" required value="{{ old('scheduled_time', $megaBackup->scheduled_time) }}">
-                @error('scheduled_time') <span class="form-error">{{ $message }}</span> @enderror
+            <div class="mega-section-heading"><h3>Destino e agendamento</h3><p>Use uma pasta principal diferente para cada instalação que compartilhar a mesma conta MEGA.</p></div>
+            <div class="mega-form-grid">
+                <div class="form-field">
+                    <label class="form-label" for="mega-folder">Pasta principal no MEGA</label>
+                    <input class="form-control" id="mega-folder" name="folder" required maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._-]*" value="{{ old('folder', $megaBackup->folder) }}">
+                    @error('folder') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="mega-time">Horário diário da cópia do sistema</label>
+                    <input class="form-control" id="mega-time" name="scheduled_time" type="time" required value="{{ old('scheduled_time', $megaBackup->scheduled_time) }}">
+                    @error('scheduled_time') <span class="form-error">{{ $message }}</span> @enderror
+                </div>
             </div>
-            <div class="form-field">
-                <label class="form-label" for="mega-retention-days">Retenção em dias</label>
-                <input class="form-control" id="mega-retention-days" name="retention_days" type="number" min="1" max="3650" required value="{{ old('retention_days', $megaBackup->retention_days) }}">
-                @error('retention_days') <span class="form-error">{{ $message }}</span> @enderror
+            <p class="mega-path-example">Estrutura: <strong>{{ $megaBackup->folder }} / nome do equipamento / DD-MM-AAAA / arquivo criptografado.bmenc</strong>. O nome do arquivo inclui um identificador para evitar colisões.</p>
+            <div class="mega-section-heading"><h3>Exclusão automática</h3><p>Controle a limpeza das cópias antigas no MEGA.</p></div>
+            <div class="mega-retention">
+                <input type="hidden" name="retention_enabled" value="0">
+                <label class="mega-choice"><input type="checkbox" name="retention_enabled" value="1" @checked(old('retention_enabled', $megaBackup->retention_enabled))><span><strong>Excluir automaticamente cópias antigas do MEGA</strong><small>Desligado até você ativar. Os backups locais permanecem intactos.</small></span></label>
+                <div class="mega-form-grid">
+                    <div class="form-field">
+                        <label class="form-label" for="mega-retention-days">Retenção em dias</label>
+                        <input class="form-control" id="mega-retention-days" name="retention_days" type="number" min="1" max="3650" required value="{{ old('retention_days', $megaBackup->retention_days) }}">
+                        @error('retention_days') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="mega-retention-count">Máximo por equipamento e do sistema</label>
+                        <input class="form-control" id="mega-retention-count" name="retention_count" type="number" min="1" max="1000" required value="{{ old('retention_count', $megaBackup->retention_count) }}">
+                        @error('retention_count') <span class="form-error">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                <small>Ao ultrapassar qualquer limite, a cópia verificada mais recente de cada equipamento e do sistema continua protegida.</small>
             </div>
-            <div class="form-field">
-                <label class="form-label" for="mega-retention-count">Máximo de cópias por equipamento e do sistema</label>
-                <input class="form-control" id="mega-retention-count" name="retention_count" type="number" min="1" max="1000" required value="{{ old('retention_count', $megaBackup->retention_count) }}">
-                @error('retention_count') <span class="form-error">{{ $message }}</span> @enderror
+            <div class="mega-activation">
+                <input type="hidden" name="enabled" value="0">
+                <label class="mega-choice"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $megaBackup->enabled))><span><strong>Ativar envio para o MEGA</strong><small>As cópias entram na fila e são enviadas pelo agendador.</small></span></label>
             </div>
-            <small class="form-help">Quando um limite é ultrapassado, a cópia verificada mais recente de cada equipamento e do sistema continua protegida.</small>
-            <label><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $megaBackup->enabled))> Ativar envio para o MEGA</label>
             <div class="settings-form__actions"><button class="btn btn--primary" type="submit">Salvar configuração</button></div>
         </form>
         @if($megaBackup->enabled && $megaBackup->copy_system)
             <form method="POST" action="{{ route('settings.mega-backup.run') }}">@csrf <button class="btn btn--secondary" type="submit">Copiar sistema agora</button></form>
         @endif
 
-        <h3>Andamento das cópias</h3>
-        <p>Verificadas: <strong>{{ $megaCopyCounts['verified'] ?? 0 }}</strong> · Na fila: <strong>{{ $megaCopyCounts['pending'] ?? 0 }}</strong> · Com falha: <strong>{{ $megaCopyCounts['failed'] ?? 0 }}</strong></p>
         <h3>Últimos resultados</h3>
         @if($megaCopies->isEmpty())
             <p>Nenhuma cópia concluída ainda.</p>
@@ -113,3 +146,6 @@
         <p>As cópias baixadas são criptografadas. Guarde a APP_KEY fora deste servidor para recuperá-las.</p>
     </div>
 </details>
+@if($megaConnection['email'] ?? null)
+    <script defer src="{{ asset('assets/mega-backup.js') }}?v={{ filemtime(public_path('assets/mega-backup.js')) }}"></script>
+@endif

@@ -60,8 +60,9 @@ class MegaCloudBackupTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
 
         $this->get(route('settings.edit'))->assertOk()->assertSee('Backup na nuvem · MEGA')
-            ->assertSee('Conectar MEGA')->assertSee('Andamento das cópias');
+            ->assertSee('Conectar MEGA')->assertSee('Progresso dos equipamentos');
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('enabled'));
+        $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('retention_enabled'));
     }
 
     public function test_admin_connects_without_persisting_password_or_mfa(): void
@@ -92,6 +93,47 @@ class MegaCloudBackupTest extends TestCase
         $this->app->instance(MegaBridgeClient::class, $bridge);
 
         $this->assertSame('Espaço usado: 3,2 MB de 20,0 GB.', app(MegaCloudBackup::class)->usage());
+    }
+
+    public function test_admin_can_enable_remote_retention_separately_from_upload(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->put(route('settings.mega-backup.update'), [
+            'folder' => 'BackupManager', 'scheduled_time' => '06:00',
+            'retention_days' => 30, 'retention_count' => 10,
+            'retention_enabled' => '1', 'enabled' => '0',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('mega_backup_settings', [
+            'id' => 1, 'enabled' => false, 'retention_enabled' => true,
+        ]);
+    }
+
+    public function test_progress_endpoint_reports_device_percentage_and_free_space_without_secrets(): void
+    {
+        DB::table('mega_backup_settings')->where('id', 1)->update(['account_email' => 'teste@example.com']);
+        foreach ([['device', 'verified'], ['device', 'pending'], ['system', 'verified']] as $number => [$kind, $status]) {
+            DB::table('mega_backup_copies')->insert([
+                'kind' => $kind, 'account_email' => 'teste@example.com', 'file_name' => 'copy-'.$number.'.bmenc',
+                'status' => $status, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'usage'], 40)->andReturn([
+            'raw' => 'USED STORAGE: 1048576 5.00% of 20971520',
+        ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->getJson(route('settings.mega-backup.progress'))->assertOk()
+            ->assertJsonPath('progress.device_total', 2)
+            ->assertJsonPath('progress.device_verified', 1)
+            ->assertJsonPath('progress.percent', 50)
+            ->assertJsonPath('progress.system_verified', 1)
+            ->assertJsonPath('quota.used_bytes', 1048576)
+            ->assertJsonPath('quota.free_bytes', 19922944)
+            ->assertDontSee('teste@example.com');
     }
 
     public function test_other_roles_and_http_cannot_connect(): void
@@ -140,6 +182,8 @@ class MegaCloudBackupTest extends TestCase
     public function test_device_copy_is_encrypted_verified_and_local_artifact_remains_intact(): void
     {
         $artifact = $this->artifact();
+        $artifact->original_filename = 'ce-vpn_20260905140806_mikrotik_routeros.rsc';
+        $artifact->save();
         $original = file_get_contents($this->root.'/backups/'.$artifact->relative_path);
         DB::table('mega_backup_settings')->where('id', 1)->update([
             'account_email' => 'teste@example.com', 'enabled' => true,
@@ -148,7 +192,7 @@ class MegaCloudBackupTest extends TestCase
         $bridge = Mockery::mock(MegaBridgeClient::class);
         $encrypted = null;
         $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
-        $bridge->shouldReceive('call')->once()->withArgs(function (array $request, int $timeout) use ($original, &$encrypted): bool {
+        $bridge->shouldReceive('call')->once()->withArgs(function (array $request, int $timeout) use ($original, $artifact, &$encrypted): bool {
             if (($request['action'] ?? null) !== 'upload' || $timeout !== 2200) {
                 return false;
             }
@@ -156,6 +200,9 @@ class MegaCloudBackupTest extends TestCase
             $encrypted = $bytes;
 
             return str_starts_with($bytes, 'BMDB1') && ! str_contains($bytes, $original)
+                && str_starts_with($request['remote_path'], '/BackupManager/Switch-Teste/')
+                && $request['local_name'] === 'Switch-Teste_20260905140806_mikrotik_routeros.rsc-'.$artifact->id.'.bmenc'
+                && preg_match('/\/\d{2}-\d{2}-\d{4}\z/', $request['remote_path']) === 1
                 && hash('sha256', $bytes) === $request['sha256'] && strlen($bytes) === $request['size'];
         })->andReturnUsing(fn (array $request): array => [
             'verified' => true, 'remote_path' => $request['remote_path'].'/'.$request['local_name'],
@@ -179,7 +226,7 @@ class MegaCloudBackupTest extends TestCase
         DB::table('mega_backup_settings')->where('id', 1)->update([
             'account_email' => 'teste@example.com', 'enabled' => true,
             'copy_devices' => false, 'copy_system' => false,
-            'retention_days' => 1, 'retention_count' => 1,
+            'retention_days' => 1, 'retention_count' => 1, 'retention_enabled' => true,
         ]);
         foreach ([1, 2] as $number) {
             DB::table('mega_backup_copies')->insert([

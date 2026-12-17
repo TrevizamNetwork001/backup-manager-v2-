@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -82,18 +83,52 @@ class MegaCloudBackup
 
     public function usage(): string
     {
-        $output = (string) ($this->bridge->call(['action' => 'usage'], 40)['raw'] ?? '');
-        if (! preg_match('/USED STORAGE:\s*(\d+)\s+[0-9.,]+%\s+of\s+(\d+)/i', $output, $matches)) {
+        $metrics = $this->usageMetrics();
+        if ($metrics === null) {
             return 'Conta conectada. O MEGA não informou o espaço disponível.';
         }
 
-        $used = (int) $matches[1];
-        $total = (int) $matches[2];
         $format = static fn (int $bytes): string => $bytes >= 1073741824
             ? number_format($bytes / 1073741824, 1, ',', '.').' GB'
             : number_format($bytes / 1048576, 1, ',', '.').' MB';
 
-        return 'Espaço usado: '.$format($used).' de '.$format($total).'.';
+        return 'Espaço usado: '.$format($metrics['used_bytes']).' de '.$format($metrics['total_bytes']).'.';
+    }
+
+    /** @return array{used_bytes:int,total_bytes:int,free_bytes:int}|null */
+    public function usageMetrics(): ?array
+    {
+        $output = (string) ($this->bridge->call(['action' => 'usage'], 40)['raw'] ?? '');
+        if (! preg_match('/USED STORAGE:\s*(\d+)\s+[0-9.,]+%\s+of\s+(\d+)/i', $output, $matches)) {
+            return null;
+        }
+
+        $used = (int) $matches[1];
+        $total = (int) $matches[2];
+
+        return ['used_bytes' => $used, 'total_bytes' => $total, 'free_bytes' => max(0, $total - $used)];
+    }
+
+    /** @return array{device_verified:int,device_pending:int,device_failed:int,device_total:int,system_verified:int,percent:float} */
+    public function progress(): array
+    {
+        $counts = DB::table('mega_backup_copies')->where('account_email', $this->settings()?->account_email)
+            ->whereIn('status', ['pending', 'verified', 'failed'])
+            ->selectRaw('kind, status, count(*) as total')->groupBy('kind', 'status')->get()
+            ->mapWithKeys(fn (object $row): array => [$row->kind.':'.$row->status => (int) $row->total]);
+        $verified = $counts['device:verified'] ?? 0;
+        $pending = $counts['device:pending'] ?? 0;
+        $failed = $counts['device:failed'] ?? 0;
+        $total = $verified + $pending + $failed;
+
+        return [
+            'device_verified' => $verified,
+            'device_pending' => $pending,
+            'device_failed' => $failed,
+            'device_total' => $total,
+            'system_verified' => $counts['system:verified'] ?? 0,
+            'percent' => $total > 0 ? round(100 * $verified / $total, 1) : 0.0,
+        ];
     }
 
     /** Runs a bounded amount of work; local backups never depend on the result. */
@@ -148,7 +183,7 @@ class MegaCloudBackup
                 'kind' => 'device', 'account_email' => $settings->account_email,
                 'backup_artifact_id' => $artifact->id,
                 'device_id' => $artifact->device_id,
-                'file_name' => 'device-'.$artifact->id.'-'.bin2hex(random_bytes(8)).'.bmenc',
+                'file_name' => $this->deviceFileName($artifact),
                 'status' => 'pending', 'next_attempt_at' => now(),
                 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -199,6 +234,13 @@ class MegaCloudBackup
         $stage = null;
         $source = null;
         try {
+            $artifact = $copy->kind === 'device' ? BackupArtifact::query()->find($copy->backup_artifact_id) : null;
+            if ($artifact && $copy->attempts === 0 && str_starts_with($copy->file_name, 'device-')) {
+                $copy->file_name = $this->deviceFileName($artifact);
+                DB::table('mega_backup_copies')->where('id', $copy->id)->update([
+                    'file_name' => $copy->file_name, 'updated_at' => now(),
+                ]);
+            }
             $stage = $this->stagePath($copy->file_name);
             $handle = @fopen($stage, 'x');
             if (! $handle) {
@@ -207,7 +249,6 @@ class MegaCloudBackup
             fclose($handle);
             chmod($stage, 0640);
             if ($copy->kind === 'device') {
-                $artifact = BackupArtifact::query()->find($copy->backup_artifact_id);
                 $check = $artifact && $artifact->status === 'available'
                     ? $this->storage->verify($artifact) : ['result' => 'missing'];
                 if (($check['result'] ?? '') !== 'valid') {
@@ -229,7 +270,7 @@ class MegaCloudBackup
             if ($sha256 === false) {
                 throw new RuntimeException('stage_unavailable');
             }
-            $remote = '/'.$settings->folder.'/'.$settings->instance_id.'/'.($copy->kind === 'system' ? 'system' : 'devices');
+            $remote = $this->remoteDirectory($settings, $copy, $artifact ?? null);
             $result = $this->bridge->call([
                 'action' => 'upload', 'local_name' => $copy->file_name,
                 'remote_path' => $remote, 'sha256' => $sha256, 'size' => $size,
@@ -286,6 +327,10 @@ class MegaCloudBackup
 
     private function applyRetention(object $settings): void
     {
+        if (! $settings->retention_enabled) {
+            return;
+        }
+
         $groups = DB::table('mega_backup_copies')->where('account_email', $settings->account_email)->where('status', 'verified')
             ->select('kind', 'device_id')->distinct()->get();
         foreach ($groups as $group) {
@@ -326,6 +371,41 @@ class MegaCloudBackup
         }
 
         return $path;
+    }
+
+    private function remoteDirectory(object $settings, object $copy, ?BackupArtifact $artifact): string
+    {
+        $root = '/'.$settings->folder;
+        if ($copy->kind === 'system') {
+            return $root.'/Sistema/'.$this->timezone->localNow()->format('d-m-Y');
+        }
+
+        $device = $artifact?->device;
+        if (! $device) {
+            throw new RuntimeException('artifact_unavailable');
+        }
+        $date = CarbonImmutable::parse($artifact->created_at)->setTimezone($this->timezone->get())->format('d-m-Y');
+
+        return $root.'/'.$this->remoteSegment($device->name, $device->id).'/'.$date;
+    }
+
+    private function remoteSegment(string $name, int $id): string
+    {
+        $slug = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', Str::ascii($name)), '-._');
+
+        return $slug === '' ? 'Equipamento-'.$id : (strlen($slug) > 80 ? substr($slug, 0, 65).'-'.$id : $slug);
+    }
+
+    private function deviceFileName(BackupArtifact $artifact): string
+    {
+        $safe = preg_replace('/[^A-Za-z0-9._-]+/', '-', Str::ascii((string) $artifact->original_filename));
+        $safe = trim((string) $safe, '-._');
+
+        $device = $artifact->device;
+        $deviceName = $device ? $this->remoteSegment($device->name, $device->id) : 'Equipamento-'.$artifact->device_id;
+        $suffix = preg_match('/_(\d{14}_.+)\z/', $safe, $matches) ? $matches[1] : ($safe !== '' ? $safe : 'backup');
+
+        return substr($deviceName.'_'.$suffix, 0, 160).'-'.$artifact->id.'.bmenc';
     }
 
     private function errorCode(Throwable $error): string
