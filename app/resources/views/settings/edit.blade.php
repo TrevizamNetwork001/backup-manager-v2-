@@ -144,6 +144,9 @@
     @if($megaBackup)
         @include('settings.mega-backup')
     @endif
+    @if(auth()->user()->hasRole(\App\Support\Rbac::ROLE_ADMIN))
+        @include('settings.system-restore')
+    @endif
 
     <details class="card settings-card settings-collapsible" id="timezone-settings" @if($errors->has('timezone') || request('panel') === 'timezone-settings') open @endif>
         <summary class="card__header">

@@ -24,6 +24,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $recoveredKeyFile = storage_path('app/private/recovery/APP_KEY.override');
+        if (is_file($recoveredKeyFile) && ! is_link($recoveredKeyFile)) {
+            $contents = @file_get_contents($recoveredKeyFile);
+            if (is_string($contents) && preg_match('/\AAPP_KEY=(base64:[A-Za-z0-9+\/]{43}=)\n?\z/D', $contents, $matches)) {
+                config()->set('app.key', $matches[1]);
+            }
+        }
         // Singleton so InstanceTimezone::get()'s per-instance cache (see that
         // class) is shared across the whole request instead of a fresh
         // (fresh-query) instance on every resolution — that was the actual

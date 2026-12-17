@@ -35,7 +35,7 @@ class SystemBackupArchive
 
         try {
             $process = new Process([
-                'pg_dump', '--format=custom', '--no-owner', '--no-acl',
+                'pg_dump', '--format=custom', '--compress=gzip:6', '--no-owner', '--no-acl',
                 '--host='.(string) $db['host'], '--port='.(string) $db['port'],
                 '--username='.(string) $db['username'], '--dbname='.(string) $db['database'],
                 '--file='.$dump,
@@ -89,7 +89,7 @@ class SystemBackupArchive
         }
     }
 
-    public function decryptFile(string $input, string $output): void
+    public function decryptFile(string $input, string $output, ?string $recoveryKey = null): void
     {
         if (file_exists($output)) {
             throw new RuntimeException('output_already_exists');
@@ -109,7 +109,7 @@ class SystemBackupArchive
             if (! str_starts_with($prefix, self::MAGIC)) {
                 throw new RuntimeException('invalid_archive');
             }
-            $state = sodium_crypto_secretstream_xchacha20poly1305_init_pull(substr($prefix, strlen(self::MAGIC)), $this->key());
+            $state = sodium_crypto_secretstream_xchacha20poly1305_init_pull(substr($prefix, strlen(self::MAGIC)), $this->key($recoveryKey));
             $final = false;
             while (! feof($source)) {
                 $lengthBytes = fread($source, 4);
@@ -244,9 +244,9 @@ class SystemBackupArchive
         }
     }
 
-    private function key(): string
+    private function key(?string $recoveryKey = null): string
     {
-        $configured = config('app.key');
+        $configured = $recoveryKey ?? config('app.key');
         if (! is_string($configured) || $configured === '') {
             throw new RuntimeException('app_key_missing');
         }

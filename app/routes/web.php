@@ -25,6 +25,7 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SystemBackupController;
 use App\Http\Controllers\SystemHealthController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WebSystemRestoreController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('landing'))->name('home');
@@ -64,6 +65,12 @@ Route::middleware(['auth', 'active', 'initial-setup'])->group(function () {
     Route::put('settings', [InstanceSettingsController::class, 'update'])->name('settings.update');
     Route::post('settings/recovery/app-key/download', [InstanceSettingsController::class, 'downloadAppKey'])
         ->middleware('throttle:3,1')->name('settings.recovery.app-key.download');
+    Route::post('settings/recovery/upload', [WebSystemRestoreController::class, 'upload'])
+        ->middleware('throttle:3,1')->name('settings.recovery.upload');
+    Route::post('settings/recovery/restore', [WebSystemRestoreController::class, 'restore'])
+        ->middleware('throttle:1,5')->name('settings.recovery.restore');
+    Route::delete('settings/recovery/upload', [WebSystemRestoreController::class, 'cancel'])
+        ->name('settings.recovery.cancel');
     Route::put('settings/system-backup', [SystemBackupController::class, 'update'])->name('settings.system-backup.update');
     Route::post('settings/system-backup/connect', [SystemBackupController::class, 'connect'])->middleware('throttle:6,1')->name('settings.system-backup.connect');
     Route::get('settings/system-backup/callback', [SystemBackupController::class, 'callback'])->name('settings.system-backup.callback');

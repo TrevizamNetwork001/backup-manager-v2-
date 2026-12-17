@@ -129,7 +129,7 @@ class MegaCloudBackup
             'device_total' => $total,
             'system_verified' => $counts['system:verified'] ?? 0,
             'failed_total' => $failed + ($counts['system:failed'] ?? 0),
-            'percent' => $total > 0 ? round(100 * $verified / $total, 1) : 0.0,
+            'percent' => $pending > 0 && $total > 0 ? round(100 * $verified / $total, 1) : 0.0,
         ];
     }
 

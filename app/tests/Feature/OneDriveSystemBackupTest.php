@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\OneDriveSystemBackup;
 use App\Services\SystemBackupArchive;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +104,9 @@ class OneDriveSystemBackupTest extends TestCase
             $this->assertSame(hash_file('sha256', $source), hash_file('sha256', $output));
             unlink($output);
             config(['app.key' => 'base64:'.base64_encode(str_repeat('x', 32))]);
+            $archive->decryptFile($encrypted, $output, 'base64:'.base64_encode(str_repeat('k', 32)));
+            $this->assertSame(hash_file('sha256', $source), hash_file('sha256', $output));
+            unlink($output);
             $this->expectException(\RuntimeException::class);
             $archive->decryptFile($encrypted, $output);
         } finally {
@@ -194,7 +198,7 @@ class OneDriveSystemBackupTest extends TestCase
     public function test_suspended_integration_has_no_scheduled_send(): void
     {
         config(['backup.onedrive_enabled' => false]);
-        $scheduledCommands = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+        $scheduledCommands = collect(app(Schedule::class)->events())
             ->pluck('command')->filter();
 
         $this->assertFalse($scheduledCommands->contains(

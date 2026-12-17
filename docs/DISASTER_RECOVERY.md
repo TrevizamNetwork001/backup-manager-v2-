@@ -73,6 +73,33 @@ recuperação conforme descrito acima.
 
 ## Procedimento de recuperação
 
+### Recuperação pelo painel com arquivo `.bmdb`
+
+Para uma cópia criptografada do banco baixada do MEGA, entre como administrador
+em **Configurações → Restaurar dados do sistema**. Selecione o arquivo `.bmdb`,
+digite a `APP_KEY` da instalação que produziu a cópia e clique em **Enviar e
+validar**. O arquivo é conferido sem alterar o banco atual. Em seguida,
+confirme sua senha atual, digite `RESTAURAR` e clique em **Restaurar dados**.
+Depois da restauração, entre com uma conta presente na cópia recuperada.
+
+O painel aceita arquivos de até 8 MB. Quando a cópia vem de uma versão anterior,
+o sistema tenta aplicar as migrações em um banco temporário e só continua se
+alcançar a estrutura da versão instalada. Para arquivos maiores ou migrações
+incompatíveis, use o procedimento manual abaixo com a versão correspondente e
+atualize o software depois. Antes de substituir o banco, o fluxo web cria uma
+cópia local de rollback em `app/storage/app/private/recovery/web-restore/`.
+O arquivo e a chave fornecida ficam em área privada durante a validação; a
+chave fica criptografada com a chave atual até o clique de restauração. A
+`APP_KEY` recuperada passa a ser carregada do arquivo privado
+`app/storage/app/private/recovery/APP_KEY.override`, inclusive após reiniciar.
+O arquivo `APP_KEY` da mesma pasta também é atualizado para permitir seu
+download pelo painel. Guarde a chave fora do servidor.
+
+A cópia `.bmdb` contém os dados do painel, não os arquivos físicos dos backups
+dos equipamentos. Recupere esses arquivos separadamente se precisar consultar
+o histórico antigo; novos backups dos equipamentos continuam conforme as
+políticas restauradas e a conectividade disponível.
+
 ### 1. Reinstalar a stack
 
 Clonar/copiar o repositório para o novo host, com `docker`/`docker compose`

@@ -61,7 +61,7 @@ class MegaCloudBackupTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
 
         $this->get(route('settings.edit'))->assertOk()->assertSee('Backup na nuvem · MEGA')
-            ->assertSee('Conectar MEGA')->assertSee('Progresso dos equipamentos');
+            ->assertSee('Conectar MEGA')->assertSee('Progresso do envio');
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('enabled'));
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('retention_enabled'));
     }
@@ -181,6 +181,18 @@ class MegaCloudBackupTest extends TestCase
             ->assertJsonPath('quota.used_bytes', 1048576)
             ->assertJsonPath('quota.free_bytes', 19922944)
             ->assertDontSee('teste@example.com');
+    }
+
+    public function test_progress_returns_to_zero_when_all_device_copies_are_verified(): void
+    {
+        DB::table('mega_backup_settings')->where('id', 1)->update(['account_email' => 'teste@example.com']);
+        DB::table('mega_backup_copies')->insert([
+            'kind' => 'device', 'account_email' => 'teste@example.com', 'file_name' => 'copy.gz.bmenc',
+            'status' => 'verified', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->assertSame(0.0, app(MegaCloudBackup::class)->progress()['percent']);
+        $this->assertSame(1, app(MegaCloudBackup::class)->progress()['device_verified']);
     }
 
     public function test_other_roles_and_http_cannot_connect(): void

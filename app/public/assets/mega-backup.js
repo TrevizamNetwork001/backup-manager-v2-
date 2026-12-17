@@ -41,7 +41,7 @@
                 setText('[data-mega-free]', formatSize(quota.free_bytes));
                 setText('[data-mega-total-space]', `Capacidade total: ${formatSize(quota.total_bytes)}`);
             }
-            setText('[data-mega-updated]', `Atualizado às ${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}. A lista de resultados é atualizada ao recarregar a página.`);
+            setText('[data-mega-updated]', `Atualizado às ${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}.`);
         } catch {
             setText('[data-mega-updated]', 'Não foi possível atualizar agora. A página continua disponível.');
         } finally {

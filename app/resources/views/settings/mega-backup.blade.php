@@ -27,7 +27,7 @@
         @endif
         <div class="mega-overview">
             <div class="mega-overview__progress">
-                <div class="mega-overview__heading"><span>Progresso dos equipamentos</span><strong data-mega-percent>{{ number_format($megaProgress['percent'] ?? 0, 1, ',', '.') }}%</strong></div>
+                <div class="mega-overview__heading"><span>Progresso do envio</span><strong data-mega-percent>{{ number_format($megaProgress['percent'] ?? 0, 1, ',', '.') }}%</strong></div>
                 <progress data-mega-progress value="{{ $megaProgress['percent'] ?? 0 }}" max="100" aria-label="Progresso dos backups de equipamentos"></progress>
                 <p><strong data-mega-verified>{{ $megaProgress['device_verified'] ?? 0 }}</strong> de <strong data-mega-total>{{ $megaProgress['device_total'] ?? 0 }}</strong> cópias verificadas · <span data-mega-pending>{{ $megaProgress['device_pending'] ?? 0 }}</span> na fila · <span data-mega-failed>{{ $megaProgress['device_failed'] ?? 0 }}</span> com falha</p>
             </div>

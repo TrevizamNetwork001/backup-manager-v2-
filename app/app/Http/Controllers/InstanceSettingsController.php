@@ -11,6 +11,7 @@ use App\Services\IntegrationApiSettings;
 use App\Services\MegaCloudBackup;
 use App\Services\OneDriveSystemBackup;
 use App\Services\RetentionSettings;
+use App\Services\WebSystemRestore;
 use App\Support\Rbac;
 use DateTimeZone;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class InstanceSettingsController extends Controller
 {
-    public function edit(Request $request, InstanceTimezone $timezone, RetentionSettings $retentionSettings, FtpAccessSettings $ftpAccess, IntegrationApiSettings $integrationApi, OneDriveSystemBackup $systemBackup, MegaCloudBackup $megaBackup): View
+    public function edit(Request $request, InstanceTimezone $timezone, RetentionSettings $retentionSettings, FtpAccessSettings $ftpAccess, IntegrationApiSettings $integrationApi, OneDriveSystemBackup $systemBackup, MegaCloudBackup $megaBackup, WebSystemRestore $webRestore): View
     {
         $this->authorize('settings.view');
 
@@ -71,6 +72,7 @@ class InstanceSettingsController extends Controller
                 ? $megaBackup->connection() : ['email' => null],
             'megaProgress' => $request->user()->hasRole(Rbac::ROLE_ADMIN) && $megaBackup->available()
                 ? $megaBackup->progress() : null,
+            'stagedSystemRestore' => $request->user()->hasRole(Rbac::ROLE_ADMIN) ? $webRestore->staged() : null,
             'integrationTokens' => $integrationApi->available()
                 ? IntegrationToken::query()->select(['id', 'name', 'scope', 'expires_at', 'revoked_at', 'created_at'])
                     ->orderByDesc('id')->limit(20)->get() : collect(),

@@ -543,7 +543,11 @@ chown -R 65534:33 app/storage app/bootstrap/cache
 RECOVERY_DIR="$PROJECT/app/storage/app/private/recovery"
 install -d -m 0700 -o 65534 -g 33 "$RECOVERY_DIR"
 RECOVERY_KEY_TEMP=$(mktemp)
-awk '/^APP_KEY=/{print; exit}' "$PROJECT/app/.env" > "$RECOVERY_KEY_TEMP"
+if [[ -f "$RECOVERY_DIR/APP_KEY.override" && ! -L "$RECOVERY_DIR/APP_KEY.override" ]]; then
+    cat "$RECOVERY_DIR/APP_KEY.override" > "$RECOVERY_KEY_TEMP"
+else
+    awk '/^APP_KEY=/{print; exit}' "$PROJECT/app/.env" > "$RECOVERY_KEY_TEMP"
+fi
 if ! grep -Eq '^APP_KEY=base64:[A-Za-z0-9+/]{43}=$' "$RECOVERY_KEY_TEMP"; then
     rm -f "$RECOVERY_KEY_TEMP"
     echo 'APP_KEY inválida; pasta de recuperação não preparada.' >&2
@@ -601,6 +605,7 @@ server {
     listen $HTTPS_PORT ssl;
     server_name $HOST;
     access_log /var/log/nginx/backup-manager-v2-$HTTPS_PORT-access.log backup_manager_audit;
+    client_max_body_size 9m;
     ssl_certificate $TLS_CERT;
     ssl_certificate_key $TLS_KEY;
     ssl_session_tickets off;
