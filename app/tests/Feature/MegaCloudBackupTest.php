@@ -65,6 +65,41 @@ class MegaCloudBackupTest extends TestCase
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('retention_enabled'));
     }
 
+    public function test_history_shows_device_names_readable_sizes_and_context_for_manual_system_copy(): void
+    {
+        $artifact = $this->artifact();
+        $artifact->original_filename = 'switch-config.rsc';
+        $artifact->save();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_system' => true, 'copy_devices' => true,
+        ]);
+        DB::table('mega_backup_copies')->insert([
+            'kind' => 'device', 'account_email' => 'teste@example.com',
+            'backup_artifact_id' => $artifact->id, 'device_id' => $artifact->device_id,
+            'file_name' => 'Switch-Teste_switch-config.rsc-1.bmenc',
+            'status' => 'verified', 'size_bytes' => 2 * 1048576,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('mega_backup_copies')->insert([
+            'kind' => 'system', 'account_email' => 'teste@example.com',
+            'file_name' => 'system-test.bmdb', 'status' => 'verified',
+            'size_bytes' => 512 * 1024, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('settings.edit'))->assertOk()
+            ->assertSee('Cópia manual dos dados do sistema')
+            ->assertSee('Solicitar cópia agora')
+            ->assertSee('Switch Teste')
+            ->assertSee('switch-config.rsc')
+            ->assertSee('2,0 MB')
+            ->assertSee('512,0 KB');
+    }
+
     public function test_admin_connects_without_persisting_password_or_mfa(): void
     {
         $bridge = Mockery::mock(MegaBridgeClient::class);

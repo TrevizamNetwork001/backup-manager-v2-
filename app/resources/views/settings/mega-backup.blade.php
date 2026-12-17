@@ -113,26 +113,33 @@
             <div class="settings-form__actions"><button class="btn btn--primary" type="submit">Salvar configuração</button></div>
         </form>
         @if($megaBackup->enabled && $megaBackup->copy_system)
-            <form method="POST" action="{{ route('settings.mega-backup.run') }}">@csrf <button class="btn btn--secondary" type="submit">Copiar sistema agora</button></form>
+            <div class="mega-manual">
+                <div>
+                    <h3>Cópia manual dos dados do sistema</h3>
+                    <p>Solicite uma cópia criptografada dos cadastros e configurações agora, sem alterar o horário diário. O agendador fará o envio ao MEGA.</p>
+                </div>
+                <form method="POST" action="{{ route('settings.mega-backup.run') }}">@csrf <button class="btn btn--secondary" type="submit">Solicitar cópia agora</button></form>
+            </div>
         @endif
 
-        <h3>Últimos resultados</h3>
+        <div class="mega-section-heading"><h3>Últimos resultados</h3><p>As 20 cópias mais recentes concluídas ou com falha.</p></div>
         @if($megaCopies->isEmpty())
             <p>Nenhuma cópia concluída ainda.</p>
         @else
-            <div class="table-responsive">
-                <table class="table">
-                    <thead><tr><th>Tipo</th><th>Arquivo</th><th>Status</th><th>Tamanho</th><th>Ações</th></tr></thead>
+            <div class="table-shell mega-history" role="region" aria-label="Histórico das cópias no MEGA" tabindex="0">
+                <table class="data-table">
+                    <thead><tr><th>Origem</th><th>Última atividade</th><th>Arquivo original</th><th>Tamanho</th><th>Status</th><th>Ação</th></tr></thead>
                     <tbody>
                         @foreach($megaCopies as $copy)
                             <tr>
-                                <td>{{ $copy->kind === 'system' ? 'Sistema' : 'Equipamento #'.$copy->device_id }}</td>
-                                <td>{{ $copy->file_name }}</td>
-                                <td>{{ match ($copy->status) { 'verified' => 'Verificada', 'failed' => 'Falhou', 'deleted' => 'Removida pela retenção', default => 'Pendente' } }}</td>
-                                <td>{{ $copy->size_bytes ? number_format($copy->size_bytes / 1024, 1, ',', '.') . ' KB' : '—' }}</td>
-                                <td>
+                                <td><span class="entity-cell"><strong class="entity-cell__title">{{ $copy->kind === 'system' ? 'Dados do sistema' : ($copy->device_name ?? 'Equipamento removido') }}</strong><small class="entity-cell__meta">{{ $copy->kind === 'system' ? 'Banco e configurações' : 'Equipamento #'.$copy->device_id }}</small></span></td>
+                                <td class="tech-value">{{ \Carbon\CarbonImmutable::parse($copy->updated_at, 'UTC')->setTimezone(app(\App\Services\InstanceTimezone::class)->get())->format('d/m/Y H:i') }}</td>
+                                <td><span class="mega-history__file" title="{{ $copy->file_name }}">{{ $copy->kind === 'system' ? 'Cópia do sistema' : ($copy->source_filename ?: $copy->file_name) }}</span><small class="mega-history__file-meta">Arquivo criptografado no MEGA</small></td>
+                                <td class="tech-value">@if($copy->size_bytes !== null){{ $copy->size_bytes >= 1048576 ? number_format($copy->size_bytes / 1048576, 1, ',', '.').' MB' : number_format($copy->size_bytes / 1024, 1, ',', '.').' KB' }}@else—@endif</td>
+                                <td><span class="badge badge--{{ match ($copy->status) { 'verified' => 'success', 'failed' => 'danger', 'deleted' => 'neutral', default => 'warning' } }}">{{ match ($copy->status) { 'verified' => 'Verificada', 'failed' => 'Falhou', 'deleted' => 'Removida', default => 'Pendente' } }}</span></td>
+                                <td class="mega-history__action">
                                     @if($copy->status === 'verified')
-                                        <a href="{{ route('settings.mega-backup.copies.download', $copy->id) }}">Baixar</a>
+                                        <a class="btn btn--secondary" href="{{ route('settings.mega-backup.copies.download', $copy->id) }}">Baixar</a>
                                     @elseif($copy->status === 'failed')
                                         <form method="POST" action="{{ route('settings.mega-backup.copies.retry', $copy->id) }}">@csrf <button class="btn btn--secondary" type="submit">Tentar novamente</button></form>
                                     @endif

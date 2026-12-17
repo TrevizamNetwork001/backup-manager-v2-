@@ -555,6 +555,25 @@ textarea.form-control { resize: vertical; }
 .mega-path-example strong { color: var(--color-text-secondary); font-weight: 600; }
 .mega-retention { display: grid; gap: 14px; padding: 14px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); }
 .mega-activation .mega-choice { border-color: var(--color-primary); }
+.mega-manual { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); background: var(--color-surface-soft); }
+.mega-manual > div { min-width: 0; }
+.mega-manual h3 { margin: 0 0 5px; color: var(--color-text); font-size: 15px; }
+.mega-manual p { max-width: 68ch; margin: 0; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; }
+.mega-manual form { flex: none; margin: 0; }
+.mega-history { border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); }
+.mega-history .data-table { min-width: 790px; table-layout: fixed; }
+.mega-history .data-table th, .mega-history .data-table td { padding: 10px 12px; }
+.mega-history .data-table th:nth-child(1) { width: 19%; }
+.mega-history .data-table th:nth-child(2) { width: 15%; }
+.mega-history .data-table th:nth-child(3) { width: 30%; }
+.mega-history .data-table th:nth-child(4) { width: 11%; }
+.mega-history .data-table th:nth-child(5) { width: 12%; }
+.mega-history .data-table th:nth-child(6) { width: 13%; }
+.mega-history__file { display: block; max-width: 100%; overflow-wrap: anywhere; color: var(--color-text); font-size: 12px; line-height: 1.4; }
+.mega-history__file-meta { display: block; margin-top: 3px; color: var(--color-text-muted); font-size: 11px; }
+.mega-history__action .btn { min-height: 30px; padding: 5px 10px; white-space: normal; text-align: center; }
+.mega-history__action form { margin: 0; }
+@media (max-width: 620px) { .mega-manual { align-items: stretch; flex-direction: column; } .mega-manual form, .mega-manual .btn { width: 100%; } }
 @media (max-width: 680px) { .mega-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mega-overview__progress { grid-column: span 2; } .mega-account__actions { width: 100%; } }
 @media (max-width: 480px) { .mega-overview { grid-template-columns: 1fr; } .mega-overview__progress { grid-column: auto; } .mega-form-grid { grid-template-columns: 1fr; } .mega-account__actions .btn { min-width: 0; } }
 .notification-test-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-5); }
