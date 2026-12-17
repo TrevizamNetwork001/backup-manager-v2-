@@ -140,6 +140,19 @@ def verify_download(remote, expected_sha256, expected_size):
             raise BridgeError('verification_failed')
 
 
+def ensure_remote_directory(remote):
+    try:
+        command('mega-ls', remote, timeout=60)
+        return
+    except BridgeError:
+        pass
+    try:
+        command('mega-mkdir', '-p', remote, timeout=60)
+    except BridgeError:
+        # A parallel attempt can create the same directory first.
+        command('mega-ls', remote, timeout=60)
+
+
 def dispatch(request):
     action = request.get('action')
     if action == 'status':
@@ -156,7 +169,7 @@ def dispatch(request):
     if action == 'upload':
         path = stage_path(request.get('local_name'), True)
         remote = remote_path(request.get('remote_path'))
-        command('mega-mkdir', '-p', remote, timeout=60)
+        ensure_remote_directory(remote)
         remote_file = remote + '/' + path.name
         try:
             existing = command('mega-ls', remote_file, timeout=60).strip()
