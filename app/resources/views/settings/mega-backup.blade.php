@@ -44,7 +44,7 @@
             </div>
         @endif
         @if(session('mega_usage'))
-            <pre>{{ session('mega_usage') }}</pre>
+            <p role="status">{{ session('mega_usage') }}</p>
         @endif
 
         <form method="POST" action="{{ route('settings.mega-backup.update') }}" class="settings-form stack">
@@ -81,9 +81,11 @@
             <form method="POST" action="{{ route('settings.mega-backup.run') }}">@csrf <button class="btn btn--secondary" type="submit">Copiar sistema agora</button></form>
         @endif
 
-        <h3>Cópias recentes</h3>
+        <h3>Andamento das cópias</h3>
+        <p>Verificadas: <strong>{{ $megaCopyCounts['verified'] ?? 0 }}</strong> · Na fila: <strong>{{ $megaCopyCounts['pending'] ?? 0 }}</strong> · Com falha: <strong>{{ $megaCopyCounts['failed'] ?? 0 }}</strong></p>
+        <h3>Últimos resultados</h3>
         @if($megaCopies->isEmpty())
-            <p>Nenhuma cópia enviada ainda.</p>
+            <p>Nenhuma cópia concluída ainda.</p>
         @else
             <div class="table-responsive">
                 <table class="table">

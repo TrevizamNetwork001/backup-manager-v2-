@@ -59,7 +59,8 @@ class MegaCloudBackupTest extends TestCase
         $this->app->instance(MegaBridgeClient::class, $bridge);
         $this->actingAs(User::factory()->admin()->create());
 
-        $this->get(route('settings.edit'))->assertOk()->assertSee('Backup na nuvem · MEGA')->assertSee('Conectar MEGA');
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Backup na nuvem · MEGA')
+            ->assertSee('Conectar MEGA')->assertSee('Andamento das cópias');
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('enabled'));
     }
 
@@ -80,6 +81,17 @@ class MegaCloudBackupTest extends TestCase
         $this->assertFalse((bool) $row->enabled);
         $this->assertStringNotContainsString('senha-sintetica', json_encode($row));
         $this->assertStringNotContainsString('123456', json_encode($row));
+    }
+
+    public function test_mega_space_is_presented_in_portuguese(): void
+    {
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'usage'], 40)->andReturn([
+            'raw' => "Cloud drive: 3388724 in 7 file(s)\nUSED STORAGE: 3388724 0.02% of 21474836480\n",
+        ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertSame('Espaço usado: 3,2 MB de 20,0 GB.', app(MegaCloudBackup::class)->usage());
     }
 
     public function test_other_roles_and_http_cannot_connect(): void

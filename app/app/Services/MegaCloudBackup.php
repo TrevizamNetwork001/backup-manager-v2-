@@ -82,7 +82,18 @@ class MegaCloudBackup
 
     public function usage(): string
     {
-        return (string) ($this->bridge->call(['action' => 'usage'], 40)['raw'] ?? '');
+        $output = (string) ($this->bridge->call(['action' => 'usage'], 40)['raw'] ?? '');
+        if (! preg_match('/USED STORAGE:\s*(\d+)\s+[0-9.,]+%\s+of\s+(\d+)/i', $output, $matches)) {
+            return 'Conta conectada. O MEGA não informou o espaço disponível.';
+        }
+
+        $used = (int) $matches[1];
+        $total = (int) $matches[2];
+        $format = static fn (int $bytes): string => $bytes >= 1073741824
+            ? number_format($bytes / 1073741824, 1, ',', '.').' GB'
+            : number_format($bytes / 1048576, 1, ',', '.').' MB';
+
+        return 'Espaço usado: '.$format($used).' de '.$format($total).'.';
     }
 
     /** Runs a bounded amount of work; local backups never depend on the result. */

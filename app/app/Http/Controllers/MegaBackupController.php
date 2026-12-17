@@ -99,7 +99,7 @@ class MegaBackupController extends Controller
             $request->user()->id, $request->ip());
 
         return $this->back()->with('success', 'Conexão MEGA testada com sucesso.')
-            ->with('mega_usage', preg_replace('/\x1B\[[0-9;]*[A-Za-z]/', '', $usage));
+            ->with('mega_usage', $usage);
     }
 
     public function run(Request $request, MegaCloudBackup $backup, AuditEvents $audit): RedirectResponse
