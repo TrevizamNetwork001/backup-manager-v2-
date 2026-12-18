@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.116 — 18/12/2026
+
+O componente de fabricante passa a mostrar nome seguido do ícone. Na tabela de artefatos, a coluna de fabricante usa 122 px, marcador de 20 px e largura mínima de 872 px. O nome usa uma linha e reticências para nomes personalizados maiores. Sem migration ou alteração dos backups.
+
 ## Código v2.6.115 — 18/12/2026
 
 Ajuste apenas de CSS na tabela de artefatos: fabricante de 160 para 138 px, marcador de 30 para 26 px e largura mínima de 910 para 888 px. Mantém espaço para A10 Networks e FiberHome, reduzindo o vazio antes de Tipo. Sem migration ou alteração dos backups.

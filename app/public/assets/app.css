@@ -3616,12 +3616,12 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .artifact-list, .artifact-detail-panel { min-width: 0; overflow: hidden; border: 1px solid #1a3b5d; border-radius: 10px; background: #06192e; }
 .artifact-detail-panel { scroll-margin-top: 88px; }
 .artifact-list .empty-state { padding: 48px 16px; }
-.artifact-table { width: 100%; min-width: 888px !important; table-layout: fixed; }
+.artifact-table { width: 100%; min-width: 872px !important; table-layout: fixed; }
 .artifact-table th:nth-child(1), .artifact-table td:nth-child(1) { width: 38px; }
 .artifact-table th:nth-child(2), .artifact-table td:nth-child(2) { width: 88px; }
 .artifact-table th:nth-child(3), .artifact-table td:nth-child(3) { width: 112px; }
 .artifact-table th:nth-child(4), .artifact-table td:nth-child(4) { width: 82px; }
-.artifact-table th:nth-child(5), .artifact-table td:nth-child(5) { width: 138px; }
+.artifact-table th:nth-child(5), .artifact-table td:nth-child(5) { width: 122px; }
 .artifact-table th:nth-child(6), .artifact-table td:nth-child(6) { width: 62px; }
 .artifact-table th:nth-child(7), .artifact-table td:nth-child(7) { width: 105px; }
 .artifact-table th:nth-child(8), .artifact-table td:nth-child(8) { width: 65px; }
@@ -3650,8 +3650,10 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .vendor-cell__mark img { display: block; max-width: 22px; max-height: 22px; width: auto; height: auto; object-fit: contain; }
 .vendor-cell__mark--initials { border-color: #345b7b; background: #153754; color: #cce6fb; font-size: 9px; font-weight: 800; letter-spacing: -.02em; }
 .vendor-cell__name { line-height: 1.25; }
-.artifact-table .vendor-cell { gap: 4px; }
-.artifact-table .vendor-cell__mark { flex-basis: 26px; width: 26px; }
+.artifact-table .vendor-cell { gap: 3px; }
+.artifact-table .vendor-cell__mark { flex-basis: 20px; width: 20px; height: 22px; }
+.artifact-table .vendor-cell__mark img { max-width: 16px; max-height: 16px; }
+.artifact-table .vendor-cell__mark--initials { font-size: 8px; }
 .artifact-table .vendor-cell__name { overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; white-space: nowrap; }
 .artifact-detail-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 15px 17px; border-bottom: 1px solid #1a3b5d; background: #0b233b; cursor: pointer; list-style: none; }
 .artifact-detail-panel__header::-webkit-details-marker { display: none; }
@@ -3694,7 +3696,7 @@ body:has(.health-reference) .content { padding-top: 20px; }
     .artifact-index .artifact-select-cell::before { content: "Selecionar"; }
 }
 @media (min-width: 1161px) and (max-width: 1280px) {
-    .artifact-index .artifact-table, .artifact-index .artifact-table tbody { display: table; min-width: 888px !important; }
+    .artifact-index .artifact-table, .artifact-index .artifact-table tbody { display: table; min-width: 872px !important; }
     .artifact-index .artifact-table thead { display: table-header-group; }
     .artifact-index .artifact-table tbody tr { display: table-row; padding: 0; }
     .artifact-index .artifact-table td { display: table-cell; padding: 10px 9px; border-bottom: 1px solid #102e49; white-space: nowrap; }

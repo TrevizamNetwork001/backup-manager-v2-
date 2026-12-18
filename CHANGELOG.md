@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.116 · 18/12/2026
+
+- Exibe o nome do fabricante antes do ícone e compacta a coluna na tabela de artefatos, aproximando o espaçamento da v2.6.78 sem cortar os nomes A10 Networks e FiberHome.
+
 ## v2.6.115 · 18/12/2026
 
 - Reduz o espaço entre Fabricante e Tipo na tabela de artefatos, mantendo os nomes "A10 Networks" e "FiberHome" em uma linha.
