@@ -509,6 +509,30 @@ textarea.form-control { resize: vertical; }
 .settings-recovery__form { gap: 14px; margin-top: 16px; }
 .settings-recovery__form .settings-form__actions { justify-content: flex-start; padding-top: 14px; }
 @media (max-width: 640px) { .settings-recovery .settings-recovery__body { grid-template-columns: minmax(0, 1fr); } .settings-recovery__form .btn { width: 100%; } }
+.system-restore { overflow: hidden; }
+.system-restore > summary { align-items: center; gap: 14px; }
+.system-restore[open] > summary { border-bottom: 1px solid var(--color-border-soft); }
+.system-restore__heading { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.system-restore__heading > div { min-width: 0; }
+.system-restore__icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; color: var(--color-primary); background: var(--color-surface-soft); }
+.system-restore__body { display: grid; gap: 18px; padding-top: 18px !important; }
+.system-restore__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.system-restore__step { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 11px 13px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); color: var(--color-text-muted); background: var(--color-surface-elevated); font-size: 12px; }
+.system-restore__step strong { display: grid; place-items: center; flex: none; width: 23px; height: 23px; border-radius: 50%; background: var(--color-surface-soft); color: inherit; }
+.system-restore__step.is-current { border-color: var(--color-primary); color: var(--color-text); }
+.system-restore__step.is-current strong { background: var(--color-primary); color: white; }
+.system-restore__step.is-complete { color: var(--color-success); }
+.system-restore__notice { display: flex; gap: 9px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--color-surface-soft); color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; }
+.system-restore__notice .icon { flex: none; }
+.system-restore__panel { min-width: 0; padding: 18px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-sm); background: var(--color-surface-elevated); }
+.system-restore__panel-heading h3 { margin: 0 0 5px; font-size: 16px; color: var(--color-text); }
+.system-restore__panel-heading p { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; }
+.system-restore__validated { display: flex; gap: 10px; align-items: flex-start; min-width: 0; padding: 13px 15px; border: 1px solid var(--color-success); border-radius: var(--radius-sm); color: var(--color-success); background: var(--color-success-bg); }
+.system-restore__validated .icon { flex: none; }
+.system-restore__validated div { display: grid; gap: 3px; min-width: 0; }
+.system-restore__validated span { overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; }
+.system-restore__cancel { margin-top: -5px; }
+@media (max-width: 600px) { .system-restore__steps { grid-template-columns: 1fr; } .system-restore__panel { padding: 14px; } .system-restore__panel .btn { width: 100%; } }
 .settings-current-time { margin: 0 0 var(--space-5); color: var(--color-text-secondary); font-size: var(--font-size-label); }
 .settings-current-time strong { color: var(--color-text); font-variant-numeric: tabular-nums; }
 .settings-current-time span { color: var(--color-text-muted); }
@@ -2005,7 +2029,7 @@ a.pagination__button:focus-visible { outline: 2px solid var(--color-primary); ou
 .audit-page .audit-history-table .data-table td:last-child .btn { white-space: nowrap; }
 .audit-page .tech-value { white-space: normal; overflow-wrap: anywhere; }
 .audit-ip { display: inline-block; max-width: 23ch; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
-.audit-account { display: inline-block; white-space: nowrap; }
+.audit-account { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 .audit-compact-table th, .audit-compact-table td { padding: var(--space-2) var(--space-3); }
 .audit-geo-country { display: inline-flex; align-items: center; gap: var(--space-2); }
 .audit-geo-country img { display: block; flex: none; width: 23px; height: 16px; border-radius: 2px; border: 1px solid var(--color-border-soft); object-fit: cover; }

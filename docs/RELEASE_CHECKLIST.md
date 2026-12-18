@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.114 — 18/12/2026
+
+Altera apenas a apresentação da restauração do sistema e da coluna Conta na Auditoria. O fluxo de upload, validação e restauração permanece o mesmo. Sem migration ou alteração dos backups. Testes: WebSystemRestoreTest e AuditTest em ambiente isolado; compilação Blade. Reverter para v2.6.113 restaura o layout anterior.
+
 ## Código v2.6.113 — 18/12/2026
 
 Amplia a coluna Fabricante para 160 px e a largura mínima da tabela para 910 px, preservando os nomes A10 Networks e FiberHome em uma linha. A v2.6.112 foi interrompida antes da instalação ao identificar o segundo nome afetado. Sem migration ou alteração dos backups.
