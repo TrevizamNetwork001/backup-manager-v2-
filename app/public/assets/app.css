@@ -3511,16 +3511,16 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .health-meter__track--warning span { background: #ffc43b; }
 .health-meter__track--critical span { background: #ff525e; }
 .health-kpi__capacity { margin-top: 4px; text-align: right; }
-.health-columns { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 18px; }
-.health-summary-stack { display: grid; align-content: start; gap: 18px; min-width: 0; }
+.health-columns { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 18px; }
+.health-columns > .health-services { grid-column: 1 / -1; }
 .health-panel__heading { display: flex; align-items: center; gap: 18px; min-width: 0; margin-bottom: 16px; }
 .health-panel__heading > div { flex: 1; min-width: 0; }
 .health-panel__heading h2 { margin: 0; font-size: var(--font-size-section-title); font-weight: var(--font-weight-semibold); line-height: var(--line-height-heading); }
 .health-panel__heading p { margin: 5px 0 0; color: var(--color-text-secondary); font-size: var(--font-size-label); line-height: 1.5; }
 .health-services, .health-alerts { padding: 16px; }
 .health-services ul, .health-alerts ul { margin: 0; padding: 0; list-style: none; }
+.health-services ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .health-services li { border: 1px solid var(--color-border-soft); border-radius: 12px; }
-.health-services li + li { margin-top: -1px; }
 .health-services li a { display: flex; align-items: center; gap: 22px; min-height: 49px; padding: 8px 12px; color: var(--color-text); font-size: var(--font-size-body); text-decoration: none; }
 .health-services li a > .icon { color: var(--color-text-secondary); width: 24px; height: 24px; }
 .health-services li .badge { margin-left: auto; }
@@ -3559,6 +3559,7 @@ body:has(.health-reference) .content { padding-top: 20px; }
 @media (max-width: 1150px) {
     .health-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .health-columns { grid-template-columns: minmax(0, 1fr); }
+    .health-columns > .health-services { grid-column: auto; }
     .health-services ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .health-services li + li { margin: 0; }
     .health-services li a { gap: 12px; }

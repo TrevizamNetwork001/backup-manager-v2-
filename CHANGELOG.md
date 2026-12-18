@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.121 · 18/12/2026
+
+- Alinha os painéis “Backups armazenados” e “Alertas e atenção” na mesma linha e altura na Saúde do sistema. “Saúde dos serviços” fica abaixo, com os componentes distribuídos em duas colunas em telas largas. Sem mudança em dados ou backups.
+
 ## v2.6.120 · 18/12/2026
 
 - Acrescenta logos locais para C-DATA, Cisco, FiberHome, Hillstone, Juniper, Parks, VSOL e ZTE na identificação de fabricantes dos artefatos. Huawei e MikroTik continuam com seus ícones; A10 Networks, Datacom e Intelbras mantêm siglas legíveis.

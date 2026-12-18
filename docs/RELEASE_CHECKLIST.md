@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.121 — 18/12/2026
+
+Reorganização visual da Saúde do sistema: os dois painéis superiores dividem a mesma linha e a saúde dos serviços ocupa a linha seguinte. Em telas menores, os três painéis ficam empilhados. Sem migration ou alteração de dados. Validar compilação Blade e comportamento responsivo na homologação; a v2.6.120 restaura o layout anterior.
+
 ## Código v2.6.120 — 18/12/2026
 
 Mudança de apresentação: logos locais para oito fabricantes adicionais e avatares Gato/Pica-pau nos dois presets anteriores. As chaves dos avatares, os dados e os backups não mudam. As origens dos arquivos de marca estão em `docs/VENDOR_LOGOS.md`. Validar compilação Blade, todos os 13 fabricantes e os dois presets de avatar em homologação. O rollback para v2.6.119 restaura os arquivos e rótulos anteriores.

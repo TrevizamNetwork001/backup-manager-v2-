@@ -115,23 +115,10 @@
     </div>
 
     <div class="health-columns">
-        <div class="health-summary-stack">
-            <article class="health-panel health-kpi">
-                <span class="health-icon"><x-icon name="database" /></span>
-                <div class="health-kpi__content"><h2>Backups armazenados</h2><strong>{{ isset($storage['backup_bytes']) ? $formatBytes($storage['backup_bytes']) : '—' }}</strong><p>{{ isset($storage['backup_count']) ? number_format($storage['backup_count'], 0, ',', '.').' arquivo(s) disponível(is)' : 'Contagem indisponível' }}</p><small>Soma dos arquivos de backup locais registrados como disponíveis.</small></div>
-            </article>
-            <section class="health-panel health-services" aria-labelledby="services-health-title">
-                <div class="health-panel__heading"><span class="health-icon"><x-icon name="settings" /></span><div><h2 id="services-health-title">Saúde dos serviços</h2><p>Estado dos componentes principais do Backup Manager.</p></div></div>
-                <ul>
-                    @foreach(['database', 'redis', 'engine', 'driver_registry', 'worker', 'scheduler', 'ftp', 'file_server'] as $name)
-                        @if(isset($checksByName[$name]))
-                            @php $check = $checksByName[$name]; @endphp
-                            <li><a href="#health-check-{{ $name }}" data-health-target="health-check-{{ $name }}"><x-icon :name="$icons[$name]" /><span>{{ $labels[$name] }}</span><span class="badge badge--{{ $statusOf($check['status'])->badgeVariant() }}">{{ $checkLabel($check) }}</span></a></li>
-                        @endif
-                    @endforeach
-                </ul>
-            </section>
-        </div>
+        <article class="health-panel health-kpi health-stored-backups">
+            <span class="health-icon"><x-icon name="database" /></span>
+            <div class="health-kpi__content"><h2>Backups armazenados</h2><strong>{{ isset($storage['backup_bytes']) ? $formatBytes($storage['backup_bytes']) : '—' }}</strong><p>{{ isset($storage['backup_count']) ? number_format($storage['backup_count'], 0, ',', '.').' arquivo(s) disponível(is)' : 'Contagem indisponível' }}</p><small>Soma dos arquivos de backup locais registrados como disponíveis.</small></div>
+        </article>
         <section class="health-panel health-alerts" aria-labelledby="health-alerts-title">
             <div class="health-panel__heading"><span class="health-icon health-icon--warning"><x-icon name="bell" /></span><div><h2 id="health-alerts-title">Alertas e atenção</h2><p>Apenas componentes com problemas ou sem dados recentes.</p></div></div>
             <div class="health-counts health-alerts__counts">
@@ -145,6 +132,17 @@
                 @empty
                     <li class="health-empty"><x-icon name="check-circle" />Nenhum componente em alerta nesta verificação.</li>
                 @endforelse
+            </ul>
+        </section>
+        <section class="health-panel health-services" aria-labelledby="services-health-title">
+            <div class="health-panel__heading"><span class="health-icon"><x-icon name="settings" /></span><div><h2 id="services-health-title">Saúde dos serviços</h2><p>Estado dos componentes principais do Backup Manager.</p></div></div>
+            <ul>
+                @foreach(['database', 'redis', 'engine', 'driver_registry', 'worker', 'scheduler', 'ftp', 'file_server'] as $name)
+                    @if(isset($checksByName[$name]))
+                        @php $check = $checksByName[$name]; @endphp
+                        <li><a href="#health-check-{{ $name }}" data-health-target="health-check-{{ $name }}"><x-icon :name="$icons[$name]" /><span>{{ $labels[$name] }}</span><span class="badge badge--{{ $statusOf($check['status'])->badgeVariant() }}">{{ $checkLabel($check) }}</span></a></li>
+                    @endif
+                @endforeach
             </ul>
         </section>
     </div>
