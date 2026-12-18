@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.115 — 18/12/2026
+
+Ajuste apenas de CSS na tabela de artefatos: fabricante de 160 para 138 px, marcador de 30 para 26 px e largura mínima de 910 para 888 px. Mantém espaço para A10 Networks e FiberHome, reduzindo o vazio antes de Tipo. Sem migration ou alteração dos backups.
+
 ## Código v2.6.114 — 18/12/2026
 
 Altera apenas a apresentação da restauração do sistema e da coluna Conta na Auditoria. O fluxo de upload, validação e restauração permanece o mesmo. Sem migration ou alteração dos backups. Testes: WebSystemRestoreTest e AuditTest em ambiente isolado; compilação Blade. Reverter para v2.6.113 restaura o layout anterior.
