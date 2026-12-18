@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.118 — 18/12/2026
+
+O `update.sh` compara `compose.yml`, `docker/` e `engine/requirements.txt` entre os commits. Se não houver mudança nesses arquivos, verifica se todas as imagens dos serviços com `build` existem localmente e reutiliza as imagens. Se houver mudança, faltar uma imagem ou falhar a inspeção, mantém `docker compose build`. O rollback automático continua reconstruindo por segurança. O primeiro upgrade para v2.6.118 é executado pelo script da versão instalada e ainda usa a construção antiga. Sem migration ou alteração de dados. Validar `scripts/test_update_channel.py`, `bash -n update.sh`, atualização real em homologação e um próximo upgrade de código para observar a mensagem de reutilização.
+
 ## Código v2.6.117 — 18/12/2026
 
 Reversão visual da v2.6.116. Os arquivos `app/public/assets/app.css` e `app/resources/views/components/vendor-badge.blade.php` são idênticos aos da v2.6.115. A tag mantém a sequência de atualização para uso do `update.sh`. Sem migration ou alteração dos backups.

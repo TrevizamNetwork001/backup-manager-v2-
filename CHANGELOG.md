@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.118 · 18/12/2026
+
+- O atualizador reutiliza as imagens Docker existentes quando os arquivos usados na construção não mudaram, acelerando releases só de código ou interface. Continua reconstruindo quando a infraestrutura muda ou falta uma imagem local. O pedido de confirmação agora fala em atualização. A primeira atualização para esta versão ainda usa o script anterior; o caminho rápido vale a partir dos upgrades seguintes.
+
 ## v2.6.117 · 18/12/2026
 
 - Restaura o layout de Fabricante da v2.6.115 na página de artefatos após avaliação visual em homologação. Não altera backups nem banco de dados.

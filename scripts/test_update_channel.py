@@ -186,6 +186,55 @@ class UpdateChannelTest(unittest.TestCase):
         self.assertLess(discovery, restart)
         self.assertLess(restart, migration)
 
+    @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
+    def test_update_reuses_present_images_when_build_inputs_are_unchanged(self):
+        self._check_build_decision(image_present=True, expected_build=False)
+
+    @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
+    def test_update_builds_when_a_local_image_is_missing(self):
+        self._check_build_decision(image_present=False, expected_build=True)
+
+    @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
+    def test_update_builds_when_a_dockerfile_changes(self):
+        run("git", "checkout", "-q", self.release, cwd=self.project)
+        (self.project / "docker" / "php").mkdir(parents=True)
+        (self.project / "docker" / "php" / "Dockerfile").write_text("FROM scratch\n")
+        run("git", "add", "docker/php/Dockerfile", cwd=self.project)
+        run("git", "commit", "-qm", "change image", cwd=self.project)
+        run("git", "tag", "-f", "v2.6.21", cwd=self.project)
+        run("git", "checkout", "-q", self.installed, cwd=self.project)
+        self._check_build_decision(image_present=True, expected_build=True, expect_inspect=False)
+
+    def _check_build_decision(self, image_present, expected_build, expect_inspect=True):
+        calls = self.base / "docker-calls"
+        (self.bin / "docker").write_text(
+            "#!/bin/sh\n"
+            "printf '%s\\n' \"$*\" >> \"$UPDATE_CALLS\"\n"
+            "if [ \"$*\" = 'compose config --format json' ]; then\n"
+            "  printf '%s\\n' '{\"name\":\"backup-manager-v2\",\"services\":{\"app\":{\"build\":{}}}}'\n"
+            "fi\n"
+            "if [ \"$*\" = 'image inspect backup-manager-v2-app' ]; then\n"
+            "  [ \"$UPDATE_IMAGE_PRESENT\" = 1 ] || exit 1\n"
+            "fi\n"
+        )
+        for binary in ("docker", "install", "systemctl", "chown"):
+            path = self.bin / binary
+            if binary != "docker":
+                path.write_text("#!/bin/sh\nexit 0\n")
+            path.chmod(0o755)
+        env = os.environ.copy()
+        env["PATH"] = f"{self.bin}:{env['PATH']}"
+        env["UPDATE_CALLS"] = str(calls)
+        env["UPDATE_IMAGE_PRESENT"] = "1" if image_present else "0"
+        result = subprocess.run(
+            ["script", "-q", "-e", "-c", "/bin/bash update.sh --tag v2.6.21", "/dev/null"],
+            input="ATUALIZAR\n", cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        commands = calls.read_text().splitlines()
+        self.assertEqual(expect_inspect, "image inspect backup-manager-v2-app" in commands)
+        self.assertEqual(expected_build, "compose build" in commands)
+
 
 if __name__ == "__main__":
     unittest.main()

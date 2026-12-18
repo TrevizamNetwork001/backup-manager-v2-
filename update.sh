@@ -152,7 +152,7 @@ trap on_error ERR
 echo 'Criando backup do banco antes da atualização.'
 bash scripts/system-backup.sh
 echo 'Confirme a custódia externa da APP_KEY e dos artefatos; o dump não os contém.'
-read -r -p 'Para continuar com a instalação da release, digite ATUALIZAR: ' CONFIRMATION
+read -r -p 'Para continuar com a atualização, digite ATUALIZAR: ' CONFIRMATION
 if [[ "$CONFIRMATION" != ATUALIZAR ]]; then
     echo 'Atualização cancelada após o backup.'
     exit 1
@@ -164,7 +164,36 @@ SWITCHED=true
 (umask 022; git -c advice.detachedHead=false switch --detach "$TARGET_SHA")
 git ls-files -z | xargs -0 -r chmod a+r
 docker compose config --quiet
-docker compose build
+build_required=false
+if ! git diff --quiet "$CURRENT_SHA" "$TARGET_SHA" -- compose.yml docker/ engine/requirements.txt; then
+    build_required=true
+else
+    # Application code is mounted into the containers. Reuse local images when
+    # their build inputs did not change, but rebuild if an image is missing.
+    build_images=$(docker compose config --format json | python3 -c '
+import json, sys
+config = json.load(sys.stdin)
+for service, definition in config["services"].items():
+    if "build" in definition:
+        print(definition.get("image") or config["name"] + "-" + service)
+') || build_required=true
+    if [[ "$build_required" == false && -n "$build_images" ]]; then
+        while IFS= read -r image; do
+            if ! docker image inspect "$image" >/dev/null 2>&1; then
+                build_required=true
+                break
+            fi
+        done <<< "$build_images"
+    else
+        build_required=true
+    fi
+fi
+if [[ "$build_required" == true ]]; then
+    echo 'Construindo imagens: a release alterou a infraestrutura ou falta uma imagem local.'
+    docker compose build
+else
+    echo 'Imagens existentes reutilizadas; esta release altera apenas código ou configuração montada.'
+fi
 docker run --rm -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PROJECT/app:/var/www/html" -w /var/www/html \
     --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
 chmod -R a+rX app/vendor
