@@ -52,7 +52,7 @@
         <dl class="artifact-show-details">
             <div><dt>Arquivo</dt><dd>{{ $backupArtifact->original_filename ?: 'Artefato #'.$backupArtifact->id }}</dd></div>
             <div><dt>Equipamento</dt><dd>{{ $backupArtifact->device->name }}</dd></div>
-            <div><dt>Fabricante / modelo</dt><dd><span class="vendor-cell"><span>{{ trim(($backupArtifact->device->vendor ?? '').' '.($backupArtifact->device->model ?? '')) ?: '—' }}</span></span></dd></div>
+            <div><dt>Fabricante / modelo</dt><dd><x-vendor-badge :vendor="$backupArtifact->device?->vendor" />{{ $backupArtifact->device?->model ? ' · '.$backupArtifact->device->model : '' }}</dd></div>
             <div><dt>Site / POP</dt><dd>{{ $backupArtifact->device->site?->name ?? '—' }}</dd></div>
             <div><dt>Política</dt><dd>{{ $backupArtifact->backupPolicy->name }}</dd></div>
             <div><dt>Execução</dt><dd><a class="link" href="{{ route('backup-executions.show', $backupArtifact->backup_execution_id) }}">Execução #{{ $backupArtifact->backup_execution_id }}</a></dd></div>

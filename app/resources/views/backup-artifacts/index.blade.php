@@ -53,7 +53,7 @@
                                     <td data-label="Data/hora" class="artifact-date">{{ app(\App\Services\InstanceTimezone::class)->format($artifact->created_at, 'd/m/Y H:i') }}</td>
                                     <td data-label="Equipamento"><strong>{{ $artifact->device?->name ?? 'Equipamento removido' }}</strong></td>
                                     <td data-label="Site / POP">{{ $artifact->device?->site?->name ?? '—' }}</td>
-                                    <td data-label="Fabricante"><span class="vendor-cell"><span>{{ $artifact->device?->vendor ?? '—' }}</span></span></td>
+                                    <td data-label="Fabricante"><x-vendor-badge :vendor="$artifact->device?->vendor" /></td>
                                     <td data-label="Tipo"><span class="artifact-type">{{ $artifact->type }}</span></td>
                                     <td data-label="Arquivo" class="artifact-filename" title="{{ $zteBundle ? implode(', ', $zteBundle['filenames']) : $artifact->original_filename }}">{{ $zteBundle ? 'Backup ZTE' : ($artifact->original_filename ?: 'Artefato #'.$artifact->id) }}</td>
                                     <td data-label="Tamanho">{{ $formatSize($zteBundle['size_bytes'] ?? $artifact->size_bytes) }}</td>
@@ -82,7 +82,7 @@
                 <div class="artifact-detail-panel__body">
                     <div class="artifact-detail-panel__identity"><strong>{{ $selectedArtifact->device?->name ?? 'Equipamento removido' }}</strong><span class="badge badge--{{ $selectedArtifact->isTemporaryFtpUpload() ? 'warning' : ($selectedArtifact->status === 'available' ? 'success' : ($selectedArtifact->status === 'missing' ? 'danger' : 'warning')) }}">{{ $selectedArtifact->statusLabel() }}</span></div>
                     @if($selectedArtifact->isTemporaryFtpUpload())<p class="muted-text">Arquivo temporário do FTP. A transferência final não foi confirmada; não use para restauração.</p>@endif
-                    <p class="artifact-detail-panel__device"><span class="vendor-cell"><span>{{ $selectedArtifact->device?->vendor ?? 'Fabricante desconhecido' }}</span></span> · {{ $selectedArtifact->device?->model ?: ($selectedArtifact->device?->platform ?? $selectedArtifact->type) }}</p>
+                    <p class="artifact-detail-panel__device"><x-vendor-badge :vendor="$selectedArtifact->device?->vendor" fallback="Fabricante desconhecido" /> · {{ $selectedArtifact->device?->model ?: ($selectedArtifact->device?->platform ?? $selectedArtifact->type) }}</p>
                     <dl class="artifact-detail-list">
                         <div><dt>Data e hora</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($selectedArtifact->created_at, 'd/m/Y H:i:s') }}</dd></div>
                         <div><dt>Equipamento</dt><dd>{{ $selectedArtifact->device?->name ?? '—' }}</dd></div>

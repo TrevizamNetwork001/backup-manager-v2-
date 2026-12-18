@@ -3622,6 +3622,10 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .artifact-row-actions a:hover { background: #123a60; color: white; }
 .vendor-cell { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; vertical-align: middle; }
 .vendor-cell > span { min-width: 0; overflow-wrap: anywhere; }
+.vendor-cell__mark { flex: 0 0 30px; width: 30px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #c8d6e4; border-radius: 6px; background: #f8fbff; overflow: hidden; }
+.vendor-cell__mark img { display: block; max-width: 22px; max-height: 22px; width: auto; height: auto; object-fit: contain; }
+.vendor-cell__mark--initials { border-color: #345b7b; background: #153754; color: #cce6fb; font-size: 9px; font-weight: 800; letter-spacing: -.02em; }
+.vendor-cell__name { line-height: 1.25; }
 .artifact-detail-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 15px 17px; border-bottom: 1px solid #1a3b5d; background: #0b233b; cursor: pointer; list-style: none; }
 .artifact-detail-panel__header::-webkit-details-marker { display: none; }
 .artifact-detail-panel__header h2 { margin: 0; font-size: 14px; }
