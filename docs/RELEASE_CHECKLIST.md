@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.117 — 18/12/2026
+
+Reversão visual da v2.6.116. Os arquivos `app/public/assets/app.css` e `app/resources/views/components/vendor-badge.blade.php` são idênticos aos da v2.6.115. A tag mantém a sequência de atualização para uso do `update.sh`. Sem migration ou alteração dos backups.
+
 ## Código v2.6.116 — 18/12/2026
 
 O componente de fabricante passa a mostrar nome seguido do ícone. Na tabela de artefatos, a coluna de fabricante usa 122 px, marcador de 20 px e largura mínima de 872 px. O nome usa uma linha e reticências para nomes personalizados maiores. Sem migration ou alteração dos backups.
