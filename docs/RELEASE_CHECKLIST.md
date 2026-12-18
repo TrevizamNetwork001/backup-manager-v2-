@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.123 — 18/12/2026
+
+Adiciona os ícones A10 Networks e Intelbras à identificação visual dos fabricantes na tabela de artefatos. Os arquivos locais foram obtidos dos favicons oficiais e convertidos para PNG sem mudar os pixels. Datacom continua com a sigla DC porque o favicon com o nome completo é ilegível nesse tamanho. Sem migration, mudança de dados ou reconstrução de imagens Docker. Validar a página de artefatos e as respostas dos arquivos estáticos no laboratório. O rollback para v2.6.122 restaura as siglas A10 e IN.
+
 ## Código v2.6.122 — 18/12/2026
 
 Atualização de segurança de Laravel, Symfony, Guzzle, PHP e pacotes das imagens, além de limite de login por conta para reduzir tentativas distribuídas. MFA não foi incluído. A construção das imagens passa a buscar atualizações das bases; por isso, a primeira atualização para esta versão reconstrói os contêineres e pode levar alguns minutos. Não há migration nem mudança nos arquivos de backup. O Paramiko 4 permanece por compatibilidade com o SSH legado de MikroTik e seu aviso de baixa severidade continua aberto. Veja [a revisão de segurança](SECURITY_REVIEW_2026-12-18.md) para achados, testes e riscos restantes. Antes de atualizar, preserve APP_KEY, banco e artefatos; faça o preflight da tag, confira a saúde após a troca e mantenha o rollback disponível.

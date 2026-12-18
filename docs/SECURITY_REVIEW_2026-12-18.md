@@ -46,6 +46,12 @@ Os três avisos críticos restantes na imagem PHP não tinham versão corrigida 
 
 A revisão não incluiu teste de penetração externo nem tráfego malicioso real. A compatibilidade SSH foi verificada nos três fabricantes disponíveis para teste ativo, sem cobrir todos os modelos e versões dos clientes. O Docker Engine do host é gerenciado pelo sistema operacional de cada instalação e não muda somente ao instalar uma release do Backup Manager. O aviso de baixa severidade do Paramiko permanece até a migração dos MikroTik legados; não remover o suporte `ssh-rsa` sem testar os equipamentos afetados.
 
+## Ensaio adicional: RouterOS 6 e 7 com Paramiko 5.1
+
+Após a v2.6.122, dois MikroTik do laboratório foram testados sem mudar suas configurações. Com o motor publicado em Paramiko 4, o RouterOS 6.45.7 concluiu a execução #2470 e o RouterOS 7.23.8 concluiu a #2471, ambos na primeira tentativa. Em contêiner isolado, com o pacote Paramiko 5.1.0 conferido pelo SHA-256 publicado no PyPI, a negociação SSH do RouterOS 6.45.7 falhou antes da autenticação com `IncompatiblePeer: no acceptable host key`. A do RouterOS 7.23.8 negociou `rsa-sha2-256`. Removendo apenas a inclusão forçada de `ssh-rsa` em uma cópia temporária do driver, o backup real do RouterOS 7.23.8 concluiu como execução #2472 na primeira tentativa, em 3,84 segundos. O motor normal foi restabelecido em Paramiko 4 e `system:recovery-check` retornou `HEALTHY`.
+
+Assim, Paramiko 5.1 funciona com o RouterOS 7 testado, mas a troca global quebraria o RouterOS 6.45.7. Não foi feita alteração no equipamento nem no driver publicado. A próxima etapa é validar uma atualização ou configuração SSH compatível nesse RouterOS 6 e repetir o backup com verificação da chave do host antes de propor a troca global; isso pode afetar outros clientes SSH do equipamento. O teste cobre somente esses dois dispositivos, não todas as versões RouterOS.
+
 ## Referências
 
 - [Avisos do Laravel](https://github.com/laravel/framework/security/advisories)
@@ -55,3 +61,5 @@ A revisão não incluiu teste de penetração externo nem tráfego malicioso rea
 - [Avisos do Nginx](https://nginx.org/en/security_advisories.html)
 - [CVE-2026-44405 no rastreador Debian](https://security-tracker.debian.org/tracker/CVE-2026-44405)
 - [Mudanças incompatíveis do Paramiko 5](https://www.paramiko.org/changelog.html#5.0.0)
+- [Pacote e SHA-256 do Paramiko 5.1.0](https://pypi.org/project/paramiko/5.1.0/)
+- [Configuração SSH e chaves de host do RouterOS](https://manual.mikrotik.com/docs/management-tools/ssh/)

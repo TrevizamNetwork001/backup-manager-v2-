@@ -3,18 +3,20 @@
     $name = trim((string) $vendor) ?: $fallback;
     $key = mb_strtolower(trim((string) $vendor));
     $logos = [
+        'a10 networks' => 'a10.png',
         'c-data' => 'c-data.ico',
         'cisco' => 'cisco.svg',
         'fiberhome' => 'fiberhome.ico',
         'hillstone' => 'hillstone.png',
         'huawei' => 'huawei.svg',
+        'intelbras' => 'intelbras.png',
         'juniper' => 'juniper.svg',
         'mikrotik' => 'mikrotik.svg',
         'parks' => 'parks.png',
         'vsol' => 'vsol.png',
         'zte' => 'zte.svg',
     ];
-    $initials = ['a10 networks' => 'A10', 'datacom' => 'DC', 'intelbras' => 'IN'];
+    $initials = ['datacom' => 'DC'];
     $logo = $logos[$key] ?? null;
     $mark = $initials[$key] ?? ($vendor ? mb_strtoupper(mb_substr($name, 0, 2)) : '?');
 @endphp
