@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.110 — 18/12/2026
+
+O aviso de início/fim da v2.6.108 acrescentou marcadores temporários em `mega_backup_settings`. Como a assinatura de conteúdo não os ignorava, cada cópia do sistema alterava a própria assinatura e outra cópia era criada no minuto seguinte. Os marcadores passam a ser ignorados. A conclusão do lote informa sucesso ou falhas; o alerta separado de falha individual é retirado. O token do bot salvo aparece mascarado em Notificações sem expor o segredo no HTML. Na homologação, a cópia do sistema foi pausada temporariamente enquanto a correção era preparada; reativá-la após a atualização e confirmar que a fila termina sem gerar nova cópia. Não há migration nova; backups locais e cópias dos equipamentos não são alterados. Pint e PHPUnit completo passaram (691 testes, 5.047 asserções).
+
 ## Código v2.6.109 — 18/12/2026
 
 Corrige o rótulo do novo indicador de memória no diagnóstico e na página de saúde. Não há migration ou mudança nos backups. O canal `--latest` permaneceu na v2.6.107 durante a validação da v2.6.108. Verificar Pint, testes de saúde e a renderização da página antes de atualizar o canal.

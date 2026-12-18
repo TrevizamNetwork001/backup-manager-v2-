@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.110 · 18/12/2026
+
+- Corrige um ciclo de cópias do sistema no MEGA: os marcadores temporários dos avisos de início e fim deixam de contar como alteração dos dados do painel. Uma cópia concluída não cria outra cópia por causa do próprio aviso.
+- O Telegram envia um aviso ao iniciar o backup externo e outro ao concluir, indicando sucesso ou falhas e o motivo conhecido. O aviso separado de falha individual é retirado para evitar uma terceira mensagem do mesmo lote.
+- O token do bot salvo aparece mascarado com bolinhas em Notificações; a página continua sem incluir o valor real do segredo até que o administrador use a ação de revelar.
+
 ## v2.6.109 · 18/12/2026
 
 - Traduz o novo indicador de memória para “Memória” no diagnóstico e na página de saúde do sistema, com o ícone correspondente.

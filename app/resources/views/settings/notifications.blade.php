@@ -41,12 +41,12 @@
                 <div class="form-field">
                     <label class="form-label" for="bot_token">Token do bot</label>
                     <div style="display:flex;gap:.5rem">
-                        <input class="form-control" id="bot_token" name="bot_token" type="password" autocomplete="off" placeholder="{{ $settings->bot_token ? 'Configurado — deixe vazio para manter' : '123456:ABC…' }}" style="flex:1">
+                        <input class="form-control" id="bot_token" name="bot_token" type="password" autocomplete="off" placeholder="{{ $settings->bot_token ? '••••••••••••••••' : '123456:ABC…' }}" style="flex:1">
                         @can('settings.manage')
                             <button type="button" class="btn btn--secondary" id="toggle-bot-token" aria-pressed="false" aria-label="Mostrar token" title="Mostrar/ocultar token"><x-icon name="eye" size="sm" /></button>
                         @endcan
                     </div>
-                    <small class="form-help">Crie o bot no @BotFather. O token é guardado cifrado e nunca é exibido novamente.</small>
+                    <small class="form-help">{{ $settings->bot_token ? 'Token configurado. Deixe vazio para manter ou digite outro para trocar.' : 'Crie o bot no @BotFather. O token será guardado cifrado.' }}</small>
                     @error('bot_token')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
                 <div class="form-field">

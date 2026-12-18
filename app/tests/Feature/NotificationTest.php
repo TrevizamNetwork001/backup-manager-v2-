@@ -74,6 +74,21 @@ class NotificationTest extends TestCase
         ]);
     }
 
+    public function test_old_individual_mega_failure_notice_is_cancelled(): void
+    {
+        $this->configure();
+        DB::table('notification_queue')->insert([
+            'kind' => 'alert', 'condition_key' => 'mega-backup-failed',
+            'severity' => 'warning', 'title' => 'Cópia para o MEGA não concluída',
+            'body' => '', 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->assertSame(0, $this->fakeConditions([])->evaluate());
+        $this->assertDatabaseHas('notification_queue', [
+            'condition_key' => 'mega-backup-failed', 'status' => 'cancelled',
+        ]);
+    }
+
     public function test_retention_notice_explains_a_successful_cleanup_without_implying_a_failure(): void
     {
         $this->configure();
@@ -252,7 +267,8 @@ class NotificationTest extends TestCase
         $stored = DB::table('notification_settings')->value('bot_token');
         $this->assertNotSame(self::TOKEN, $stored);
         $this->assertSame(self::TOKEN, app(NotificationSettings::class)->token());
-        $this->get(route('settings.notifications.edit'))->assertOk()->assertDontSee(self::TOKEN)->assertSee('Configurado');
+        $this->get(route('settings.notifications.edit'))->assertOk()->assertDontSee(self::TOKEN)
+            ->assertSee('••••••••••••••••')->assertSee('Token configurado');
         $this->assertStringNotContainsString(self::TOKEN, DB::table('audit_events')->pluck('metadata')->implode(''));
     }
 

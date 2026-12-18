@@ -247,7 +247,7 @@ class NotificationManager
 
         $now = CarbonImmutable::now('UTC');
         $preferences = $this->settings->get();
-        DB::table('notification_queue')->where('condition_key', 'system:queue_backlog')
+        DB::table('notification_queue')->whereIn('condition_key', ['system:queue_backlog', 'mega-backup-failed'])
             ->where('status', 'pending')->update(['status' => 'cancelled', 'updated_at' => $now]);
         foreach (DB::table('notification_queue')->where('status', 'pending')->whereNotNull('condition_key')
             ->get(['id', 'condition_key']) as $queued) {

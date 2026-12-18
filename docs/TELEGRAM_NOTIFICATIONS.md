@@ -57,8 +57,8 @@ Notificações por categoria: equipamentos, serviços, recursos, FTP, MEGA e ret
 Todas começam habilitadas; desmarcar uma categoria cancela os avisos pendentes
 e encerra seus estados ativos sem aviso de normalização. O resumo diário/semanal
 mantém seus controles próprios. O MEGA envia um aviso quando começa um lote e
-outro quando todas as cópias do lote terminam; uma cópia individual só gera
-alerta de falha após esgotar as tentativas ou quando a falha é definitiva.
+outro quando todas as cópias do lote terminam. Se alguma cópia falhar,
+a mensagem final informa a quantidade e o motivo conhecido, sem aviso separado.
 
 ## Resumos diário e semanal
 

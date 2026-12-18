@@ -20,7 +20,7 @@ class MegaSystemFingerprint
         'application_settings' => ['created_at', 'updated_at', 'ftp_acl_applied_revision'],
         'integration_tokens' => ['created_at', 'updated_at'],
         'olt_ftp_integrations' => ['created_at', 'updated_at', 'test_execution_id', 'account_updated_at'],
-        'mega_backup_settings' => ['created_at', 'updated_at', 'run_requested_at', 'last_attempt_at', 'last_success_at', 'last_error', 'last_system_fingerprint', 'detected_system_fingerprint', 'detected_system_at'],
+        'mega_backup_settings' => ['created_at', 'updated_at', 'run_requested_at', 'last_attempt_at', 'last_success_at', 'last_error', 'last_system_fingerprint', 'detected_system_fingerprint', 'detected_system_at', 'notification_batch_started_at', 'notification_batch_first_copy_id'],
     ];
 
     public function current(): string

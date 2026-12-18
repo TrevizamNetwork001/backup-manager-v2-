@@ -241,6 +241,9 @@ class MegaCloudBackupTest extends TestCase
     public function test_system_copy_runs_initially_and_after_configuration_changes_but_not_for_backup_history(): void
     {
         $artifact = $this->artifact();
+        DB::table('notification_settings')->where('id', 1)->update([
+            'enabled' => true, 'bot_token' => 'synthetic-token', 'chat_id' => 'synthetic-chat',
+        ]);
         DB::table('mega_backup_settings')->where('id', 1)->update([
             'account_email' => 'teste@example.com', 'enabled' => true,
             'copy_devices' => false, 'copy_system' => true,
@@ -263,6 +266,7 @@ class MegaCloudBackupTest extends TestCase
         $this->app->instance(MegaBridgeClient::class, $bridge);
 
         $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(1, DB::table('mega_backup_copies')->where('kind', 'system')->count());
         DB::table('backup_executions')->where('id', $artifact->backup_execution_id)->update(['updated_at' => now()]);
         DB::table('backup_artifacts')->where('id', $artifact->id)->update(['updated_at' => now()]);
         $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
@@ -291,6 +295,18 @@ class MegaCloudBackupTest extends TestCase
 
         $this->assertNotSame($before, $fingerprint->current());
         $credential->delete();
+        $this->assertSame($before, $fingerprint->current());
+    }
+
+    public function test_mega_notification_batch_markers_do_not_change_system_fingerprint(): void
+    {
+        $fingerprint = app(MegaSystemFingerprint::class);
+        $before = $fingerprint->current();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'notification_batch_started_at' => now(), 'notification_batch_first_copy_id' => 123,
+            'updated_at' => now(),
+        ]);
+
         $this->assertSame($before, $fingerprint->current());
     }
 
@@ -338,8 +354,8 @@ class MegaCloudBackupTest extends TestCase
             'backup_artifact_id' => $artifact->id, 'status' => 'verified', 'account_email' => 'teste@example.com',
         ]);
         $this->assertSame(2, DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%')->count());
-        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Envio ao MEGA iniciado']);
-        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Envio ao MEGA finalizado']);
+        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Iniciando backup externo para o MEGA']);
+        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Backup externo para o MEGA concluído com sucesso']);
         $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
         file_put_contents($this->root.'/encrypted.gz.bmenc', $encrypted);
         app(SystemBackupArchive::class)->decryptGzipFile($this->root.'/encrypted.gz.bmenc', $this->root.'/recovered.cfg');
@@ -409,7 +425,7 @@ class MegaCloudBackupTest extends TestCase
         $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
     }
 
-    public function test_repeated_mega_failures_queue_only_one_telegram_alert_during_cooldown(): void
+    public function test_mega_failures_are_reported_only_in_the_final_batch_message(): void
     {
         $this->artifact();
         DB::table('mega_backup_settings')->where('id', 1)->update([
@@ -430,10 +446,16 @@ class MegaCloudBackupTest extends TestCase
             DB::table('mega_backup_copies')->where('status', 'pending')->update(['next_attempt_at' => now()->subMinute()]);
             $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
             $this->assertSame($attempt === 5 ? 1 : 0,
-                DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')->count());
+                DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:finish')->count());
         }
-        $this->assertSame(1, DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')->count());
-        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Cópia para o MEGA não concluída']);
+        $this->assertSame(2, DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%')->count());
+        $this->assertDatabaseMissing('notification_queue', ['condition_key' => 'mega-backup-failed']);
+        $this->assertDatabaseHas('notification_queue', [
+            'title' => '☁️ Backup externo para o MEGA concluído com falhas',
+            'severity' => 'warning',
+        ]);
+        $this->assertStringContainsString('Motivo: O serviço MEGA não está disponível.',
+            DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:finish')->value('body'));
     }
 
     public function test_mega_alert_preference_suppresses_external_copy_messages(): void
