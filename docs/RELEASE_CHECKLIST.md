@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.120 — 18/12/2026
+
+Mudança de apresentação: logos locais para oito fabricantes adicionais e avatares Gato/Pica-pau nos dois presets anteriores. As chaves dos avatares, os dados e os backups não mudam. As origens dos arquivos de marca estão em `docs/VENDOR_LOGOS.md`. Validar compilação Blade, todos os 13 fabricantes e os dois presets de avatar em homologação. O rollback para v2.6.119 restaura os arquivos e rótulos anteriores.
+
 ## Código v2.6.119 — 18/12/2026
 
 No menu `upgrade.sh`, a seleção da tag já instalada encerra após a pré-verificação do commit. Não cria backup, não pede confirmação e não reconstrói contêineres. O `update.sh` informa explicitamente que não é necessário atualizar. Sem migration. Teste de menu interativo e demais testes de atualização em `scripts/test_update_channel.py`.

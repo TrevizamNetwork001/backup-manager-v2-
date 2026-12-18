@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.120 · 18/12/2026
+
+- Acrescenta logos locais para C-DATA, Cisco, FiberHome, Hillstone, Juniper, Parks, VSOL e ZTE na identificação de fabricantes dos artefatos. Huawei e MikroTik continuam com seus ícones; A10 Networks, Datacom e Intelbras mantêm siglas legíveis.
+- Substitui os avatares Flor e Robô por Gato e Pica-pau. Os identificadores internos permanecem iguais para preservar os perfis já configurados. Sem migração ou alteração de backups.
+
 ## v2.6.119 · 18/12/2026
 
 - Ao selecionar no `upgrade.sh` uma versão que já está instalada, o menu informa que não é necessário atualizar e encerra sem backup ou reconstrução. O `update.sh` usa a mesma mensagem no caso equivalente.
