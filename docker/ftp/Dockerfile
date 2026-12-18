@@ -1,7 +1,7 @@
-ARG PHP_BASE_IMAGE=php:8.4.27-cli-trixie
+ARG PHP_BASE_IMAGE=php:8.4.29-cli-trixie
 FROM ${PHP_BASE_IMAGE}
 
-RUN apt-get update && apt-get install -y --no-install-recommends pure-ftpd python3 libpq-dev libonig-dev \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends pure-ftpd python3 libpq-dev libonig-dev \
     && docker-php-ext-install pdo_pgsql mbstring \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data/ftp/quarantine /etc/backup-ftp /ftp

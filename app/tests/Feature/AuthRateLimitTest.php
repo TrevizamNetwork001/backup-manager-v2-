@@ -47,6 +47,22 @@ class AuthRateLimitTest extends TestCase
             ->assertRedirect(route('dashboard'));
     }
 
+    public function test_distributed_attempts_against_one_account_are_throttled(): void
+    {
+        $victim = User::factory()->admin()->create(['password' => 'ValidPassword123!']);
+
+        for ($i = 1; $i <= 20; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.'.$i]);
+            $this->post(route('login.store'), ['email' => $victim->email, 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.21']);
+        $this->post(route('login.store'), ['email' => $victim->email, 'password' => 'wrong-password'])
+            ->assertSessionHasErrors('email');
+        $this->assertSame(1, DB::table('audit_events')->where('action', 'auth.login_throttled')->count());
+    }
+
     public function test_successful_login_under_the_limit_is_unaffected(): void
     {
         $user = User::factory()->admin()->create(['password' => 'ValidPassword123!']);

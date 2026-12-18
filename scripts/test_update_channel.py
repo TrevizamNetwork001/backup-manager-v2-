@@ -246,7 +246,8 @@ class UpdateChannelTest(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         commands = calls.read_text().splitlines()
         self.assertEqual(expect_inspect, "image inspect backup-manager-v2-app" in commands)
-        self.assertEqual(expected_build, "compose build" in commands)
+        self.assertEqual(expected_build, "compose build --pull" in commands)
+        self.assertEqual(expected_build, "compose pull --ignore-buildable --policy always" in commands)
 
 
 if __name__ == "__main__":

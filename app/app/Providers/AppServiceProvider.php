@@ -57,20 +57,21 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
         }
 
-        // STABILIZATION-1: login had no rate limiting at all (P1 finding).
-        // Keyed by email+IP together (not just IP) so it can't be used to lock
-        // out a legitimate account by spamming attempts from one address while
-        // still slowing down a real credential-stuffing attempt.
         RateLimiter::for('login', function ($request) {
-            $key = strtolower((string) $request->input('email')).'|'.$request->ip();
-
-            return Limit::perMinute(5)->by($key)->response(function () use ($request) {
+            $identifier = mb_strtolower(trim((string) $request->input('email')));
+            $identifierHash = hash('sha256', $identifier);
+            $onThrottle = function () use ($request) {
                 app(AuditEvents::class)->record('auth.login_throttled', 'user', null,
                     mb_substr(trim((string) $request->input('email')), 0, 255), 'denied', [], null, $request->ip());
 
-                return back()->withErrors(['email' => 'Muitas tentativas. Aguarde um minuto antes de tentar novamente.'])
+                return back()->withErrors(['email' => 'Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.'])
                     ->onlyInput('email');
-            });
+            };
+
+            return [
+                Limit::perMinute(5)->by('ip-account:'.$identifierHash.'|'.$request->ip())->response($onThrottle),
+                Limit::perMinutes(5, 20)->by('account:'.$identifierHash)->response($onThrottle),
+            ];
         });
         RateLimiter::for('mikrotik-ftp-integrate', fn ($request) => Limit::perMinutes(10, 3)
             ->by('integrate:'.($request->user()?->id ?? $request->ip()).':'.(data_get($request->route('ftpAccount'), 'id') ?? $request->route('ftpAccount'))));

@@ -1,7 +1,7 @@
-ARG PHP_BASE_IMAGE=php:8.4.27-fpm-trixie
+ARG PHP_BASE_IMAGE=php:8.4.29-fpm-trixie
 FROM ${PHP_BASE_IMAGE}
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     git \
     unzip \
     libpq-dev \

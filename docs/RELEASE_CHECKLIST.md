@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.122 — 18/12/2026
+
+Atualização de segurança de Laravel, Symfony, Guzzle, PHP e pacotes das imagens, além de limite de login por conta para reduzir tentativas distribuídas. MFA não foi incluído. A construção das imagens passa a buscar atualizações das bases; por isso, a primeira atualização para esta versão reconstrói os contêineres e pode levar alguns minutos. Não há migration nem mudança nos arquivos de backup. O Paramiko 4 permanece por compatibilidade com o SSH legado de MikroTik e seu aviso de baixa severidade continua aberto. Veja [a revisão de segurança](SECURITY_REVIEW_2026-12-18.md) para achados, testes e riscos restantes. Antes de atualizar, preserve APP_KEY, banco e artefatos; faça o preflight da tag, confira a saúde após a troca e mantenha o rollback disponível.
+
 ## Código v2.6.121 — 18/12/2026
 
 Reorganização visual da Saúde do sistema: os dois painéis superiores dividem a mesma linha e a saúde dos serviços ocupa a linha seguinte. Em telas menores, os três painéis ficam empilhados. Sem migration ou alteração de dados. Validar compilação Blade e comportamento responsivo na homologação; a v2.6.120 restaura o layout anterior.

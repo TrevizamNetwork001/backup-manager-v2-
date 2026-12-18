@@ -157,7 +157,7 @@ Para automatizar a cópia externa dos cadastros da instância, configure **Confi
 <a id="versoes"></a>
 ## 🏷️ Versões e atualização
 
-O código publicado é identificado por uma [tag de versão](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags). Veja a versão do checkout em [`VERSION`](VERSION), o resumo no [histórico de versões](CHANGELOG.md) e os detalhes no [checklist de produção](docs/RELEASE_CHECKLIST.md). Uma tag identifica o código; cada instalação precisa ser atualizada separadamente.
+O código publicado é identificado por uma [tag de versão](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags). Veja a versão do checkout em [`VERSION`](VERSION), o resumo no [histórico de versões](CHANGELOG.md), os detalhes no [checklist de produção](docs/RELEASE_CHECKLIST.md) e a [revisão de segurança de dezembro de 2026](docs/SECURITY_REVIEW_2026-12-18.md). Uma tag identifica o código; cada instalação precisa ser atualizada separadamente.
 
 ### Primeira atualização de uma instalação anterior à v2.6.22
 

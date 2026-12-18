@@ -535,7 +535,8 @@ fi
 chmod 600 /etc/backup-manager-v2/ftp-acl.env /etc/backup-manager-v2/ftp-acl.json
 
 docker compose config --quiet
-docker compose build app
+docker compose pull --ignore-buildable --policy always
+docker compose build --pull app
 docker compose up -d --wait postgres redis
 docker run --rm --network backup-manager-v2 -e COMPOSER_ALLOW_SUPERUSER=1 -v "$PROJECT/app:/var/www/html" -w /var/www/html \
     --entrypoint composer backup-manager-v2-app install --no-dev --no-interaction --prefer-dist --optimize-autoloader

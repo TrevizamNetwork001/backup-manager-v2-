@@ -2,6 +2,13 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.122 · 18/12/2026
+
+- Atualiza Laravel, Symfony, Guzzle e dependências PHP para versões sem avisos no `composer audit` da release. Atualiza a base PHP para 8.4.29 e o Nginx interno para 1.30.9 com pacotes Alpine corrigidos. As imagens Debian passam a instalar atualizações disponíveis durante o build.
+- Limita tentativas de login também por conta, independentemente do IP de origem, para reduzir tentativas distribuídas. O limite temporário é auditado. MFA permanece fora desta release.
+- O instalador e as atualizações que alteram infraestrutura buscam bases e imagens atualizadas; atualizações só de código continuam reutilizando imagens. Consulte [a revisão de segurança](docs/SECURITY_REVIEW_2026-12-18.md) para evidências e riscos remanescentes.
+- O Paramiko 4 permanece para preservar o backup de MikroTik que depende de `ssh-rsa`. A atualização para Paramiko 5 falhou no laboratório para esse equipamento; o aviso de baixa severidade correspondente continua registrado até a modernização do SSH.
+
 ## v2.6.121 · 18/12/2026
 
 - Alinha os painéis “Backups armazenados” e “Alertas e atenção” na mesma linha e altura na Saúde do sistema. “Saúde dos serviços” fica abaixo, com os componentes distribuídos em duas colunas em telas largas. Sem mudança em dados ou backups.

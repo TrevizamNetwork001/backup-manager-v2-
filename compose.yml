@@ -1,6 +1,8 @@
 services:
   nginx:
-    image: nginx:1.30.6-alpine
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
     container_name: backup-manager-v2-nginx
     restart: unless-stopped
     ports:
@@ -295,7 +297,9 @@ services:
         condition: service_completed_successfully
 
   postgres:
-    image: postgres:17
+    build:
+      context: .
+      dockerfile: docker/postgres/Dockerfile
     container_name: backup-manager-v2-postgres
     restart: unless-stopped
     environment:
@@ -313,7 +317,9 @@ services:
       retries: 5
 
   redis:
-    image: redis:8
+    build:
+      context: .
+      dockerfile: docker/redis/Dockerfile
     container_name: backup-manager-v2-redis
     restart: unless-stopped
     command:

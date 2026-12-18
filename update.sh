@@ -190,7 +190,8 @@ for service, definition in config["services"].items():
 fi
 if [[ "$build_required" == true ]]; then
     echo 'Construindo imagens: a release alterou a infraestrutura ou falta uma imagem local.'
-    docker compose build
+    docker compose pull --ignore-buildable --policy always
+    docker compose build --pull
 else
     echo 'Imagens existentes reutilizadas; esta release altera apenas código ou configuração montada.'
 fi
