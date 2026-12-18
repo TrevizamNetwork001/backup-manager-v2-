@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.113 — 18/12/2026
+
+Amplia a coluna Fabricante para 160 px e a largura mínima da tabela para 910 px, preservando os nomes A10 Networks e FiberHome em uma linha. A v2.6.112 foi interrompida antes da instalação ao identificar o segundo nome afetado. Sem migration ou alteração dos backups.
+
 ## Código v2.6.112 — 18/12/2026
 
 Ajuste visual da coluna Fabricante em Artefatos: largura de 126 px, tabela mínima de 875 px no modo tabular e nome em uma linha com reticências apenas para nomes maiores. Corrige a quebra de “FiberHome” observada em notebook. Sem migration ou alteração dos backups. Reverter para v2.6.111 restaura o layout anterior.
