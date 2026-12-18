@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.109 — 18/12/2026
+
+Corrige o rótulo do novo indicador de memória no diagnóstico e na página de saúde. Não há migration ou mudança nos backups. O canal `--latest` permaneceu na v2.6.107 durante a validação da v2.6.108. Verificar Pint, testes de saúde e a renderização da página antes de atualizar o canal.
+
 ## Código v2.6.108 — 18/12/2026
 
 O pico normal de sete backups agendados às 01:00 disparou o alerta Telegram antigo, baseado no limite de seis itens; todos terminaram com sucesso em menos de um minuto. Esta versão remove essa notificação por quantidade e mede a saúde da fila pelo tempo de espera (10/30 minutos). Estados antigos do aviso são encerrados sem mensagem de normalização. Alertas independentes de motor, agendador e execuções travadas permanecem.

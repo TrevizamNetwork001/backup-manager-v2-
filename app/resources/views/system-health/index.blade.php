@@ -36,10 +36,10 @@
         'database' => 'Banco de dados', 'redis' => 'Redis', 'engine' => 'Motor de backup',
         'driver_registry' => 'Drivers de backup', 'worker' => 'Processador de tarefas', 'scheduler' => 'Agendador',
         'queue' => 'Fila', 'stale_jobs' => 'Tarefas presas', 'retry' => 'Retentativas',
-        'failure' => 'Taxa de sucesso', 'devices' => 'Equipamentos', 'storage' => 'Armazenamento',
+        'failure' => 'Taxa de sucesso', 'devices' => 'Equipamentos', 'memory' => 'Memória', 'storage' => 'Armazenamento',
         'ftp' => 'FTP', 'file_server' => 'Servidor de arquivos', 'retention' => 'Retenção',
     ];
-    $icons = ['database' => 'database', 'redis' => 'layers', 'engine' => 'settings', 'driver_registry' => 'report', 'worker' => 'server', 'scheduler' => 'clock', 'queue' => 'layers', 'stale_jobs' => 'clock', 'retry' => 'refresh', 'failure' => 'check-circle', 'devices' => 'server', 'storage' => 'hard-drive', 'ftp' => 'ftp', 'file_server' => 'folder', 'retention' => 'database'];
+    $icons = ['database' => 'database', 'redis' => 'layers', 'engine' => 'settings', 'driver_registry' => 'report', 'worker' => 'server', 'scheduler' => 'clock', 'queue' => 'layers', 'stale_jobs' => 'clock', 'retry' => 'refresh', 'failure' => 'check-circle', 'devices' => 'server', 'memory' => 'memory', 'storage' => 'hard-drive', 'ftp' => 'ftp', 'file_server' => 'folder', 'retention' => 'database'];
     $overviewText = match ($overall->value) {
         'healthy' => 'Todos os componentes estão operando normalmente. O sistema de backup está estável e sem alertas no momento.',
         'warning' => 'Há componentes que precisam de atenção. Confira os alertas e o diagnóstico antes da próxima operação.',

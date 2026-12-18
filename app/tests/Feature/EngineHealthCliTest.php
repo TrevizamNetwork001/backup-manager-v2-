@@ -17,6 +17,7 @@ class EngineHealthCliTest extends TestCase
         $this->assertStringContainsString('Status geral:', $output);
         $this->assertStringContainsString('Banco de dados', $output);
         $this->assertStringContainsString('Armazenamento', $output);
+        $this->assertStringContainsString('Memória', $output);
         $this->assertStringContainsString('Processador de backups', $output);
         $this->assertStringContainsString('Ocioso', $output);
         $this->assertStringContainsString('Nenhum backup está em execução. Isso é normal.', $output);

@@ -2,6 +2,10 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.109 · 18/12/2026
+
+- Traduz o novo indicador de memória para “Memória” no diagnóstico e na página de saúde do sistema, com o ícone correspondente.
+
 ## v2.6.108 · 18/12/2026
 
 - Remove do Telegram o alerta por quantidade de backups na fila. Backups agendados no mesmo minuto não devem ser tratados como falha; alertas de motor parado, agendador atrasado e execuções travadas continuam ativos.

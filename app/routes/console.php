@@ -361,6 +361,7 @@ Artisan::command('engine:health {--json}', function (EngineHealth $health) {
             'driver_registry' => 'Drivers de backup', 'worker' => 'Processador de backups',
             'scheduler' => 'Agendador', 'queue' => 'Fila', 'stale_jobs' => 'Tarefas presas',
             'retry' => 'Retentativas', 'failure' => 'Taxa de sucesso', 'devices' => 'Equipamentos',
+            'memory' => 'Memória',
             'storage' => 'Armazenamento', 'ftp' => 'FTP', 'file_server' => 'Servidor de arquivos',
             'retention' => 'Retenção',
         ];

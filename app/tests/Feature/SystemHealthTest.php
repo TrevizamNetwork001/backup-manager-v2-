@@ -28,6 +28,7 @@ class SystemHealthTest extends TestCase
                 ->assertSee('Status geral')
                 ->assertSee('CPU do host')
                 ->assertSee('Memória do host')
+                ->assertSee('health-check-memory', false)
                 ->assertSee('Saúde dos serviços')
                 ->assertSee('Armazenamento')
                 ->assertSee('Backups armazenados')
