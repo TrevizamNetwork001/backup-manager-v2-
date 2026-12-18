@@ -15,5 +15,5 @@
     @else
         <span class="vendor-cell__mark vendor-cell__mark--initials" aria-hidden="true">{{ $mark }}</span>
     @endif
-    <span class="vendor-cell__name">{{ $name }}</span>
+    <span class="vendor-cell__name" title="{{ $name }}">{{ $name }}</span>
 </span>

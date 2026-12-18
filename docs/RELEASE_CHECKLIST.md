@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.112 — 18/12/2026
+
+Ajuste visual da coluna Fabricante em Artefatos: largura de 126 px, tabela mínima de 875 px no modo tabular e nome em uma linha com reticências apenas para nomes maiores. Corrige a quebra de “FiberHome” observada em notebook. Sem migration ou alteração dos backups. Reverter para v2.6.111 restaura o layout anterior.
+
 ## Código v2.6.111 — 18/12/2026
 
 Somente apresentação dos fabricantes na lista e nos detalhes de artefatos. Dois ícones locais foram adicionados; fabricantes sem arquivo aprovado usam sigla e mantêm o nome legível. Não há migration ou mudança nos backups. Para voltar ao visual anterior, retorne à tag v2.6.110. Validar compilação Blade, renderização da lista e visual em homologação antes de atualizar o canal recomendado.
