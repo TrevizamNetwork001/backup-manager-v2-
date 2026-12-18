@@ -100,7 +100,7 @@ if [[ "$TARGET_VERSION" != "${TAG#v}" ]]; then
     echo "VERSION da tag $TAG não corresponde à versão solicitada." >&2; exit 1
 fi
 if [[ "$CURRENT_SHA" == "$TARGET_SHA" ]]; then
-    echo "A versão $TAG já está instalada."
+    echo "A versão $TAG já está instalada. Não é necessário atualizar."
     exit 0
 fi
 if ! git merge-base --is-ancestor "$CURRENT_SHA" "$TARGET_SHA"; then

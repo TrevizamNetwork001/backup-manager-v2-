@@ -71,5 +71,8 @@ fi
 
 git fetch --no-tags "$SOURCE" "refs/tags/$TAG:refs/tags/$TAG"
 bash update.sh --tag "$TAG" --preflight
+if [[ "$(git rev-parse HEAD)" == "$(git rev-parse "refs/tags/$TAG^{commit}")" ]]; then
+    exit 0
+fi
 echo "Iniciando a atualização para $TAG. O script criará um backup e pedirá confirmação antes de trocar o código."
 bash update.sh --tag "$TAG"

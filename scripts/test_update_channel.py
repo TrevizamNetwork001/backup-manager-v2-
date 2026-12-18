@@ -152,6 +152,19 @@ class UpdateChannelTest(unittest.TestCase):
         ], calls.read_text().splitlines())
 
     @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
+    def test_ssh_menu_stops_when_selected_release_is_installed(self):
+        run("git", "checkout", "-q", self.release, cwd=self.project)
+        env = os.environ.copy()
+        env["PATH"] = f"{self.bin}:{env['PATH']}"
+        result = subprocess.run(
+            ["script", "-q", "-e", "-c", "/bin/bash upgrade.sh", "/dev/null"],
+            input="1\n", cwd=self.project, env=env, text=True, capture_output=True,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("Não é necessário atualizar", result.stdout)
+        self.assertNotIn("Iniciando a atualização", result.stdout)
+
+    @unittest.skipUnless(shutil.which("script"), "PTY utility is unavailable")
     def test_update_runs_composer_without_scripts_before_starting_app(self):
         calls = self.base / "docker-calls"
         (self.bin / "docker").write_text(
