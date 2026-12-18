@@ -15,8 +15,9 @@ enum AlertCondition: string
     case EngineDown = 'engine_down';
     case WorkerStale = 'worker_stale';
     case SchedulerStale = 'scheduler_stale';
-    case QueueBacklog = 'queue_backlog';
     case StaleJobs = 'stale_jobs';
+    case MemoryWarning = 'memory_warning';
+    case MemoryCritical = 'memory_critical';
     case StorageWarning = 'storage_warning';
     case StorageCritical = 'storage_critical';
     case RepeatedDeviceFailures = 'repeated_device_failures';

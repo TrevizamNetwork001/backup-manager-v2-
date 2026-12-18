@@ -9,6 +9,7 @@ use App\Models\Device;
 use App\Models\DeviceBackupPolicy;
 use App\Models\Site;
 use App\Models\User;
+use App\Services\AuditEvents;
 use App\Services\DeviceBackupHealth;
 use App\Services\EngineHealth;
 use App\Services\FtpAlertSources;
@@ -45,6 +46,147 @@ class NotificationTest extends TestCase
         $manager->shouldReceive('conditions')->andReturnUsing(fn () => $conditions);
 
         return $manager;
+    }
+
+    public function test_retired_queue_alert_is_cleared_without_a_recovery_message(): void
+    {
+        $this->configure();
+        DB::table('notification_states')->insert([
+            'condition_key' => 'system:queue_backlog', 'active' => true,
+            'reason' => 'queue_backlog', 'label' => 'Fila de backups acumulada',
+            'last_notified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('notification_queue')->insert([
+            'kind' => 'alert', 'condition_key' => 'system:queue_backlog',
+            'severity' => 'warning', 'title' => 'Fila de backups acumulada',
+            'body' => '', 'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->assertSame(0, $this->fakeConditions([])->evaluate());
+        $this->assertDatabaseHas('notification_states', [
+            'condition_key' => 'system:queue_backlog', 'active' => false,
+        ]);
+        $this->assertDatabaseMissing('notification_queue', [
+            'condition_key' => 'system:queue_backlog', 'kind' => 'recovery',
+        ]);
+        $this->assertDatabaseHas('notification_queue', [
+            'condition_key' => 'system:queue_backlog', 'status' => 'cancelled',
+        ]);
+    }
+
+    public function test_retention_notice_explains_a_successful_cleanup_without_implying_a_failure(): void
+    {
+        $this->configure();
+        app(AuditEvents::class)->record('backup_retention.completed', 'system', null,
+            'Retenção', 'success', ['mode' => 'apply', 'deleted' => 10, 'errors' => 0]);
+
+        $this->assertSame(1, app(NotificationManager::class)->retentionNotices());
+        $notice = DB::table('notification_queue')->where('kind', 'notice')->first();
+        $this->assertSame('🧹 Limpeza de backups concluída', $notice->title);
+        $this->assertStringContainsString('10 backups antigos foram removidos', $notice->body);
+        $this->assertStringContainsString('Nenhuma ação é necessária.', $notice->body);
+    }
+
+    public function test_delayed_backup_alert_shows_last_valid_backup_or_none(): void
+    {
+        $health = \Mockery::mock(DeviceBackupHealth::class)->makePartial();
+        $health->shouldReceive('rows')->andReturn([
+            ['device_id' => 1, 'name' => 'OLT A', 'status' => 'warning', 'reason' => 'backup_delayed',
+                'created_at' => now()->subDays(3)->toDateTimeString(),
+                'last_success_at' => '2026-12-16 04:00:00', 'last_ftp_success_at' => null],
+            ['device_id' => 2, 'name' => 'OLT B', 'status' => 'warning', 'reason' => 'backup_delayed',
+                'created_at' => now()->subDays(3)->toDateTimeString(),
+                'last_success_at' => null, 'last_ftp_success_at' => null],
+        ]);
+        $this->app->instance(DeviceBackupHealth::class, $health);
+
+        $conditions = app(NotificationManager::class)->conditions();
+        $this->assertSame('💾 Backup atrasado: OLT A', $conditions['device:1']['label']);
+        $this->assertStringContainsString('16/12/2026 01:00', $conditions['device:1']['detail']);
+        $this->assertStringContainsString('nenhum registrado', $conditions['device:2']['detail']);
+    }
+
+    public function test_device_recovery_shows_the_last_valid_backup(): void
+    {
+        $this->configure();
+        $health = \Mockery::mock(DeviceBackupHealth::class)->makePartial();
+        $health->shouldReceive('rows')->andReturn([
+            ['device_id' => 1, 'last_success_at' => '2026-12-18 04:00:00',
+                'last_ftp_success_at' => null],
+        ]);
+        $this->app->instance(DeviceBackupHealth::class, $health);
+        DB::table('notification_states')->insert([
+            'condition_key' => 'device:1', 'active' => true,
+            'reason' => 'latest_backup_failed', 'label' => '💾 Falha no último backup: OLT A',
+            'last_notified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->assertSame(1, $this->fakeConditions([])->evaluate());
+        $recovery = DB::table('notification_queue')->where('kind', 'recovery')->first();
+        $this->assertSame('💾 Backup normalizado: OLT A', $recovery->title);
+        $this->assertStringContainsString('Último backup válido: 18/12/2026 01:00', $recovery->body);
+    }
+
+    public function test_resource_alerts_show_the_actual_usage(): void
+    {
+        $health = \Mockery::mock(EngineHealth::class)->makePartial();
+        $health->shouldReceive('report')->andReturn([
+            'alerts' => ['memory_warning', 'storage_critical'],
+            'checks' => [
+                ['check' => 'memory', 'metadata' => ['used_percent' => 91.4]],
+                ['check' => 'storage', 'metadata' => ['used_percent' => 92.1]],
+            ],
+        ]);
+        $this->app->instance(EngineHealth::class, $health);
+
+        $conditions = app(NotificationManager::class)->conditions();
+        $this->assertSame('Uso atual: 91,4%.', $conditions['system:memory_warning']['detail']);
+        $this->assertSame('Uso atual: 92,1%.', $conditions['system:storage_critical']['detail']);
+    }
+
+    public function test_alert_categories_start_enabled_and_can_be_disabled_in_the_panel(): void
+    {
+        $this->assertTrue(app(NotificationSettings::class)->allows('mega'));
+        $this->assertTrue(app(NotificationSettings::class)->allows('resources'));
+        $this->actingAs(User::factory()->admin()->create());
+        $this->put(route('settings.notifications.update'), [
+            'enabled' => 1, 'bot_token' => self::TOKEN, 'chat_id' => '-100123',
+            'cooldown_minutes' => 60, 'maintenance_start' => '22:00', 'maintenance_end' => '06:00',
+            'alerts_devices_enabled' => 0, 'alerts_mega_enabled' => 0,
+        ])->assertRedirect();
+
+        $this->assertFalse(app(NotificationSettings::class)->allows('devices'));
+        $this->assertFalse(app(NotificationSettings::class)->allows('mega'));
+        $this->assertTrue(app(NotificationSettings::class)->allows('resources'));
+        $this->get(route('settings.notifications.edit'))->assertOk()
+            ->assertSee('Quais avisos enviar')->assertSee('Memória e');
+
+        DB::table('notification_queue')->insert([
+            'kind' => 'notice', 'condition_key' => 'mega:batch:1:start', 'severity' => 'info',
+            'title' => 'Envio iniciado', 'body' => '', 'status' => 'pending',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('notification_states')->insert([
+            'condition_key' => 'device:1', 'active' => true, 'reason' => 'backup_delayed',
+            'label' => 'Backup atrasado: Teste', 'last_notified_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        app(NotificationManager::class)->evaluate();
+        $this->assertDatabaseHas('notification_queue', [
+            'condition_key' => 'mega:batch:1:start', 'status' => 'cancelled',
+        ]);
+        $this->assertDatabaseHas('notification_states', ['condition_key' => 'device:1', 'active' => false]);
+        $this->assertDatabaseMissing('notification_queue', ['condition_key' => 'device:1', 'kind' => 'recovery']);
+    }
+
+    public function test_empty_daily_summary_omits_zero_problem_lines(): void
+    {
+        [, $body] = app(NotificationSummary::class)->build('daily', app(InstanceTimezone::class)->localNow());
+        $this->assertStringContainsString('Backups concluídos: 0', $body);
+        foreach (['Falhas: 0', 'Arquivos FTP rejeitados: 0', 'Backups removidos por retenção: 0',
+            'Equipamentos que precisam de atenção agora: 0'] as $line) {
+            $this->assertStringNotContainsString($line, $body);
+        }
     }
 
     public function test_new_device_has_24_hours_to_complete_first_backup_before_telegram_alerts(): void

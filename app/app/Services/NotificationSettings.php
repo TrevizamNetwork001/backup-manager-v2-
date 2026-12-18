@@ -7,6 +7,22 @@ use Illuminate\Support\Facades\DB;
 
 class NotificationSettings
 {
+    private const CATEGORY_COLUMNS = [
+        'devices' => 'alerts_devices_enabled',
+        'services' => 'alerts_services_enabled',
+        'resources' => 'alerts_resources_enabled',
+        'ftp' => 'alerts_ftp_enabled',
+        'mega' => 'alerts_mega_enabled',
+        'retention' => 'notices_retention_enabled',
+    ];
+
+    public function allows(string $category, ?object $settings = null): bool
+    {
+        $column = self::CATEGORY_COLUMNS[$category] ?? null;
+
+        return $column !== null && (bool) (($settings ?? $this->get())->{$column} ?? true);
+    }
+
     public function get(): object
     {
         return DB::table('notification_settings')->where('id', 1)->first();

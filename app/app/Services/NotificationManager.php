@@ -31,10 +31,11 @@ class NotificationManager
         'engine_down' => ['Motor de backup parado', 'critical'],
         'worker_stale' => ['Worker do motor sem resposta', 'critical'],
         'scheduler_stale' => ['Agendador atrasado', 'warning'],
-        'queue_backlog' => ['Fila de backups acumulada', 'warning'],
         'stale_jobs' => ['Execuções travadas', 'warning'],
-        'storage_warning' => ['Armazenamento acima de 80%', 'warning'],
-        'storage_critical' => ['Armazenamento quase cheio', 'critical'],
+        'memory_warning' => ['🧠 Memória do servidor acima de 90%', 'warning'],
+        'memory_critical' => ['🧠 Memória do servidor quase esgotada', 'critical'],
+        'storage_warning' => ['💽 Disco de backups acima de 85%', 'warning'],
+        'storage_critical' => ['💽 Disco de backups quase cheio', 'critical'],
         'ftp_processing_stale' => ['Processamento de arquivos FTP travado', 'warning'],
         'retention_failed' => ['Falha na limpeza por retenção', 'warning'],
     ];
@@ -42,12 +43,12 @@ class NotificationManager
     public const DEVICE_REASONS = [
         'consecutive_failures' => 'falhas consecutivas',
         'scheduled_never_succeeded' => 'agendado e nunca concluiu com sucesso',
-        'latest_backup_failed' => 'o último backup falhou',
-        'backup_stale' => 'backup muito atrasado',
-        'backup_delayed' => 'backup atrasado',
-        'ftp_never_received' => 'nenhum backup FTP válido concluído',
-        'ftp_backup_stale' => 'envio FTP muito atrasado',
-        'ftp_backup_delayed' => 'envio FTP atrasado',
+        'latest_backup_failed' => 'A última tentativa de backup falhou. Confira o resultado em Execuções de backup',
+        'backup_stale' => 'Não há backup válido recente dentro do prazo crítico esperado. Confira a política e o último envio no painel',
+        'backup_delayed' => 'Não há backup válido recente dentro do prazo esperado. Confira a política e o último envio no painel',
+        'ftp_never_received' => 'Ainda não chegou um arquivo FTP válido. Confira o envio no equipamento, a conta FTP e os recebimentos no painel',
+        'ftp_backup_stale' => 'O envio FTP está muito atrasado. Confira o agendamento no equipamento e os recebimentos no painel',
+        'ftp_backup_delayed' => 'O envio FTP está atrasado. Confira o agendamento no equipamento e os recebimentos no painel',
     ];
 
     public function __construct(
@@ -73,13 +74,23 @@ class NotificationManager
     {
         $this->deferredDeviceKeys = [];
         $conditions = [];
-        foreach ($this->health->report()['alerts'] as $code) {
-            if (isset(self::SYSTEM_LABELS[$code])) {
+        $preferences = $this->settings->get();
+        $health = $this->health->report();
+        $resourceChecks = collect($health['checks'])->keyBy('check');
+        foreach ($health['alerts'] as $code) {
+            if (isset(self::SYSTEM_LABELS[$code])
+                && $this->settings->allows($this->categoryFor('system:'.$code), $preferences)) {
                 [$label, $severity] = self::SYSTEM_LABELS[$code];
-                $conditions["system:{$code}"] = ['label' => $label, 'severity' => $severity, 'reason' => $code, 'detail' => ''];
+                $resource = str_starts_with($code, 'memory_') ? 'memory'
+                    : (str_starts_with($code, 'storage_') ? 'storage' : null);
+                $percent = $resource ? ($resourceChecks->get($resource)['metadata']['used_percent'] ?? null) : null;
+                $detail = is_numeric($percent) ? 'Uso atual: '.number_format((float) $percent, 1, ',', '.').'%.' : '';
+                $conditions["system:{$code}"] = [
+                    'label' => $label, 'severity' => $severity, 'reason' => $code, 'detail' => $detail,
+                ];
             }
         }
-        foreach ($this->devices->rows() as $row) {
+        foreach ($this->settings->allows('devices', $preferences) ? $this->devices->rows() : [] as $row) {
             if (! in_array($row['status'], ['warning', 'critical'], true)) {
                 continue;
             }
@@ -93,13 +104,40 @@ class NotificationManager
                 continue;
             }
             $reason = self::DEVICE_REASONS[$row['reason']] ?? $row['reason'];
+            $ftpReason = str_starts_with($row['reason'], 'ftp_');
+            $lastSuccessAt = $ftpReason ? ($row['last_ftp_success_at'] ?? null) : $row['last_success_at'];
+            $lastSuccess = $lastSuccessAt
+                ? $this->timezone->format($lastSuccessAt, 'd/m/Y H:i') : 'nenhum registrado';
+            $label = match ($row['reason']) {
+                'ftp_never_received' => "📥 Backup FTP não recebido: {$row['name']}",
+                'ftp_backup_delayed' => "📥 Backup FTP atrasado: {$row['name']}",
+                'ftp_backup_stale' => "📥 Backup FTP muito atrasado: {$row['name']}",
+                'backup_delayed' => "💾 Backup atrasado: {$row['name']}",
+                'backup_stale' => "💾 Backup muito atrasado: {$row['name']}",
+                'latest_backup_failed' => "💾 Falha no último backup: {$row['name']}",
+                default => "💾 Backup com problema: {$row['name']}",
+            };
             $conditions["device:{$row['device_id']}"] = [
-                'label' => "Backup com problema: {$row['name']}", 'severity' => $row['status'],
-                'reason' => $row['reason'], 'detail' => ucfirst($reason).'.',
+                'label' => $label, 'severity' => $row['status'],
+                'reason' => $row['reason'], 'detail' => ucfirst($reason).'. Último '
+                    .($ftpReason ? 'backup FTP' : 'backup').' válido: '.$lastSuccess.'.',
             ];
         }
 
-        return $conditions + $this->ftpAuthConditions() + $this->ftpConditions();
+        return $this->settings->allows('ftp', $preferences)
+            ? $conditions + $this->ftpAuthConditions() + $this->ftpConditions() : $conditions;
+    }
+
+    private function categoryFor(string $key): string
+    {
+        return match (true) {
+            str_starts_with($key, 'device:') => 'devices',
+            str_starts_with($key, 'ftp-'), str_starts_with($key, 'system:ftp_') => 'ftp',
+            str_starts_with($key, 'mega-'), str_starts_with($key, 'mega:') => 'mega',
+            str_starts_with($key, 'retention:'), $key === 'system:retention_failed' => 'retention',
+            str_starts_with($key, 'system:memory_'), str_starts_with($key, 'system:storage_') => 'resources',
+            default => 'services',
+        };
     }
 
     /**
@@ -137,7 +175,7 @@ class NotificationManager
      */
     public function retentionNotices(): int
     {
-        if ($this->settings->inMaintenance($this->timezone->localNow())) {
+        if (! $this->settings->allows('retention') || $this->settings->inMaintenance($this->timezone->localNow())) {
             return 0;
         }
         $queued = 0;
@@ -154,9 +192,11 @@ class NotificationManager
                 continue;
             }
             $errors = (int) ($metadata['errors'] ?? 0);
-            $this->enqueue('notice', $key, 'info', 'Limpeza por retenção concluída',
-                "{$deleted} backup(s) antigo(s) removido(s) pela política de retenção."
-                .($errors > 0 ? " {$errors} erro(s) durante a limpeza." : ''));
+            $removed = $deleted === 1 ? '1 backup antigo foi removido' : "{$deleted} backups antigos foram removidos";
+            $errorText = $errors === 1 ? '1 erro foi encontrado' : "{$errors} erros foram encontrados";
+            $this->enqueue('notice', $key, $errors > 0 ? 'warning' : 'info', '🧹 Limpeza de backups concluída',
+                "{$removed} conforme as regras de retenção."
+                .($errors > 0 ? " {$errorText}; confira Retenção de backups no painel." : ' Nenhuma ação é necessária.'));
             $queued++;
         }
 
@@ -206,6 +246,16 @@ class NotificationManager
         }
 
         $now = CarbonImmutable::now('UTC');
+        $preferences = $this->settings->get();
+        DB::table('notification_queue')->where('condition_key', 'system:queue_backlog')
+            ->where('status', 'pending')->update(['status' => 'cancelled', 'updated_at' => $now]);
+        foreach (DB::table('notification_queue')->where('status', 'pending')->whereNotNull('condition_key')
+            ->get(['id', 'condition_key']) as $queued) {
+            if (! $this->settings->allows($this->categoryFor($queued->condition_key), $preferences)) {
+                DB::table('notification_queue')->where('id', $queued->id)
+                    ->update(['status' => 'cancelled', 'updated_at' => $now]);
+            }
+        }
         $maintenance = $this->settings->inMaintenance($now->setTimezone($this->timezone->get()));
         $cooldown = (int) $this->settings->get()->cooldown_minutes;
         $queued = 0;
@@ -235,13 +285,15 @@ class NotificationManager
             if (isset($current[$state->condition_key])) {
                 continue;
             }
-            if (isset($this->deferredDeviceKeys[$state->condition_key])) {
+            if ($state->condition_key === 'system:queue_backlog'
+                || ! $this->settings->allows($this->categoryFor($state->condition_key), $preferences)
+                || isset($this->deferredDeviceKeys[$state->condition_key])) {
                 DB::table('notification_states')->where('condition_key', $state->condition_key)
                     ->update(['active' => false, 'updated_at' => $now]);
 
                 continue;
             }
-            $recovered[] = ['key' => $state->condition_key, 'label' => $state->label];
+            $recovered[] = ['key' => $state->condition_key, 'label' => $state->label, 'reason' => $state->reason];
             DB::table('notification_states')->where('condition_key', $state->condition_key)
                 ->update(['active' => false, 'updated_at' => $now]);
         }
@@ -267,12 +319,25 @@ class NotificationManager
         return 1;
     }
 
-    /** @param list<array{key:string,label:string}> $recovered */
+    /** @param list<array{key:string,label:string,reason:string}> $recovered */
     private function enqueueRecoveries(array $recovered): int
     {
+        $deviceRows = collect($recovered)->contains(fn ($r) => str_starts_with($r['key'], 'device:'))
+            ? collect($this->devices->rows())->keyBy('device_id') : collect();
         if (count($recovered) < self::GROUP_MIN) {
             foreach ($recovered as $r) {
-                $this->enqueue('recovery', $r['key'], 'info', 'Normalizado: '.$r['label'], 'A condição não está mais ativa.');
+                $device = str_starts_with($r['key'], 'device:');
+                $name = $device ? (explode(': ', $r['label'], 2)[1] ?? $r['label']) : $r['label'];
+                $row = $device ? $deviceRows->get((int) substr($r['key'], strlen('device:'))) : null;
+                $ftp = str_starts_with($r['reason'], 'ftp_');
+                $lastSuccessAt = $row ? ($ftp ? $row['last_ftp_success_at'] : $row['last_success_at']) : null;
+                $lastSuccess = $lastSuccessAt
+                    ? $this->timezone->format($lastSuccessAt, 'd/m/Y H:i') : 'nenhum registrado';
+                $this->enqueue('recovery', $r['key'], 'info',
+                    $device ? '💾 Backup normalizado: '.$name : 'Normalizado: '.$name,
+                    $device ? 'O alerta anterior foi encerrado. Último backup'
+                        .($ftp ? ' FTP' : '').' válido: '.$lastSuccess.'.'
+                        : 'A condição anterior não está mais ativa.');
             }
 
             return count($recovered);

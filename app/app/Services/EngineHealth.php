@@ -67,6 +67,7 @@ class EngineHealth
             $this->safely('retry', fn () => $this->checkRetry()),
             $this->safely('failure', fn () => $this->checkFailure()),
             $this->safely('devices', fn () => $this->checkDevices()),
+            $this->safely('memory', fn () => $this->checkMemory()),
             $this->safely('storage', fn () => $this->checkStorage()),
             $this->safely('ftp', fn () => $this->checkFtp()),
             $this->safely('file_server', fn () => $this->checkFileServer()),
@@ -245,13 +246,18 @@ class EngineHealth
         $counts = BackupExecution::query()->whereIn('status', ['pending', 'queued', 'retry_wait'])
             ->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
         $backlog = (int) ($counts['pending'] ?? 0) + (int) ($counts['queued'] ?? 0) + (int) ($counts['retry_wait'] ?? 0);
-        $warn = (int) config('health.backlog_warning');
-        $crit = (int) config('health.backlog_critical');
-        $status = $backlog >= $crit ? HealthStatus::Critical : ($backlog >= $warn ? HealthStatus::Warning : HealthStatus::Healthy);
+        $oldestWaiting = BackupExecution::query()->whereIn('status', ['pending', 'queued'])->min('created_at');
+        $waitingSeconds = $oldestWaiting && CarbonImmutable::parse($oldestWaiting)->isPast()
+            ? (int) abs(now()->diffInSeconds($oldestWaiting)) : 0;
+        $warn = (int) config('health.queue_warning_minutes') * 60;
+        $crit = (int) config('health.queue_critical_minutes') * 60;
+        $status = $waitingSeconds >= $crit ? HealthStatus::Critical
+            : ($waitingSeconds >= $warn ? HealthStatus::Warning : HealthStatus::Healthy);
 
-        return HealthCheckResult::make('queue', $status, 'backlog', "Backlog atual: {$backlog}.", [
+        return HealthCheckResult::make('queue', $status, 'waiting_age', "Fila atual: {$backlog}; espera mais longa: {$waitingSeconds} segundo(s).", [
             'pending' => (int) ($counts['pending'] ?? 0), 'queued' => (int) ($counts['queued'] ?? 0),
             'retry_wait' => (int) ($counts['retry_wait'] ?? 0), 'backlog' => $backlog,
+            'oldest_waiting_seconds' => $waitingSeconds,
         ]);
     }
 
@@ -367,6 +373,33 @@ class EngineHealth
         ]);
     }
 
+    private function checkMemory(): HealthCheckResult
+    {
+        $contents = @file_get_contents((string) config('health.memory_info_path'));
+        if (! is_string($contents)
+            || ! preg_match('/^MemTotal:\s+(\d+) kB$/m', $contents, $totalMatch)
+            || ! preg_match('/^MemAvailable:\s+(\d+) kB$/m', $contents, $availableMatch)) {
+            return HealthCheckResult::make('memory', HealthStatus::Unknown, 'unavailable',
+                'Não foi possível consultar a memória do servidor.');
+        }
+        $totalBytes = (int) $totalMatch[1] * 1024;
+        $availableBytes = (int) $availableMatch[1] * 1024;
+        if ($totalBytes <= 0 || $availableBytes > $totalBytes) {
+            return HealthCheckResult::make('memory', HealthStatus::Unknown, 'invalid',
+                'Dados de memória do servidor inválidos.');
+        }
+        $usedPercent = round((1 - $availableBytes / $totalBytes) * 100, 1);
+        $warn = (int) config('health.memory_warning_percent');
+        $crit = (int) config('health.memory_critical_percent');
+        $status = $usedPercent >= $crit ? HealthStatus::Critical
+            : ($usedPercent >= $warn ? HealthStatus::Warning : HealthStatus::Healthy);
+
+        return HealthCheckResult::make('memory', $status, 'usage', "Uso de memória: {$usedPercent}%.", [
+            'used_percent' => $usedPercent, 'available_bytes' => $availableBytes,
+            'total_bytes' => $totalBytes,
+        ]);
+    }
+
     private function checkFtp(): HealthCheckResult
     {
         return $this->ftpStats('ftp', 'backup');
@@ -447,11 +480,14 @@ class EngineHealth
         if (in_array($status('scheduler'), [HealthStatus::Warning, HealthStatus::Critical], true)) {
             $alerts[] = AlertCondition::SchedulerStale->value;
         }
-        if (in_array($status('queue'), [HealthStatus::Warning, HealthStatus::Critical], true)) {
-            $alerts[] = AlertCondition::QueueBacklog->value;
-        }
         if ($status('stale_jobs') !== HealthStatus::Healthy) {
             $alerts[] = AlertCondition::StaleJobs->value;
+        }
+        if ($status('memory') === HealthStatus::Warning) {
+            $alerts[] = AlertCondition::MemoryWarning->value;
+        }
+        if ($status('memory') === HealthStatus::Critical) {
+            $alerts[] = AlertCondition::MemoryCritical->value;
         }
         if ($status('storage') === HealthStatus::Warning) {
             $alerts[] = AlertCondition::StorageWarning->value;

@@ -2,6 +2,14 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.108 · 18/12/2026
+
+- Remove do Telegram o alerta por quantidade de backups na fila. Backups agendados no mesmo minuto não devem ser tratados como falha; alertas de motor parado, agendador atrasado e execuções travadas continuam ativos.
+- O diagnóstico da fila passa a observar a espera mais longa de uma execução pendente ou enfileirada: atenção após 10 minutos e crítico após 30 minutos. A quantidade continua visível no diagnóstico. Retentativas em espera têm verificação própria.
+- O Telegram avisa quando a memória da VM alcança 90% de uso (crítico em 95%) ou o disco dos backups alcança 85% (crítico em 90%). O aviso de limpeza por retenção esclarece que as remoções seguiram os limites configurados e quando não há ação necessária.
+- Em Notificações, seis categorias de avisos podem ser ligadas ou desligadas separadamente; todas começam ligadas. Alertas de equipamento mostram o último backup válido e a normalização explica qual alerta terminou. O resumo diário omite linhas de problema com valor zero.
+- O MEGA avisa quando um lote de cópias começa e termina. Falhas individuais só geram aviso após esgotadas as tentativas ou quando não há recuperação automática; a mensagem informa o motivo conhecido. Uma migration aditiva guarda as preferências e o progresso dos avisos por lote.
+
 ## v2.6.107 · 17/12/2026
 
 - Em Configurações, administradores podem enviar uma cópia `.bmdb` do sistema baixada do MEGA, informar a `APP_KEY` original, validar o arquivo e restaurar os dados cadastrados. A confirmação exige a senha atual e a palavra `RESTAURAR`. O fluxo cria uma cópia local do banco anterior para reversão e usa um banco temporário para aplicar migrações de versões anteriores antes da troca.

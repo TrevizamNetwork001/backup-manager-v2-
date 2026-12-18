@@ -93,8 +93,8 @@ class FtpAlertSourcesTest extends TestCase
         $this->assertSame(0, $manager->retentionNotices(), 'a mesma execução não avisa duas vezes');
 
         $notice = DB::table('notification_queue')->where('kind', 'notice')->sole();
-        $this->assertSame('Limpeza por retenção concluída', $notice->title);
-        $this->assertStringContainsString('5 backup(s)', $notice->body);
+        $this->assertSame('🧹 Limpeza de backups concluída', $notice->title);
+        $this->assertStringContainsString('5 backups antigos foram removidos', $notice->body);
         $this->assertSame('info', $notice->severity);
     }
 

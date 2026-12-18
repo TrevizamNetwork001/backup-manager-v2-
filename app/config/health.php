@@ -1,11 +1,15 @@
 <?php
 
 return [
-    // Backlog thresholds for pending/retry_wait counts. Starting point, not
-    // measured against real traffic yet — revisit once there's production
-    // history to calibrate against (see docs/ENGINE_HEALTH.md).
-    'backlog_warning' => (int) env('HEALTH_BACKLOG_WARNING', 6),
-    'backlog_critical' => (int) env('HEALTH_BACKLOG_CRITICAL', 21),
+    // Pending and queued executions are a problem only after waiting; a batch
+    // scheduled for the same minute is normal. Retries have a separate check.
+    'queue_warning_minutes' => (int) env('HEALTH_QUEUE_WARNING_MINUTES', 10),
+    'queue_critical_minutes' => (int) env('HEALTH_QUEUE_CRITICAL_MINUTES', 30),
+
+    // MemAvailable excludes reclaimable cache and represents usable RAM.
+    'memory_info_path' => '/proc/meminfo',
+    'memory_warning_percent' => (int) env('HEALTH_MEMORY_WARNING_PERCENT', 90),
+    'memory_critical_percent' => (int) env('HEALTH_MEMORY_CRITICAL_PERCENT', 95),
 
     // Windows used by the queue/failure checks.
     'recent_window_hours' => (int) env('HEALTH_RECENT_WINDOW_HOURS', 24),
@@ -22,7 +26,7 @@ return [
     'success_rate_critical_percent' => (int) env('HEALTH_SUCCESS_RATE_CRITICAL_PERCENT', 70),
 
     // Storage capacity (percentage used).
-    'storage_warning_percent' => (int) env('HEALTH_STORAGE_WARNING_PERCENT', 80),
+    'storage_warning_percent' => (int) env('HEALTH_STORAGE_WARNING_PERCENT', 85),
     'storage_critical_percent' => (int) env('HEALTH_STORAGE_CRITICAL_PERCENT', 90),
 
     // Device backup freshness: how long after the expected cadence a device

@@ -21,7 +21,6 @@ class NotificationSummary
      */
     private function telegramCopyLines($from, $to): array
     {
-        $enabled = (bool) DB::table('notification_settings')->where('id', 1)->value('backup_copy_enabled');
         $sent = DB::table('telegram_backup_sends')->where('status', 'sent')
             ->where('sent_at', '>=', $from)->where('sent_at', '<', $to)->count();
         $failed = DB::table('telegram_backup_sends as s')
@@ -29,7 +28,7 @@ class NotificationSummary
             ->leftJoin('devices as d', 'd.id', '=', 'a.device_id')
             ->where('s.status', 'failed')->where('s.updated_at', '>=', $from)->where('s.updated_at', '<', $to)
             ->orderBy('s.id')->get(['d.name as device', 's.error_code']);
-        if (! $enabled && $sent === 0 && $failed->isEmpty()) {
+        if ($sent === 0 && $failed->isEmpty()) {
             return [];
         }
 
@@ -67,11 +66,11 @@ class NotificationSummary
         $lines = [
             'Período: '.$start->format('d/m H:i').' a '.$end->format('d/m H:i'),
             "✔ Backups concluídos: {$succeeded}".($viaFtp ? " ({$viaFtp} por FTP)" : ''),
-            "✖ Falhas: {$failed}",
-            "⚠ Arquivos FTP rejeitados: {$rejected}",
-            "🗑 Backups removidos por retenção: {$removed}",
+            ...($failed > 0 ? ["✖ Falhas: {$failed}"] : []),
+            ...($rejected > 0 ? ["⚠ Arquivos FTP rejeitados: {$rejected}"] : []),
+            ...($removed > 0 ? ["🗑 Backups removidos por retenção: {$removed}"] : []),
             ...$this->telegramCopyLines($from, $to),
-            '🔧 Equipamentos que precisam de atenção agora: '.$attention->count(),
+            ...($attention->isNotEmpty() ? ['🔧 Equipamentos que precisam de atenção agora: '.$attention->count()] : []),
         ];
         foreach ($attention->take(self::MAX_DEVICES) as $row) {
             $lines[] = "  • {$row['name']} — ".(NotificationManager::DEVICE_REASONS[$row['reason']] ?? $row['reason']);

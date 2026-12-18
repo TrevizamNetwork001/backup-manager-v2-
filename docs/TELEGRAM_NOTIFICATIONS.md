@@ -32,15 +32,15 @@ DeviceBackupHealth::rows()       ┴─> NotificationManager::evaluate()
 | Equipamento recém-cadastrado sem primeiro backup | aguarda 24 horas desde o cadastro antes de alertar falhas de homologação ou ausência do primeiro backup FTP; após o primeiro backup válido, falhas novas alertam normalmente |
 | Persiste | repete só após o cooldown (padrão 60 min, 5–1440) |
 | Motivo muda (ex.: atraso → muito atrasado) | alerta imediato, sem esperar cooldown |
-| Condição some | aviso "🟢 Normalizado" e estado reiniciado |
+| Condição some | aviso de normalização e estado reiniciado; para equipamento, mostra o último backup válido conhecido |
 | 3 ou mais alertas novos na mesma rodada | **uma única mensagem** "N alertas novos" com a lista (até 15 linhas + "… e mais N"); idem para normalizações. O estado e o cooldown continuam por condição |
 | Janela de manutenção | só alertas **críticos** passam; os demais saem depois se ainda ativos |
 | Avaliação falha (exceção) | nada é enviado e **nenhuma normalização é inventada** |
 | Falha de entrega | até 5 tentativas, espera 1/2/4/8 min (limitada a 1 h); respeita `retry_after` do 429; 401 falha na hora |
 | Canal desabilitado | itens automáticos ficam na fila; só a mensagem de **teste** sai |
 
-Condições monitoradas: motor, worker, agendador, fila acumulada, execuções
-travadas, armazenamento (80% / crítico), FTP travado, falha de retenção, e
+Condições monitoradas: motor, worker, agendador, execuções
+travadas, memória da VM (90%/95%), disco de backups (85%/90%), FTP travado, falha de retenção, e
 **cada equipamento** com `warning`/`critical` na saúde de backup (falhas
 consecutivas, último backup falhou, atrasado, FTP nunca recebido…).
 `repeated_device_failures` não gera alerta próprio: já é coberto por
@@ -50,6 +50,15 @@ Telegram. A saúde exibida no painel continua mostrando a situação atual, e
 alertas de sistema, servidor FTP e arquivos rejeitados não são adiados. Se uma
 condição antiga entrar na tolerância após uma atualização, seu estado é
 desativado sem enviar um falso aviso de “Normalizado”.
+
+O diagnóstico da fila usa a idade da execução pendente mais antiga (10/30 min),
+sem alerta Telegram por quantidade. Os avisos são selecionados em Configurações →
+Notificações por categoria: equipamentos, serviços, recursos, FTP, MEGA e retenção.
+Todas começam habilitadas; desmarcar uma categoria cancela os avisos pendentes
+e encerra seus estados ativos sem aviso de normalização. O resumo diário/semanal
+mantém seus controles próprios. O MEGA envia um aviso quando começa um lote e
+outro quando todas as cópias do lote terminam; uma cópia individual só gera
+alerta de falha após esgotar as tentativas ou quando a falha é definitiva.
 
 ## Resumos diário e semanal
 
@@ -67,6 +76,8 @@ chamado a cada minuto por `notifications:run` (só com o canal habilitado).
   (`failed`/`timed_out`), arquivos FTP rejeitados (`ftp_received_files` em
   `quarantined`), backups removidos por retenção (`backup_artifacts.deleted_at`)
   e equipamentos que precisam de atenção **agora** (até 10, com motivo).
+- Linhas de problemas com valor zero são omitidas; o total de backups concluídos
+  continua aparecendo mesmo quando é zero.
 - Botões "Prévia do resumo diário/semanal" enfileiram uma amostra com dados
   reais (`kind=test`), sem consumir a chave do período.
 - Ao ativar depois do horário configurado, o resumo do período anterior sai logo.
@@ -114,7 +125,7 @@ Lacunas que o V1 cobria e a primeira entrega do V2 não:
   21 do serviço `ftp` e só alerta se **duas tentativas seguidas** (2 s de intervalo) falharem, para um
   reinício de poucos segundos não avisar. Desligada quando `BACKUP_FTP_PROBE_HOST` está vazio (padrão do
   código e dos testes); o compose liga com `BACKUP_FTP_PROBE_HOST: ftp` no scheduler.
-- **Limpeza por retenção concluída** — aviso informativo (`kind=notice`) uma vez por execução de
+- **Limpeza de backups concluída** — aviso informativo (`kind=notice`) uma vez por execução de
   `backup_retention.completed` que **removeu** backups (`mode=apply` e `deleted >= 1`); ignora
   simulações e execuções sem remoção, olha as últimas 24 h e espera o fim da manutenção. A chave
   `retention:<id do evento>` impede repetir.

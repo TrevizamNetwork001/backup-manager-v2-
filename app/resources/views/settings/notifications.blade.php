@@ -73,6 +73,21 @@
                     <input class="form-control" type="time" name="maintenance_end" value="{{ old('maintenance_end', $settings->maintenance_end) }}" aria-label="Fim" required>
                     <small class="form-help">Alertas críticos continuam sendo enviados; os demais saem após a janela se ainda estiverem ativos.</small>
                 </fieldset>
+                <fieldset class="form-field stack">
+                    <legend class="form-label">Quais avisos enviar</legend>
+                    <small class="form-help">Marcado: envia pelo Telegram. Desmarcado: não envia. Todas as opções começam marcadas; você pode alterar quando quiser.</small>
+                    @foreach([
+                        'alerts_devices_enabled' => ['💾 Backups dos equipamentos', 'Falhas, atrasos e último backup válido.'],
+                        'alerts_services_enabled' => ['⚙️ Serviços e execuções', 'Motor, agendador ou execução travada.'],
+                        'alerts_resources_enabled' => ['🧠 Memória e 💽 disco', 'RAM a partir de 90% e disco de backups a partir de 85%.'],
+                        'alerts_ftp_enabled' => ['📥 Recebimentos FTP', 'Servidor indisponível, login recusado ou arquivo rejeitado.'],
+                        'alerts_mega_enabled' => ['☁️ Cópias no MEGA', 'Início, conclusão e falha definitiva de um lote de envios.'],
+                        'notices_retention_enabled' => ['🧹 Limpeza de backups', 'Aviso quando a retenção remover backups antigos ou encontrar erros.'],
+                    ] as $field => [$label, $help])
+                        <input type="hidden" name="{{ $field }}" value="0">
+                        <label class="switch-row"><input type="checkbox" name="{{ $field }}" value="1" @checked((bool) old($field, $settings->{$field}))><span><strong>{{ $label }}</strong><small>{{ $help }}</small></span></label>
+                    @endforeach
+                </fieldset>
                 <fieldset class="form-field">
                     <legend class="form-label">Resumos automáticos ({{ $timezone }})</legend>
                     <label class="form-check"><input type="checkbox" name="daily_enabled" value="1" @checked(old('daily_enabled', $settings->daily_enabled))> Resumo diário (dia anterior completo) às</label>

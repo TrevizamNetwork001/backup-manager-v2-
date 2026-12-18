@@ -308,6 +308,9 @@ class MegaCloudBackupTest extends TestCase
             'account_email' => 'teste@example.com', 'enabled' => true,
             'copy_devices' => true, 'copy_system' => false,
         ]);
+        DB::table('notification_settings')->where('id', 1)->update([
+            'enabled' => true, 'bot_token' => 'synthetic-token', 'chat_id' => 'synthetic-chat',
+        ]);
         $bridge = Mockery::mock(MegaBridgeClient::class);
         $encrypted = null;
         $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
@@ -334,6 +337,9 @@ class MegaCloudBackupTest extends TestCase
         $this->assertDatabaseHas('mega_backup_copies', [
             'backup_artifact_id' => $artifact->id, 'status' => 'verified', 'account_email' => 'teste@example.com',
         ]);
+        $this->assertSame(2, DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%')->count());
+        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Envio ao MEGA iniciado']);
+        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Envio ao MEGA finalizado']);
         $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
         file_put_contents($this->root.'/encrypted.gz.bmenc', $encrypted);
         app(SystemBackupArchive::class)->decryptGzipFile($this->root.'/encrypted.gz.bmenc', $this->root.'/recovered.cfg');
@@ -415,15 +421,42 @@ class MegaCloudBackupTest extends TestCase
             'cooldown_minutes' => 60,
         ]);
         $bridge = Mockery::mock(MegaBridgeClient::class);
-        $bridge->shouldReceive('call')->twice()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
-        $bridge->shouldReceive('call')->twice()->withArgs(fn (array $request, int $timeout): bool => ($request['action'] ?? null) === 'upload' && $timeout === 2200)
+        $bridge->shouldReceive('call')->times(5)->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->times(5)->withArgs(fn (array $request, int $timeout): bool => ($request['action'] ?? null) === 'upload' && $timeout === 2200)
             ->andThrow(new RuntimeException('mega_unavailable'));
         $this->app->instance(MegaBridgeClient::class, $bridge);
 
-        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
-        DB::table('mega_backup_copies')->update(['next_attempt_at' => now()->subMinute()]);
-        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            DB::table('mega_backup_copies')->where('status', 'pending')->update(['next_attempt_at' => now()->subMinute()]);
+            $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+            $this->assertSame($attempt === 5 ? 1 : 0,
+                DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')->count());
+        }
         $this->assertSame(1, DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')->count());
+        $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Cópia para o MEGA não concluída']);
+    }
+
+    public function test_mega_alert_preference_suppresses_external_copy_messages(): void
+    {
+        $this->artifact();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => true, 'copy_system' => false,
+        ]);
+        DB::table('notification_settings')->where('id', 1)->update([
+            'enabled' => true, 'bot_token' => 'synthetic-token', 'chat_id' => 'synthetic-chat',
+            'alerts_mega_enabled' => false,
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->once()->withArgs(fn (array $request): bool => ($request['action'] ?? null) === 'upload')
+            ->andReturnUsing(fn (array $request): array => [
+                'verified' => true, 'remote_path' => $request['remote_path'].'/'.$request['local_name'],
+            ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(0, DB::table('notification_queue')->count());
     }
 
     private function artifact(): BackupArtifact

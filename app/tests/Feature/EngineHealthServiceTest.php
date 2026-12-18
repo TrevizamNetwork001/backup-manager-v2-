@@ -45,7 +45,7 @@ class EngineHealthServiceTest extends TestCase
         $this->assertContains($report['overall_status'], ['healthy', 'warning', 'critical', 'unknown']);
         $names = collect($report['checks'])->pluck('check')->all();
         foreach (['database', 'redis', 'engine', 'driver_registry', 'worker', 'scheduler', 'queue',
-            'stale_jobs', 'retry', 'failure', 'devices', 'storage', 'ftp', 'file_server', 'retention'] as $expected) {
+            'stale_jobs', 'retry', 'failure', 'devices', 'memory', 'storage', 'ftp', 'file_server', 'retention'] as $expected) {
             $this->assertContains($expected, $names, "missing check: {$expected}");
         }
     }
@@ -83,17 +83,29 @@ class EngineHealthServiceTest extends TestCase
         }
     }
 
-    public function test_backlog_thresholds_drive_the_queue_check(): void
+    public function test_queue_check_ignores_a_new_batch_and_warns_only_when_jobs_wait_too_long(): void
     {
-        config()->set('health.backlog_warning', 2);
-        config()->set('health.backlog_critical', 4);
-        for ($i = 1; $i <= 3; $i++) {
+        $this->freezeTime();
+        config()->set('health.queue_warning_minutes', 10);
+        config()->set('health.queue_critical_minutes', 30);
+        for ($i = 1; $i <= 7; $i++) {
             $association = $this->association((string) $i);
             BackupExecution::createManual($association)->transitionTo('queued');
         }
         $checks = collect(app(EngineHealth::class)->report()['checks'])->keyBy('check');
+        $this->assertSame('healthy', $checks['queue']['status']);
+        $this->assertSame(7, $checks['queue']['metadata']['backlog']);
+        $this->assertNotContains('queue_backlog', app(EngineHealth::class)->report()['alerts']);
+
+        DB::table('backup_executions')->where('status', 'queued')->update(['created_at' => now()->subMinutes(11)]);
+        $checks = collect(app(EngineHealth::class)->report()['checks'])->keyBy('check');
         $this->assertSame('warning', $checks['queue']['status']);
-        $this->assertSame(3, $checks['queue']['metadata']['backlog']);
+        $this->assertGreaterThanOrEqual(660, $checks['queue']['metadata']['oldest_waiting_seconds']);
+        $this->assertNotContains('queue_backlog', app(EngineHealth::class)->report()['alerts']);
+
+        DB::table('backup_executions')->where('status', 'queued')->update(['created_at' => now()->subMinutes(31)]);
+        $checks = collect(app(EngineHealth::class)->report()['checks'])->keyBy('check');
+        $this->assertSame('critical', $checks['queue']['status']);
     }
 
     public function test_stale_running_job_is_detected(): void
@@ -141,6 +153,32 @@ class EngineHealthServiceTest extends TestCase
         config()->set('backup.storage_root', '/definitely/not/a/real/path');
         $checks = collect(app(EngineHealth::class)->report()['checks'])->keyBy('check');
         $this->assertSame('critical', $checks['storage']['status']);
+    }
+
+    public function test_memory_usage_warns_at_90_percent_and_is_critical_at_95_percent(): void
+    {
+        $memoryInfo = tempnam(sys_get_temp_dir(), 'bm-memory-test-');
+        $this->assertNotFalse($memoryInfo);
+        config()->set('health.memory_info_path', $memoryInfo);
+        try {
+            file_put_contents($memoryInfo, "MemTotal: 1000 kB\nMemAvailable: 100 kB\n");
+            $report = app(EngineHealth::class)->report();
+            $check = collect($report['checks'])->firstWhere('check', 'memory');
+            $this->assertSame('warning', $check['status']);
+            $this->assertContains('memory_warning', $report['alerts']);
+
+            file_put_contents($memoryInfo, "MemTotal: 1000 kB\nMemAvailable: 50 kB\n");
+            $report = app(EngineHealth::class)->report();
+            $check = collect($report['checks'])->firstWhere('check', 'memory');
+            $this->assertSame('critical', $check['status']);
+            $this->assertContains('memory_critical', $report['alerts']);
+
+            file_put_contents($memoryInfo, 'invalid');
+            $check = collect(app(EngineHealth::class)->report()['checks'])->firstWhere('check', 'memory');
+            $this->assertSame('unknown', $check['status']);
+        } finally {
+            @unlink($memoryInfo);
+        }
     }
 
     public function test_storage_thresholds_classify_disk_usage(): void
@@ -203,7 +241,7 @@ class EngineHealthServiceTest extends TestCase
         // well-formed structure rather than throwing.
         $report = app(EngineHealth::class)->report();
         $this->assertArrayHasKey('overall_status', $report);
-        $this->assertCount(15, $report['checks']);
+        $this->assertCount(16, $report['checks']);
     }
 
     public function test_snapshot_method_from_engine_2_is_unchanged(): void

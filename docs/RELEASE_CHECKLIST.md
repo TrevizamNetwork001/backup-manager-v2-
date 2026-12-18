@@ -1,5 +1,15 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.108 — 18/12/2026
+
+O pico normal de sete backups agendados às 01:00 disparou o alerta Telegram antigo, baseado no limite de seis itens; todos terminaram com sucesso em menos de um minuto. Esta versão remove essa notificação por quantidade e mede a saúde da fila pelo tempo de espera (10/30 minutos). Estados antigos do aviso são encerrados sem mensagem de normalização. Alertas independentes de motor, agendador e execuções travadas permanecem.
+
+Adiciona checagem da RAM da VM via `MemAvailable`/`MemTotal` (atenção em 90%, crítico em 95%) e ajusta o aviso de uso do disco dos backups para 85% (crítico em 90%). A mensagem de retenção concluída informa a remoção conforme os limites configurados e diferencia sucesso de execução com erros.
+
+Configurações → Notificações passa a oferecer seis categorias de avisos Telegram, todas ligadas por padrão. Alertas de equipamento informam a data do último backup válido, inclusive na normalização. O resumo omite linhas de problemas com valor zero. O MEGA avisa início e fim de cada lote e só alerta falha individual definitiva. A migration `2026_12_18_125934_add_telegram_preferences_and_mega_batch` adiciona preferências e marcadores do lote, sem alterar cópias ou políticas existentes.
+
+Homologação isolada: Pint e PHPUnit completo (688 testes, 5.033 asserções), seguido de 67 testes direcionados (287 asserções) após o ajuste do percentual real de uso nos avisos. Antes de atualizar, executar a pré-verificação e gerar o dump habitual; depois, conferir saúde, agendador, backups e notificações. Atualizar o canal recomendado somente após validar a instância de homologação.
+
 ## Código v2.6.107 — 17/12/2026
 
 Restauração web de `.bmdb` do MEGA com validação antes da troca, confirmação por senha, banco temporário para migrações compatíveis, dump local de rollback e `APP_KEY` recuperada em arquivo privado. O limite de upload é 8 MB; os arquivos físicos dos equipamentos não fazem parte da cópia do banco. O indicador MEGA zera após a fila terminar. Não há migration nova nesta release.

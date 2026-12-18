@@ -87,11 +87,12 @@ Cada check retorna `{check, status, code, message, checked_at, metadata}`
 | `driver_registry` | drivers esperados (mikrotik, huawei) presentes no snapshot, sem erro | todos presentes | um ou mais ausentes/quebrados | — | sem snapshot para avaliar |
 | `worker` | heartbeat das execuções `running` (dados do próprio ENGINE-2, nenhum heartbeat novo inventado) | heartbeat em dia | — | heartbeat expirado num job `running` | nenhuma execução em andamento |
 | `scheduler` | idade de `health:scheduler:last_tick` (Redis) | tick recente | atrasado (`scheduler_warning_minutes`) | muito atrasado (`scheduler_critical_minutes`) | nunca tickou / Redis indisponível |
-| `queue` | backlog = pending+queued+retry_wait | abaixo do limite | `backlog_warning` | `backlog_critical` | — |
+| `queue` | tempo de espera mais longo entre pending e queued; exibe também pending+queued+retry_wait | abaixo de 10 min | `queue_warning_minutes` | `queue_critical_minutes` | — |
 | `stale_jobs` | execuções `running` com heartbeat/started_at expirado (mesmo critério do `recoverStale()`) | nenhuma | detectada, idade &lt; 2× o threshold | idade ≥ 2× o threshold (indica que a recuperação automática também não está rodando) | — |
 | `retry` | contagem de `retry_wait` + top `error_code` | zero | &gt; 0 | — | — |
 | `failure` | taxa de sucesso em `recent_window_hours` (24h) | ≥ `success_rate_warning_percent` | ≥ `success_rate_critical_percent` | abaixo disso | zero execuções terminadas na janela |
 | `devices` | resumo do `DeviceBackupHealth` (ver abaixo) | maioria saudável | algum warning | algum critical | nenhum device ativo |
+| `memory` | `MemAvailable`/`MemTotal` da VM em `/proc/meminfo` (cache reaproveitável não conta como RAM ocupada) | abaixo de 90% | ≥ 90% | ≥ 95% | leitura indisponível ou inválida |
 | `storage` | `disk_free_space`/`disk_total_space` na raiz de backups | abaixo de `storage_warning_percent` | ≥ warning | ≥ `storage_critical_percent` | raiz não é um diretório / disco não pôde ser consultado |
 | `ftp` / `file_server` | `ftp_received_files` (24h) por conta `purpose=backup`/`file_server`: `stored`/`quarantined`/processamento preso | fluindo | 1–4 presos em `processing` | ≥ 5 presos | tabela ainda não existe |
 | `retention` | último `audit_events` com `action=backup_retention.completed` | sem erros | `errors &gt; 0` no último run | — | nunca rodou / auditoria indisponível |
@@ -99,10 +100,11 @@ Cada check retorna `{check, status, code, message, checked_at, metadata}`
 ## Backlog e outros thresholds
 
 Todos em `config/health.php`, nenhum "achismo" travado no código:
-`backlog_warning`/`backlog_critical` (6/21 — ponto de partida, não medido
-contra tráfego real ainda — revisar com histórico de produção),
+`queue_warning_minutes`/`queue_critical_minutes` (10/30; a quantidade de
+backups iniciados juntos não é sinal de falha),
 `success_rate_warning_percent`/`_critical_percent` (90/70),
-`storage_warning_percent`/`_critical_percent` (80/90),
+`memory_warning_percent`/`_critical_percent` (90/95),
+`storage_warning_percent`/`_critical_percent` (85/90),
 `scheduler_warning_minutes`/`_critical_minutes` (3/10),
 `device_daily_warning_hours`/`_critical_hours` (30/48),
 `device_weekly_warning_hours`/`_critical_hours` (192/240),
@@ -182,7 +184,7 @@ migration nova.
 ## Alert conditions (domínio, sem notificação)
 
 `App\Support\AlertCondition`: `engine_down`, `worker_stale`,
-`scheduler_stale`, `queue_backlog`, `stale_jobs`, `storage_warning`,
+`scheduler_stale`, `stale_jobs`, `memory_warning`, `memory_critical`, `storage_warning`,
 `storage_critical`, `repeated_device_failures`, `ftp_processing_stale`,
 `retention_failed`. `EngineHealth::report()['alerts']` computa quais estão
 ativas agora — **isso não envia nada**, é só o vocabulário que uma fase

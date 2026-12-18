@@ -160,7 +160,9 @@ class MegaCloudBackup
         try {
             $this->queueDeviceCopies($settings);
             $this->queueSystemCopyIfDue($settings);
+            $this->startNotificationBatch($settings);
             $sent = $this->deliverNext($settings);
+            $this->finishNotificationBatch($settings);
             $this->applyRetention($settings);
 
             return $sent;
@@ -326,8 +328,9 @@ class MegaCloudBackup
         } catch (Throwable $error) {
             $code = $this->errorCode($error);
             $attempts = $copy->attempts + 1;
+            $finalFailure = $attempts >= 5 || in_array($code, ['artifact_unavailable', 'verification_failed'], true);
             DB::table('mega_backup_copies')->where('id', $copy->id)->update([
-                'status' => $attempts >= 5 || in_array($code, ['artifact_unavailable', 'verification_failed'], true) ? 'failed' : 'pending',
+                'status' => $finalFailure ? 'failed' : 'pending',
                 'attempts' => $attempts,
                 'next_attempt_at' => now()->addMinutes(min(60, 2 ** $attempts)),
                 'error_code' => $code, 'updated_at' => now(),
@@ -336,13 +339,14 @@ class MegaCloudBackup
                 'last_error' => $code, 'updated_at' => now(),
             ]);
             try {
-                if ($this->notificationSettings->ready()) {
+                if ($finalFailure && $this->notificationSettings->allows('mega') && $this->notificationSettings->ready()) {
                     $cooldown = max(1, (int) $this->notificationSettings->get()->cooldown_minutes);
                     $recentAlert = DB::table('notification_queue')->where('condition_key', 'mega-backup-failed')
                         ->where('created_at', '>=', now()->subMinutes($cooldown))->exists();
                     if (! $recentAlert) {
                         $this->notifications->enqueue('alert', 'mega-backup-failed', 'warning',
-                            'Falha na cópia MEGA', 'Confira a conexão e o histórico em Configurações → Backup na nuvem.');
+                            '☁️ Cópia para o MEGA não concluída',
+                            'Motivo: '.self::ERRORS[$code].' Confira Backup na nuvem em Configurações e use Tentar novamente após corrigir.');
                     }
                 }
             } catch (Throwable) {
@@ -357,6 +361,67 @@ class MegaCloudBackup
             if ($source) {
                 @unlink($source);
             }
+        }
+    }
+
+    private function startNotificationBatch(object $settings): void
+    {
+        if (! $this->notificationSettings->allows('mega') || ! $this->notificationSettings->ready()) {
+            return;
+        }
+        $firstCopyId = DB::table('mega_backup_copies')->where('account_email', $settings->account_email)
+            ->where('status', 'pending')->min('id');
+        if (! $firstCopyId || DB::table('mega_backup_settings')->where('id', 1)
+            ->whereNotNull('notification_batch_started_at')->exists()) {
+            return;
+        }
+        try {
+            DB::table('mega_backup_settings')->where('id', 1)->update([
+                'notification_batch_started_at' => now(),
+                'notification_batch_first_copy_id' => $firstCopyId, 'updated_at' => now(),
+            ]);
+            $this->notifications->enqueue('notice', "mega:batch:{$firstCopyId}:start", 'info',
+                '☁️ Envio ao MEGA iniciado', 'As cópias estão sendo enviadas e verificadas. Avisarei quando o lote terminar.');
+        } catch (Throwable) {
+            // Notification errors do not interrupt the backup.
+        }
+    }
+
+    private function finishNotificationBatch(object $settings): void
+    {
+        $batch = DB::table('mega_backup_settings')->where('id', 1)
+            ->first(['notification_batch_started_at', 'notification_batch_first_copy_id']);
+        if (! $batch?->notification_batch_started_at || ! $batch->notification_batch_first_copy_id) {
+            return;
+        }
+        if (DB::table('mega_backup_copies')->where('account_email', $settings->account_email)
+            ->where('status', 'pending')->exists()) {
+            return;
+        }
+        try {
+            if ($this->notificationSettings->allows('mega') && $this->notificationSettings->ready()) {
+                $counts = DB::table('mega_backup_copies')->where('account_email', $settings->account_email)
+                    ->where('id', '>=', $batch->notification_batch_first_copy_id)
+                    ->whereIn('status', ['verified', 'failed'])
+                    ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+                $verified = (int) ($counts['verified'] ?? 0);
+                $failed = (int) ($counts['failed'] ?? 0);
+                $verifiedText = $verified === 1 ? '1 cópia enviada e verificada' : "{$verified} cópias enviadas e verificadas";
+                $failedText = $failed === 1 ? '1 cópia não foi concluída' : "{$failed} cópias não foram concluídas";
+                $key = "mega:batch:{$batch->notification_batch_first_copy_id}:finish";
+                if (! DB::table('notification_queue')->where('condition_key', $key)->exists()) {
+                    $this->notifications->enqueue('notice', $key,
+                        $failed > 0 ? 'warning' : 'info', '☁️ Envio ao MEGA finalizado',
+                        "{$verifiedText}."
+                        .($failed > 0 ? " {$failedText}; confira Backup na nuvem em Configurações." : ''));
+                }
+            }
+            DB::table('mega_backup_settings')->where('id', 1)->update([
+                'notification_batch_started_at' => null,
+                'notification_batch_first_copy_id' => null, 'updated_at' => now(),
+            ]);
+        } catch (Throwable) {
+            // Notification errors do not interrupt the backup.
         }
     }
 

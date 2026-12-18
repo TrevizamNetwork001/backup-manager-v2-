@@ -63,6 +63,10 @@ class NotificationSettingsController extends Controller
             return back()->withInput()->withErrors(['enabled' => 'Informe o token e o Chat ID antes de habilitar o canal.']);
         }
 
+        $preferences = collect(['alerts_devices_enabled', 'alerts_services_enabled', 'alerts_resources_enabled',
+            'alerts_ftp_enabled', 'alerts_mega_enabled', 'notices_retention_enabled'])
+            ->mapWithKeys(fn (string $field): array => [$field => $request->has($field)
+                ? $request->boolean($field) : (bool) $current->{$field}])->all();
         $settings->save([
             'enabled' => $enabled, 'chat_id' => $chatId, 'thread_id' => $validated['thread_id'] ?? null,
             'cooldown_minutes' => $validated['cooldown_minutes'],
@@ -71,10 +75,12 @@ class NotificationSettingsController extends Controller
             'daily_enabled' => $request->boolean('daily_enabled'), 'daily_time' => $validated['daily_time'] ?? $current->daily_time,
             'weekly_enabled' => $request->boolean('weekly_enabled'), 'weekly_time' => $validated['weekly_time'] ?? $current->weekly_time,
             'weekly_day' => $validated['weekly_day'] ?? $current->weekly_day,
+            ...$preferences,
         ], $validated['bot_token'] ?? null);
         // Never log the token: only that it changed.
         $audit->record('notifications.settings_updated', 'notification_settings', '1', 'Notificações Telegram', 'success', [
             'enabled' => $enabled, 'token_changed' => ($validated['bot_token'] ?? '') !== '',
+            'alert_categories' => $preferences,
         ], $request->user()->id, $request->ip());
 
         return redirect()->route('settings.notifications.edit')->with('success', 'Configuração de notificações salva.');
