@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.125 — 18/12/2026
+
+Correção responsiva do dashboard: os rótulos de status de equipamento permanecem em uma linha e a legenda fica abaixo do gráfico circular quando o painel não comporta as duas colunas. A v2.6.124 foi publicada como tag, mas ainda não entrou no canal recomendado durante esta validação. A v2.6.125 inclui a revisão de interface e a regra de oito caracteres da v2.6.124. Sem migration, alteração de dados ou imagens Docker. Validar o bloco nos dois notebooks e a saúde do laboratório antes de avançar `latest.json`.
+
 ## Código v2.6.124 — 18/12/2026
 
 Revisão visual aprovada em homologação nas páginas de equipamentos, credenciais, políticas, usuários, sites, relatórios, execuções e detalhes de artefatos. A redefinição de senha por administrador usa mínimo de oito caracteres, com letra, número e caractere especial, como no cadastro. Não há migration nem alteração dos backups. A suíte completa passou em contêiner descartável com HTTPS e fixtures sintéticas: 692 testes, 5.072 asserções, um teste ignorado; Pint passou. Verificar a interface e a saúde do laboratório após a troca de tag. O rollback para v2.6.123 restaura o código anterior sem migração reversa.

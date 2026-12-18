@@ -2632,6 +2632,7 @@ body { background: radial-gradient(circle at 75% 12%, #0b1a35 0, #07111e 45%, #0
 
 /* Counts and percentages share one line in the equipment status legend. */
 .status-legend > div { grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 7px; }
+.status-legend > div span { white-space: nowrap; }
 .status-legend small { color: var(--color-text-secondary); font-size: 11px; text-align: right; white-space: nowrap; }
 /* Keep the FTP summary beside equipment status, as in the reference. */
 .dashboard-overview > .reference-panel { min-width: 0; align-self: stretch; }
@@ -2659,9 +2660,17 @@ body { background: radial-gradient(circle at 75% 12%, #0b1a35 0, #07111e 45%, #0
     .dashboard-overview .status-legend { width: 100%; }
     .dashboard-overview .ftp-summary dt { overflow-wrap: anywhere; }
 }
+@media (min-width: 1501px) and (max-width: 1750px) {
+    .dashboard-overview .device-status { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; }
+    .dashboard-overview .status-legend { width: 100%; }
+}
 @media (min-width: 721px) and (max-width: 1200px) {
     .dashboard-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dashboard-overview .chart-panel { grid-column: 1 / -1; }
+    .dashboard-overview .device-status { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; }
+    .dashboard-overview .status-legend { width: 100%; }
+}
+@media (max-width: 720px) {
     .dashboard-overview .device-status { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 16px; }
     .dashboard-overview .status-legend { width: 100%; }
 }

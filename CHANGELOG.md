@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.125 · 18/12/2026
+
+- Ajusta o bloco “Status dos equipamentos” no dashboard para manter “Ativos sem falha” e “Falha no backup” em uma linha em notebooks com larguras diferentes. Nas faixas estreitas, a legenda fica abaixo do gráfico circular.
+- Sem migração ou alteração de dados. Inclui as melhorias da v2.6.124; o canal recomendado só deve ser alterado após validar o ajuste visual.
+
 ## v2.6.124 · 18/12/2026
 
 - Harmoniza o visual das páginas de equipamentos, credenciais, políticas, usuários, sites, relatórios, execuções e detalhes de artefatos após revisão em homologação. Mantém os fluxos aprovados e restaura o visual anterior nos pontos rejeitados.
