@@ -5,11 +5,12 @@
 @section('page-header')
 <header class="page-header">
     <div class="page-header__content">
+        <p class="backup-health-breadcrumb"><a href="{{ route('reports.index') }}">Relatórios</a> / Status dos backups</p>
         <h1 class="page-header__title">Status dos backups</h1>
         <p class="page-header__description">Situação dos backups dos equipamentos ativos.</p>
     </div>
     <div class="page-header__actions">
-        <a class="btn btn--ghost" href="{{ route('dashboard') }}">Voltar ao Dashboard</a>
+        <a class="btn btn--secondary" href="{{ route('dashboard') }}">Voltar ao painel</a>
     </div>
 </header>
 @endsection
@@ -34,8 +35,14 @@
             <div class="card backup-health-count backup-health-count--{{ $status }}"><span>{{ $label }}</span><strong>{{ $summary['counts'][$status] }}</strong></div>
         @endforeach
     </div>
-    <section class="card" aria-labelledby="backup-health-devices-title">
-        <div class="card__header"><div><h2 class="card__title" id="backup-health-devices-title">Equipamentos para acompanhar</h2><p class="card__description">Equipamentos inativos não entram nesta avaliação. Um equipamento manual sem backup aparece como “Sem backup”. Atraso FTP significa ausência de arquivo novo; o equipamento pode não enviar quando não houve alteração.</p></div></div>
+    <section class="card backup-health-list" aria-labelledby="backup-health-devices-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="backup-health-devices-title">Equipamentos para acompanhar</h2>
+                <p class="card__description">Situações que precisam de acompanhamento.</p>
+            </div>
+            <span class="badge badge--neutral">{{ number_format($devices->total(), 0, ',', '.') }}</span>
+        </div>
         @if ($devices->isEmpty())
             <div class="empty-state"><div class="empty-state__icon" aria-hidden="true"><x-icon name="check-circle" /></div><h3 class="empty-state__title">Nenhum equipamento precisa de acompanhamento.</h3></div>
         @else
@@ -58,5 +65,6 @@
             @endif
         @endif
     </section>
+    <p class="backup-health-note">Equipamentos inativos não entram nesta avaliação. Um equipamento manual sem backup aparece como “Sem backup”. Atraso FTP significa ausência de arquivo novo; o equipamento pode não enviar quando não houve alteração.</p>
 </div>
 @endsection

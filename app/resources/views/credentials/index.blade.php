@@ -173,10 +173,14 @@
 })();
 </script>
 @unless(isset($editingCredential))
-<dialog class="modal form-create-modal" id="credential-create-dialog" aria-labelledby="credential-create-title">
+<dialog class="modal form-create-modal credential-form-dialog" id="credential-create-dialog" aria-labelledby="credential-create-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="credential-create-title">Nova Credencial</h2><p class="modal__description">Associe o acesso a um equipamento e informe os dados de autenticação.</p></div>
+            <div>
+                <span class="credential-form-dialog__eyebrow">Acesso ao equipamento</span>
+                <h2 class="modal__title" id="credential-create-title">Nova credencial</h2>
+                <p class="modal__description">Escolha o equipamento e informe os dados de autenticação.</p>
+            </div>
             <button type="button" class="modal__close" data-close-credential-create aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('credentials.store') }}">
@@ -194,10 +198,14 @@
 </script>
 @endunless
 @isset($editingCredential)
-<dialog class="modal form-create-modal" id="credential-edit-dialog" aria-labelledby="credential-edit-title">
+<dialog class="modal form-create-modal credential-form-dialog" id="credential-edit-dialog" aria-labelledby="credential-edit-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="credential-edit-title">Editar Credencial</h2><p class="modal__description">Atualize os dados de acesso ao equipamento.</p></div>
+            <div>
+                <span class="credential-form-dialog__eyebrow">Editar credencial</span>
+                <h2 class="modal__title" id="credential-edit-title">{{ $editingCredential->name }}</h2>
+                <p class="modal__description">Atualize os dados de acesso ao equipamento.</p>
+            </div>
             <button type="button" class="modal__close" data-close-credential-edit aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('credentials.update', ['credential' => $editingCredential, 'page' => request('page')]) }}">

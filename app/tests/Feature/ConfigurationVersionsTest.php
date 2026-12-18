@@ -89,7 +89,7 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertSame($second->id, $versions[1]['artifact']->id);
 
         $this->get(route('backup-artifacts.versions', $third))->assertOk()
-            ->assertSee('Capturas agrupadas')->assertSee('ip address 192.0.2.3')
+            ->assertSee('Capturas')->assertSee('2 capturas')->assertSee('ip address 192.0.2.3')
             ->assertSee('ip address 192.0.2.2')->assertDontSee('ip address 192.0.2.1');
         $this->assertFileExists($this->root.'/'.$first->relative_path);
     }

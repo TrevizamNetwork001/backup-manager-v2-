@@ -47,7 +47,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Nome</th><th>Artefato</th><th>Início do backup</th>
+                        <th>Nome</th><th>Artefato</th><th>Agendamento</th>
                         <th>Retenção</th><th>Equipamentos</th><th>Status</th><th class="table-actions-column">Ações</th>
                     </tr>
                 </thead>
@@ -56,12 +56,12 @@
                         <tr>
                             <td data-label="Nome"><span class="entity-cell__title">{{ $policy->name }}</span></td>
                             <td data-label="Artefato">{{ ['config' => 'Configuração', 'binary' => 'Binário', 'both' => 'Ambos'][$policy->artifact_mode] }}</td>
-                            <td data-label="Início do backup">
-                                @if($policy->method === 'ftp_push') Envio pelo equipamento
-                                @elseif($policy->schedule_type === 'manual') Manual
-                                @elseif($policy->schedule_type === 'daily') Todos os dias às {{ substr($policy->schedule_time, 0, 5) }}
-                                @elseif($policy->schedule_type === 'weekly') {{ \App\Models\BackupPolicy::WEEKDAYS[$policy->schedule_weekday] }} {{ substr($policy->schedule_time, 0, 5) }}
-                                @elseif($policy->schedule_type === 'every_15_days') A cada 15 dias desde {{ \Carbon\CarbonImmutable::parse($policy->schedule_start_date)->format('d/m/Y') }} às {{ substr($policy->schedule_time, 0, 5) }}
+                            <td data-label="Agendamento" class="policy-schedule">
+                                @if($policy->method === 'ftp_push') <span>Envio pelo equipamento</span>
+                                @elseif($policy->schedule_type === 'manual') <span>Manual</span>
+                                @elseif($policy->schedule_type === 'daily') <span>Diário</span><small>Às {{ substr($policy->schedule_time, 0, 5) }}</small>
+                                @elseif($policy->schedule_type === 'weekly') <span>{{ \App\Models\BackupPolicy::WEEKDAYS[$policy->schedule_weekday] }}</span><small>Às {{ substr($policy->schedule_time, 0, 5) }}</small>
+                                @elseif($policy->schedule_type === 'every_15_days') <span>A cada 15 dias</span><small>Desde {{ \Carbon\CarbonImmutable::parse($policy->schedule_start_date)->format('d/m/Y') }} · {{ substr($policy->schedule_time, 0, 5) }}</small>
                                 @endif
                             </td>
                             <td data-label="Retenção">
@@ -101,10 +101,14 @@
     @endif
 </div>
 @can('backup_policies.manage')
-<dialog class="modal form-create-modal" id="policy-create-dialog" aria-labelledby="policy-create-title">
+<dialog class="modal form-create-modal policy-form-dialog" id="policy-create-dialog" aria-labelledby="policy-create-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="policy-create-title">Nova Política</h2><p class="modal__description">Defina método, artefato, agendamento e retenção.</p></div>
+            <div>
+                <span class="policy-form-dialog__eyebrow">Cadastro de política</span>
+                <h2 class="modal__title" id="policy-create-title">Nova política</h2>
+                <p class="modal__description">Defina a coleta, o agendamento e a retenção dos backups.</p>
+            </div>
             <button type="button" class="modal__close" data-close-policy-create aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('backup-policies.store') }}">

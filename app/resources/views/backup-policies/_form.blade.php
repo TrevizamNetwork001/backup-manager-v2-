@@ -7,7 +7,7 @@
 @endif
 
 <div class="form-create-grid">
-    <div class="form-field form-span-2"><small class="form-help" id="policy-intro-help">{{ $selectedMethod === 'ftp_push' ? 'Defina a retenção dos arquivos recebidos. Vincule esta política ao equipamento; a conta FTP é configurada para cada equipamento.' : 'Crie a regra de backup aqui. Depois de salvar, vincule a política ao equipamento e à credencial na tela de edição.' }}</small></div>
+    <div class="form-field form-span-2 policy-form-intro"><small class="form-help" id="policy-intro-help">{{ $selectedMethod === 'ftp_push' ? 'Defina a retenção dos arquivos recebidos. Vincule esta política ao equipamento; a conta FTP é configurada para cada equipamento.' : 'Crie a regra de backup aqui. Depois de salvar, vincule a política ao equipamento e à credencial na tela de edição.' }}</small></div>
     <div class="form-field form-span-2">
         <label class="form-label" for="name">Nome *</label>
         <input class="form-control" id="name" name="name" type="text" maxlength="255" value="{{ old('name', $backupPolicy->name ?? '') }}" required autofocus>
@@ -60,7 +60,7 @@
         <option value="every_15_days" @selected(old('schedule_type', $backupPolicy->schedule_type ?? '') === 'every_15_days')>A cada 15 dias</option>
     </select><small class="form-help">Manual executa quando solicitado. Para agendar a coleta, escolha diário, semanal ou a cada 15 dias.</small>@error('schedule_type') <span class="form-error">{{ $message }}</span> @enderror</div>
     @endif
-    <div id="ftp-manual-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif>
+    <div id="ftp-manual-note" class="form-field form-span-2 policy-form-method-note" @if(old('method', $backupPolicy->method ?? '') !== 'ftp_push') hidden @endif>
         <small>Use a conta FTP exclusiva do equipamento. Configure no próprio dispositivo o IP do servidor, usuário, senha e, se necessário, o caminho e a frequência de envio. O Backup Manager apenas recebe o arquivo; as instruções de configuração variam por fabricante e modelo.</small>
     </div>
     <div id="ssh-method-note" class="form-field form-span-2" @if(old('method', $backupPolicy->method ?? '') !== 'ssh_pull') hidden @endif>
@@ -91,7 +91,7 @@
     </select><small class="form-help">Aparece no agendamento semanal: escolha em qual dia da semana executar.</small>@error('schedule_weekday') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="retention_days">Retenção em dias</label><input class="form-control" id="retention_days" name="retention_days" type="number" min="1" value="{{ old('retention_days', $backupPolicy->retention_days ?? '') }}"><small class="form-help">Prazo de guarda. Ex.: 30 remove backups com mais de 30 dias.</small>@error('retention_days') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field"><label class="form-label" for="retention_count">Retenção em quantidade</label><input class="form-control" id="retention_count" name="retention_count" type="number" min="1" placeholder="Opcional" value="{{ old('retention_count', $backupPolicy->retention_count ?? '') }}"><small class="form-help">Limite por equipamento. Ex.: 4 mantém até os 4 backups válidos mais recentes.</small>@error('retention_count') <span class="form-error">{{ $message }}</span> @enderror</div>
-    <div class="form-field form-span-2"><small class="form-help">Preencha ao menos um campo. Se usar os dois, a limpeza remove um backup ao ultrapassar qualquer limite. O backup válido mais recente de cada equipamento é protegido. Para iniciar a limpeza, confira a prévia em Configurações → Retenção de backups.</small></div>
+    <div class="form-field form-span-2 policy-form-retention-note"><small class="form-help">Preencha ao menos um campo. Se usar os dois, a limpeza remove um backup ao ultrapassar qualquer limite. O backup válido mais recente de cada equipamento é protegido. Para iniciar a limpeza, confira a prévia em Configurações → Retenção de backups.</small></div>
     <div class="form-field form-span-2"><label class="form-label" for="notes">Observações</label><textarea class="form-control" id="notes" name="notes" rows="4" maxlength="2000">{{ old('notes', $backupPolicy->notes ?? '') }}</textarea><small class="form-help">Opcional. Registre detalhes operacionais para sua equipe.</small>@error('notes') <span class="form-error">{{ $message }}</span> @enderror</div>
     <div class="form-field form-span-2"><input type="hidden" name="is_active" value="0"><label class="switch-row"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $backupPolicy->is_active ?? true))><span><strong>Política ativa</strong><small id="policy-active-help">{{ $selectedMethod === 'ftp_push' ? 'Permite receber arquivos dos equipamentos vinculados.' : 'Permite usar esta política e executar seus backups agendados.' }}</small></span></label></div>
 </div>

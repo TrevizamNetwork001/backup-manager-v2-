@@ -205,10 +205,14 @@ class UserManagementTest extends TestCase
         ]);
 
         $this->post(route('users.reset-password', $user), [
-            'password' => 'BrandNewPassword123!', 'password_confirmation' => 'BrandNewPassword123!',
+            'password' => 'Ab1!xyz', 'password_confirmation' => 'Ab1!xyz',
+        ])->assertSessionHasErrors('password');
+
+        $this->post(route('users.reset-password', $user), [
+            'password' => 'Abc123!x', 'password_confirmation' => 'Abc123!x',
         ])->assertRedirect(route('users.edit', $user));
 
-        $this->assertTrue(Hash::check('BrandNewPassword123!', $user->fresh()->password));
+        $this->assertTrue(Hash::check('Abc123!x', $user->fresh()->password));
         $this->assertNull($user->fresh()->remember_token);
         $this->assertDatabaseMissing('sessions', ['id' => 'reset-user-session']);
     }

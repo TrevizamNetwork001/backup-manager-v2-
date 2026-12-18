@@ -5,8 +5,9 @@
 @section('page-header')
 <header class="page-header">
     <div class="page-header__content">
+        <p class="report-devices-breadcrumb"><a href="{{ route('reports.index') }}">Relatórios</a> / Equipamentos</p>
         <h1 class="page-header__title">Relatório de equipamentos</h1>
-        <p class="page-header__description"><a href="{{ route('reports.index') }}">Relatórios</a></p>
+        <p class="page-header__description">Acompanhe o último backup, as falhas e a situação de cada equipamento.</p>
     </div>
     @can('reports.export')
         <a class="btn btn--primary" href="{{ route('reports.devices.export', $filters) }}">Exportar CSV</a>
@@ -15,10 +16,16 @@
 @endsection
 
 @section('content')
-<div class="stack report-detail-page">
-    <section class="card">
+<div class="stack report-detail-page report-devices-page">
+    <section class="card report-devices-filters" aria-labelledby="report-devices-filters-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-devices-filters-title">Filtros</h2>
+                <p class="card__description">Refine os equipamentos exibidos abaixo.</p>
+            </div>
+        </div>
         <div class="card__body">
-            <form method="GET" action="{{ route('reports.devices') }}" class="grid grid--4">
+            <form method="GET" action="{{ route('reports.devices') }}" class="report-devices-filter-grid">
                 <div class="form-field">
                     <label class="form-label" for="status">Saúde</label>
                     <select class="form-control" id="status" name="status">
@@ -44,14 +51,24 @@
                         <option value="delayed" @selected(($filters['freshness'] ?? '') === 'delayed')>Atrasado</option>
                     </select>
                 </div>
-                <div class="form-field" style="align-self: end;">
-                    <button type="submit" class="btn btn--primary">Filtrar</button>
+                <div class="report-devices-filter-actions">
+                    <button type="submit" class="btn btn--primary">Aplicar filtros</button>
+                    @if(array_filter($filters))
+                        <a class="btn btn--secondary" href="{{ route('reports.devices') }}">Limpar</a>
+                    @endif
                 </div>
             </form>
         </div>
     </section>
 
-    <section class="card">
+    <section class="card report-devices-list" aria-labelledby="report-devices-list-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-devices-list-title">Equipamentos encontrados</h2>
+                <p class="card__description">Situação dos equipamentos dentro dos filtros selecionados.</p>
+            </div>
+            <span class="badge badge--neutral">{{ number_format($devices->total(), 0, ',', '.') }}</span>
+        </div>
         <div class="table-shell" role="region" aria-label="Equipamentos" tabindex="0">
             <table class="data-table">
                 <thead><tr><th>Equipamento</th><th>Fabricante</th><th>Método</th><th>Política</th><th>Último backup</th><th>Última falha</th><th>Saúde</th><th>Falhas seguidas</th></tr></thead>

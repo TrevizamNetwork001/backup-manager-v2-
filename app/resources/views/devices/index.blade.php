@@ -197,10 +197,14 @@
     });
 })();
 </script>
-<dialog class="modal form-create-modal" id="device-create-dialog" aria-labelledby="device-create-title">
+<dialog class="modal form-create-modal device-form-dialog" id="device-create-dialog" aria-labelledby="device-create-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="device-create-title">Novo equipamento</h2><p class="modal__description">Informe a identificação, o acesso e os dados operacionais.</p></div>
+            <div>
+                <span class="device-form-dialog__eyebrow">Cadastro de equipamento</span>
+                <h2 class="modal__title" id="device-create-title">Novo equipamento</h2>
+                <p class="modal__description">Informe a identificação e os dados operacionais.</p>
+            </div>
             <button type="button" class="modal__close" data-close-device-create aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('devices.store') }}">

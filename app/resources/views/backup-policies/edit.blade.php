@@ -13,14 +13,27 @@
 @if(session('success')) <div class="alert alert--success" role="status">{{ session('success') }}</div> @endif
 @if(session('warning')) <div class="alert alert--warning" role="alert">{{ session('warning') }}</div> @endif
 @error('association') <div class="alert alert--warning" role="alert">{{ $message }}</div> @enderror
-<article class="card">
-    <div class="card__header"><div><h2 class="card__title">{{ $backupPolicy->name }}</h2></div></div>
-    <div class="card__body"><button type="button" class="btn btn--secondary" data-open-policy-edit>Editar dados da política</button></div>
+<article class="card policy-edit-summary">
+    <div class="card__body">
+        <div class="policy-edit-summary__content">
+            <span class="policy-edit-summary__label">Política</span>
+            <h2 class="card__title">{{ $backupPolicy->name }}</h2>
+            <div class="policy-edit-summary__meta">
+                <span class="badge badge--{{ $backupPolicy->is_active ? 'success' : 'neutral' }}">{{ $backupPolicy->is_active ? 'Ativa' : 'Inativa' }}</span>
+                <span>{{ $backupPolicy->deviceBackupPolicies->count() }} {{ $backupPolicy->deviceBackupPolicies->count() === 1 ? 'equipamento associado' : 'equipamentos associados' }}</span>
+            </div>
+        </div>
+        <button type="button" class="btn btn--secondary" data-open-policy-edit>Editar dados da política</button>
+    </div>
 </article>
-<dialog class="modal form-create-modal" id="policy-edit-dialog" aria-labelledby="policy-edit-title">
+<dialog class="modal form-create-modal policy-form-dialog" id="policy-edit-dialog" aria-labelledby="policy-edit-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="policy-edit-title">Editar política</h2><p class="modal__description">{{ $backupPolicy->method === 'ftp_push' ? 'Atualize nome, retenção e observações da recepção FTP.' : ($backupPolicy->method === 'ssh_pull' ? 'Atualize nome, fabricante, agendamento e retenção da coleta SSH.' : 'Atualize método, artefato, agendamento e retenção.') }}</p></div>
+            <div>
+                <span class="policy-form-dialog__eyebrow">Editar política</span>
+                <h2 class="modal__title" id="policy-edit-title">{{ $backupPolicy->name }}</h2>
+                <p class="modal__description">{{ $backupPolicy->method === 'ftp_push' ? 'Ajuste a identificação e a retenção dos arquivos recebidos por FTP.' : ($backupPolicy->method === 'ssh_pull' ? 'Ajuste fabricante, agendamento e retenção da coleta SSH.' : 'Ajuste a regra de backup e a retenção dos arquivos.') }}</p>
+            </div>
             <button type="button" class="modal__close" data-close-policy-edit aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('backup-policies.update', $backupPolicy) }}">@include('backup-policies._form', ['editModal' => true])</form>

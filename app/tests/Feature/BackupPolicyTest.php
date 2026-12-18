@@ -515,7 +515,7 @@ class BackupPolicyTest extends TestCase
         ]))->assertRedirect();
         $policy = BackupPolicy::firstOrFail();
         $this->assertDatabaseHas('backup_policies', ['id' => $policy->id, 'schedule_start_date' => '2026-12-12']);
-        $this->get('/backup-policies')->assertSee('A cada 15 dias desde 12/12/2026 às 03:00');
+        $this->get('/backup-policies')->assertSee('A cada 15 dias')->assertSee('Desde 12/12/2026')->assertSee('03:00');
 
         $this->put("/backup-policies/{$policy->id}", $this->payload([
             'schedule_type' => 'weekly', 'schedule_weekday' => 2, 'schedule_start_date' => '2026-12-12',
@@ -733,7 +733,7 @@ class BackupPolicyTest extends TestCase
         $policy = $this->policy(['name' => 'MikroTik Produção', 'schedule_time' => '01:30']);
 
         $this->get(route('backup-policies.edit', [$policy, 'page' => 2]))->assertOk()
-            ->assertSee('class="modal form-create-modal" id="policy-edit-dialog"', false)
+            ->assertSee('class="modal form-create-modal policy-form-dialog" id="policy-edit-dialog"', false)
             ->assertSee('name="name" type="text" maxlength="255" value="MikroTik Produção"', false)
             ->assertSee('name="schedule_time" type="time" value="01:30"', false)
             ->assertSee('data-close-policy-edit', false)

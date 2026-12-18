@@ -141,10 +141,14 @@
 </div>
 @can('sites.manage')
 @unless(isset($editingSite))
-<dialog class="modal form-create-modal" id="site-create-dialog" aria-labelledby="site-create-title">
+<dialog class="modal form-create-modal site-form-dialog" id="site-create-dialog" aria-labelledby="site-create-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="site-create-title">Novo Site / POP</h2><p class="modal__description">Cadastre uma localização lógica ou física da infraestrutura.</p></div>
+            <div>
+                <span class="site-form-dialog__eyebrow">Localização da infraestrutura</span>
+                <h2 class="modal__title" id="site-create-title">Novo Site / POP</h2>
+                <p class="modal__description">Cadastre um local para organizar os equipamentos.</p>
+            </div>
             <button type="button" class="modal__close" data-close-site-create aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('sites.store') }}">
@@ -163,10 +167,14 @@
 </script>
 @endunless
 @isset($editingSite)
-<dialog class="modal form-create-modal" id="site-edit-dialog" aria-labelledby="site-edit-title">
+<dialog class="modal form-create-modal site-form-dialog" id="site-edit-dialog" aria-labelledby="site-edit-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="site-edit-title">Editar Site / POP</h2><p class="modal__description">Atualize a identificação desta localização.</p></div>
+            <div>
+                <span class="site-form-dialog__eyebrow">Editar Site / POP</span>
+                <h2 class="modal__title" id="site-edit-title">{{ $editingSite->name }}</h2>
+                <p class="modal__description">Atualize a identificação desta localização.</p>
+            </div>
             <button type="button" class="modal__close" data-close-site-edit aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('sites.update', ['site' => $editingSite, 'page' => request('page')]) }}">

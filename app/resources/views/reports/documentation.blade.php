@@ -5,8 +5,9 @@
 @section('page-header')
 <header class="page-header">
     <div class="page-header__content">
+        <p class="report-documentation-breadcrumb"><a href="{{ route('reports.index') }}">Relatórios</a> / Documentação</p>
         <h1 class="page-header__title">Documentação de equipamentos</h1>
-        <p class="page-header__description"><a href="{{ route('reports.index') }}">Relatórios</a> · Inventário e dados de acesso por Site / POP.</p>
+        <p class="page-header__description">Inventário e dados de acesso organizados por Site / POP.</p>
     </div>
     @can('reports.export')
         <div class="page-header__actions">
@@ -18,10 +19,16 @@
 @endsection
 
 @section('content')
-<div class="stack report-detail-page">
-    <section class="card">
+<div class="stack report-detail-page report-documentation-page">
+    <section class="card report-documentation-filters" aria-labelledby="report-documentation-filters-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-documentation-filters-title">Filtro</h2>
+                <p class="card__description">Selecione um Site / POP para consultar o inventário.</p>
+            </div>
+        </div>
         <div class="card__body">
-            <form method="GET" action="{{ route('reports.documentation') }}" class="grid grid--4">
+            <form method="GET" action="{{ route('reports.documentation') }}" class="report-documentation-filter-grid">
                 <div class="form-field">
                     <label class="form-label" for="site_id">Site / POP</label>
                     <select class="form-control" id="site_id" name="site_id">
@@ -31,16 +38,27 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="form-field" style="align-self: end;"><button type="submit" class="btn btn--primary">Filtrar</button></div>
+                <div class="report-documentation-filter-actions">
+                    <button type="submit" class="btn btn--primary">Aplicar filtro</button>
+                    @if($siteId !== null)
+                        <a class="btn btn--secondary" href="{{ route('reports.documentation') }}">Limpar</a>
+                    @endif
+                </div>
             </form>
-            <p class="form-help">{{ $popCount }} {{ $popCount === 1 ? 'POP' : 'POPs' }} com equipamentos · {{ $devices->count() }} {{ $devices->count() === 1 ? 'equipamento' : 'equipamentos' }} no relatório. O PDF contém as senhas cadastradas; guarde e compartilhe o arquivo com cuidado. O CSV não contém senhas.</p>
         </div>
     </section>
 
-    <section class="card">
+    <section class="card report-documentation-list" aria-labelledby="report-documentation-list-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-documentation-list-title">Equipamentos documentados</h2>
+                <p class="card__description">{{ $popCount }} {{ $popCount === 1 ? 'POP' : 'POPs' }} com equipamentos · {{ $devices->count() }} {{ $devices->count() === 1 ? 'equipamento' : 'equipamentos' }} no relatório.</p>
+            </div>
+            <span class="badge badge--neutral">{{ number_format($devices->count(), 0, ',', '.') }}</span>
+        </div>
         <div class="table-shell" role="region" aria-label="Documentação de equipamentos" tabindex="0">
             <table class="data-table">
-                <thead><tr><th>Site / POP</th><th>Equipamento</th><th>IP / hostname</th><th>Fabricante / modelo</th><th>Tipo / função</th><th>Acessos</th><th>Políticas</th></tr></thead>
+                <thead><tr><th>Site / POP</th><th>Equipamento</th><th>IP / hostname</th><th>Fabricante / modelo</th><th>Tipo / função</th><th>Acessos</th></tr></thead>
                 <tbody>
                     @forelse($devices as $device)
                         <tr>
@@ -57,14 +75,9 @@
                                 @endforelse
                                 @if($device->ftpAccount)<div>FTP de backup · {{ $device->ftpAccount->username }} · porta 21</div>@endif
                             </td>
-                            <td data-label="Políticas">
-                                @forelse($device->deviceBackupPolicies as $association)
-                                    <div>{{ $association->backupPolicy->name }} ({{ $association->is_active ? 'ativa' : 'inativa' }})</div>
-                                @empty — @endforelse
-                            </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="empty-table">Nenhum equipamento encontrado para este Site / POP.</td></tr>
+                        <tr><td colspan="6" class="empty-table">Nenhum equipamento encontrado para este Site / POP.</td></tr>
                     @endforelse
                 </tbody>
             </table>

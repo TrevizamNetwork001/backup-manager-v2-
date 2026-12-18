@@ -28,7 +28,8 @@
                         {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
                     @endif
                 </div>
-                <div>
+                <div class="profile-current__details">
+                    <span class="profile-current__label">Avatar em uso · {{ $user->avatar_path ? 'Foto enviada' : ($user->avatar_preset ? (\App\Models\User::AVATAR_PRESET_LABELS[$user->avatar_preset] ?? 'Avatar pronto') : 'Inicial do nome') }}</span>
                     <h2>{{ $user->name }}</h2>
                     <p>{{ $user->email }}</p>
                 </div>

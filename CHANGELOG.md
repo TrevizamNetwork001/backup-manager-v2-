@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.124 · 18/12/2026
+
+- Harmoniza o visual das páginas de equipamentos, credenciais, políticas, usuários, sites, relatórios, execuções e detalhes de artefatos após revisão em homologação. Mantém os fluxos aprovados e restaura o visual anterior nos pontos rejeitados.
+- Aceita senha de 8 caracteres na redefinição por administrador, com letra, número e caractere especial, igual ao cadastro de usuário.
+- Sem migração ou alteração dos backups. PHPUnit: 692 testes, 5.072 asserções, 1 teste ignorado; Pint passou.
+
 ## v2.6.123 · 18/12/2026
 
 - Mostra os ícones oficiais da A10 Networks e da Intelbras ao lado do fabricante na tabela de artefatos. O nome permanece visível; não há alteração em dados ou backups. Datacom mantém a sigla DC porque o favicon com o nome completo fica ilegível nesse espaço.

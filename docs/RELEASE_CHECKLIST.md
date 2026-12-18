@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.124 — 18/12/2026
+
+Revisão visual aprovada em homologação nas páginas de equipamentos, credenciais, políticas, usuários, sites, relatórios, execuções e detalhes de artefatos. A redefinição de senha por administrador usa mínimo de oito caracteres, com letra, número e caractere especial, como no cadastro. Não há migration nem alteração dos backups. A suíte completa passou em contêiner descartável com HTTPS e fixtures sintéticas: 692 testes, 5.072 asserções, um teste ignorado; Pint passou. Verificar a interface e a saúde do laboratório após a troca de tag. O rollback para v2.6.123 restaura o código anterior sem migração reversa.
+
 ## Código v2.6.123 — 18/12/2026
 
 Adiciona os ícones A10 Networks e Intelbras à identificação visual dos fabricantes na tabela de artefatos. Os arquivos locais foram obtidos dos favicons oficiais e convertidos para PNG sem mudar os pixels. Datacom continua com a sigla DC porque o favicon com o nome completo é ilegível nesse tamanho. Sem migration, mudança de dados ou reconstrução de imagens Docker. Validar a página de artefatos e as respostas dos arquivos estáticos no laboratório. O rollback para v2.6.122 restaura as siglas A10 e IN.

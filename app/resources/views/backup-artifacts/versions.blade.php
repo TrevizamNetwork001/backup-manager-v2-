@@ -1,56 +1,90 @@
 @extends('layouts.app')
 @section('title', 'Versões de configuração — Backup Manager')
-@section('page-title', 'Versões de configuração')
-@section('page-description', 'Histórico e diferenças entre configurações recebidas.')
+
+@section('page-header')
+<header class="page-header">
+    <div class="page-header__content">
+        <h1 class="page-header__title">Histórico de configurações</h1>
+        <p class="page-header__description">{{ $backupArtifact->device?->name ?? 'Equipamento' }} · acompanhe as versões e veja o que mudou.</p>
+    </div>
+    <div class="page-header__actions"><a class="btn btn--secondary" href="{{ route('backup-artifacts.show', $backupArtifact) }}">Voltar ao arquivo</a></div>
+</header>
+@endsection
 
 @section('content')
-<div class="backup-artifacts-page stack">
-    <header class="page-header">
-        <div class="page-header__content">
-            <h1 class="page-header__title">Versões de {{ $backupArtifact->device?->name ?? 'equipamento' }}</h1>
-            <p class="page-header__description">Capturas do mesmo equipamento e política. Recebimentos próximos são apresentados juntos após até 60 minutos de intervalo; os arquivos originais permanecem no histórico.@if($backupArtifact->type === 'binary') A comparação A10 usa o startup-config.pri salvo dentro do pacote.@endif</p>
-        </div>
-        <div class="page-header__actions"><a class="btn btn--secondary" href="{{ route('backup-artifacts.show', $backupArtifact) }}">Voltar ao artefato</a></div>
-    </header>
-
-    <section class="card">
-        <div class="card__header"><div><h2 class="card__title">Histórico</h2><p class="card__description">Até 200 capturas recentes disponíveis. A última captura de cada grupo representa a versão.</p></div></div>
-        <div class="card__body">
-            <div class="table-shell" role="region" aria-label="Histórico de versões" tabindex="0">
-                <table class="data-table">
-                    <thead><tr><th>Recebido em</th><th>Capturas agrupadas</th><th>Conteúdo</th><th>Arquivo</th><th>Ação</th></tr></thead>
-                    <tbody>
-                    @foreach($versions as $version)
-                        @php $older = $versions->get($loop->index + 1); @endphp
-                        <tr>
-                            <td>{{ app(\App\Services\InstanceTimezone::class)->format($version['last_at'], 'd/m/Y H:i:s') }}</td>
-                            <td>{{ $version['captures'] }}</td>
-                            <td>{{ $older && $older['fingerprint'] === $version['fingerprint'] ? 'Sem alteração' : ($version['text_available'] ? 'Versão de texto' : 'Comparação indisponível') }}</td>
-                            <td><a class="link" href="{{ route('backup-artifacts.show', $version['artifact']) }}">Artifact #{{ $version['artifact']->id }}</a></td>
-                            <td><a class="link" href="{{ route('backup-artifacts.versions', [$backupArtifact, 'version' => $version['artifact']->id]) }}">Comparar</a></td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
+@php($captureCount = $versions->sum('captures'))
+<div class="config-versions-page stack">
+    <section class="config-versions-overview" aria-label="Resumo do histórico">
+        <div class="config-versions-overview__identity">
+            <span class="config-versions-overview__icon" aria-hidden="true"><x-icon name="file" size="lg" /></span>
+            <div>
+                <p class="config-versions-eyebrow">Histórico do equipamento</p>
+                <h2>{{ $backupArtifact->device?->name ?? 'Equipamento' }}</h2>
+                <p>Backups da mesma política, organizados para facilitar a comparação.</p>
             </div>
         </div>
+        <dl class="config-versions-stats">
+            <div><dt>Versões</dt><dd>{{ $versions->count() }}</dd></div>
+            <div><dt>Capturas</dt><dd>{{ $captureCount }}</dd></div>
+            <div><dt>Mais recente</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($versions->first()['last_at'], 'd/m/Y H:i') }}</dd></div>
+        </dl>
     </section>
 
-    <section class="card">
-        <div class="card__header"><div><h2 class="card__title">Comparação do artifact #{{ $selected['artifact']->id }}</h2><p class="card__description">Diferenças em relação à versão anterior da mesma política.</p></div></div>
-        <div class="card__body">
-            @if(!$previous)
-                <p>Esta é a primeira versão disponível nesta consulta.</p>
-            @elseif($difference === null)
-                <p>Comparação textual indisponível para um dos arquivos. Os backups continuam disponíveis para download.</p>
-            @elseif(!$difference['changed'])
-                <p>O texto da configuração não mudou entre as duas versões.</p>
-            @else
-                <p>Linhas com <strong>−</strong> foram removidas; linhas com <strong>+</strong> foram adicionadas.</p>
-                <pre class="text-technical" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:38rem;overflow:auto">{{ $difference['text'] }}</pre>
-                @if($difference['truncated'] ?? false)<p>Comparação longa: exibidos os primeiros 200 KB.</p>@endif
-            @endif
-        </div>
-    </section>
+    <p class="config-versions-explanation"><x-icon name="clock" size="sm" /> Backups recebidos em até 60 minutos aparecem como uma versão. Os arquivos originais continuam disponíveis em Artefatos.@if($backupArtifact->type === 'binary') No A10, a comparação usa o startup-config.pri do pacote.@endif</p>
+
+    <div class="config-versions-workspace">
+        <section class="card config-versions-history" aria-labelledby="config-versions-history-title">
+            <div class="card__header">
+                <div><p class="config-versions-eyebrow">Versões disponíveis</p><h2 class="card__title" id="config-versions-history-title">Escolha uma versão</h2></div>
+                <span class="badge badge--neutral">{{ $versions->count() }}</span>
+            </div>
+            <ol class="config-versions-list">
+                @foreach($versions as $version)
+                    @php($isSelected = $version['artifact']->id === $selected['artifact']->id)
+                    <li>
+                        <a class="config-versions-item {{ $isSelected ? 'is-selected' : '' }}" href="{{ route('backup-artifacts.versions', [$backupArtifact, 'version' => $version['artifact']->id]) }}" @if($isSelected) aria-current="page" @endif>
+                            <span class="config-versions-item__number">{{ str_pad((string) ($versions->count() - $loop->index), 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="config-versions-item__content">
+                                <strong>{{ app(\App\Services\InstanceTimezone::class)->format($version['last_at'], 'd/m/Y H:i') }}</strong>
+                                <small>Arquivo #{{ $version['artifact']->id }} · {{ $version['captures'] }} {{ $version['captures'] === 1 ? 'captura' : 'capturas' }}</small>
+                            </span>
+                            <span class="config-versions-item__status">{{ $isSelected ? 'Selecionada' : 'Ver versão' }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+
+        <section class="card config-versions-comparison" aria-labelledby="config-versions-comparison-title">
+            <div class="card__header config-versions-comparison__header">
+                <div><p class="config-versions-eyebrow">Análise da versão</p><h2 class="card__title" id="config-versions-comparison-title">O que mudou?</h2></div>
+                <a class="btn btn--secondary" href="{{ route('backup-artifacts.show', $selected['artifact']) }}">Ver arquivo #{{ $selected['artifact']->id }}</a>
+            </div>
+            <div class="card__body config-versions-comparison__body">
+                <div class="config-versions-comparison__range">
+                    <div><span>Versão selecionada</span><strong>{{ app(\App\Services\InstanceTimezone::class)->format($selected['last_at'], 'd/m/Y H:i') }}</strong></div>
+                    <x-icon name="arrow-right" size="sm" />
+                    <div><span>Versão anterior</span><strong>{{ $previous ? app(\App\Services\InstanceTimezone::class)->format($previous['last_at'], 'd/m/Y H:i') : 'Ainda não existe' }}</strong></div>
+                </div>
+
+                @if(!$previous)
+                    <div class="config-versions-empty">
+                        <span class="config-versions-empty__icon" aria-hidden="true"><x-icon name="file" size="lg" /></span>
+                        <h3>Primeira versão disponível</h3>
+                        <p>Uma comparação aparecerá quando houver outra versão deste equipamento e desta política.</p>
+                        @if($selected['captures'] > 1)<p>As {{ $selected['captures'] }} capturas recentes foram agrupadas porque chegaram em até 60 minutos.</p>@endif
+                    </div>
+                @elseif($difference === null)
+                    <div class="config-versions-result config-versions-result--neutral"><x-icon name="file" /><div><strong>Comparação de texto indisponível</strong><p>Um dos arquivos não contém texto comparável. Os backups continuam disponíveis para download.</p></div></div>
+                @elseif(!$difference['changed'])
+                    <div class="config-versions-result config-versions-result--success"><x-icon name="check-circle" /><div><strong>Nenhuma alteração encontrada</strong><p>O conteúdo da configuração é igual ao da versão anterior.</p></div></div>
+                @else
+                    <div class="config-versions-result config-versions-result--info"><x-icon name="file" /><div><strong>Alterações encontradas</strong><p>Linhas com − foram removidas; linhas com + foram adicionadas.</p></div></div>
+                    <pre class="config-versions-diff text-technical">{{ $difference['text'] }}</pre>
+                    @if($difference['truncated'] ?? false)<p class="config-versions-truncated">Comparação longa: exibidos os primeiros 200 KB.</p>@endif
+                @endif
+            </div>
+        </section>
+    </div>
 </div>
 @endsection

@@ -267,7 +267,7 @@ class UserController extends Controller
         $this->authorize('users.manage');
 
         $validated = $request->validate([
-            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers(), 'regex:/[\p{P}\p{S}]/u', 'max:72'],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers(), 'regex:/[\p{P}\p{S}]/u', 'max:72'],
         ], ['password.regex' => 'A senha precisa incluir um caractere especial.']);
 
         DB::transaction(function () use ($user, $validated) {

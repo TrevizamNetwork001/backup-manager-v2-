@@ -5,8 +5,9 @@
 @section('page-header')
 <header class="page-header">
     <div class="page-header__content">
+        <p class="report-executions-breadcrumb"><a href="{{ route('reports.index') }}">Relatórios</a> / Execuções</p>
         <h1 class="page-header__title">Relatório de execuções</h1>
-        <p class="page-header__description">{{ $summary['period_label'] }} — <a href="{{ route('reports.index') }}">Relatórios</a></p>
+        <p class="page-header__description">Histórico e resultado dos backups · {{ $summary['period_label'] }}</p>
     </div>
     @can('reports.export')
         <a class="btn btn--primary" href="{{ route('reports.executions.export', $filters) }}">Exportar CSV</a>
@@ -15,10 +16,16 @@
 @endsection
 
 @section('content')
-<div class="stack report-detail-page">
-    <section class="card">
+<div class="stack report-detail-page report-executions-page">
+    <section class="card report-executions-filters" aria-labelledby="report-executions-filters-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-executions-filters-title">Filtros</h2>
+                <p class="card__description">Refine o histórico exibido abaixo.</p>
+            </div>
+        </div>
         <div class="card__body">
-            <form method="GET" action="{{ route('reports.executions') }}" class="grid grid--4">
+            <form method="GET" action="{{ route('reports.executions') }}" class="report-executions-filter-grid">
                 <div class="form-field">
                     <label class="form-label" for="period">Período</label>
                     <select class="form-control" id="period" name="period">
@@ -49,21 +56,31 @@
                     <label class="form-label" for="error_code">Código de erro</label>
                     <input class="form-control" type="text" id="error_code" name="error_code" value="{{ $filters['error_code'] ?? '' }}" placeholder="ex.: SSH_TIMEOUT">
                 </div>
-                <div class="form-field" style="align-self: end;">
-                    <button type="submit" class="btn btn--primary">Filtrar</button>
+                <div class="report-executions-filter-actions">
+                    <button type="submit" class="btn btn--primary">Aplicar filtros</button>
+                    @if(array_filter($filters))
+                        <a class="btn btn--secondary" href="{{ route('reports.executions') }}">Limpar</a>
+                    @endif
                 </div>
             </form>
         </div>
     </section>
 
-    <section class="grid grid--4">
-        <article class="card"><div class="card__body"><span class="card__description">Total</span><h2 class="card__title">{{ $summary['total'] }}</h2></div></article>
-        <article class="card"><div class="card__body"><span class="card__description">Sucesso</span><h2 class="card__title">{{ $summary['succeeded'] }}</h2></div></article>
-        <article class="card"><div class="card__body"><span class="card__description">Falhas (falhou + expirou)</span><h2 class="card__title">{{ $summary['failed'] + $summary['timed_out'] }}</h2></div></article>
-        <article class="card"><div class="card__body"><span class="card__description">Taxa de sucesso</span><h2 class="card__title">{{ $summary['success_rate_percent'] !== null ? $summary['success_rate_percent'].'%' : '—' }}</h2></div></article>
+    <section class="report-executions-metrics" aria-label="Resumo das execuções">
+        <div class="card"><span>Total</span><strong>{{ number_format($summary['total'], 0, ',', '.') }}</strong></div>
+        <div class="card"><span>Concluídos</span><strong>{{ number_format($summary['succeeded'], 0, ',', '.') }}</strong></div>
+        <div class="card"><span>Falhas e expirados</span><strong>{{ number_format($summary['failed'] + $summary['timed_out'], 0, ',', '.') }}</strong></div>
+        <div class="card"><span>Taxa de sucesso</span><strong>{{ $summary['success_rate_percent'] !== null ? $summary['success_rate_percent'].'%' : '—' }}</strong></div>
     </section>
 
-    <section class="card">
+    <section class="card report-executions-list" aria-labelledby="report-executions-list-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-executions-list-title">Execuções encontradas</h2>
+                <p class="card__description">Resultados dentro dos filtros selecionados.</p>
+            </div>
+            <span class="badge badge--neutral">{{ number_format($executions->total(), 0, ',', '.') }}</span>
+        </div>
         <div class="table-shell" role="region" aria-label="Execuções" tabindex="0">
             <table class="data-table">
                 <thead><tr><th>Data/Hora</th><th>Site</th><th>Equipamento</th><th>Política</th><th>Status</th><th>Tentativa</th><th>Tamanho</th><th>Erro</th></tr></thead>

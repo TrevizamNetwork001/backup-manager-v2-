@@ -31,6 +31,9 @@
     <div class="toolbar__primary">
         <span class="toolbar__count"><strong>{{ $users->total() }}</strong> {{ $users->total() === 1 ? 'usuário cadastrado' : 'usuários cadastrados' }}</span>
     </div>
+    @unless($users->isEmpty())
+        <label class="list-search">Buscar nesta página <input class="form-control" type="search" data-list-search="users-rows" placeholder="Nome, e-mail ou perfil"></label>
+    @endunless
 </div>
 
 @if($users->isEmpty())
@@ -55,8 +58,8 @@
             </thead>
             <tbody>
                 @foreach($users as $user)
-                    <tr>
-                        <td>
+                    <tr data-list-row="users-rows" data-search="{{ mb_strtolower($user->name.' '.$user->email.' '.\App\Support\Rbac::roleLabel($user->role).' '.($user->is_active ? 'ativo' : 'desativado')) }}">
+                        <td data-label="Nome">
                             <div class="entity-cell">
                                 <span class="entity-cell__title">{{ $user->name }}</span>
                                 @if($user->id === auth()->id())
@@ -64,17 +67,17 @@
                                 @endif
                             </div>
                         </td>
-                        <td><span class="tech-value">{{ $user->email }}</span></td>
-                        <td><span class="badge badge--{{ $user->hasRole('admin') ? 'info' : 'neutral' }}">{{ \App\Support\Rbac::roleLabel($user->role) }}</span></td>
-                        <td>
+                        <td data-label="E-mail"><span class="tech-value">{{ $user->email }}</span></td>
+                        <td data-label="Perfil de acesso"><span class="badge badge--{{ $user->hasRole('admin') ? 'info' : 'neutral' }}">{{ \App\Support\Rbac::roleLabel($user->role) }}</span></td>
+                        <td data-label="Status">
                             @if($user->is_active)
                                 <span class="badge badge--success">Ativo</span>
                             @else
                                 <span class="badge badge--neutral">Desativado</span>
                             @endif
                         </td>
-                        <td>{{ app(\App\Services\InstanceTimezone::class)->format($user->created_at, 'd/m/Y') }}</td>
-                        <td>
+                        <td data-label="Criado em">{{ app(\App\Services\InstanceTimezone::class)->format($user->created_at, 'd/m/Y') }}</td>
+                        <td data-label="Ações">
                             <div class="table-actions">
                                 <a href="{{ route('users.edit', $user) }}" class="btn btn--ghost btn--sm btn--icon" aria-label="Editar usuário {{ $user->name }}" title="Editar usuário"><x-icon name="edit" /></a>
                                 @if($user->id !== auth()->id())
@@ -97,6 +100,7 @@
                         </td>
                     </tr>
                 @endforeach
+                <tr data-list-empty="users-rows" hidden><td colspan="6" class="empty-table">Nenhum usuário nesta página corresponde à busca.</td></tr>
             </tbody>
         </table>
     </div>
@@ -107,10 +111,14 @@
 
 </div>
 @can('users.manage')
-<dialog class="modal form-create-modal" id="user-create-dialog" aria-labelledby="user-create-title">
+<dialog class="modal form-create-modal user-form-dialog" id="user-create-dialog" aria-labelledby="user-create-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="user-create-title">Novo usuário</h2><p class="modal__description">Cadastre uma conta e defina seu perfil de acesso.</p></div>
+            <div>
+                <span class="user-form-dialog__eyebrow">Conta de acesso</span>
+                <h2 class="modal__title" id="user-create-title">Novo usuário</h2>
+                <p class="modal__description">Cadastre a conta e defina seu perfil de acesso.</p>
+            </div>
             <button type="button" class="modal__close" data-close-user-create aria-label="Fechar"><x-icon name="close" /></button>
         </div>
         <form method="POST" action="{{ route('users.store') }}">
@@ -129,10 +137,14 @@
 </script>
 @endcan
 @isset($editingUser)
-<dialog class="modal form-create-modal" id="user-edit-dialog" aria-labelledby="user-edit-title">
+<dialog class="modal form-create-modal user-form-dialog" id="user-edit-dialog" aria-labelledby="user-edit-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="user-edit-title">Editar usuário</h2><p class="modal__description">Atualize os dados de {{ $editingUser->name }}.</p></div>
+            <div>
+                <span class="user-form-dialog__eyebrow">Editar usuário</span>
+                <h2 class="modal__title" id="user-edit-title">{{ $editingUser->name }}</h2>
+                <p class="modal__description">Atualize os dados e as permissões desta conta.</p>
+            </div>
             <a href="{{ route('users.index') }}" class="modal__close" aria-label="Fechar"><x-icon name="close" /></a>
         </div>
         <form method="POST" action="{{ route('users.update', $editingUser) }}">
@@ -140,10 +152,14 @@
         </form>
     </div>
 </dialog>
-<dialog class="modal form-create-modal" id="user-password-dialog" aria-labelledby="user-password-title">
+<dialog class="modal form-create-modal user-form-dialog" id="user-password-dialog" aria-labelledby="user-password-title">
     <div class="modal__surface">
         <div class="modal__header">
-            <div><h2 class="modal__title" id="user-password-title">Redefinir senha</h2><p class="modal__description">Defina uma nova senha para {{ $editingUser->name }}. O usuário não será notificado por e-mail.</p></div>
+            <div>
+                <span class="user-form-dialog__eyebrow">Segurança da conta</span>
+                <h2 class="modal__title" id="user-password-title">Redefinir senha</h2>
+                <p class="modal__description">Nova senha para {{ $editingUser->name }}. O usuário não será notificado por e-mail.</p>
+            </div>
             <a href="{{ route('users.edit', $editingUser) }}" class="modal__close" aria-label="Fechar"><x-icon name="close" /></a>
         </div>
         <form method="POST" action="{{ route('users.reset-password', $editingUser) }}">
@@ -153,12 +169,12 @@
                 <div class="user-create-grid">
                     <div class="form-field">
                         <label class="form-label" for="reset-password">Nova senha *</label>
-                        <input class="form-control" id="reset-password" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
-                        <small class="form-help">Mínimo de 10 caracteres, com letra, número e caractere especial.</small>
+                        <input class="form-control" id="reset-password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                        <small class="form-help">Mínimo de 8 caracteres, com letra, número e caractere especial.</small>
                     </div>
                     <div class="form-field">
                         <label class="form-label" for="reset-password-confirmation">Confirmar nova senha *</label>
-                        <input class="form-control" id="reset-password-confirmation" name="password_confirmation" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+                        <input class="form-control" id="reset-password-confirmation" name="password_confirmation" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
                     </div>
                 </div>
             </div>

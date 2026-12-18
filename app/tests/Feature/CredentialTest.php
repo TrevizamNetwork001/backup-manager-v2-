@@ -119,7 +119,7 @@ class CredentialTest extends TestCase
 
         $this->get($editUrl)->assertOk()
             ->assertSee('id="credential-edit-dialog"', false)
-            ->assertSee('class="modal form-create-modal"', false)
+            ->assertSee('class="modal form-create-modal credential-form-dialog"', false)
             ->assertSee('value="Acesso principal"', false)
             ->assertSee('data-close-credential-edit', false)
             ->assertDontSee('id="credential-create-dialog"', false)

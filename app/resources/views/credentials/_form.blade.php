@@ -76,7 +76,7 @@ document.currentScript.closest('form').addEventListener('keydown', event => {
         @error('secret') <span class="form-error">{{ $message }}</span> @enderror
     </div>
 
-    <div class="form-field form-span-2" data-credential-connection-test @if(! in_array(old('type', $credential->type ?? ''), ['ssh', 'telnet'], true)) hidden @endif>
+    <div class="form-field form-span-2 credential-test-section" data-credential-connection-test @if(! in_array(old('type', $credential->type ?? ''), ['ssh', 'telnet'], true)) hidden @endif>
         <button type="button" class="btn btn--secondary" data-run-credential-connection-test>Testar conexão {{ strtoupper(old('type', $credential->type ?? 'ssh')) }}</button>
         <small>Confere a conexão e o login com os dados informados. Não executa backup.</small>
         <p class="alert" data-credential-connection-result role="status" hidden></p>

@@ -37,10 +37,14 @@
 
     </article>
 
-    <dialog class="modal form-create-modal" id="device-edit-dialog" aria-labelledby="device-edit-title">
+    <dialog class="modal form-create-modal device-form-dialog" id="device-edit-dialog" aria-labelledby="device-edit-title">
         <div class="modal__surface">
             <div class="modal__header">
-                <div><h2 class="modal__title" id="device-edit-title">Editar equipamento</h2><p class="modal__description">Atualize a identificação, o acesso e os dados operacionais.</p></div>
+                <div>
+                    <span class="device-form-dialog__eyebrow">Editar equipamento</span>
+                    <h2 class="modal__title" id="device-edit-title">{{ $device->name }}</h2>
+                    <p class="modal__description">Atualize a identificação e os dados operacionais.</p>
+                </div>
                 <a href="{{ route('devices.index') }}" class="modal__close" data-close-device-edit aria-label="Fechar"><x-icon name="close" /></a>
             </div>
             <form method="POST" action="{{ route('devices.update', $device) }}">

@@ -51,17 +51,23 @@
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="btn btn--primary">Filtrar</button>
+                <div class="backup-executions-filter-actions">
+                    <button type="submit" class="btn btn--primary">Aplicar filtros</button>
+                    @if(array_filter($filters))
+                        <a href="{{ route('backup-executions.index') }}" class="btn btn--secondary">Limpar</a>
+                    @endif
+                </div>
             </form>
         </div>
     </section>
 
-    <section class="card" aria-labelledby="execution-history-title">
+    <section class="card backup-executions-history" aria-labelledby="execution-history-title">
         <div class="card__header">
             <div>
                 <h2 class="card__title" id="execution-history-title">Histórico de execuções</h2>
-                <p class="card__description">{{ $executions->total() }} {{ $executions->total() === 1 ? 'execução encontrada' : 'execuções encontradas' }}</p>
+                <p class="card__description">Tentativas e resultados dentro dos filtros selecionados.</p>
             </div>
+            <span class="badge badge--neutral">{{ number_format($executions->total(), 0, ',', '.') }}</span>
         </div>
         @if($executions->isEmpty())
             <div class="empty-state">

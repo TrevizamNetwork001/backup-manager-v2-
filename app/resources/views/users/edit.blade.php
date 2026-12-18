@@ -81,13 +81,13 @@
             <div class="user-create-grid">
                 <div class="form-field">
                     <label class="form-label" for="password">Nova senha *</label>
-                    <input class="form-control" id="password" name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
-                    <small class="form-help">Mínimo de 10 caracteres, com letra, número e caractere especial.</small>
+                    <input class="form-control" id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                    <small class="form-help">Mínimo de 8 caracteres, com letra, número e caractere especial.</small>
                     @error('password')<span class="form-error">{{ $message }}</span>@enderror
                 </div>
                 <div class="form-field">
                     <label class="form-label" for="password_confirmation">Confirmar nova senha *</label>
-                    <input class="form-control" id="password_confirmation" name="password_confirmation" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+                    <input class="form-control" id="password_confirmation" name="password_confirmation" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
                 </div>
             </div>
             <div class="form-actions user-create-actions">

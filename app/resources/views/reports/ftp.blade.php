@@ -5,8 +5,9 @@
 @section('page-header')
 <header class="page-header">
     <div class="page-header__content">
+        <p class="report-ftp-breadcrumb"><a href="{{ route('reports.index') }}">Relatórios</a> / FTP</p>
         <h1 class="page-header__title">Relatório de FTP</h1>
-        <p class="page-header__description"><a href="{{ route('reports.index') }}">Relatórios</a></p>
+        <p class="page-header__description">Acompanhe contas, arquivos recebidos e itens que precisam de atenção.</p>
     </div>
     @can('reports.export')
         <a class="btn btn--primary" href="{{ route('reports.ftp.export') }}">Exportar CSV</a>
@@ -15,9 +16,15 @@
 @endsection
 
 @section('content')
-<div class="stack report-detail-page">
-    <section class="card">
-        <div class="card__header"><h2 class="card__title">Contas de backup</h2></div>
+<div class="stack report-detail-page report-ftp-page">
+    <section class="card report-ftp-list" aria-labelledby="report-ftp-backup-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-ftp-backup-title">Contas de backup</h2>
+                <p class="card__description">Recebimentos vinculados aos equipamentos.</p>
+            </div>
+            <span class="badge badge--neutral">{{ number_format(count($backupAccounts), 0, ',', '.') }}</span>
+        </div>
         <div class="table-shell" role="region" aria-label="Contas de backup" tabindex="0">
             <table class="data-table">
                 <thead><tr><th>Equipamento</th><th>Organização dos arquivos</th><th>Ativa</th><th>Último recebimento</th><th>Armazenados</th><th>Quarentena</th><th>Presos</th></tr></thead>
@@ -40,8 +47,14 @@
         </div>
     </section>
 
-    <section class="card">
-        <div class="card__header"><h2 class="card__title">Contas de servidor de arquivos</h2></div>
+    <section class="card report-ftp-list" aria-labelledby="report-ftp-files-title">
+        <div class="card__header">
+            <div>
+                <h2 class="card__title" id="report-ftp-files-title">Contas de servidor de arquivos</h2>
+                <p class="card__description">Recebimentos das contas de armazenamento de arquivos.</p>
+            </div>
+            <span class="badge badge--neutral">{{ number_format(count($fileServerAccounts), 0, ',', '.') }}</span>
+        </div>
         <div class="table-shell" role="region" aria-label="Contas de servidor de arquivos" tabindex="0">
             <table class="data-table">
                 <thead><tr><th>Conta</th><th>Organização dos arquivos</th><th>Ativa</th><th>Último recebimento</th><th>Armazenados</th><th>Quarentena</th><th>Presos</th></tr></thead>
