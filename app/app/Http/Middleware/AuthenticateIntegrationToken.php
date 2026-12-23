@@ -37,19 +37,19 @@ class AuthenticateIntegrationToken
         $expectedPrefix = match ($token->scope) {
             IntegrationToken::SCOPE_READ => 'bmiv1_',
             IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
-            IntegrationToken::SCOPE_READ_ARTIFACTS => 'bmiv2_',
+            IntegrationToken::SCOPE_READ_ARTIFACTS, IntegrationToken::SCOPE_READ_ALL => 'bmiv2_',
             default => null,
         };
         if ($expectedPrefix !== null && ! str_starts_with($plain, $expectedPrefix)) {
             return $this->reject('unauthorized', 'Token de integração inválido.', 401);
         }
         $allowedScopes = match (true) {
-            $request->routeIs('api.v2.artifacts.download') => [IntegrationToken::SCOPE_READ_ARTIFACTS],
-            $request->is('api/v2/admin/*') => [IntegrationToken::SCOPE_READ_ADMIN],
+            $request->routeIs('api.v2.artifacts.download') => [IntegrationToken::SCOPE_READ_ARTIFACTS, IntegrationToken::SCOPE_READ_ALL],
+            $request->is('api/v2/admin/*') => [IntegrationToken::SCOPE_READ_ADMIN, IntegrationToken::SCOPE_READ_ALL],
             $request->is('api/v2/*') => [IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
-                IntegrationToken::SCOPE_READ_ARTIFACTS],
+                IntegrationToken::SCOPE_READ_ARTIFACTS, IntegrationToken::SCOPE_READ_ALL],
             default => [IntegrationToken::SCOPE_READ, IntegrationToken::SCOPE_READ_EXTENDED,
-                IntegrationToken::SCOPE_READ_ADMIN, IntegrationToken::SCOPE_READ_ARTIFACTS],
+                IntegrationToken::SCOPE_READ_ADMIN, IntegrationToken::SCOPE_READ_ARTIFACTS, IntegrationToken::SCOPE_READ_ALL],
         };
         if (! in_array($token->scope, $allowedScopes, true)) {
             return $this->reject('forbidden', 'Escopo insuficiente.', 403);

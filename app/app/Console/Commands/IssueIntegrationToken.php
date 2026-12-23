@@ -8,14 +8,15 @@ use Illuminate\Console\Command;
 
 class IssueIntegrationToken extends Command
 {
-    protected $signature = 'integration:token-issue {name : Nome da integração} {--days=90 : Validade em dias (1 a 365)} {--no-expiration : Token sem expiração}';
+    protected $signature = 'integration:token-issue {name : Nome da integração} {--days= : Validade em dias para casos antigos (1 a 365)} {--no-expiration : Token sem expiração}';
 
     protected $description = 'Emite um token de integração somente leitura e o mostra uma única vez';
 
     public function handle(AuditEvents $audit): int
     {
         $name = trim((string) $this->argument('name'));
-        $days = $this->option('no-expiration') ? null : filter_var($this->option('days'), FILTER_VALIDATE_INT);
+        $daysOption = $this->option('days');
+        $days = $this->option('no-expiration') || $daysOption === null ? null : filter_var($daysOption, FILTER_VALIDATE_INT);
         if ($name === '' || mb_strlen($name) > 100 || $days === false || ($days !== null && ($days < 1 || $days > 365))) {
             $this->error('Informe nome com até 100 caracteres e validade entre 1 e 365 dias.');
 

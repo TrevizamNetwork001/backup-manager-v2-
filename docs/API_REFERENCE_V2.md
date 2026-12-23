@@ -6,8 +6,8 @@ Esta é a referência da API REST do Backup Manager. A API consulta o mesmo banc
 
 1. No painel, abra **Configurações → API de integração** com uma conta administradora.
 2. Cadastre o IPv4 ou CIDR do servidor consumidor. Use a menor faixa necessária. A lista vazia bloqueia todas as origens.
-3. Crie um token com **API v2 · leitura operacional completa** (`read_extended`). Escolha **leitura administrativa e operacional** (`read_admin`) somente se também precisar das rotas `/admin`. Para baixar arquivos, crie um token separado **leitura operacional e arquivos de backup** (`read_artifacts`).
-4. Escolha a validade em dias ou marque **Sem expiração**. Copie o token exibido uma única vez para um cofre de segredos. Ative a API. Guarde o token fora do código, de URLs e de logs. Um token sem expiração continua válido até ser revogado ou excluído.
+3. Crie um token de integração. Os novos tokens não expiram e recebem acesso completo de leitura (`read_all`), inclusive às rotas administrativas e ao download de arquivos de backup.
+4. Copie o token exibido uma única vez para um cofre de segredos. Ative a API. Guarde o token fora do código, de URLs e de logs. Ele continua válido até ser revogado ou excluído.
 5. Faça uma chamada HTTPS a partir de um IP autorizado:
 
 ```bash
@@ -24,14 +24,17 @@ Use um certificado TLS confiável no cliente. Nunca use `curl -k` na integraçã
 
 | Escopo | Acesso |
 | --- | --- |
-| `read` | Somente `/api/v1/*`. |
-| `read_extended` | `/api/v2/*`, exceto `/api/v2/admin/*`; também aceita consultas v1. |
-| `read_admin` | Todas as consultas v2, inclusive `/admin`; também aceita consultas v1. |
-| `read_artifacts` | Consultas operacionais v2, download dos backups disponíveis e consultas v1. Não abre `/admin`. |
+| `read_all` | Todas as consultas v1 e v2, inclusive `/admin` e download dos backups disponíveis. É o escopo dos novos tokens criados no painel. |
+| `read` | Token antigo: somente `/api/v1/*`. |
+| `read_extended` | Token antigo: consultas v2, exceto `/admin` e downloads; também aceita v1. |
+| `read_admin` | Token antigo: consultas v2, inclusive `/admin`, sem downloads; também aceita v1. |
+| `read_artifacts` | Token antigo: consultas operacionais v2, downloads e v1; não abre `/admin`. |
+
+Os escopos antigos permanecem nos tokens já emitidos. O cadastro pelo painel emite somente `read_all`.
 
 Todas as rotas exigem `Authorization: Bearer`, HTTPS, API ativada e IP autorizado. Sessão web não substitui o token. O limite é 30 chamadas por minuto por IP e 120 por minuto por token. As respostas usam `Cache-Control: private, no-store`. A auditoria registra rota, resultado, IP e ID do token, sem registrar o valor do token nem o corpo. Restrinja também a origem no firewall/proxy de borda e proteja o cofre onde o token foi salvo.
 
-As respostas JSON retornam apenas campos selecionados explicitamente. Não são expostos nelas: senhas e usuários de credenciais/FTP, `APP_KEY`, bot do Telegram, endereços de gestão, IPs permitidos, notas livres, mensagens de erro livres, metadados brutos da auditoria, caminhos, nomes originais, hashes nem conteúdo de arquivos de backup. O download com `read_artifacts` entrega os bytes do arquivo, que podem conter senhas e configurações sensíveis. Guarde esse token com rigor maior e use uma origem de rede exclusiva quando possível. Nomes de equipamentos, locais e contagens também são dados operacionais: conceda cada escopo apenas a quem precisa.
+As respostas JSON retornam apenas campos selecionados explicitamente. Não são expostos nelas: senhas e usuários de credenciais/FTP, `APP_KEY`, bot do Telegram, endereços de gestão, IPs permitidos, notas livres, mensagens de erro livres, metadados brutos da auditoria, caminhos, nomes originais, hashes nem conteúdo de arquivos de backup. O download com `read_all` ou token antigo `read_artifacts` entrega os bytes do arquivo, que podem conter senhas e configurações sensíveis. Proteja o token em um cofre e restrinja o IP de origem. Nomes de equipamentos, locais e contagens também são dados operacionais.
 
 ## Convenções
 
@@ -79,7 +82,7 @@ Booleanos vindos de tabelas podem aparecer como `0`/`1`; normalize no consumidor
 | `/executions/{id}` | Uma execução. | Nenhum. |
 | `/artifacts` | Metadados dos artefatos, sem acesso ao arquivo. | `device_id`, `status`. |
 | `/artifacts/{id}` | Um artefato. | Nenhum. |
-| `/artifacts/{id}/download` | Arquivo original verificado, como anexo binário. Exige `read_artifacts`; respostas de erro não revelam caminho nem conteúdo. | Nenhum. |
+| `/artifacts/{id}/download` | Arquivo original verificado, como anexo binário. Exige `read_all` ou token antigo `read_artifacts`; respostas de erro não revelam caminho nem conteúdo. | Nenhum. |
 
 ### Campos dos recursos
 
@@ -102,7 +105,7 @@ Booleanos vindos de tabelas podem aparecer como `0`/`1`; normalize no consumidor
 
 ## Rotas administrativas
 
-Estas rotas exigem `read_admin`. Crie esse token apenas para um consumidor que precisa consultar governança da instância.
+Estas rotas aceitam `read_all` e tokens antigos `read_admin`. Elas retornam apenas os campos documentados.
 
 | GET | Campos retornados |
 | --- | --- |
@@ -126,19 +129,19 @@ As listas aceitam `page` e `per_page`. As rotas `/admin/settings`, `/admin/notif
 | Saúde dos backups e diagnóstico | `/backup-health`, `/device-health`, `/health`, `/system-health`. |
 | Inventário e configuração de backup | `/sites`, `/devices`, `/credentials`, `/policies`, `/associations`. |
 | FTP e OLT | `/ftp/accounts`, `/ftp/receipts`, `/ftp/integrations`. |
-| Histórico e relatórios | `/executions`, `/artifacts`, `/reports/failures`, `/reports/summary`; com `read_artifacts`, `/artifacts/{id}/download`. |
+| Histórico e relatórios | `/executions`, `/artifacts`, `/reports/failures`, `/reports/summary`; com `read_all` ou token antigo `read_artifacts`, `/artifacts/{id}/download`. |
 | Usuários e permissões | `/admin/users`, `/admin/users/{id}`. |
 | Auditoria, alertas e Telegram | `/admin/audit`, `/admin/alerts`, `/admin/notifications`, `/admin/notifications/deliveries`, `/admin/telegram/backup-copies`. |
 | Configurações e tokens | `/admin/settings`, `/admin/tokens`. |
 
-O painel também tem ações e visualizações sensíveis, como revelar segredos, mostrar configurações armazenadas, comparar versões por conteúdo e consultar IPs/caminhos internos. Elas não fazem parte deste contrato. O download de backups é a exceção explícita e exige `read_artifacts`; os demais tokens de consulta não recebem os bytes dos arquivos.
+O painel também tem ações e visualizações sensíveis, como revelar segredos, mostrar configurações armazenadas, comparar versões por conteúdo e consultar IPs/caminhos internos. Elas não fazem parte deste contrato. O download de backups é a exceção explícita e exige `read_all` ou token antigo `read_artifacts`.
 
 ### Download de um backup
 
-O download usa apenas `GET /api/v2/artifacts/{id}/download` e um token `read_artifacts`. O servidor verifica que o artefato está disponível, confere caminho, tipo, tamanho e SHA-256 antes de responder. Arquivo ausente, excluído ou alterado retorna `404`. O nome enviado é `backup-{id}.{extensão}`, sem expor o nome original nem o caminho interno. A resposta usa `Content-Type: application/octet-stream`, `Content-Disposition: attachment`, `Cache-Control: private, no-store` e `X-Content-Type-Options: nosniff`. A verificação lê o arquivo para calcular o hash; em arquivos grandes, o início da transferência pode demorar. Há um limite adicional de 10 downloads por minuto por token.
+O download usa apenas `GET /api/v2/artifacts/{id}/download` e um token `read_all` ou token antigo `read_artifacts`. O servidor verifica que o artefato está disponível, confere caminho, tipo, tamanho e SHA-256 antes de responder. Arquivo ausente, excluído ou alterado retorna `404`. O nome enviado é `backup-{id}.{extensão}`, sem expor o nome original nem o caminho interno. A resposta usa `Content-Type: application/octet-stream`, `Content-Disposition: attachment`, `Cache-Control: private, no-store` e `X-Content-Type-Options: nosniff`. A verificação lê o arquivo para calcular o hash; em arquivos grandes, o início da transferência pode demorar. Há um limite adicional de 10 downloads por minuto por token.
 
 ```bash
-export BM_FILE_TOKEN='cole-o-token-read_artifacts-aqui'
+export BM_FILE_TOKEN='cole-o-token-aqui'
 curl --fail-with-body --silent --show-error \
   --header "Authorization: Bearer $BM_FILE_TOKEN" \
   --header 'Accept: application/octet-stream' \

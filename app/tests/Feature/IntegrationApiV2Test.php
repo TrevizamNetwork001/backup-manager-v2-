@@ -31,7 +31,7 @@ class IntegrationApiV2Test extends TestCase
 
     public function test_scopes_separate_operational_and_administrative_reads(): void
     {
-        [$old] = IntegrationToken::issue('Legacy');
+        [$old] = IntegrationToken::issue('Legacy', null, IntegrationToken::SCOPE_READ);
         [$operational] = IntegrationToken::issue('Ops', 30, IntegrationToken::SCOPE_READ_EXTENDED);
         [$admin, $record] = IntegrationToken::issue('Admin', 30, IntegrationToken::SCOPE_READ_ADMIN);
 
@@ -96,21 +96,19 @@ class IntegrationApiV2Test extends TestCase
             ->assertDontSee('token_hash');
     }
 
-    public function test_administrator_can_issue_scoped_token_from_settings(): void
+    public function test_administrator_issues_permanent_full_access_token_from_settings(): void
     {
         $this->actingAs(User::factory()->admin()->create());
         $response = $this->post(route('settings.integration-api.tokens.issue'), [
             'name' => 'Consulta externa', 'days' => 30, 'scope' => IntegrationToken::SCOPE_READ_EXTENDED,
         ])->assertOk();
         $this->assertMatchesRegularExpression('/bmiv2_[a-f0-9]{64}/', $response->getContent());
-        $this->assertDatabaseHas('integration_tokens', ['scope' => IntegrationToken::SCOPE_READ_EXTENDED]);
-
-        $fileResponse = $this->post(route('settings.integration-api.tokens.issue'), [
-            'name' => 'Arquivos de backup', 'days' => 30, 'scope' => IntegrationToken::SCOPE_READ_ARTIFACTS,
-        ])->assertOk();
-        $this->assertMatchesRegularExpression('/bmiv2_[a-f0-9]{64}/', $fileResponse->getContent());
-        $this->assertDatabaseHas('integration_tokens', ['name' => 'Arquivos de backup',
-            'scope' => IntegrationToken::SCOPE_READ_ARTIFACTS]);
+        $this->assertDatabaseHas('integration_tokens', ['name' => 'Consulta externa',
+            'scope' => IntegrationToken::SCOPE_READ_ALL, 'expires_at' => null]);
+        preg_match('/bmiv2_[a-f0-9]{64}/', $response->getContent(), $matches);
+        $this->withToken($matches[0])->getJson('/api/v1/health')->assertOk();
+        $this->getJson('/api/v2/sites')->assertOk();
+        $this->getJson('/api/v2/admin/users')->assertOk();
     }
 
     public function test_token_expiration_is_shown_in_the_panel_timezone(): void
@@ -209,16 +207,19 @@ class IntegrationApiV2Test extends TestCase
             [$extended] = IntegrationToken::issue('Ops', 30, IntegrationToken::SCOPE_READ_EXTENDED);
             [$admin] = IntegrationToken::issue('Admin', 30, IntegrationToken::SCOPE_READ_ADMIN);
             [$files, $fileToken] = IntegrationToken::issue('Files', 30, IntegrationToken::SCOPE_READ_ARTIFACTS);
+            [$all] = IntegrationToken::issue('Full');
             $url = '/api/v2/artifacts/'.$artifact->id.'/download';
 
             $this->withToken($extended)->get($url)->assertForbidden();
             $this->withToken($admin)->get($url)->assertForbidden();
             $this->withToken($files)->get('/api/v2/admin/users')->assertForbidden();
+            $this->withToken($all)->get('/api/v2/admin/users')->assertOk();
             $this->getJson('/api/v2/artifacts')->assertOk();
             $download = $this->get($url)->assertOk()->assertDownload('backup-'.$artifact->id.'.cfg')
                 ->assertHeader('Cache-Control', 'no-store, private')
                 ->assertHeader('X-Content-Type-Options', 'nosniff');
             $this->assertSame($content, file_get_contents($download->baseResponse->getFile()->getPathname()));
+            $this->withToken($all)->get($url)->assertOk();
             $this->assertStringNotContainsString('sensitive-device-name', $download->headers->get('Content-Disposition'));
 
             file_put_contents($path, 'tampered-file');
@@ -227,7 +228,7 @@ class IntegrationApiV2Test extends TestCase
             $artifact->update(['status' => 'deleted']);
             $this->get($url)->assertNotFound();
             $fileToken->revoke();
-            $this->get($url)->assertUnauthorized();
+            $this->withToken($files)->get($url)->assertUnauthorized();
         } finally {
             File::deleteDirectory($root);
         }

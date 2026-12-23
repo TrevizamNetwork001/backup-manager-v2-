@@ -32,7 +32,7 @@ class IntegrationApiSettings
             'allowed_ips' => json_decode($row->integration_api_allowed_ips ?? '[]', true) ?: [],
             'active_tokens' => IntegrationToken::query()->whereIn('scope', [
                 IntegrationToken::SCOPE_READ, IntegrationToken::SCOPE_READ_EXTENDED, IntegrationToken::SCOPE_READ_ADMIN,
-                IntegrationToken::SCOPE_READ_ARTIFACTS,
+                IntegrationToken::SCOPE_READ_ARTIFACTS, IntegrationToken::SCOPE_READ_ALL,
             ])
                 ->whereNull('revoked_at')->where(function (Builder $query): void {
                     $query->whereNull('expires_at')->orWhere('expires_at', '>', now());

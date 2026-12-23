@@ -38,7 +38,7 @@ class IntegrationApiTest extends TestCase
 
     public function test_https_ip_token_scope_expiry_and_revocation_are_enforced_and_audited(): void
     {
-        [$plain, $token] = IntegrationToken::issue('Provider Ops', 30);
+        [$plain, $token] = IntegrationToken::issue('Provider Ops', 30, IntegrationToken::SCOPE_READ);
         $this->assertSame(hash('sha256', $plain), $token->token_hash);
         $this->assertNotSame($plain, $token->token_hash);
 
@@ -67,7 +67,7 @@ class IntegrationApiTest extends TestCase
 
     public function test_read_endpoints_paginate_and_never_return_secrets_or_backup_contents(): void
     {
-        [$plain] = IntegrationToken::issue('Provider Ops', 30);
+        [$plain] = IntegrationToken::issue('Provider Ops', 30, IntegrationToken::SCOPE_READ);
         $this->withToken($plain);
         $this->postJson('/api/v1/devices', ['name' => 'Não permitido'])->assertStatus(405);
         $site = Site::create(['name' => 'Lab', 'is_active' => true]);
@@ -135,7 +135,7 @@ class IntegrationApiTest extends TestCase
     public function test_rate_limit_and_token_commands(): void
     {
         Artisan::call('integration:token-issue', ['name' => 'Provider Ops', '--days' => 30]);
-        preg_match('/bmiv1_[a-f0-9]{64}/', Artisan::output(), $matches);
+        preg_match('/bmiv2_[a-f0-9]{64}/', Artisan::output(), $matches);
         $this->assertCount(1, $matches);
         $plain = $matches[0];
         $token = IntegrationToken::query()->firstOrFail();
@@ -173,14 +173,16 @@ class IntegrationApiTest extends TestCase
         $this->assertFalse($settings->enabled());
 
         $response = $this->post(route('settings.integration-api.tokens.issue'), [
-            'name' => 'Sistema de operações', 'days' => 30,
+            'name' => 'Sistema de operações',
         ])->assertOk();
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
-        preg_match('/bmiv1_[a-f0-9]{64}/', $response->getContent(), $matches);
+        preg_match('/bmiv2_[a-f0-9]{64}/', $response->getContent(), $matches);
         $this->assertCount(1, $matches);
         $plain = $matches[0];
         $token = IntegrationToken::query()->firstOrFail();
         $this->assertSame(hash('sha256', $plain), $token->token_hash);
+        $this->assertNull($token->expires_at);
+        $this->assertSame(IntegrationToken::SCOPE_READ_ALL, $token->scope);
 
         $this->get(route('settings.edit'))->assertOk()->assertDontSee($plain);
         $this->put(route('settings.integration-api.update'), [
@@ -199,25 +201,23 @@ class IntegrationApiTest extends TestCase
     public function test_admin_can_choose_a_token_without_expiration_and_revoke_it(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $this->post(route('settings.integration-api.tokens.issue'), [
-            'name' => 'Sem validade', 'no_expiration' => '0',
-        ])->assertSessionHasErrors('days');
         $response = $this->post(route('settings.integration-api.tokens.issue'), [
-            'name' => 'Integração permanente', 'no_expiration' => '1',
-        ])->assertOk()->assertSee('sem expiração');
-        preg_match('/bmiv1_[a-f0-9]{64}/', $response->getContent(), $matches);
+            'name' => 'Integração permanente',
+        ])->assertOk()->assertSee('Permanente');
+        preg_match('/bmiv2_[a-f0-9]{64}/', $response->getContent(), $matches);
         $this->assertCount(1, $matches);
         $token = IntegrationToken::query()->firstOrFail();
         $this->assertNull($token->expires_at);
+        $this->assertSame(IntegrationToken::SCOPE_READ_ALL, $token->scope);
         $this->assertSame(1, app(IntegrationApiSettings::class)->get()['active_tokens']);
-        $this->get(route('settings.edit'))->assertOk()->assertSee('sem expiração');
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Permanente');
 
         $this->withToken($matches[0])->getJson('/api/v1/health')->assertOk();
         $token->revoke();
         $this->assertSame(0, app(IntegrationApiSettings::class)->get()['active_tokens']);
         $this->getJson('/api/v1/health')->assertUnauthorized();
 
-        Artisan::call('integration:token-issue', ['name' => 'CLI sem prazo', '--no-expiration' => true]);
+        Artisan::call('integration:token-issue', ['name' => 'CLI sem prazo']);
         $this->assertNull(IntegrationToken::query()->latest('id')->firstOrFail()->expires_at);
     }
 
@@ -246,7 +246,7 @@ class IntegrationApiTest extends TestCase
     public function test_admin_can_permanently_delete_active_and_revoked_tokens_without_erasing_audit(): void
     {
         [$plain, $active] = IntegrationToken::issue('Hermes Ops', 30, IntegrationToken::SCOPE_READ_EXTENDED);
-        [, $revoked] = IntegrationToken::issue('Antigo', 30);
+        [, $revoked] = IntegrationToken::issue('Antigo', 30, IntegrationToken::SCOPE_READ);
         $revoked->revoke();
 
         $this->actingAs(User::factory()->operator()->create())

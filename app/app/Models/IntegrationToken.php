@@ -14,6 +14,8 @@ class IntegrationToken extends Model
 
     public const SCOPE_READ_ARTIFACTS = 'read_artifacts';
 
+    public const SCOPE_READ_ALL = 'read_all';
+
     protected $fillable = ['name', 'token_hash', 'scope', 'expires_at', 'revoked_at'];
 
     protected $hidden = ['token_hash'];
@@ -24,10 +26,10 @@ class IntegrationToken extends Model
     }
 
     /** @return array{0: string, 1: self} */
-    public static function issue(string $name, ?int $days = 90, string $scope = self::SCOPE_READ): array
+    public static function issue(string $name, ?int $days = null, string $scope = self::SCOPE_READ_ALL): array
     {
         if (! in_array($scope, [self::SCOPE_READ, self::SCOPE_READ_EXTENDED, self::SCOPE_READ_ADMIN,
-            self::SCOPE_READ_ARTIFACTS], true)) {
+            self::SCOPE_READ_ARTIFACTS, self::SCOPE_READ_ALL], true)) {
             throw new \InvalidArgumentException('Escopo de integração inválido.');
         }
 

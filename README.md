@@ -53,7 +53,7 @@ Os comandos, limitações e critérios de sucesso estão na [wiki por equipament
 | Fabricantes, tipos e sugestões de modelos | [Catálogo de modelos](docs/MODEL_CATALOG.md) |
 | Permissões de usuários e auditoria | [Permissões](docs/RBAC.md) · [Auditoria](docs/AUDIT.md) |
 | Relatórios, notificações e operação | [Relatórios](docs/REPORTS.md) · [Telegram](docs/TELEGRAM_NOTIFICATIONS.md) · [Saúde da engine](docs/ENGINE_HEALTH.md) |
-| Integrações de leitura | [Referência da API v2](docs/API_REFERENCE_V2.md) · [Exemplo com Hermes Agent](docs/HERMES_INTEGRATION.md) |
+| Integrações de leitura | [Wiki da API](docs/WIKI_API.md) · [Referência da API v2](docs/API_REFERENCE_V2.md) · [Exemplo com Hermes Agent](docs/HERMES_INTEGRATION.md) |
 | Instalação, atualização e recuperação | [Guia passo a passo](docs/INSTALL.md) · [Instalação abaixo](#instalacao) · [Atualização](docs/UPGRADE.md) · [Recuperação](docs/DISASTER_RECOVERY.md) |
 | Exclusão completa e espaço dos arquivos | [Exclusão de equipamento](docs/DEVICE_PURGE.md) |
 

@@ -39,7 +39,8 @@ class IntegrationApiV2Controller extends Controller
             'modules' => ['health', 'system-health', 'summary', 'backup-health', 'device-health', 'reports', 'sites', 'devices',
                 'credentials', 'ftp', 'policies', 'associations', 'executions', 'artifacts'],
             'admin_modules' => ['users', 'audit', 'alerts', 'settings'],
-            'artifact_download' => ['scope' => 'read_artifacts', 'path' => '/api/v2/artifacts/{id}/download'],
+            'artifact_download' => ['scope' => 'read_artifacts', 'accepted_scopes' => ['read_artifacts', 'read_all'],
+                'path' => '/api/v2/artifacts/{id}/download'],
             'documentation' => 'docs/API_REFERENCE_V2.md',
         ]]);
     }

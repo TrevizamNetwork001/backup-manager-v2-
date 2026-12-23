@@ -261,22 +261,7 @@
                             <input class="form-control" id="integration_token_name" name="name" maxlength="100" value="{{ old('name') }}" placeholder="Ex.: Sistema de operações" required>
                             @error('name') <span class="form-error">{{ $message }}</span> @enderror
                         </div>
-                        <div class="form-field">
-                            <label class="form-label" for="integration_token_days">Validade em dias</label>
-                            <input class="form-control" id="integration_token_days" name="days" type="number" min="1" max="365" value="{{ old('days', 90) }}" required>
-                            @error('days') <span class="form-error">{{ $message }}</span> @enderror
-                        </div>
-                        <label class="switch-row"><input type="hidden" name="no_expiration" value="0"><input id="integration_token_no_expiration" type="checkbox" name="no_expiration" value="1" @checked(old('no_expiration') == '1')><span><strong>Sem expiração</strong><small>O token permanece válido até ser revogado ou excluído.</small></span></label>
-                        <div class="form-field">
-                            <label class="form-label" for="integration_token_scope">Acesso do token</label>
-                            <select class="form-control" id="integration_token_scope" name="scope">
-                                <option value="read" @selected(old('scope', 'read') === 'read')>API v1 · resumo operacional</option>
-                                <option value="read_extended" @selected(old('scope') === 'read_extended')>API v2 · leitura operacional completa</option>
-                                <option value="read_admin" @selected(old('scope') === 'read_admin')>API v2 · leitura administrativa e operacional</option>
-                                <option value="read_artifacts" @selected(old('scope') === 'read_artifacts')>API v2 · leitura operacional e arquivos de backup</option>
-                            </select>
-                            <small class="form-help">Tokens antigos continuam limitados à v1. O escopo administrativo não baixa arquivos. O escopo de arquivos permite baixar backups, que podem conter senhas e configurações sensíveis; crie-o apenas para um consumidor confiável.</small>
-                        </div>
+                        <p class="form-help">O token é permanente e oferece acesso completo de leitura à API, incluindo dados administrativos e download de backups. Guarde-o em local seguro. Para interromper o acesso, revogue ou exclua o token.</p>
                         <div class="settings-form__actions"><button class="btn btn--secondary" type="submit">Criar token de leitura</button></div>
                     </form>
                 @endcan
@@ -284,7 +269,7 @@
                     <div class="integration-token-list">
                         @foreach($integrationTokens as $token)
                             <div class="integration-token-list__item">
-                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at?->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope }} · {{ $token->expires_at ? 'válido até '.app(\App\Services\InstanceTimezone::class)->format($token->expires_at, 'd/m/Y H:i') : 'sem expiração' }} · ID {{ $token->id }}</p></div>
+                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at?->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope === \App\Models\IntegrationToken::SCOPE_READ_ALL ? 'Acesso completo' : $token->scope }} · {{ $token->expires_at ? 'válido até '.app(\App\Services\InstanceTimezone::class)->format($token->expires_at, 'd/m/Y H:i') : 'Permanente' }} · ID {{ $token->id }}</p></div>
                                 @can('settings.manage')
                                     <div class="integration-token-list__actions">
                                         @if(!$token->revoked_at)
@@ -372,18 +357,6 @@
     </details>
 </div>
 <script>
-    (() => {
-        const noExpiration = document.getElementById('integration_token_no_expiration');
-        const days = document.getElementById('integration_token_days');
-        if (!noExpiration || !days) return;
-        const syncExpiration = () => {
-            days.closest('.form-field').hidden = noExpiration.checked;
-            days.disabled = noExpiration.checked;
-            days.required = !noExpiration.checked;
-        };
-        noExpiration.addEventListener('change', syncExpiration);
-        syncExpiration();
-    })();
     (() => {
         const status = document.getElementById('ftp-access-status');
         if (!status || Number(status.dataset.pendingRevision) === 0) return;
