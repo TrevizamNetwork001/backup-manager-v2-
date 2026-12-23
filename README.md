@@ -23,6 +23,7 @@ Desenvolvido por **[Cristiano Trevizam / Trevizam Network](https://github.com/Tr
 | **Backups** | Execuções e recebimentos FTP, validação dos arquivos, artefatos disponíveis, download, versões de configuração e análise de falhas. |
 | **Operação** | Dashboard, saúde de equipamentos e backups, estado da engine, espaço ocupado pelos backups e alertas pelo Telegram. |
 | **Administração** | Usuários com permissões, auditoria, relatórios, exportações, exclusão segura e chave de recuperação da instância. |
+| **Cópia externa** | MEGA opcional para cópias criptografadas dos equipamentos e dos dados cadastrados no painel, com progresso e retenção configurável. |
 | **Integração** | API v2 de leitura com tokens e IPs autorizados; integração opcional com agentes externos como o Hermes. |
 
 O fluxo é simples: **cadastre o equipamento → configure o acesso → associe uma política → execute ou receba o backup → confira a execução e o artefato disponível**. Um comando bem-sucedido no equipamento, sozinho, não comprova que o arquivo foi armazenado no Backup Manager.
@@ -150,7 +151,7 @@ sudo bash scripts/system-backup.sh
 
 Confirme login e certificado HTTPS. Confira as origens FTP iniciais no painel e o estado **Aplicada no firewall**; teste a conexão FTP a partir de uma origem autorizada e de uma não autorizada. Guarde a `APP_KEY` de `app/.env` em um cofre fora do servidor; faça cópia externa do dump de `database/backups/` e do volume de artefatos. O dump do banco sozinho não permite recuperação completa. Consulte [recuperação](docs/DISASTER_RECOVERY.md) e [atualização](docs/UPGRADE.md).
 
-Para automatizar a cópia externa dos cadastros da instância, configure **Configurações → Backup do sistema no OneDrive**. A integração criptografa o dump antes do envio e admite OneDrive pessoal; o modo Microsoft 365 está preparado para teste. Ela não substitui a cópia externa dos arquivos dos equipamentos nem a guarda separada da `APP_KEY`. Consulte [o guia OneDrive](docs/ONEDRIVE_SYSTEM_BACKUP.md).
+Para configurar uma segunda cópia, use **Configurações → Backup na nuvem · MEGA**. Escolha separadamente os backups dos equipamentos e os dados do painel; o sistema compacta e criptografa as cópias antes do envio. A cópia dos dados do painel é feita após a conexão e quando há alterações relevantes, sem gerar uma cópia diária idêntica. A restauração dos dados do painel usa um arquivo `.bmdb` baixado do MEGA e a `APP_KEY` original; os arquivos dos equipamentos são recuperados separadamente. Guarde a chave fora do servidor e consulte [recuperação](docs/DISASTER_RECOVERY.md). A integração OneDrive está suspensa e desativada por padrão.
 
 ---
 

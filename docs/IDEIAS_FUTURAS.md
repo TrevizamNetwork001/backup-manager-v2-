@@ -1,27 +1,26 @@
 # Ideias futuras
 
-Esta página reúne funcionalidades que ainda precisam de implementação na V2. Estado conferido em 14/12/2026 no código do projeto. A presença de uma função na V1 não significa que ela esteja disponível na V2.
+Esta página reúne funcionalidades que ainda precisam de implementação na V2. Estado conferido em 23/12/2026 no código do projeto. A presença de uma função na V1 não significa que ela esteja disponível na V2.
 
 | Ideia pendente | O que já existe na V2 | O que falta |
 | --- | --- | --- |
 | Lixeira com restauração de backups | Retenção com prévia e proteção do último backup válido | Estado intermediário, prazo para restaurar e recuperação do arquivo |
-| Exportar/importar cadastros da instância | Relatórios em CSV e PDF, além de recuperação por banco e arquivos | Pacote administrativo versionado, prévia e importação validada |
+| Exportar/importar cadastros da instância | Relatórios em CSV e PDF e restauração integral dos dados do painel por cópia `.bmdb` | Pacote seletivo de cadastros, prévia e importação validada |
 | MikroTik `.backup` binário | SSH Pull e FTP Push de export textual `.rsc`, com script e agendamento instalados pelo painel | Recebimento, validação e restauração do formato binário |
 | Arquivar equipamentos | Equipamentos ativos/inativos; políticas e associações já podem ser arquivadas | Terceiro estado para equipamentos e filtro para consultar arquivados |
 | Telegram: resumo executivo e destinos por equipamento | Alertas, normalizações, resumos diário/semanal e cópia de backups para um destino próprio | Resumo executivo, múltiplos destinos/tópicos por equipamento e aviso textual opcional de backup concluído |
-| Cópia externa dos backups dos equipamentos | Artefatos locais com integridade e retenção por política | Escolher destino gratuito para um cliente, enviar cópias, consultar espaço e falhas e testar recuperação |
 
-## Cópia externa dos backups dos equipamentos — decisão pendente
+## Cópia externa — MEGA implementado
 
-**Retomar em 17/12/2026.** Um cliente pediu uma segunda cópia dos **arquivos de backup dos equipamentos**, acessível fora da VM do Backup Manager. O pedido não inclui reconstruir a instância, exportar o banco nem entregar credenciais. O destino deve ter opção gratuita sem cartão e permitir consultar espaço utilizado e disponível, arquivos enviados e falhas **sem abrir o site do provedor**. A cópia externa e o backup local precisam ter estados separados; a recuperação de um arquivo deve ser testada antes de oferecer o serviço.
+Desde a v2.6.105, **Configurações → Backup na nuvem · MEGA** permite conectar uma conta e escolher separadamente a cópia dos backups dos equipamentos e dos dados cadastrados no painel. As cópias são compactadas e criptografadas antes do envio; os arquivos dos equipamentos ficam organizados por pasta principal, equipamento e data. O painel mostra progresso, espaço usado e livre, falhas e opções de nova tentativa. O envio ao MEGA não substitui o armazenamento local.
 
-Comparar **MEGA** (20 GB gratuitos informados atualmente, MEGAcmd e SDK oficiais; `mega-df`, `mega-du`, `mega-ls` e estado das transferências) com **OneDrive pessoal** (5 GB gratuitos, Microsoft Graph para upload, listagem e quota). No OneDrive, a autorização OAuth pode precisar ser refeita se o token for revogado; isso já foi um problema operacional com a integração anterior do Google Drive. Verificar também limites de transferência, retenção, organização dos arquivos por equipamento, permissões e alertas quando a cópia parar. Nenhum provedor ou integração foi escolhido ou implementado.
+Com a cópia dos dados do painel ativada, o sistema envia uma cópia inicial e outra após alterações relevantes, agrupadas por alguns minutos; a passagem do tempo sem mudanças não cria uma cópia diária. A exclusão automática no MEGA é opcional e protege a cópia verificada mais recente de cada equipamento e do sistema. Para recuperar os dados cadastrados, baixe a cópia `.bmdb` e use **Configurações → Restaurar dados do sistema** com a `APP_KEY` da instalação original. Os arquivos de backup dos equipamentos devem ser recuperados separadamente. Consulte [recuperação de desastres](DISASTER_RECOVERY.md).
 
-Referências: [MEGAcmd](https://github.com/meganz/MEGAcmd), [MEGA SDK](https://github.com/meganz/sdk), [quota do OneDrive no Microsoft Graph](https://learn.microsoft.com/en-us/graph/api/resources/quota?view=graph-rest-1.0) e [renovação de tokens Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens).
+A integração OneDrive permanece suspensa e desativada por padrão; não é necessária para usar o MEGA. Consulte [a decisão de suspensão](ONEDRIVE_SYSTEM_BACKUP.md).
 
 ## Exportação e importação de cadastros
 
-A V1 exporta um JSON administrativo sem segredos em `backup_manager/settings_center.py`. A V2 ainda não tem um pacote equivalente. Relatórios CSV/PDF e o procedimento de recuperação da instância atendem finalidades diferentes.
+A V1 exporta um JSON administrativo sem segredos em `backup_manager/settings_center.py`. A V2 ainda não tem um pacote seletivo equivalente. Relatórios CSV/PDF e a restauração integral por cópia `.bmdb` atendem finalidades diferentes.
 
 Definir um formato versionado com fuso, sites/POPs, equipamentos, políticas, associações e outros cadastros necessários. O arquivo deve declarar o que foi omitido. Não incluir senhas, credenciais, tokens, chaves, hashes de usuários, sessões, certificados, conteúdo dos backups, artefatos ou caminhos internos de armazenamento.
 
