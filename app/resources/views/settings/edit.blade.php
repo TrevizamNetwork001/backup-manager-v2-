@@ -275,12 +275,12 @@
                                         @if(!$token->revoked_at)
                                             <form method="POST" action="{{ route('settings.integration-api.tokens.revoke', $token) }}">
                                                 @csrf @method('DELETE')
-                                                <button class="btn btn--secondary" type="submit">Revogar</button>
+                                                <button class="btn btn--secondary btn--sm" type="submit"><x-icon name="disable" size="sm" /> Revogar</button>
                                             </form>
                                         @endif
                                         <form method="POST" action="{{ route('settings.integration-api.tokens.delete', $token) }}" onsubmit="return confirm('Excluir este token permanentemente? O acesso será interrompido e o histórico de auditoria será preservado.');">
                                             @csrf @method('DELETE')
-                                            <button class="btn btn--danger" type="submit" aria-label="Excluir token {{ $token->name }}">Excluir</button>
+                                            <button class="btn btn--danger btn--sm" type="submit" aria-label="Excluir token {{ $token->name }}"><x-icon name="delete" size="sm" /> Excluir</button>
                                         </form>
                                     </div>
                                 @endcan
