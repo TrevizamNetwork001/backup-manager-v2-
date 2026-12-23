@@ -94,6 +94,11 @@ class ConfigurationVersions
         }
     }
 
+    public function readText(BackupArtifact $artifact): ?string
+    {
+        return $this->text($artifact);
+    }
+
     private function text(BackupArtifact $artifact): ?string
     {
         if ($this->isDatabaseFile($artifact)) {

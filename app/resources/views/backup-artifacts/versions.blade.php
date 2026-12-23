@@ -59,11 +59,26 @@
                 <a class="btn btn--secondary" href="{{ route('backup-artifacts.show', $selected['artifact']) }}">Ver arquivo #{{ $selected['artifact']->id }}</a>
             </div>
             <div class="card__body config-versions-comparison__body">
-                <div class="config-versions-comparison__range">
+                @if($comparisonTexts === null)<div class="config-versions-comparison__range">
                     <div><span>Versão selecionada</span><strong>{{ app(\App\Services\InstanceTimezone::class)->format($selected['last_at'], 'd/m/Y H:i') }}</strong></div>
                     <x-icon name="arrow-right" size="sm" />
                     <div><span>Versão anterior</span><strong>{{ $previous ? app(\App\Services\InstanceTimezone::class)->format($previous['last_at'], 'd/m/Y H:i') : 'Ainda não existe' }}</strong></div>
-                </div>
+                </div>@endif
+
+                @if($comparisonTexts !== null && $comparisonTexts['previous'] !== null && $comparisonTexts['selected'] !== null)
+                    <div class="config-versions-panes" aria-label="Configurações de duas datas lado a lado">
+                        <section class="config-versions-pane" aria-label="Configuração anterior">
+                            <header><span>Data anterior</span><strong>{{ app(\App\Services\InstanceTimezone::class)->format($previous['last_at'], 'd/m/Y H:i') }}</strong><small>Arquivo #{{ $previous['artifact']->id }}</small></header>
+                            <pre class="config-versions-pane__content text-technical">{{ $comparisonTexts['previous'] }}</pre>
+                        </section>
+                        <section class="config-versions-pane" aria-label="Configuração selecionada">
+                            <header><span>Data selecionada</span><strong>{{ app(\App\Services\InstanceTimezone::class)->format($selected['last_at'], 'd/m/Y H:i') }}</strong><small>Arquivo #{{ $selected['artifact']->id }}</small></header>
+                            <pre class="config-versions-pane__content text-technical">{{ $comparisonTexts['selected'] }}</pre>
+                        </section>
+                    </div>
+                    <section class="config-versions-changes" aria-label="Diferenças entre os backups">
+                        <h3>Diferenças entre as datas</h3>
+                @endif
 
                 @if($isDatabaseFile)
                     <div class="config-versions-result config-versions-result--neutral"><x-icon name="file" /><div><strong>Arquivo de dados da OLT</strong><p>Este backup .dat é binário e não permite comparar linhas de configuração.@if($textArtifact) Para ver as mudanças, abra o histórico do arquivo de configuração em texto.@endif</p>@if($textArtifact)<a class="btn btn--secondary" href="{{ route('backup-artifacts.versions', $textArtifact) }}">Comparar configurações em texto</a>@endif</div></div>
@@ -87,6 +102,7 @@
                     </div>
                     @if($difference['truncated'] ?? false)<p class="config-versions-truncated">Comparação longa: exibidos os primeiros 200 KB.</p>@endif
                 @endif
+                @if($comparisonTexts !== null && $comparisonTexts['previous'] !== null && $comparisonTexts['selected'] !== null)</section>@endif
             </div>
         </section>
     </div>

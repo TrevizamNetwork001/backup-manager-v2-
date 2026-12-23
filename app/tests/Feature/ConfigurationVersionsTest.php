@@ -141,6 +141,16 @@ class ConfigurationVersionsTest extends TestCase
         $this->get(route('backup-artifacts.versions', $newText))->assertOk()
             ->assertSee('sysname old')->assertSee('sysname new')
             ->assertDontSee('Arquivo de dados da OLT');
+
+        $source->device->update(['platform' => 'olt']);
+        $this->get(route('backup-artifacts.versions', $newDatabase))
+            ->assertRedirect(route('backup-artifacts.versions', $newText));
+        $this->get(route('backup-artifacts.versions', $newText))->assertOk()
+            ->assertSee('config-versions-panes')
+            ->assertSee('Data anterior')
+            ->assertSee('Data selecionada')
+            ->assertSee('Diferenças entre as datas')
+            ->assertSee('config-versions-diff__line--added');
     }
 
     public function test_guest_cannot_read_configuration_differences(): void

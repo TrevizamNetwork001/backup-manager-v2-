@@ -109,11 +109,16 @@ class BackupArtifactController extends Controller
         return view('backup-artifacts.show', compact('backupArtifact', 'preview', 'confirmationPhrase'));
     }
 
-    public function versions(Request $request, BackupArtifact $backupArtifact, ConfigurationVersions $service): Response
+    public function versions(Request $request, BackupArtifact $backupArtifact, ConfigurationVersions $service): Response|RedirectResponse
     {
         $this->authorize('backup_artifacts.download');
         abort_unless($backupArtifact->type === 'config' ||
             ($backupArtifact->type === 'binary' && $backupArtifact->backupPolicy?->method === 'a10_system'), 404);
+        $backupArtifact->loadMissing('device:id,name,vendor,platform');
+        $isOlt = $backupArtifact->device?->platform === 'olt';
+        if ($isOlt && $service->isDatabaseFile($backupArtifact) && ($textArtifact = $service->latestTextArtifact($backupArtifact))) {
+            return redirect()->route('backup-artifacts.versions', $textArtifact);
+        }
         $selectedId = $request->validate(['version' => ['nullable', 'integer']])['version'] ?? null;
         $versions = $service->forArtifact($backupArtifact);
         $selected = $selectedId === null
@@ -125,9 +130,11 @@ class BackupArtifactController extends Controller
         $difference = $previous ? $service->diff($previous['artifact'], $selected['artifact']) : null;
         $isDatabaseFile = $service->isDatabaseFile($selected['artifact']);
         $textArtifact = $isDatabaseFile ? $service->latestTextArtifact($backupArtifact) : null;
-        $backupArtifact->load('device:id,name');
+        $comparisonTexts = $isOlt && $previous && $difference !== null
+            ? ['previous' => $service->readText($previous['artifact']), 'selected' => $service->readText($selected['artifact'])]
+            : null;
 
-        return response()->view('backup-artifacts.versions', compact('backupArtifact', 'versions', 'selected', 'previous', 'difference', 'isDatabaseFile', 'textArtifact'))
+        return response()->view('backup-artifacts.versions', compact('backupArtifact', 'versions', 'selected', 'previous', 'difference', 'isDatabaseFile', 'textArtifact', 'comparisonTexts'))
             ->header('Cache-Control', 'no-store, private');
     }
 
