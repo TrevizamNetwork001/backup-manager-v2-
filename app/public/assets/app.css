@@ -4047,7 +4047,12 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .config-versions-result > .icon { flex: none; }
 .config-versions-result strong { display: block; color: var(--color-text); font-size: 14px; }
 .config-versions-result p { margin: 5px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.5; }
-.config-versions-diff { max-height: 550px; margin: 0; padding: 20px; overflow: auto; border: 1px solid #29435e; border-radius: 10px; background: #081827; color: #dceafa; font-size: 12px; line-height: 1.6; white-space: pre; }
+.config-versions-diff { max-height: 550px; margin: 0; padding: 12px 0; overflow: auto; border: 1px solid #29435e; border-radius: 10px; background: #081827; color: #dceafa; font-size: 12px; line-height: 1.6; }
+.config-versions-diff:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.config-versions-diff__line { box-sizing: border-box; width: max-content; min-width: 100%; min-height: 1.6em; padding: 1px 16px; white-space: pre; }
+.config-versions-diff__line--added { background: #123b32; color: #a7edc7; box-shadow: inset 3px 0 #36b77c; }
+.config-versions-diff__line--removed { background: #422329; color: #ffc1c5; box-shadow: inset 3px 0 #ef6a72; }
+.config-versions-diff__line--meta { background: #112b44; color: #9ccdf4; }
 .config-versions-truncated { margin: 0; color: var(--color-text-muted); font-size: 12px; }
 @media (max-width: 1100px) {
     .config-versions-overview { flex-direction: column; }

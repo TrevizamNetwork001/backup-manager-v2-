@@ -40,11 +40,11 @@ class ConfigurationVersionsTest extends TestCase
         parent::tearDown();
     }
 
-    private function source(): DeviceBackupPolicy
+    private function source(string $method = 'ftp_push'): DeviceBackupPolicy
     {
         $site = Site::create(['name' => 'TEST', 'is_active' => true]);
         $device = Device::create(['site_id' => $site->id, 'name' => 'ROUTER', 'management_ip' => '192.0.2.1', 'vendor' => 'Huawei', 'platform' => 'network', 'is_active' => true]);
-        $policy = BackupPolicy::create(['name' => 'Backup FTP', 'method' => 'ftp_push', 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30, 'is_active' => true]);
+        $policy = BackupPolicy::create(['name' => 'Backup de configuração', 'method' => $method, 'artifact_mode' => 'config', 'schedule_type' => 'manual', 'retention_days' => 30, 'is_active' => true]);
         $credential = new Credential(['device_id' => $device->id, 'name' => 'SSH', 'type' => 'ssh', 'username' => 'backup', 'is_active' => true]);
         $credential->secret = 'test-secret';
         $credential->save();
@@ -56,7 +56,8 @@ class ConfigurationVersionsTest extends TestCase
     {
         $job = BackupExecution::create(['device_backup_policy_id' => $source->id, 'backup_policy_id' => $source->backup_policy_id,
             'device_id' => $source->device_id, 'credential_id' => $source->credential_id,
-            'origin' => 'ftp_received', 'status' => 'succeeded', 'attempt' => 1]);
+            'origin' => $source->backupPolicy->method === 'ftp_push' ? 'ftp_received' : 'manual',
+            'status' => 'succeeded', 'attempt' => 1]);
         $time = CarbonImmutable::parse($at, 'UTC');
         $relative = 'Backup Manager/TEST/ROUTER/02-10-2026/ROUTER_'.$time->format('YmdHis').'-exec-'.$job->id.'.cfg';
         $path = $this->root.'/'.$relative;
@@ -74,7 +75,7 @@ class ConfigurationVersionsTest extends TestCase
         return $artifact->fresh();
     }
 
-    public function test_captures_within_one_hour_are_grouped_and_text_diff_is_visible(): void
+    public function test_each_ftp_backup_is_listed_and_can_be_compared_even_within_one_hour(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         $source = $this->source();
@@ -83,15 +84,35 @@ class ConfigurationVersionsTest extends TestCase
         $third = $this->artifact($source, '2026-10-02 12:00:00', "interface A\n ip address 192.0.2.3\n");
 
         $versions = app(ConfigurationVersions::class)->forArtifact($third);
-        $this->assertCount(2, $versions);
-        $this->assertSame(1, $versions[0]['captures']);
-        $this->assertSame(2, $versions[1]['captures']);
+        $this->assertCount(3, $versions);
+        $this->assertSame($third->id, $versions[0]['artifact']->id);
         $this->assertSame($second->id, $versions[1]['artifact']->id);
+        $this->assertSame($first->id, $versions[2]['artifact']->id);
 
         $this->get(route('backup-artifacts.versions', $third))->assertOk()
-            ->assertSee('Capturas')->assertSee('2 capturas')->assertSee('ip address 192.0.2.3')
-            ->assertSee('ip address 192.0.2.2')->assertDontSee('ip address 192.0.2.1');
+            ->assertSee('Backups')->assertSee('ip address 192.0.2.3')
+            ->assertSee('ip address 192.0.2.2')->assertDontSee('ip address 192.0.2.1')
+            ->assertSee('config-versions-diff__line--added')->assertSee('config-versions-diff__line--removed');
+        $this->get(route('backup-artifacts.versions', [$third, 'version' => $second->id]))->assertOk()
+            ->assertSee('ip address 192.0.2.2')->assertSee('ip address 192.0.2.1')
+            ->assertDontSee('ip address 192.0.2.3');
         $this->assertFileExists($this->root.'/'.$first->relative_path);
+    }
+
+    public function test_ssh_comparison_highlights_changes_and_reports_identical_backups(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source('ssh_pull');
+        $this->artifact($source, '2026-10-02 10:00:00', "sysname old\n");
+        $changed = $this->artifact($source, '2026-10-02 12:00:00', "sysname new\n");
+        $same = $this->artifact($source, '2026-10-02 14:00:00', "sysname new\n");
+
+        $this->get(route('backup-artifacts.versions', [$same, 'version' => $changed->id]))->assertOk()
+            ->assertSee('config-versions-diff__line--added">+sysname new', false)
+            ->assertSee('config-versions-diff__line--removed">-sysname old', false);
+        $this->get(route('backup-artifacts.versions', $same))->assertOk()
+            ->assertSee('Sem alterações entre os backups')
+            ->assertDontSee('config-versions-diff__line--added');
     }
 
     public function test_guest_cannot_read_configuration_differences(): void

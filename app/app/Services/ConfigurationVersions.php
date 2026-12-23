@@ -9,13 +9,11 @@ use ZipArchive;
 
 class ConfigurationVersions
 {
-    public const WINDOW_MINUTES = 60;
-
     private const MAX_TEXT_BYTES = 2 * 1024 * 1024;
 
     public function __construct(private ArtifactStorage $storage, private A10ConfigurationViewer $a10Viewer) {}
 
-    /** @return Collection<int, array{artifact: BackupArtifact, first_at: mixed, last_at: mixed, captures: int, fingerprint: string, text_available: bool}> */
+    /** @return Collection<int, array{artifact: BackupArtifact, last_at: mixed}> */
     public function forArtifact(BackupArtifact $selected): Collection
     {
         $artifacts = BackupArtifact::query()
@@ -23,30 +21,12 @@ class ConfigurationVersions
             ->where('backup_policy_id', $selected->backup_policy_id)
             ->where('type', $selected->type)->where('status', 'available')
             ->whereHas('backupExecution', fn ($query) => $query->where('status', 'succeeded'))
-            ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get()->reverse();
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get();
 
-        $versions = collect();
-        foreach ($artifacts as $artifact) {
-            $content = $this->text($artifact);
-            $fingerprint = $content === null ? $artifact->sha256 : hash('sha256', $content);
-            $last = $versions->last();
-            $sameWindow = $last && $last['last_at']->diffInMinutes($artifact->created_at) <= self::WINDOW_MINUTES;
-            if ($sameWindow) {
-                $versions->pop();
-                $versions->push([
-                    'artifact' => $artifact, 'first_at' => $last['first_at'], 'last_at' => $artifact->created_at,
-                    'captures' => $last['captures'] + 1, 'fingerprint' => $fingerprint,
-                    'text_available' => $content !== null,
-                ]);
-            } else {
-                $versions->push([
-                    'artifact' => $artifact, 'first_at' => $artifact->created_at, 'last_at' => $artifact->created_at,
-                    'captures' => 1, 'fingerprint' => $fingerprint, 'text_available' => $content !== null,
-                ]);
-            }
-        }
-
-        return $versions->reverse()->values();
+        return $artifacts->map(fn (BackupArtifact $artifact): array => [
+            'artifact' => $artifact,
+            'last_at' => $artifact->created_at,
+        ]);
     }
 
     public function diff(BackupArtifact $old, BackupArtifact $new): ?array

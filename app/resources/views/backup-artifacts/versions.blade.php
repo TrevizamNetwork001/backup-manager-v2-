@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-@php($captureCount = $versions->sum('captures'))
 <div class="config-versions-page stack">
     <section class="config-versions-overview" aria-label="Resumo do histórico">
         <div class="config-versions-overview__identity">
@@ -20,17 +19,16 @@
             <div>
                 <p class="config-versions-eyebrow">Histórico do equipamento</p>
                 <h2>{{ $backupArtifact->device?->name ?? 'Equipamento' }}</h2>
-                <p>Backups da mesma política, organizados para facilitar a comparação.</p>
+                <p>Backups da mesma política, disponíveis para comparação.</p>
             </div>
         </div>
         <dl class="config-versions-stats">
-            <div><dt>Versões</dt><dd>{{ $versions->count() }}</dd></div>
-            <div><dt>Capturas</dt><dd>{{ $captureCount }}</dd></div>
+            <div><dt>Backups</dt><dd>{{ $versions->count() }}</dd></div>
             <div><dt>Mais recente</dt><dd>{{ app(\App\Services\InstanceTimezone::class)->format($versions->first()['last_at'], 'd/m/Y H:i') }}</dd></div>
         </dl>
     </section>
 
-    <p class="config-versions-explanation"><x-icon name="clock" size="sm" /> Backups recebidos em até 60 minutos aparecem como uma versão. Os arquivos originais continuam disponíveis em Artefatos.@if($backupArtifact->type === 'binary') No A10, a comparação usa o startup-config.pri do pacote.@endif</p>
+    <p class="config-versions-explanation"><x-icon name="clock" size="sm" /> Cada backup aparece separadamente. Selecione um para compará-lo com o anterior. Os arquivos originais continuam disponíveis em Artefatos.@if($backupArtifact->type === 'binary') No A10, a comparação usa o startup-config.pri do pacote.@endif</p>
 
     <div class="config-versions-workspace">
         <section class="card config-versions-history" aria-labelledby="config-versions-history-title">
@@ -46,7 +44,7 @@
                             <span class="config-versions-item__number">{{ str_pad((string) ($versions->count() - $loop->index), 2, '0', STR_PAD_LEFT) }}</span>
                             <span class="config-versions-item__content">
                                 <strong>{{ app(\App\Services\InstanceTimezone::class)->format($version['last_at'], 'd/m/Y H:i') }}</strong>
-                                <small>Arquivo #{{ $version['artifact']->id }} · {{ $version['captures'] }} {{ $version['captures'] === 1 ? 'captura' : 'capturas' }}</small>
+                                <small>Arquivo #{{ $version['artifact']->id }}</small>
                             </span>
                             <span class="config-versions-item__status">{{ $isSelected ? 'Selecionada' : 'Ver versão' }}</span>
                         </a>
@@ -72,15 +70,19 @@
                         <span class="config-versions-empty__icon" aria-hidden="true"><x-icon name="file" size="lg" /></span>
                         <h3>Primeira versão disponível</h3>
                         <p>Uma comparação aparecerá quando houver outra versão deste equipamento e desta política.</p>
-                        @if($selected['captures'] > 1)<p>As {{ $selected['captures'] }} capturas recentes foram agrupadas porque chegaram em até 60 minutos.</p>@endif
                     </div>
                 @elseif($difference === null)
                     <div class="config-versions-result config-versions-result--neutral"><x-icon name="file" /><div><strong>Comparação de texto indisponível</strong><p>Um dos arquivos não contém texto comparável. Os backups continuam disponíveis para download.</p></div></div>
                 @elseif(!$difference['changed'])
-                    <div class="config-versions-result config-versions-result--success"><x-icon name="check-circle" /><div><strong>Nenhuma alteração encontrada</strong><p>O conteúdo da configuração é igual ao da versão anterior.</p></div></div>
+                    <div class="config-versions-result config-versions-result--success"><x-icon name="check-circle" /><div><strong>Sem alterações entre os backups</strong><p>O conteúdo da configuração é igual ao da versão anterior.</p></div></div>
                 @else
                     <div class="config-versions-result config-versions-result--info"><x-icon name="file" /><div><strong>Alterações encontradas</strong><p>Linhas com − foram removidas; linhas com + foram adicionadas.</p></div></div>
-                    <pre class="config-versions-diff text-technical">{{ $difference['text'] }}</pre>
+                    <div class="config-versions-diff text-technical" role="region" aria-label="Linhas alteradas entre os backups" tabindex="0">
+                        @foreach(explode("\n", rtrim($difference['text'], "\n")) as $line)
+                            @php($lineType = str_starts_with($line, '@@') || str_starts_with($line, '--- ') || str_starts_with($line, '+++ ') || str_starts_with($line, '\\') ? 'meta' : (str_starts_with($line, '+') ? 'added' : (str_starts_with($line, '-') ? 'removed' : 'context')))
+                            <div class="config-versions-diff__line config-versions-diff__line--{{ $lineType }}">{{ $line }}</div>
+                        @endforeach
+                    </div>
                     @if($difference['truncated'] ?? false)<p class="config-versions-truncated">Comparação longa: exibidos os primeiros 200 KB.</p>@endif
                 @endif
             </div>
