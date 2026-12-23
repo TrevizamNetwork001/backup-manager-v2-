@@ -210,7 +210,8 @@ class IntegrationApiTest extends TestCase
         $this->assertNull($token->expires_at);
         $this->assertSame(IntegrationToken::SCOPE_READ_ALL, $token->scope);
         $this->assertSame(1, app(IntegrationApiSettings::class)->get()['active_tokens']);
-        $this->get(route('settings.edit'))->assertOk()->assertSee('Permanente');
+        $this->get(route('settings.edit'))->assertOk()->assertSee('Integração permanente')
+            ->assertDontSee('read_all')->assertDontSee('· ID ');
 
         $this->withToken($matches[0])->getJson('/api/v1/health')->assertOk();
         $token->revoke();

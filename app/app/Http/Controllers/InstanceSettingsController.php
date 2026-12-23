@@ -74,7 +74,7 @@ class InstanceSettingsController extends Controller
                 ? $megaBackup->progress() : null,
             'stagedSystemRestore' => $request->user()->hasRole(Rbac::ROLE_ADMIN) ? $webRestore->staged() : null,
             'integrationTokens' => $integrationApi->available()
-                ? IntegrationToken::query()->select(['id', 'name', 'scope', 'expires_at', 'revoked_at', 'created_at'])
+                ? IntegrationToken::query()->select(['id', 'name', 'revoked_at'])
                     ->orderByDesc('id')->limit(20)->get() : collect(),
         ]);
     }

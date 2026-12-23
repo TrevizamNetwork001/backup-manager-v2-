@@ -269,7 +269,7 @@
                     <div class="integration-token-list">
                         @foreach($integrationTokens as $token)
                             <div class="integration-token-list__item">
-                                <div><strong>{{ $token->name }}</strong><p class="form-help">{{ $token->revoked_at ? 'Revogado' : ($token->expires_at?->isPast() ? 'Expirado' : 'Ativo') }} · {{ $token->scope === \App\Models\IntegrationToken::SCOPE_READ_ALL ? 'Acesso completo' : $token->scope }} · {{ $token->expires_at ? 'válido até '.app(\App\Services\InstanceTimezone::class)->format($token->expires_at, 'd/m/Y H:i') : 'Permanente' }} · ID {{ $token->id }}</p></div>
+                                <div><strong>{{ $token->name }}</strong></div>
                                 @can('settings.manage')
                                     <div class="integration-token-list__actions">
                                         @if(!$token->revoked_at)

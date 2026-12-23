@@ -120,8 +120,7 @@ class IntegrationApiV2Test extends TestCase
         $this->actingAs(User::factory()->admin()->create());
 
         $this->get(route('settings.edit', ['panel' => 'integration-api']))->assertOk()
-            ->assertSee('válido até 12/12/2026 16:04')
-            ->assertDontSee('válido até 12/12/2026 19:04');
+            ->assertSee('Token com prazo')->assertDontSee('válido até');
         $this->view('settings.integration-token', ['token' => $token, 'plainToken' => $plainToken])
             ->assertSee('válido até 12/12/2026 16:04');
     }
