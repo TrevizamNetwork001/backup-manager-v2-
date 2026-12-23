@@ -69,10 +69,33 @@
     $selectedOperatorPermissions = old('operator_permissions_present')
         ? (array) old('operator_permissions', [])
         : (($editingUser ?? null)?->operator_permissions ?? \App\Support\Rbac::operatorAssignablePermissions());
+    $operatorPermissionDescriptions = [
+        'sites.view' => 'Consultar os sites e POPs cadastrados.',
+        'sites.manage' => 'Adicionar e alterar sites e POPs.',
+        'devices.view' => 'Consultar equipamentos e seus dados.',
+        'devices.manage' => 'Adicionar e alterar equipamentos.',
+        'credentials.view' => 'Consultar a lista de credenciais, sem revelar senhas.',
+        'credentials.manage' => 'Adicionar, alterar e consultar segredos de credenciais.',
+        'ftp.view' => 'Consultar as contas FTP cadastradas.',
+        'ftp.manage' => 'Criar, alterar e consultar senhas de contas FTP.',
+        'backup_policies.view' => 'Consultar as políticas de backup.',
+        'backup_policies.manage' => 'Criar e alterar políticas de backup.',
+        'backup_executions.view' => 'Consultar o histórico de execuções.',
+        'backup_executions.run' => 'Iniciar backups manuais dos equipamentos.',
+        'backup_artifacts.view' => 'Consultar os arquivos de backup disponíveis.',
+        'backup_artifacts.download' => 'Baixar arquivos de backup.',
+        'audit.view' => 'Consultar o histórico de ações no sistema.',
+        'system_health.view' => 'Consultar a saúde dos serviços.',
+        'reports.view' => 'Consultar os relatórios do sistema.',
+        'reports.export' => 'Exportar os relatórios disponíveis.',
+    ];
 @endphp
 <details class="operator-permissions" data-operator-permissions @if($errors->has('operator_permissions') || $errors->has('operator_permissions.*')) open @endif>
-    <summary>Permissões de acesso do operador</summary>
-    <p>Marque o que este operador pode fazer. O painel inicial sempre fica disponível; funções administrativas exigem o perfil Administrador.</p>
+    <summary>
+        <span class="operator-permissions__heading-icon" aria-hidden="true"><x-icon name="shield" /></span>
+        <span class="operator-permissions__heading-text"><strong>Permissões de acesso do operador</strong><small>Escolha quais funções esta conta poderá usar.</small></span>
+    </summary>
+    <p class="operator-permissions__intro">As alterações são aplicadas ao salvar o usuário. O painel inicial sempre fica disponível; funções administrativas exigem o perfil Administrador.</p>
     <input type="hidden" name="operator_permissions_present" value="1">
     @foreach($operatorPermissionOptions as $group => $permissions)
         <fieldset class="operator-permissions__group">
@@ -80,8 +103,9 @@
             <div class="operator-permissions__options">
                 @foreach($permissions as $permission => $label)
                     <label class="operator-permissions__option">
+                        <span class="operator-permissions__option-text"><strong>{{ $label }}</strong><small>{{ $operatorPermissionDescriptions[$permission] }}</small></span>
                         <input type="checkbox" name="operator_permissions[]" value="{{ $permission }}" @checked(in_array($permission, $selectedOperatorPermissions, true))>
-                        <span>{{ $label }}</span>
+                        <span class="operator-permissions__toggle" aria-hidden="true"></span>
                     </label>
                 @endforeach
             </div>

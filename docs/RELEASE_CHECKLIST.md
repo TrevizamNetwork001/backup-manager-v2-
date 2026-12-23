@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.126 — 22/12/2026
+
+Atualização visual do formulário de permissões do Operador. Cada permissão mostra uma descrição e um controle visual em linha; os grupos e o envio pelo botão Salvar permanecem. A autorização no servidor, o banco e os backups não mudam. A view Blade compilou e os 26 testes de usuários passaram, com 139 asserções, em cópia isolada. Validar o cadastro e a edição no laboratório; o rollback para v2.6.125 restaura o visual anterior sem migração reversa.
+
 ## Código v2.6.125 — 18/12/2026
 
 Correção responsiva do dashboard: os rótulos de status de equipamento permanecem em uma linha e a legenda fica abaixo do gráfico circular quando o painel não comporta as duas colunas. A v2.6.124 foi publicada como tag, mas ainda não entrou no canal recomendado durante esta validação. A v2.6.125 inclui a revisão de interface e a regra de oito caracteres da v2.6.124. Sem migration, alteração de dados ou imagens Docker. Validar o bloco nos dois notebooks e a saúde do laboratório antes de avançar `latest.json`.
