@@ -115,6 +115,32 @@ class ConfigurationVersionsTest extends TestCase
             ->assertDontSee('config-versions-diff__line--added');
     }
 
+    public function test_readable_mikrotik_and_zte_backups_show_both_dates_and_differences(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source('ssh_pull');
+        $source->device->update(['vendor' => 'MikroTik']);
+        $previous = $this->artifact($source, '2026-10-02 10:00:00', "/system identity set name=old\n");
+        $selected = $this->artifact($source, '2026-10-03 10:00:00', "/system identity set name=new\n");
+        foreach ([$previous, $selected] as $artifact) {
+            $artifact->original_filename = 'router-'.$artifact->id.'.rsc';
+            $artifact->save();
+        }
+
+        $route = route('backup-artifacts.versions', $selected);
+        $this->get($route)->assertOk()
+            ->assertSee('config-versions-panes')
+            ->assertSee('Data anterior')->assertSee('Data selecionada')
+            ->assertSee('Diferenças entre as datas')
+            ->assertSee('/system identity set name=old')
+            ->assertSee('/system identity set name=new');
+
+        $source->device->update(['vendor' => 'ZTE']);
+        $this->get($route)->assertOk()
+            ->assertSee('config-versions-panes')
+            ->assertSee('Diferenças entre as datas');
+    }
+
     public function test_huawei_database_files_do_not_interrupt_text_configuration_comparison(): void
     {
         $this->actingAs(User::factory()->admin()->create());

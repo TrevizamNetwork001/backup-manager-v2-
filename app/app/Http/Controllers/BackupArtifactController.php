@@ -130,8 +130,8 @@ class BackupArtifactController extends Controller
         $difference = $previous ? $service->diff($previous['artifact'], $selected['artifact']) : null;
         $isDatabaseFile = $service->isDatabaseFile($selected['artifact']);
         $textArtifact = $isDatabaseFile ? $service->latestTextArtifact($backupArtifact) : null;
-        $comparisonTexts = $isOlt && $previous && $difference !== null
-            ? ['previous' => $service->readText($previous['artifact']), 'selected' => $service->readText($selected['artifact'])]
+        $comparisonTexts = $difference !== null
+            ? ['previous' => $difference['before'], 'selected' => $difference['after']]
             : null;
 
         return response()->view('backup-artifacts.versions', compact('backupArtifact', 'versions', 'selected', 'previous', 'difference', 'isDatabaseFile', 'textArtifact', 'comparisonTexts'))

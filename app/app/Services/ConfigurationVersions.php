@@ -59,7 +59,7 @@ class ConfigurationVersions
             return null;
         }
         if ($before === $after) {
-            return ['changed' => false, 'text' => ''];
+            return ['changed' => false, 'text' => '', 'before' => $before, 'after' => $after];
         }
 
         $first = tempnam(sys_get_temp_dir(), 'bm-before-');
@@ -86,17 +86,12 @@ class ConfigurationVersions
             }
             $output = $process->getOutput();
 
-            return ['changed' => true, 'text' => mb_strcut($output, 0, 200000),
+            return ['changed' => true, 'text' => mb_strcut($output, 0, 200000), 'before' => $before, 'after' => $after,
                 'truncated' => strlen($output) > 200000];
         } finally {
             @unlink($first);
             @unlink($second);
         }
-    }
-
-    public function readText(BackupArtifact $artifact): ?string
-    {
-        return $this->text($artifact);
     }
 
     private function text(BackupArtifact $artifact): ?string
