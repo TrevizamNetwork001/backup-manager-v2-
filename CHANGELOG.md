@@ -2,6 +2,13 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.129 · 23/12/2026
+
+- Exibe versões textuais legíveis de qualquer fabricante lado a lado, com a data de cada backup e uma terceira seção para as diferenças. A legenda distingue linhas removidas do backup anterior e linhas adicionadas no atual.
+- Em OLTs, abrir o histórico de um `.dat` binário leva automaticamente à configuração textual mais recente do mesmo equipamento e política, quando disponível.
+- Move a lista de versões para uma grade compacta acima da comparação, dando largura total aos dois arquivos.
+- Sem migração, alteração dos backups ou reconstrução de imagens Docker.
+
 ## v2.6.128 · 23/12/2026
 
 - Separa os arquivos binários `.dat` das configurações em texto no histórico Huawei. A página do `.dat` explica a limitação e oferece acesso ao histórico textual do mesmo equipamento; os `.txt` são comparados com o `.txt` anterior.

@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.129 — 23/12/2026
+
+Revisão da tela de versões aprovada no laboratório. Mostra dois backups textuais lado a lado para qualquer fabricante, com datas e diferenças em uma terceira seção. O histórico fica em uma grade compacta acima da comparação. Para OLTs com `.dat` binário, a rota abre o texto recente do mesmo equipamento e política quando disponível. A permissão de download, a validação de integridade e o limite de 2 MiB por texto continuam exigidos. Sem migração, alteração de dados ou imagens Docker. A suíte PHPUnit passou em cópia isolada: 695 testes, 5.117 asserções e um teste ignorado; Pint passou. O caso real #1209 → #1203 → #1185 foi verificado sem expor o conteúdo. Conferir a saúde do laboratório e o canal público antes de recomendar a release. O rollback para v2.6.128 restaura o layout anterior sem migração reversa.
+
 ## Código v2.6.128 — 23/12/2026
 
 Corrige o histórico de configurações Huawei quando a mesma política recebe `DB_*.dat` e `CONFIGURATION_*.txt`. O `.dat` é binário; o artefato #1209 foi verificado no laboratório, com assinatura `DBv2`, bytes nulos e conteúdo não UTF-8. O arquivo textual #1203 é comparável com o textual #1185. A interface separa os dois históricos e oferece, no `.dat`, um atalho para o histórico textual. Teste com arquivos sintéticos: `ConfigurationVersionsTest` passou (5 testes, 47 asserções). Sem migração, alteração de backups ou reconstrução de imagens Docker. Reverter para v2.6.127 restaura apenas o comportamento anterior da página.
