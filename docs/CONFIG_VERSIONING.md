@@ -12,6 +12,8 @@ Na visualização em homologação, a rota de versões de um `.dat` de OLT abre 
 
 O histórico fica em uma grade compacta acima da comparação, com rolagem própria e a versão selecionada em evidência. Assim, os dois arquivos usam toda a largura disponível na página. Na seção de diferenças, vermelho indica linhas presentes no backup anterior que saíram ou foram substituídas; verde indica linhas presentes no backup atual.
 
+O export `.rsc` do MikroTik inclui no primeiro cabeçalho um horário de geração que muda a cada backup. Desde a v2.6.130, a comparação desconsidera apenas essa data e hora; o restante do cabeçalho, inclusive a versão do RouterOS, e todas as linhas de configuração continuam sendo comparados. Se só o horário mudou, a tela informa **Sem alterações na configuração**. As colunas mantêm os textos originais com seus horários.
+
 A rota exige `backup_artifacts.download`, pois o diff pode revelar o mesmo conteúdo sensível que o download do backup. A resposta usa `Cache-Control: no-store, private`. O diff é limitado a 200 KB na tela; os arquivos completos continuam disponíveis pelos downloads sujeitos às mesmas permissões. Não se deve copiar conteúdo do diff para logs.
 
 Validação inicial em 02/10/2026: testes de agrupamento, diff de texto, ZIP Huawei e bloqueio de visitante passaram. O artifact real #73 do `VS-01-BGP1` foi lido sem exibir o conteúdo; duas versões foram encontradas e a comparação textual com a anterior ficou disponível. Isso não comprova que alterações subsequentes no Huawei reiniciem o contador `delay` nem reduz os arquivos enviados pelo equipamento.

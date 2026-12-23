@@ -58,8 +58,15 @@ class ConfigurationVersions
         if ($before === null || $after === null) {
             return null;
         }
-        if ($before === $after) {
-            return ['changed' => false, 'text' => '', 'before' => $before, 'after' => $after];
+        $comparisonBefore = $before;
+        $comparisonAfter = $after;
+        if ($old->device_id === $new->device_id && mb_strtolower(trim((string) $new->device?->vendor)) === 'mikrotik') {
+            $comparisonBefore = $this->withoutMikrotikExportTime($before);
+            $comparisonAfter = $this->withoutMikrotikExportTime($after);
+        }
+        if ($comparisonBefore === $comparisonAfter) {
+            return ['changed' => false, 'text' => '', 'before' => $before, 'after' => $after,
+                'ignored_capture_timestamp' => $before !== $after];
         }
 
         $first = tempnam(sys_get_temp_dir(), 'bm-before-');
@@ -76,8 +83,8 @@ class ConfigurationVersions
         try {
             chmod($first, 0600);
             chmod($second, 0600);
-            file_put_contents($first, $before);
-            file_put_contents($second, $after);
+            file_put_contents($first, $comparisonBefore);
+            file_put_contents($second, $comparisonAfter);
             $process = new Process(['diff', '-u', '--label', 'Versão anterior', '--label', 'Versão atual', $first, $second]);
             $process->setTimeout(15);
             $process->run();
@@ -92,6 +99,11 @@ class ConfigurationVersions
             @unlink($first);
             @unlink($second);
         }
+    }
+
+    private function withoutMikrotikExportTime(string $content): string
+    {
+        return preg_replace('/\A# (?:\d{4}-\d{2}-\d{2}|[A-Za-z]{3}\/\d{1,2}\/\d{4}) \d{2}:\d{2}:\d{2}(?= by RouterOS\b)/', '# [horário da captura]', $content, 1) ?? $content;
     }
 
     private function text(BackupArtifact $artifact): ?string

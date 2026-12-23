@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.130 · 23/12/2026
+
+- Ignora apenas a data e hora do cabeçalho gerado pelo export do MikroTik ao comparar configurações. Os arquivos originais continuam visíveis e disponíveis; alterações reais na configuração ou na versão do RouterOS ainda aparecem nas diferenças.
+- O caso dos artefatos #1188 e #1206 agora informa que não houve alteração na configuração, embora os horários das capturas sejam distintos.
+- Sem migração, mudança dos backups ou reconstrução de imagens Docker.
+
 ## v2.6.129 · 23/12/2026
 
 - Exibe versões textuais legíveis de qualquer fabricante lado a lado, com a data de cada backup e uma terceira seção para as diferenças. A legenda distingue linhas removidas do backup anterior e linhas adicionadas no atual.

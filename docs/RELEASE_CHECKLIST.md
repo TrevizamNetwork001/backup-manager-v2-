@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.130 — 23/12/2026
+
+Corrige o falso positivo de diferença no export MikroTik quando apenas a data e a hora do primeiro cabeçalho mudam. No laboratório, os artefatos #1188 e #1206 tinham tamanho igual e uma única linha diferente: o horário do cabeçalho; a configuração não mudou. A comparação normaliza somente esse horário para calcular o diff, preservando os arquivos originais, a versão do RouterOS e as demais linhas. A suíte completa passou em cópia isolada: 696 testes, 5.125 asserções e um teste ignorado; o teste específico para horário e versão do RouterOS e Pint passaram. Sem migração, alteração de backup ou imagens Docker. Rollback para v2.6.129 restaura o comportamento anterior da comparação.
+
 ## Código v2.6.129 — 23/12/2026
 
 Revisão da tela de versões aprovada no laboratório. Mostra dois backups textuais lado a lado para qualquer fabricante, com datas e diferenças em uma terceira seção. O histórico fica em uma grade compacta acima da comparação. Para OLTs com `.dat` binário, a rota abre o texto recente do mesmo equipamento e política quando disponível. A permissão de download, a validação de integridade e o limite de 2 MiB por texto continuam exigidos. Sem migração, alteração de dados ou imagens Docker. A suíte PHPUnit passou em cópia isolada: 695 testes, 5.117 asserções e um teste ignorado; Pint passou. O caso real #1209 → #1203 → #1185 foi verificado sem expor o conteúdo. Conferir a saúde do laboratório e o canal público antes de recomendar a release. O rollback para v2.6.128 restaura o layout anterior sem migração reversa.

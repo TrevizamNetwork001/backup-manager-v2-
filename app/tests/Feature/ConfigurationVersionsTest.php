@@ -141,6 +141,28 @@ class ConfigurationVersionsTest extends TestCase
             ->assertSee('Diferenças entre as datas');
     }
 
+    public function test_mikrotik_export_time_alone_is_not_reported_as_configuration_change(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source('ssh_pull');
+        $source->device->update(['vendor' => 'MikroTik']);
+        $first = $this->artifact($source, '2026-12-22 05:00:00', "# 2026-12-22 02:00:02 by RouterOS 7.23.8\n/system identity set name=router\n");
+        $second = $this->artifact($source, '2026-12-23 05:00:00', "# 2026-12-23 02:00:05 by RouterOS 7.23.8\n/system identity set name=router\n");
+        $service = app(ConfigurationVersions::class);
+
+        $difference = $service->diff($first, $second);
+        $this->assertFalse($difference['changed']);
+        $this->assertTrue($difference['ignored_capture_timestamp']);
+        $this->get(route('backup-artifacts.versions', $second))->assertOk()
+            ->assertSee('Sem alterações na configuração')
+            ->assertSee('horários de exportação diferentes')
+            ->assertSee('2026-12-22 02:00:02')
+            ->assertSee('2026-12-23 02:00:05');
+
+        $third = $this->artifact($source, '2026-12-24 05:00:00', "# 2026-12-24 02:00:05 by RouterOS 7.23.9\n/system identity set name=router\n");
+        $this->assertTrue($service->diff($second, $third)['changed']);
+    }
+
     public function test_huawei_database_files_do_not_interrupt_text_configuration_comparison(): void
     {
         $this->actingAs(User::factory()->admin()->create());
