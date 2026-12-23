@@ -91,7 +91,7 @@
                 @elseif($difference === null)
                     <div class="config-versions-result config-versions-result--neutral"><x-icon name="file" /><div><strong>Comparação de texto indisponível</strong><p>Um dos arquivos não contém texto comparável. Os backups continuam disponíveis para download.</p></div></div>
                 @elseif(!$difference['changed'])
-                    <div class="config-versions-result config-versions-result--success"><x-icon name="check-circle" /><div><strong>{{ ($difference['ignored_capture_timestamp'] ?? false) ? 'Sem alterações na configuração' : 'Sem alterações entre os backups' }}</strong><p>{{ ($difference['ignored_capture_timestamp'] ?? false) ? 'O backup foi gerado em outro horário, mas a configuração do equipamento não mudou.' : 'O conteúdo da configuração é igual ao da versão anterior.' }}</p></div></div>
+                    <div class="config-versions-result config-versions-result--success"><x-icon name="check-circle" /><div><strong>Sem alterações de configuração entre os backups</strong></div></div>
                 @else
                     <div class="config-versions-result config-versions-result--info"><x-icon name="file" /><div><strong>Alterações encontradas</strong><p>Linhas com − foram removidas; linhas com + foram adicionadas.</p></div></div>
                     <div class="config-versions-diff text-technical" role="region" aria-label="Linhas alteradas entre os backups" tabindex="0">

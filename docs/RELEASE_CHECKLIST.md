@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.134 — 23/12/2026
+
+Texto final aprovado para configurações iguais, com ou sem diferença em metadados de geração: “Sem alterações de configuração entre os backups”. Remove o parágrafo explicativo da v2.6.133. A v2.6.133 foi criada como tag, mas não foi promovida ao canal recomendado. Sem mudança na lógica de comparação, no banco ou nos backups. Validar Blade e `ConfigurationVersionsTest`; rollback para v2.6.132 restaura o texto anterior do canal.
+
 ## Código v2.6.133 — 23/12/2026
 
 Reformula somente a explicação de configuração igual com horário de geração diferente. A regra de comparação da v2.6.132 permanece. Compilação Blade, `ConfigurationVersionsTest` (9 testes, 86 asserções) e Pint passaram em contêiner descartável. Sem migração nem alteração de backups. Rollback para v2.6.132 restaura o texto anterior.

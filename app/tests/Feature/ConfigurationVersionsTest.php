@@ -111,7 +111,7 @@ class ConfigurationVersionsTest extends TestCase
             ->assertSee('config-versions-diff__line--added">+sysname new', false)
             ->assertSee('config-versions-diff__line--removed">-sysname old', false);
         $this->get(route('backup-artifacts.versions', $same))->assertOk()
-            ->assertSee('Sem alterações entre os backups')
+            ->assertSee('Sem alterações de configuração entre os backups')
             ->assertDontSee('config-versions-diff__line--added');
     }
 
@@ -154,8 +154,8 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertFalse($difference['changed']);
         $this->assertTrue($difference['ignored_capture_timestamp']);
         $this->get(route('backup-artifacts.versions', $second))->assertOk()
-            ->assertSee('Sem alterações na configuração')
-            ->assertSee('O backup foi gerado em outro horário')
+            ->assertSee('Sem alterações de configuração entre os backups')
+            ->assertDontSee('O backup foi gerado em outro horário')
             ->assertSee('2026-12-22 02:00:02')
             ->assertSee('2026-12-23 02:00:05');
 
@@ -176,7 +176,7 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertFalse($difference['changed']);
         $this->assertTrue($difference['ignored_capture_timestamp']);
         $this->get(route('backup-artifacts.versions', $second))->assertOk()
-            ->assertSee('Sem alterações na configuração');
+            ->assertSee('Sem alterações de configuração entre os backups');
 
         $third = $this->artifact($source, '2026-12-24 05:00:00', "!complieTime:Dec 24 2026 02:00:00\ninterface new\n!@@@@save time:2026-12-24 02:00:00\n");
         $this->assertTrue($service->diff($second, $third)['changed']);

@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.134 · 23/12/2026
+
+- Usa uma única mensagem curta quando não há mudança na configuração: “Sem alterações de configuração entre os backups”. Remove a explicação adicional sobre horários automáticos.
+- Substitui a v2.6.133 antes de ela entrar no canal `--latest`. Apenas texto da interface e testes; sem alteração dos backups ou do banco.
+
 ## v2.6.133 · 23/12/2026
 
 - Simplifica a mensagem exibida quando backups MikroTik ou FiberHome diferem apenas no horário de geração do arquivo: “O backup foi gerado em outro horário, mas a configuração do equipamento não mudou.”
