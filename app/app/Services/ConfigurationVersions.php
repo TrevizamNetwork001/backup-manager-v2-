@@ -22,6 +22,7 @@ class ConfigurationVersions
             ->where('type', $selected->type)->where('status', 'available')
             ->whereHas('backupExecution', fn ($query) => $query->where('status', 'succeeded'))
             ->whereRaw('LOWER(original_filename) '.($this->isDatabaseFile($selected) ? 'LIKE' : 'NOT LIKE').' ?', ['%.dat'])
+            ->when(! $selected->isTemporaryFtpUpload(), fn ($query) => $query->whereRaw('LOWER(original_filename) NOT LIKE ?', ['.pureftpd-upload.%']))
             ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get();
 
         return $artifacts->map(fn (BackupArtifact $artifact): array => [
@@ -144,29 +145,31 @@ class ConfigurationVersions
         $path = $check['path'];
         if (str_ends_with(strtolower((string) $artifact->original_filename), '.zip')) {
             $zip = new ZipArchive;
-            if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-                return null;
-            }
-            try {
-                $candidate = null;
-                for ($index = 0; $index < $zip->numFiles; $index++) {
-                    $stat = $zip->statIndex($index);
-                    if (! $stat || ! preg_match('/\.cfg\z/i', $stat['name']) ||
-                        str_contains($stat['name'], '..') || str_starts_with($stat['name'], '/') ||
-                        $stat['size'] > self::MAX_TEXT_BYTES) {
-                        continue;
+            if ($zip->open($path, ZipArchive::RDONLY) === true) {
+                try {
+                    $candidate = null;
+                    for ($index = 0; $index < $zip->numFiles; $index++) {
+                        $stat = $zip->statIndex($index);
+                        if (! $stat || ! preg_match('/\.cfg\z/i', $stat['name']) ||
+                            str_contains($stat['name'], '..') || str_starts_with($stat['name'], '/') ||
+                            $stat['size'] > self::MAX_TEXT_BYTES) {
+                            continue;
+                        }
+                        if ($candidate !== null) {
+                            return null;
+                        }
+                        $candidate = $index;
                     }
-                    if ($candidate !== null) {
+                    if ($candidate === null) {
                         return null;
                     }
-                    $candidate = $index;
+                    $value = $zip->getFromIndex($candidate);
+                } finally {
+                    $zip->close();
                 }
-                if ($candidate === null) {
-                    return null;
-                }
-                $value = $zip->getFromIndex($candidate);
-            } finally {
-                $zip->close();
+            } else {
+                // Alguns dispositivos enviam texto puro com extensão .zip.
+                $value = file_get_contents($path);
             }
         } else {
             $value = file_get_contents($path);

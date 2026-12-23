@@ -254,4 +254,31 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertStringContainsString('+sysname new', $difference['text']);
         $this->assertStringContainsString('-sysname old', $difference['text']);
     }
+
+    public function test_huawei_text_named_zip_is_compared_with_cfg_and_txt_while_temporary_upload_is_skipped(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source();
+        $source->device->update(['platform' => 'olt']);
+        $cfg = $this->artifact($source, '2026-10-02 10:00:00', "sysname old\n");
+        $cfg->update(['original_filename' => 'olt.cfg']);
+        $temporary = $this->artifact($source, '2026-10-02 11:00:00', "DBv2\0data");
+        $temporary->update(['original_filename' => '.pureftpd-upload.test']);
+        $namedZip = $this->artifact($source, '2026-10-02 12:00:00', "sysname middle\n");
+        $namedZip->update(['original_filename' => 'dados9.zip']);
+        $txt = $this->artifact($source, '2026-10-02 14:00:00', "sysname new\n");
+        $txt->update(['original_filename' => 'CONFIGURATION_olt.txt']);
+
+        $service = app(ConfigurationVersions::class);
+        $this->assertSame([$txt->id, $namedZip->id, $cfg->id], $service->forArtifact($txt)->pluck('artifact.id')->all());
+        $this->assertStringContainsString('sysname middle', $service->diff($cfg, $namedZip)['text']);
+        $this->assertStringContainsString('sysname new', $service->diff($namedZip, $txt)['text']);
+        $this->get(route('backup-artifacts.versions', $txt))->assertOk()
+            ->assertSee('sysname middle')->assertSee('sysname new')
+            ->assertDontSee('Comparação de texto indisponível');
+
+        $binaryZip = $this->artifact($source, '2026-10-02 16:00:00', "PK\0\x01binary");
+        $binaryZip->update(['original_filename' => 'invalid.zip']);
+        $this->assertNull($service->diff($txt, $binaryZip));
+    }
 }

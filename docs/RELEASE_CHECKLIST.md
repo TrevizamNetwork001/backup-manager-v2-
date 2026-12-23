@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.132 — 23/12/2026
+
+Corrige a leitura de arquivos textuais Huawei com nome `.zip`, preservando o suporte a ZIP verdadeiro com `.cfg` interno e a recusa de binários inválidos. O histórico textual exclui uploads FTP temporários. Na reavaliação dos nove pares antigos: cinco pares de texto são idênticos, dois têm diferenças de conteúdo e os dois pares ligados ao upload binário temporário deixam de interromper a sequência textual. O arquivo binário #958 não foi modificado. Os testes de configuração cobrem `.cfg`, `.txt`, ZIP real, texto com nome ZIP, ZIP binário inválido e exclusão do upload temporário. A suíte completa passou em cópia isolada: 698 testes, 5.138 asserções e um teste ignorado; Pint passou. Sem migração, alteração de backups ou imagens Docker. Rollback para v2.6.131 restaura a leitura anterior.
+
 ## Código v2.6.131 — 23/12/2026
 
 Corrige o par FiberHome #1051/#1052, que diferia somente nos horários gerados pela OLT e na quebra de linha final. Normaliza esses detalhes apenas durante a comparação; os backups armazenados permanecem intactos. O par FiberHome #1141/#1160, que possui outras alterações, continua marcado como diferente. Os pares MikroTik #1188/#1206 e Huawei #882/#898 também mantêm seus resultados esperados. A auditoria completa está em [AUDIT_CONFIG_DIFF_2026-12-23.md](AUDIT_CONFIG_DIFF_2026-12-23.md). A suíte completa passou em cópia isolada: 697 testes, 5.130 asserções e um teste ignorado; Pint passou. Sem migração ou imagens novas. Rollback para v2.6.130 restaura o comportamento anterior da comparação FiberHome.
