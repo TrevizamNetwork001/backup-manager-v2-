@@ -107,4 +107,12 @@
         </section>
     </div>
 </div>
+<script>
+(() => {
+    const list = document.querySelector('.config-versions-list');
+    const selected = list?.querySelector('.config-versions-item.is-selected');
+    if (!selected) return;
+    list.scrollTop += selected.getBoundingClientRect().top - list.getBoundingClientRect().top - 12;
+})();
+</script>
 @endsection

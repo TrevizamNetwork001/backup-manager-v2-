@@ -4016,12 +4016,13 @@ body:has(.health-reference) .content { padding-top: 20px; }
 .config-versions-stats div:last-child dd { font-size: 13px; }
 .config-versions-explanation { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 13px 16px; border: 1px solid #264560; border-radius: 10px; background: #102337; color: #b5cadd; font-size: 13px; line-height: 1.5; }
 .config-versions-explanation .icon { flex: none; margin-top: 1px; color: #80c7f6; }
-.config-versions-workspace { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); align-items: start; gap: 18px; }
+.main-content:has(.config-versions-page) .content { width: 100%; max-width: none; padding: 18px 24px 36px; }
+.config-versions-workspace { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
 .config-versions-history, .config-versions-comparison { overflow: hidden; }
 .config-versions-history > .card__header, .config-versions-comparison > .card__header { align-items: center; padding: var(--space-4); }
 .config-versions-history .card__title, .config-versions-comparison .card__title { font-size: var(--font-size-card-title); }
-.config-versions-list { display: grid; gap: 8px; margin: 0; padding: 12px; list-style: none; }
-.config-versions-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--color-border-soft); border-radius: 10px; background: var(--color-surface-soft); color: var(--color-text); text-decoration: none; }
+.config-versions-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); align-content: start; gap: 8px; max-height: 184px; margin: 0; padding: 12px; overflow: auto; scrollbar-gutter: stable; list-style: none; }
+.config-versions-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 12px; border: 1px solid var(--color-border-soft); border-radius: 10px; background: var(--color-surface-soft); color: var(--color-text); text-decoration: none; }
 .config-versions-item:hover { border-color: #3b6492; background: #182d43; }
 .config-versions-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .config-versions-item.is-selected { border-color: #548ed0; background: #183754; box-shadow: inset 3px 0 #6ebcff; }
@@ -4069,7 +4070,7 @@ body:has(.health-reference) .content { padding-top: 20px; }
     .config-versions-stats div { flex: 1 1 0; }
 }
 @media (max-width: 800px) {
-    .config-versions-workspace { grid-template-columns: minmax(0, 1fr); }
+    .main-content:has(.config-versions-page) .content { padding-inline: 14px; }
 }
 @media (max-width: 700px) {
     .config-versions-panes { grid-template-columns: minmax(0, 1fr); }
