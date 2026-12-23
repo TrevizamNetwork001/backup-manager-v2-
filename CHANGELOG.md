@@ -2,6 +2,14 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.127 · 23/12/2026
+
+- Novos tokens de integração passam a ter acesso de leitura à API completa e duração permanente. A tela cria o token sem pedir escopo ou validade, lista apenas o nome da aplicação e organiza os botões de ação. Tokens existentes continuam com as permissões e validades originais.
+- A [wiki da API](docs/WIKI_API.md) reúne autenticação, consultas, downloads, exemplos e cuidados de uso.
+- A comparação de configurações SSH e FTP destaca linhas adicionadas e removidas entre capturas consecutivas; quando não há diferença, informa isso claramente.
+- A notificação de limpeza local informa a quantidade de backups removidos sem a frase “Nenhuma ação é necessária”.
+- Sem migração de banco, alteração de artefatos de backup ou mudança na infraestrutura Docker.
+
 ## v2.6.126 · 22/12/2026
 
 - Apresenta as permissões do Operador em grupos, com descrição e controle visual à direita de cada função. As escolhas continuam sendo aplicadas somente ao salvar o usuário.

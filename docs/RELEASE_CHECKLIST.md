@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.127 — 23/12/2026
+
+Inclui as melhorias de tokens da API, sua wiki, a comparação visual de configurações SSH/FTP e o texto da notificação de retenção local. A criação de tokens concede leitura completa e duração permanente; os tokens anteriores preservam seu escopo e vencimento. A comparação continua usando os backups existentes, sem regravar arquivos. Sem migração de banco nem alteração de imagens Docker. A suíte PHPUnit passou em contêiner descartável com fixtures sintéticas: 693 testes, 5.087 asserções e um teste ignorado. Validar Pint, o pré-teste do atualizador, a página de versões, a criação e revogação de tokens, e a saúde do laboratório. Após backup do banco e confirmação da custódia da APP_KEY e dos artefatos, atualizar a homologação; avançar o canal `--latest` somente após a validação. O rollback para v2.6.126 restaura o código anterior sem migração reversa; tokens permanentes criados nesta versão devem ser revogados manualmente se essa política de acesso não for mais desejada.
+
 ## Código v2.6.126 — 22/12/2026
 
 Atualização visual do formulário de permissões do Operador. Cada permissão mostra uma descrição e um controle visual em linha; os grupos e o envio pelo botão Salvar permanecem. A autorização no servidor, o banco e os backups não mudam. A view Blade compilou e os 26 testes de usuários passaram, com 139 asserções, em cópia isolada. Validar o cadastro e a edição no laboratório; o rollback para v2.6.125 restaura o visual anterior sem migração reversa.
