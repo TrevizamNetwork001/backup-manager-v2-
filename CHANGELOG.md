@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.128 · 23/12/2026
+
+- Separa os arquivos binários `.dat` das configurações em texto no histórico Huawei. A página do `.dat` explica a limitação e oferece acesso ao histórico textual do mesmo equipamento; os `.txt` são comparados com o `.txt` anterior.
+- Corrige o caso observado no artefato #1209 sem alterar os arquivos de backup, o banco ou as imagens Docker.
+
 ## v2.6.127 · 23/12/2026
 
 - Novos tokens de integração passam a ter acesso de leitura à API completa e duração permanente. A tela cria o token sem pedir escopo ou validade, lista apenas o nome da aplicação e organiza os botões de ação. Tokens existentes continuam com as permissões e validades originais.

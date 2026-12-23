@@ -65,7 +65,9 @@
                     <div><span>Versão anterior</span><strong>{{ $previous ? app(\App\Services\InstanceTimezone::class)->format($previous['last_at'], 'd/m/Y H:i') : 'Ainda não existe' }}</strong></div>
                 </div>
 
-                @if(!$previous)
+                @if($isDatabaseFile)
+                    <div class="config-versions-result config-versions-result--neutral"><x-icon name="file" /><div><strong>Arquivo de dados da OLT</strong><p>Este backup .dat é binário e não permite comparar linhas de configuração.@if($textArtifact) Para ver as mudanças, abra o histórico do arquivo de configuração em texto.@endif</p>@if($textArtifact)<a class="btn btn--secondary" href="{{ route('backup-artifacts.versions', $textArtifact) }}">Comparar configurações em texto</a>@endif</div></div>
+                @elseif(!$previous)
                     <div class="config-versions-empty">
                         <span class="config-versions-empty__icon" aria-hidden="true"><x-icon name="file" size="lg" /></span>
                         <h3>Primeira versão disponível</h3>

@@ -21,12 +21,34 @@ class ConfigurationVersions
             ->where('backup_policy_id', $selected->backup_policy_id)
             ->where('type', $selected->type)->where('status', 'available')
             ->whereHas('backupExecution', fn ($query) => $query->where('status', 'succeeded'))
+            ->whereRaw('LOWER(original_filename) '.($this->isDatabaseFile($selected) ? 'LIKE' : 'NOT LIKE').' ?', ['%.dat'])
             ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get();
 
         return $artifacts->map(fn (BackupArtifact $artifact): array => [
             'artifact' => $artifact,
             'last_at' => $artifact->created_at,
         ]);
+    }
+
+    public function isDatabaseFile(BackupArtifact $artifact): bool
+    {
+        return str_ends_with(strtolower((string) $artifact->original_filename), '.dat');
+    }
+
+    public function latestTextArtifact(BackupArtifact $artifact): ?BackupArtifact
+    {
+        return BackupArtifact::query()
+            ->where('device_id', $artifact->device_id)
+            ->where('backup_policy_id', $artifact->backup_policy_id)
+            ->where('type', 'config')->where('status', 'available')
+            ->whereHas('backupExecution', fn ($query) => $query->where('status', 'succeeded'))
+            ->where('size_bytes', '<=', self::MAX_TEXT_BYTES)
+            ->where(function ($query): void {
+                foreach (['%.txt', '%.cfg', '%.rsc', '%.zip'] as $extension) {
+                    $query->orWhereRaw('LOWER(original_filename) LIKE ?', [$extension]);
+                }
+            })
+            ->orderByDesc('created_at')->orderByDesc('id')->first();
     }
 
     public function diff(BackupArtifact $old, BackupArtifact $new): ?array
@@ -74,6 +96,9 @@ class ConfigurationVersions
 
     private function text(BackupArtifact $artifact): ?string
     {
+        if ($this->isDatabaseFile($artifact)) {
+            return null;
+        }
         if ($artifact->type === 'binary' && $artifact->backupPolicy?->method === 'a10_system') {
             return $this->a10Viewer->read($artifact, 'pri');
         }

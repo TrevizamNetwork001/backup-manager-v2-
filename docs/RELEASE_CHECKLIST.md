@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.128 — 23/12/2026
+
+Corrige o histórico de configurações Huawei quando a mesma política recebe `DB_*.dat` e `CONFIGURATION_*.txt`. O `.dat` é binário; o artefato #1209 foi verificado no laboratório, com assinatura `DBv2`, bytes nulos e conteúdo não UTF-8. O arquivo textual #1203 é comparável com o textual #1185. A interface separa os dois históricos e oferece, no `.dat`, um atalho para o histórico textual. Teste com arquivos sintéticos: `ConfigurationVersionsTest` passou (5 testes, 47 asserções). Sem migração, alteração de backups ou reconstrução de imagens Docker. Reverter para v2.6.127 restaura apenas o comportamento anterior da página.
+
 ## Código v2.6.127 — 23/12/2026
 
 Inclui as melhorias de tokens da API, sua wiki, a comparação visual de configurações SSH/FTP e o texto da notificação de retenção local. A criação de tokens concede leitura completa e duração permanente; os tokens anteriores preservam seu escopo e vencimento. A comparação continua usando os backups existentes, sem regravar arquivos. Sem migração de banco nem alteração de imagens Docker. A suíte PHPUnit passou em contêiner descartável com fixtures sintéticas: 693 testes, 5.087 asserções e um teste ignorado. Validar Pint, o pré-teste do atualizador, a página de versões, a criação e revogação de tokens, e a saúde do laboratório. Após backup do banco e confirmação da custódia da APP_KEY e dos artefatos, atualizar a homologação; avançar o canal `--latest` somente após a validação. O rollback para v2.6.126 restaura o código anterior sem migração reversa; tokens permanentes criados nesta versão devem ser revogados manualmente se essa política de acesso não for mais desejada.

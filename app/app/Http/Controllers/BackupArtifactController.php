@@ -123,9 +123,11 @@ class BackupArtifactController extends Controller
         $index = $versions->search(fn ($version) => $version['artifact']->id === $selected['artifact']->id);
         $previous = $versions->get($index + 1);
         $difference = $previous ? $service->diff($previous['artifact'], $selected['artifact']) : null;
+        $isDatabaseFile = $service->isDatabaseFile($selected['artifact']);
+        $textArtifact = $isDatabaseFile ? $service->latestTextArtifact($backupArtifact) : null;
         $backupArtifact->load('device:id,name');
 
-        return response()->view('backup-artifacts.versions', compact('backupArtifact', 'versions', 'selected', 'previous', 'difference'))
+        return response()->view('backup-artifacts.versions', compact('backupArtifact', 'versions', 'selected', 'previous', 'difference', 'isDatabaseFile', 'textArtifact'))
             ->header('Cache-Control', 'no-store, private');
     }
 

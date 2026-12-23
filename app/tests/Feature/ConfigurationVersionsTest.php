@@ -115,6 +115,34 @@ class ConfigurationVersionsTest extends TestCase
             ->assertDontSee('config-versions-diff__line--added');
     }
 
+    public function test_huawei_database_files_do_not_interrupt_text_configuration_comparison(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source();
+        $oldText = $this->artifact($source, '2026-10-02 01:00:00', "sysname old\n");
+        $oldDatabase = $this->artifact($source, '2026-10-02 05:00:00', "DBv2\0old");
+        $newText = $this->artifact($source, '2026-10-03 01:00:00', "sysname new\n");
+        $newDatabase = $this->artifact($source, '2026-10-03 05:00:00', "DBv2\0new");
+        foreach ([$oldDatabase, $newDatabase] as $database) {
+            $database->original_filename = 'DB_OLT_'.$database->id.'.dat';
+            $database->save();
+        }
+
+        $service = app(ConfigurationVersions::class);
+        $this->assertSame([$newText->id, $oldText->id], $service->forArtifact($newText)->pluck('artifact.id')->all());
+        $this->assertSame([$newDatabase->id, $oldDatabase->id], $service->forArtifact($newDatabase)->pluck('artifact.id')->all());
+        $this->assertNull($service->diff($oldDatabase, $newDatabase));
+
+        $this->get(route('backup-artifacts.versions', $newDatabase))->assertOk()
+            ->assertSee('Arquivo de dados da OLT')
+            ->assertSee('Comparar configurações em texto')
+            ->assertSee(route('backup-artifacts.versions', $newText))
+            ->assertDontSee('Comparação de texto indisponível');
+        $this->get(route('backup-artifacts.versions', $newText))->assertOk()
+            ->assertSee('sysname old')->assertSee('sysname new')
+            ->assertDontSee('Arquivo de dados da OLT');
+    }
+
     public function test_guest_cannot_read_configuration_differences(): void
     {
         $artifact = $this->artifact($this->source(), '2026-10-02 10:00:00', "secret-value\n");
