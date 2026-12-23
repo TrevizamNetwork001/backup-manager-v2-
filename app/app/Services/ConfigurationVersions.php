@@ -60,9 +60,15 @@ class ConfigurationVersions
         }
         $comparisonBefore = $before;
         $comparisonAfter = $after;
-        if ($old->device_id === $new->device_id && mb_strtolower(trim((string) $new->device?->vendor)) === 'mikrotik') {
-            $comparisonBefore = $this->withoutMikrotikExportTime($before);
-            $comparisonAfter = $this->withoutMikrotikExportTime($after);
+        if ($old->device_id === $new->device_id) {
+            $vendor = mb_strtolower(trim((string) $new->device?->vendor));
+            if ($vendor === 'mikrotik') {
+                $comparisonBefore = $this->withoutMikrotikExportTime($before);
+                $comparisonAfter = $this->withoutMikrotikExportTime($after);
+            } elseif ($vendor === 'fiberhome') {
+                $comparisonBefore = $this->withoutFiberhomeGeneratedTimes($before);
+                $comparisonAfter = $this->withoutFiberhomeGeneratedTimes($after);
+            }
         }
         if ($comparisonBefore === $comparisonAfter) {
             return ['changed' => false, 'text' => '', 'before' => $before, 'after' => $after,
@@ -104,6 +110,20 @@ class ConfigurationVersions
     private function withoutMikrotikExportTime(string $content): string
     {
         return preg_replace('/\A# (?:\d{4}-\d{2}-\d{2}|[A-Za-z]{3}\/\d{1,2}\/\d{4}) \d{2}:\d{2}:\d{2}(?= by RouterOS\b)/', '# [horário da captura]', $content, 1) ?? $content;
+    }
+
+    private function withoutFiberhomeGeneratedTimes(string $content): string
+    {
+        $normalized = preg_replace(
+            [
+                '/^!complieTime:[A-Za-z]{3} \d{1,2} \d{4} \d{2}:\d{2}:\d{2}$/mi',
+                '/^!@@@@save time:\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/mi',
+            ],
+            ['!complieTime:[horário da captura]', '!@@@@save time:[horário da captura]'],
+            $content
+        ) ?? $content;
+
+        return rtrim($normalized, "\n")."\n";
     }
 
     private function text(BackupArtifact $artifact): ?string

@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.131 · 23/12/2026
+
+- Evita falso positivo na comparação FiberHome quando apenas `!complieTime`, `!@@@@save time` ou a quebra de linha final mudam. O restante da configuração continua sendo comparado.
+- A mensagem de configuração igual com horário diferente passa a servir tanto para FiberHome quanto para MikroTik.
+- Registra a [auditoria dos históricos de configuração](docs/AUDIT_CONFIG_DIFF_2026-12-23.md). Sem migração, alteração dos backups ou reconstrução de imagens Docker.
+
 ## v2.6.130 · 23/12/2026
 
 - Ignora apenas a data e hora do cabeçalho gerado pelo export do MikroTik ao comparar configurações. Os arquivos originais continuam visíveis e disponíveis; alterações reais na configuração ou na versão do RouterOS ainda aparecem nas diferenças.

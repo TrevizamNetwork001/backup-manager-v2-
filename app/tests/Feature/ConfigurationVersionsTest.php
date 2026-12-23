@@ -155,11 +155,30 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertTrue($difference['ignored_capture_timestamp']);
         $this->get(route('backup-artifacts.versions', $second))->assertOk()
             ->assertSee('Sem alterações na configuração')
-            ->assertSee('horários de exportação diferentes')
+            ->assertSee('horário gerado pelo equipamento')
             ->assertSee('2026-12-22 02:00:02')
             ->assertSee('2026-12-23 02:00:05');
 
         $third = $this->artifact($source, '2026-12-24 05:00:00', "# 2026-12-24 02:00:05 by RouterOS 7.23.9\n/system identity set name=router\n");
+        $this->assertTrue($service->diff($second, $third)['changed']);
+    }
+
+    public function test_fiberhome_generated_times_are_ignored_but_configuration_changes_remain_visible(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source();
+        $source->device->update(['vendor' => 'FiberHome', 'platform' => 'olt']);
+        $first = $this->artifact($source, '2026-12-22 05:00:00', "!complieTime:Dec 22 2026 02:00:00\ninterface old\n!@@@@save time:2026-12-22 02:00:00\n");
+        $second = $this->artifact($source, '2026-12-23 05:00:00', "!complieTime:Dec 23 2026 02:00:00\ninterface old\n!@@@@save time:2026-12-23 02:00:00");
+        $service = app(ConfigurationVersions::class);
+
+        $difference = $service->diff($first, $second);
+        $this->assertFalse($difference['changed']);
+        $this->assertTrue($difference['ignored_capture_timestamp']);
+        $this->get(route('backup-artifacts.versions', $second))->assertOk()
+            ->assertSee('Sem alterações na configuração');
+
+        $third = $this->artifact($source, '2026-12-24 05:00:00', "!complieTime:Dec 24 2026 02:00:00\ninterface new\n!@@@@save time:2026-12-24 02:00:00\n");
         $this->assertTrue($service->diff($second, $third)['changed']);
     }
 
