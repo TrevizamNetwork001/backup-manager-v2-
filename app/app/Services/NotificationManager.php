@@ -194,9 +194,9 @@ class NotificationManager
             $errors = (int) ($metadata['errors'] ?? 0);
             $removed = $deleted === 1 ? '1 backup antigo foi removido' : "{$deleted} backups antigos foram removidos";
             $errorText = $errors === 1 ? '1 erro foi encontrado' : "{$errors} erros foram encontrados";
-            $this->enqueue('notice', $key, $errors > 0 ? 'warning' : 'info', '🧹 Limpeza de backups concluída',
+            $this->enqueue('notice', $key, $errors > 0 ? 'warning' : 'info', '🧹 Limpeza dos backups locais concluída',
                 "{$removed} conforme as regras de retenção."
-                .($errors > 0 ? " {$errorText}; confira Retenção de backups no painel." : ' Nenhuma ação é necessária.'));
+                .($errors > 0 ? " {$errorText}; confira Retenção de backups no painel." : ''));
             $queued++;
         }
 

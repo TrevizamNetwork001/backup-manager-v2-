@@ -125,7 +125,7 @@ Lacunas que o V1 cobria e a primeira entrega do V2 não:
   21 do serviço `ftp` e só alerta se **duas tentativas seguidas** (2 s de intervalo) falharem, para um
   reinício de poucos segundos não avisar. Desligada quando `BACKUP_FTP_PROBE_HOST` está vazio (padrão do
   código e dos testes); o compose liga com `BACKUP_FTP_PROBE_HOST: ftp` no scheduler.
-- **Limpeza de backups concluída** — aviso informativo (`kind=notice`) uma vez por execução de
+- **Limpeza dos backups locais concluída** — aviso informativo (`kind=notice`) uma vez por execução de
   `backup_retention.completed` que **removeu** backups (`mode=apply` e `deleted >= 1`); ignora
   simulações e execuções sem remoção, olha as últimas 24 h e espera o fim da manutenção. A chave
   `retention:<id do evento>` impede repetir.

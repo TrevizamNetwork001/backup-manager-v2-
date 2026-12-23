@@ -97,9 +97,8 @@ class NotificationTest extends TestCase
 
         $this->assertSame(1, app(NotificationManager::class)->retentionNotices());
         $notice = DB::table('notification_queue')->where('kind', 'notice')->first();
-        $this->assertSame('🧹 Limpeza de backups concluída', $notice->title);
-        $this->assertStringContainsString('10 backups antigos foram removidos', $notice->body);
-        $this->assertStringContainsString('Nenhuma ação é necessária.', $notice->body);
+        $this->assertSame('🧹 Limpeza dos backups locais concluída', $notice->title);
+        $this->assertSame('10 backups antigos foram removidos conforme as regras de retenção.', $notice->body);
     }
 
     public function test_delayed_backup_alert_shows_last_valid_backup_or_none(): void
