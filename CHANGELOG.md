@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.133 · 23/12/2026
+
+- Simplifica a mensagem exibida quando backups MikroTik ou FiberHome diferem apenas no horário de geração do arquivo: “O backup foi gerado em outro horário, mas a configuração do equipamento não mudou.”
+- Apenas texto da interface; sem mudança na comparação, nos backups, no banco ou nas imagens Docker.
+
 ## v2.6.132 · 23/12/2026
 
 - Compara arquivos de configuração Huawei em texto mesmo quando chegaram com extensão `.zip`; ZIPs verdadeiros continuam usando o `.cfg` interno, e arquivos binários continuam fora do diff.

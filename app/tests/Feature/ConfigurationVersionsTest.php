@@ -155,7 +155,7 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertTrue($difference['ignored_capture_timestamp']);
         $this->get(route('backup-artifacts.versions', $second))->assertOk()
             ->assertSee('Sem alterações na configuração')
-            ->assertSee('horário gerado pelo equipamento')
+            ->assertSee('O backup foi gerado em outro horário')
             ->assertSee('2026-12-22 02:00:02')
             ->assertSee('2026-12-23 02:00:05');
 

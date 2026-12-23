@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.133 — 23/12/2026
+
+Reformula somente a explicação de configuração igual com horário de geração diferente. A regra de comparação da v2.6.132 permanece. Compilação Blade, `ConfigurationVersionsTest` (9 testes, 86 asserções) e Pint passaram em contêiner descartável. Sem migração nem alteração de backups. Rollback para v2.6.132 restaura o texto anterior.
+
 ## Código v2.6.132 — 23/12/2026
 
 Corrige a leitura de arquivos textuais Huawei com nome `.zip`, preservando o suporte a ZIP verdadeiro com `.cfg` interno e a recusa de binários inválidos. O histórico textual exclui uploads FTP temporários. Na reavaliação dos nove pares antigos: cinco pares de texto são idênticos, dois têm diferenças de conteúdo e os dois pares ligados ao upload binário temporário deixam de interromper a sequência textual. O arquivo binário #958 não foi modificado. Os testes de configuração cobrem `.cfg`, `.txt`, ZIP real, texto com nome ZIP, ZIP binário inválido e exclusão do upload temporário. A suíte completa passou em cópia isolada: 698 testes, 5.138 asserções e um teste ignorado; Pint passou. Sem migração, alteração de backups ou imagens Docker. Rollback para v2.6.131 restaura a leitura anterior.
