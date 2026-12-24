@@ -255,6 +255,37 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertStringContainsString('-sysname old', $difference['text']);
     }
 
+    public function test_huawei_vrp_zips_with_terminal_nul_can_be_compared_but_embedded_nul_cannot(): void
+    {
+        $source = $this->source();
+        $first = $this->artifact($source, '2026-10-02 10:00:00', "temporary\n");
+        $second = $this->artifact($source, '2026-10-02 12:00:00', "temporary\n");
+        $invalid = $this->artifact($source, '2026-10-02 14:00:00', "temporary\n");
+
+        foreach ([[$first, "sysname old\n\0"], [$second, "sysname new\n\0"], [$invalid, "sysname bad\0middle\n"]] as [$artifact, $content]) {
+            $path = $this->root.'/'.$artifact->relative_path;
+            $zip = new \ZipArchive;
+            $this->assertTrue($zip->open($path, \ZipArchive::OVERWRITE | \ZipArchive::CREATE));
+            $this->assertTrue($zip->addFromString('vrpcfg.cfg', $content));
+            $this->assertTrue($zip->close());
+            $artifact->update([
+                'original_filename' => 'switch-varan.zip',
+                'size_bytes' => filesize($path),
+                'sha256' => hash_file('sha256', $path),
+            ]);
+            $this->assertSame('valid', app(ArtifactStorage::class)->verify($artifact)['result']);
+        }
+
+        $service = app(ConfigurationVersions::class);
+        $difference = $service->diff($first, $second);
+        $this->assertTrue($difference['changed']);
+        $this->assertSame("sysname old\n", $difference['before']);
+        $this->assertSame("sysname new\n", $difference['after']);
+        $this->assertStringContainsString('-sysname old', $difference['text']);
+        $this->assertStringContainsString('+sysname new', $difference['text']);
+        $this->assertNull($service->diff($second, $invalid));
+    }
+
     public function test_huawei_text_named_zip_is_compared_with_cfg_and_txt_while_temporary_upload_is_skipped(): void
     {
         $this->actingAs(User::factory()->admin()->create());

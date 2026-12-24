@@ -164,6 +164,12 @@ class ConfigurationVersions
                         return null;
                     }
                     $value = $zip->getFromIndex($candidate);
+                    // Huawei VRP may terminate vrpcfg.cfg with one NUL byte.
+                    // Ignore only that terminator for display and comparison;
+                    // the stored ZIP and its integrity hash remain untouched.
+                    if (is_string($value) && str_ends_with($value, "\0")) {
+                        $value = substr($value, 0, -1);
+                    }
                 } finally {
                     $zip->close();
                 }

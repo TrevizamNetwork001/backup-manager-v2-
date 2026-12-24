@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.135 — 24/12/2026
+
+Os ZIPs Huawei VRP do switch S6730, artefatos #177 e #180 no cliente, passaram pela verificação de integridade e contêm um único `vrpcfg.cfg` UTF-8; cada configuração termina em um byte NUL. A leitura ignora somente esse byte final para exibir e comparar. Um NUL interno continua bloqueado. PHPUnit passou em cópia isolada (10 testes, 104 asserções) e Pint passou. Sem migração, alteração dos arquivos ou reconstrução de imagem Docker. Rollback para v2.6.134 restaura o comportamento anterior da comparação.
+
 ## Código v2.6.134 — 23/12/2026
 
 Texto final aprovado para configurações iguais, com ou sem diferença em metadados de geração: “Sem alterações de configuração entre os backups”. Remove o parágrafo explicativo da v2.6.133. A v2.6.133 foi criada como tag, mas não foi promovida ao canal recomendado. Sem mudança na lógica de comparação, no banco ou nos backups. Validar Blade e `ConfigurationVersionsTest`; rollback para v2.6.132 restaura o texto anterior do canal.

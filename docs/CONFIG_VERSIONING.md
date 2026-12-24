@@ -1,5 +1,7 @@
 # Versões e diferenças de configuração no painel
 
+Desde a v2.6.135, um único byte NUL no fim do `.cfg` interno de um ZIP é ignorado apenas na leitura para exibição e comparação. Alguns ZIPs Huawei VRP usam esse terminador. O ZIP original, seu tamanho e SHA-256 permanecem intactos; um NUL no meio do arquivo continua impedindo a comparação textual.
+
 O painel expõe **Ver versões e diferenças** na página de um artefato de configuração. A tela reúne até 200 backups recentes do mesmo equipamento e da mesma política. Cada arquivo aparece separadamente, mesmo quando os recebimentos ocorrem em menos de 60 minutos. Ao selecionar um backup, a comparação usa o backup anterior da mesma política. O recebimento FTP não é alterado por essa apresentação.
 
 O arquivo original de cada captura continua no storage e no histórico, sujeito à retenção normal. Este agrupamento é uma **apresentação do histórico**, não deduplicação física nem comando enviado ao equipamento. A redução de envios do Huawei depende do `delay` configurado no VRP e de seu comportamento real, que deve ser observado nos logs. O painel não impede que o equipamento transmita vários arquivos.
