@@ -1,5 +1,7 @@
 # Versões e diferenças de configuração no painel
 
+Desde a v2.6.136, o ZIP de uma OLT ZTE também pode usar `startrun_tmp.dat` como configuração textual comparável. O arquivo auxiliar `_YCONVERTOR_TREE.TXT.zip` não entra na comparação. A leitura continua exigindo integridade do ZIP, membro único elegível, texto UTF-8 sem controles e no máximo 2 MiB descompactados. Os ZIPs originais permanecem intactos.
+
 Desde a v2.6.135, um único byte NUL no fim do `.cfg` interno de um ZIP é ignorado apenas na leitura para exibição e comparação. Alguns ZIPs Huawei VRP usam esse terminador. O ZIP original, seu tamanho e SHA-256 permanecem intactos; um NUL no meio do arquivo continua impedindo a comparação textual.
 
 O painel expõe **Ver versões e diferenças** na página de um artefato de configuração. A tela reúne até 200 backups recentes do mesmo equipamento e da mesma política. Cada arquivo aparece separadamente, mesmo quando os recebimentos ocorrem em menos de 60 minutos. Ao selecionar um backup, a comparação usa o backup anterior da mesma política. O recebimento FTP não é alterado por essa apresentação.

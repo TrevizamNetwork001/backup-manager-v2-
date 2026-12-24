@@ -286,6 +286,41 @@ class ConfigurationVersionsTest extends TestCase
         $this->assertNull($service->diff($second, $invalid));
     }
 
+    public function test_zte_c600_zip_compares_text_dat_and_ignores_auxiliary_file(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source();
+        $source->device->update(['vendor' => 'ZTE', 'platform' => 'olt', 'model' => 'ZXA10 C600']);
+        $first = $this->artifact($source, '2026-12-23 01:00:00', "temporary\n");
+        $second = $this->artifact($source, '2026-12-24 01:00:00', "temporary\n");
+
+        foreach ([[$first, 'old'], [$second, 'new']] as [$artifact, $name]) {
+            $path = $this->root.'/'.$artifact->relative_path;
+            $zip = new \ZipArchive;
+            $this->assertTrue($zip->open($path, \ZipArchive::OVERWRITE | \ZipArchive::CREATE));
+            $this->assertTrue($zip->addFromString('startrun_tmp.dat', "olleh\nconfig-version 1\nsysname $name\n"));
+            $this->assertTrue($zip->addFromString('_YCONVERTOR_TREE.TXT.zip', 'auxiliary'));
+            $this->assertTrue($zip->close());
+            $artifact->update([
+                'original_filename' => 'OLT-CENTRO_'.$artifact->id.'.zip',
+                'size_bytes' => filesize($path),
+                'sha256' => hash_file('sha256', $path),
+            ]);
+            $this->assertSame('valid', app(ArtifactStorage::class)->verify($artifact)['result']);
+        }
+
+        $service = app(ConfigurationVersions::class);
+        $this->assertSame([$second->id, $first->id], $service->forArtifact($second)->pluck('artifact.id')->all());
+        $difference = $service->diff($first, $second);
+        $this->assertTrue($difference['changed']);
+        $this->assertStringContainsString('-sysname old', $difference['text']);
+        $this->assertStringContainsString('+sysname new', $difference['text']);
+        $this->get(route('backup-artifacts.versions', $second))->assertOk()
+            ->assertSee('config-versions-panes')
+            ->assertSee('Diferenças entre as datas')
+            ->assertDontSee('Comparação de texto indisponível');
+    }
+
     public function test_huawei_text_named_zip_is_compared_with_cfg_and_txt_while_temporary_upload_is_skipped(): void
     {
         $this->actingAs(User::factory()->admin()->create());

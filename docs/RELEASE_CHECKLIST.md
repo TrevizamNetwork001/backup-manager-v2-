@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.136 — 24/12/2026
+
+Os artefatos ZTE C600 #174 e #193 do cliente são ZIPs íntegros que contêm `startrun_tmp.dat` textual UTF-8 de 873.341 bytes e um arquivo auxiliar. Seus hashes internos diferem; não há NUL nem outros caracteres de controle. A comparação agora lê somente esse `.dat` quando o equipamento é uma OLT ZTE. PHPUnit passou em cópia isolada (11 testes, 122 asserções) e Pint passou. Sem migração ou alteração dos backups. Rollback para v2.6.135 restaura o comportamento anterior da comparação.
+
 ## Código v2.6.135 — 24/12/2026
 
 Os ZIPs Huawei VRP do switch S6730, artefatos #177 e #180 no cliente, passaram pela verificação de integridade e contêm um único `vrpcfg.cfg` UTF-8; cada configuração termina em um byte NUL. A leitura ignora somente esse byte final para exibir e comparar. Um NUL interno continua bloqueado. PHPUnit passou em cópia isolada (10 testes, 104 asserções) e Pint passou. Sem migração, alteração dos arquivos ou reconstrução de imagem Docker. Rollback para v2.6.134 restaura o comportamento anterior da comparação.

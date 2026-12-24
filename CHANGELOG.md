@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.136 · 24/12/2026
+
+- Permite comparar a configuração textual `startrun_tmp.dat` dentro de ZIPs enviados por OLTs ZTE, como a C600. O arquivo auxiliar do ZIP é ignorado na comparação.
+- Mantém as verificações de integridade, limite de tamanho e rejeição de conteúdo não textual. Os arquivos originais não são alterados; sem migração de banco.
+
 ## v2.6.135 · 24/12/2026
 
 - Corrige a comparação dos ZIPs Huawei VRP cujo `vrpcfg.cfg` termina com um byte NUL, como os backups do switch S6730. Somente esse terminador é ignorado na leitura; bytes NUL no meio continuam bloqueados.

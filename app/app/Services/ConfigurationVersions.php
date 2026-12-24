@@ -148,9 +148,12 @@ class ConfigurationVersions
             if ($zip->open($path, ZipArchive::RDONLY) === true) {
                 try {
                     $candidate = null;
+                    $isZteOlt = mb_strtolower(trim((string) $artifact->device?->vendor)) === 'zte'
+                        && $artifact->device?->platform === 'olt';
                     for ($index = 0; $index < $zip->numFiles; $index++) {
                         $stat = $zip->statIndex($index);
-                        if (! $stat || ! preg_match('/\.cfg\z/i', $stat['name']) ||
+                        if (! $stat || ! (preg_match('/\.cfg\z/i', $stat['name']) ||
+                            ($isZteOlt && strcasecmp($stat['name'], 'startrun_tmp.dat') === 0)) ||
                             str_contains($stat['name'], '..') || str_starts_with($stat['name'], '/') ||
                             $stat['size'] > self::MAX_TEXT_BYTES) {
                             continue;
@@ -163,7 +166,10 @@ class ConfigurationVersions
                     if ($candidate === null) {
                         return null;
                     }
-                    $value = $zip->getFromIndex($candidate);
+                    $value = $zip->getFromIndex($candidate, self::MAX_TEXT_BYTES + 1);
+                    if (is_string($value) && strlen($value) > self::MAX_TEXT_BYTES) {
+                        return null;
+                    }
                     // Huawei VRP may terminate vrpcfg.cfg with one NUL byte.
                     // Ignore only that terminator for display and comparison;
                     // the stored ZIP and its integrity hash remain untouched.
