@@ -2,6 +2,12 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.137 · 24/12/2026
+
+- Na comparação da ZTE C600, ignora somente o horário gerado na linha `++configsave`; alterações reais de configuração continuam destacadas.
+- Na ZTE C350M, separa o histórico de `patch.cfg`, `startrun.dat` e `startrun.sav`. Ao abrir um conjunto FTP completo, a comparação usa o `startrun.sav` com a versão anterior do mesmo arquivo, evitando comparar a lista de patches com a configuração inteira.
+- Os arquivos originais permanecem intactos. Sem migração de banco ou alteração no recebimento FTP.
+
 ## v2.6.136 · 24/12/2026
 
 - Permite comparar a configuração textual `startrun_tmp.dat` dentro de ZIPs enviados por OLTs ZTE, como a C600. O arquivo auxiliar do ZIP é ignorado na comparação.

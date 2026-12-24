@@ -293,12 +293,13 @@ class ConfigurationVersionsTest extends TestCase
         $source->device->update(['vendor' => 'ZTE', 'platform' => 'olt', 'model' => 'ZXA10 C600']);
         $first = $this->artifact($source, '2026-12-23 01:00:00', "temporary\n");
         $second = $this->artifact($source, '2026-12-24 01:00:00', "temporary\n");
+        $third = $this->artifact($source, '2026-12-25 01:00:00', "temporary\n");
 
-        foreach ([[$first, 'old'], [$second, 'new']] as [$artifact, $name]) {
+        foreach ([[$first, 'old', 'Wed Dec 23 2026'], [$second, 'new', 'Thu Dec 24 2026'], [$third, 'new', 'Fri Dec 25 2026']] as [$artifact, $name, $date]) {
             $path = $this->root.'/'.$artifact->relative_path;
             $zip = new \ZipArchive;
             $this->assertTrue($zip->open($path, \ZipArchive::OVERWRITE | \ZipArchive::CREATE));
-            $this->assertTrue($zip->addFromString('startrun_tmp.dat', "olleh\nconfig-version 1\nsysname $name\n"));
+            $this->assertTrue($zip->addFromString('startrun_tmp.dat', "!<mim>\n++configsave 2 01:00:17 $date\n!</mim>\nhostname OLT-$name\n"));
             $this->assertTrue($zip->addFromString('_YCONVERTOR_TREE.TXT.zip', 'auxiliary'));
             $this->assertTrue($zip->close());
             $artifact->update([
@@ -310,15 +311,62 @@ class ConfigurationVersionsTest extends TestCase
         }
 
         $service = app(ConfigurationVersions::class);
-        $this->assertSame([$second->id, $first->id], $service->forArtifact($second)->pluck('artifact.id')->all());
+        $this->assertSame([$third->id, $second->id, $first->id], $service->forArtifact($third)->pluck('artifact.id')->all());
         $difference = $service->diff($first, $second);
         $this->assertTrue($difference['changed']);
-        $this->assertStringContainsString('-sysname old', $difference['text']);
-        $this->assertStringContainsString('+sysname new', $difference['text']);
-        $this->get(route('backup-artifacts.versions', $second))->assertOk()
+        $this->assertStringContainsString('-hostname OLT-old', $difference['text']);
+        $this->assertStringContainsString('+hostname OLT-new', $difference['text']);
+        $this->assertStringNotContainsString('-++configsave', $difference['text']);
+        $this->assertStringNotContainsString('+++configsave', $difference['text']);
+
+        $unchanged = $service->diff($second, $third);
+        $this->assertFalse($unchanged['changed']);
+        $this->assertTrue($unchanged['ignored_capture_timestamp']);
+        $this->assertStringContainsString('Thu Dec 24 2026', $unchanged['before']);
+        $this->assertStringContainsString('Fri Dec 25 2026', $unchanged['after']);
+        $this->get(route('backup-artifacts.versions', $third))->assertOk()
             ->assertSee('config-versions-panes')
-            ->assertSee('Diferenças entre as datas')
+            ->assertSee('Sem alterações de configuração entre os backups')
             ->assertDontSee('Comparação de texto indisponível');
+    }
+
+    public function test_zte_c350m_history_compares_matching_files_and_opens_full_configuration(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $source = $this->source();
+        $source->device->update(['vendor' => 'ZTE', 'platform' => 'olt', 'model' => 'C350M']);
+        $days = [];
+
+        foreach (['2026-12-23 01:00:00', '2026-12-24 01:00:00'] as $dayIndex => $at) {
+            $files = [];
+            foreach (['startrun.dat', 'startrun.sav', 'patch.cfg'] as $filename) {
+                $content = $filename === 'patch.cfg'
+                    ? "package active patch-1\n"
+                    : "olleh\nhostname OLT-".($dayIndex === 0 ? 'old' : 'new')."\n";
+                $artifact = $this->artifact($source, $at, $content);
+                $artifact->update(['original_filename' => $filename]);
+                $artifact->backupExecution->update(['received_at' => CarbonImmutable::parse($at, 'UTC')]);
+                $files[$filename] = $artifact->fresh();
+            }
+            $days[] = $files;
+        }
+
+        [$before, $after] = $days;
+        $service = app(ConfigurationVersions::class);
+        $this->assertSame([$after['startrun.sav']->id, $before['startrun.sav']->id],
+            $service->forArtifact($after['startrun.sav'])->pluck('artifact.id')->all());
+        $this->assertSame([$after['patch.cfg']->id, $before['patch.cfg']->id],
+            $service->forArtifact($after['patch.cfg'])->pluck('artifact.id')->all());
+        $this->assertFalse($service->isDatabaseFile($after['startrun.dat']));
+        $this->assertStringContainsString('+hostname OLT-new',
+            $service->diff($before['startrun.sav'], $after['startrun.sav'])['text']);
+        $this->get(route('backup-artifacts.versions', $after['patch.cfg']))
+            ->assertRedirect(route('backup-artifacts.versions', $after['startrun.sav']));
+        $this->get(route('backup-artifacts.versions', $after['startrun.dat']))
+            ->assertRedirect(route('backup-artifacts.versions', $after['startrun.sav']));
+        $this->get(route('backup-artifacts.versions', $after['startrun.sav']))->assertOk()
+            ->assertSee('hostname OLT-old')->assertSee('hostname OLT-new')
+            ->assertDontSee('package active patch-1');
     }
 
     public function test_huawei_text_named_zip_is_compared_with_cfg_and_txt_while_temporary_upload_is_skipped(): void

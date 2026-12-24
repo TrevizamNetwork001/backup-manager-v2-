@@ -16,14 +16,20 @@ class ConfigurationVersions
     /** @return Collection<int, array{artifact: BackupArtifact, last_at: mixed}> */
     public function forArtifact(BackupArtifact $selected): Collection
     {
-        $artifacts = BackupArtifact::query()
+        $query = BackupArtifact::query()
             ->where('device_id', $selected->device_id)
             ->where('backup_policy_id', $selected->backup_policy_id)
             ->where('type', $selected->type)->where('status', 'available')
             ->whereHas('backupExecution', fn ($query) => $query->where('status', 'succeeded'))
-            ->whereRaw('LOWER(original_filename) '.($this->isDatabaseFile($selected) ? 'LIKE' : 'NOT LIKE').' ?', ['%.dat'])
-            ->when(! $selected->isTemporaryFtpUpload(), fn ($query) => $query->whereRaw('LOWER(original_filename) NOT LIKE ?', ['.pureftpd-upload.%']))
-            ->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get();
+            ->when(! $selected->isTemporaryFtpUpload(), fn ($query) => $query->whereRaw('LOWER(original_filename) NOT LIKE ?', ['.pureftpd-upload.%']));
+
+        if ($this->isZteTrioFile($selected)) {
+            $query->whereRaw('LOWER(original_filename) = ?', [strtolower($selected->original_filename)]);
+        } else {
+            $query->whereRaw('LOWER(original_filename) '.($this->isDatabaseFile($selected) ? 'LIKE' : 'NOT LIKE').' ?', ['%.dat']);
+        }
+
+        $artifacts = $query->orderByDesc('created_at')->orderByDesc('id')->limit(200)->get();
 
         return $artifacts->map(fn (BackupArtifact $artifact): array => [
             'artifact' => $artifact,
@@ -33,7 +39,15 @@ class ConfigurationVersions
 
     public function isDatabaseFile(BackupArtifact $artifact): bool
     {
-        return str_ends_with(strtolower((string) $artifact->original_filename), '.dat');
+        return str_ends_with(strtolower((string) $artifact->original_filename), '.dat')
+            && ! $this->isZteTrioFile($artifact);
+    }
+
+    private function isZteTrioFile(BackupArtifact $artifact): bool
+    {
+        return mb_strtolower(trim((string) $artifact->device?->vendor)) === 'zte'
+            && $artifact->device?->platform === 'olt'
+            && in_array(strtolower((string) $artifact->original_filename), ['patch.cfg', 'startrun.dat', 'startrun.sav'], true);
     }
 
     public function latestTextArtifact(BackupArtifact $artifact): ?BackupArtifact
@@ -69,6 +83,9 @@ class ConfigurationVersions
             } elseif ($vendor === 'fiberhome') {
                 $comparisonBefore = $this->withoutFiberhomeGeneratedTimes($before);
                 $comparisonAfter = $this->withoutFiberhomeGeneratedTimes($after);
+            } elseif ($vendor === 'zte' && $new->device?->platform === 'olt') {
+                $comparisonBefore = $this->withoutZteConfigsaveTime($before);
+                $comparisonAfter = $this->withoutZteConfigsaveTime($after);
             }
         }
         if ($comparisonBefore === $comparisonAfter) {
@@ -125,6 +142,15 @@ class ConfigurationVersions
         ) ?? $content;
 
         return rtrim($normalized, "\n")."\n";
+    }
+
+    private function withoutZteConfigsaveTime(string $content): string
+    {
+        return preg_replace(
+            '/^(\+\+configsave[ \t]+\d+)[ \t]+\d{2}:\d{2}:\d{2}[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+\d{1,2}[ \t]+\d{4}$/mi',
+            '$1 [horário da captura]',
+            $content
+        ) ?? $content;
     }
 
     private function text(BackupArtifact $artifact): ?string

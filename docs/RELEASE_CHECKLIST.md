@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.137 — 24/12/2026
+
+Na ZTE C600, a linha gerada `++configsave` deixa de produzir falso positivo quando só a data muda; os textos originais continuam visíveis. Na ZTE C350M, o histórico não compara mais uma lista `patch.cfg` com a configuração `startrun.sav`; cada tipo fica em sua série, e o trio FTP completo abre a configuração principal. PHPUnit passou em cópia isolada (12 testes, 145 asserções) e Pint passou. Sem migração nem mudança dos backups armazenados. Rollback para v2.6.136 restaura a comparação anterior.
+
 ## Código v2.6.136 — 24/12/2026
 
 Os artefatos ZTE C600 #174 e #193 do cliente são ZIPs íntegros que contêm `startrun_tmp.dat` textual UTF-8 de 873.341 bytes e um arquivo auxiliar. Seus hashes internos diferem; não há NUL nem outros caracteres de controle. A comparação agora lê somente esse `.dat` quando o equipamento é uma OLT ZTE. PHPUnit passou em cópia isolada (11 testes, 122 asserções) e Pint passou. Sem migração ou alteração dos backups. Rollback para v2.6.135 restaura o comportamento anterior da comparação.

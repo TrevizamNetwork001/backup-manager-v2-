@@ -109,13 +109,18 @@ class BackupArtifactController extends Controller
         return view('backup-artifacts.show', compact('backupArtifact', 'preview', 'confirmationPhrase'));
     }
 
-    public function versions(Request $request, BackupArtifact $backupArtifact, ConfigurationVersions $service): Response|RedirectResponse
+    public function versions(Request $request, BackupArtifact $backupArtifact, ConfigurationVersions $service, ZteBackupBundle $zteBundle): Response|RedirectResponse
     {
         $this->authorize('backup_artifacts.download');
         abort_unless($backupArtifact->type === 'config' ||
             ($backupArtifact->type === 'binary' && $backupArtifact->backupPolicy?->method === 'a10_system'), 404);
         $backupArtifact->loadMissing('device:id,name,vendor,platform');
         $isOlt = $backupArtifact->device?->platform === 'olt';
+        $zteConfiguration = $zteBundle->members($backupArtifact)
+            ->first(fn (BackupArtifact $member) => strtolower($member->original_filename) === 'startrun.sav');
+        if ($zteConfiguration && $zteConfiguration->id !== $backupArtifact->id) {
+            return redirect()->route('backup-artifacts.versions', $zteConfiguration);
+        }
         if ($isOlt && $service->isDatabaseFile($backupArtifact) && ($textArtifact = $service->latestTextArtifact($backupArtifact))) {
             return redirect()->route('backup-artifacts.versions', $textArtifact);
         }

@@ -1,5 +1,7 @@
 # Versões e diferenças de configuração no painel
 
+Desde a v2.6.137, a comparação de uma OLT ZTE desconsidera somente a data e hora da linha gerada `++configsave N HH:MM:SS Dia Mês DD AAAA`, preservando o número `N` e o restante da configuração. No conjunto FTP da C350M, `patch.cfg`, `startrun.dat` e `startrun.sav` pertencem ao mesmo envio, mas têm funções diferentes: o histórico compara cada nome apenas com o mesmo nome de outro dia. Quando o trio está completo, abrir a comparação por qualquer um de seus arquivos leva ao `startrun.sav`, que contém a configuração principal. Os outros arquivos seguem disponíveis em Artefatos e no ZIP de download.
+
 Desde a v2.6.136, o ZIP de uma OLT ZTE também pode usar `startrun_tmp.dat` como configuração textual comparável. O arquivo auxiliar `_YCONVERTOR_TREE.TXT.zip` não entra na comparação. A leitura continua exigindo integridade do ZIP, membro único elegível, texto UTF-8 sem controles e no máximo 2 MiB descompactados. Os ZIPs originais permanecem intactos.
 
 Desde a v2.6.135, um único byte NUL no fim do `.cfg` interno de um ZIP é ignorado apenas na leitura para exibição e comparação. Alguns ZIPs Huawei VRP usam esse terminador. O ZIP original, seu tamanho e SHA-256 permanecem intactos; um NUL no meio do arquivo continua impedindo a comparação textual.
