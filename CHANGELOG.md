@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.138 · 24/12/2026
+
+- A comparação das OLTs ZTE também desconsidera a data e hora geradas na linha `timestamp_write`, observada na C320. Os textos originais continuam visíveis e mudanças reais de configuração continuam destacadas.
+- Sem alteração dos backups armazenados, do banco ou do recebimento FTP.
+
 ## v2.6.137 · 24/12/2026
 
 - Na comparação da ZTE C600, ignora somente o horário gerado na linha `++configsave`; alterações reais de configuração continuam destacadas.

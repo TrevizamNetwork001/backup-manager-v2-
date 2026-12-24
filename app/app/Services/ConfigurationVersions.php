@@ -84,8 +84,8 @@ class ConfigurationVersions
                 $comparisonBefore = $this->withoutFiberhomeGeneratedTimes($before);
                 $comparisonAfter = $this->withoutFiberhomeGeneratedTimes($after);
             } elseif ($vendor === 'zte' && $new->device?->platform === 'olt') {
-                $comparisonBefore = $this->withoutZteConfigsaveTime($before);
-                $comparisonAfter = $this->withoutZteConfigsaveTime($after);
+                $comparisonBefore = $this->withoutZteGeneratedTimes($before);
+                $comparisonAfter = $this->withoutZteGeneratedTimes($after);
             }
         }
         if ($comparisonBefore === $comparisonAfter) {
@@ -144,11 +144,14 @@ class ConfigurationVersions
         return rtrim($normalized, "\n")."\n";
     }
 
-    private function withoutZteConfigsaveTime(string $content): string
+    private function withoutZteGeneratedTimes(string $content): string
     {
         return preg_replace(
-            '/^(\+\+configsave[ \t]+\d+)[ \t]+\d{2}:\d{2}:\d{2}[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+\d{1,2}[ \t]+\d{4}$/mi',
-            '$1 [horário da captura]',
+            [
+                '/^(\+\+configsave[ \t]+\d+)[ \t]+\d{2}:\d{2}:\d{2}[ \t]+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[ \t]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[ \t]+\d{1,2}[ \t]+\d{4}$/mi',
+                '/^(timestamp_write:)[ \t]*\d{2}:\d{2}:\d{2}[ \t]+(?:\d{1,2}\/\d{1,2}\/\d{4}|[A-Za-z]{3}[ \t]+\d{1,2}[ \t]+\d{4})$/mi',
+            ],
+            ['$1 [horário da captura]', '$1 [horário da captura]'],
             $content
         ) ?? $content;
     }

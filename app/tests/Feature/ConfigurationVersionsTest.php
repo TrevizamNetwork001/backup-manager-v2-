@@ -330,6 +330,29 @@ class ConfigurationVersionsTest extends TestCase
             ->assertDontSee('Comparação de texto indisponível');
     }
 
+    public function test_zte_c320_timestamp_write_is_ignored_but_configuration_changes_remain(): void
+    {
+        $source = $this->source();
+        $source->device->update(['vendor' => 'ZTE', 'platform' => 'olt', 'model' => 'C320']);
+        $first = $this->artifact($source, '2026-12-22 01:00:00', "olleh\ntimestamp_write: 00:29:58 12/22/2026\nconfig-version 2.1\nhostname OLT-SAO-BENTO\n");
+        $second = $this->artifact($source, '2026-12-23 01:00:00', "olleh\ntimestamp_write: 00:29:58 12/23/2026\nconfig-version 2.1\nhostname OLT-SAO-BENTO\n");
+        $third = $this->artifact($source, '2026-12-24 01:00:00', "olleh\ntimestamp_write: 00:29:58 dec 24 2026\nconfig-version 2.1\nhostname OLT-ALTERADA\n");
+
+        $service = app(ConfigurationVersions::class);
+        $unchanged = $service->diff($first, $second);
+        $this->assertFalse($unchanged['changed']);
+        $this->assertTrue($unchanged['ignored_capture_timestamp']);
+        $this->assertStringContainsString('12/22/2026', $unchanged['before']);
+        $this->assertStringContainsString('12/23/2026', $unchanged['after']);
+
+        $changed = $service->diff($second, $third);
+        $this->assertTrue($changed['changed']);
+        $this->assertStringContainsString('-hostname OLT-SAO-BENTO', $changed['text']);
+        $this->assertStringContainsString('+hostname OLT-ALTERADA', $changed['text']);
+        $this->assertStringNotContainsString('-timestamp_write:', $changed['text']);
+        $this->assertStringNotContainsString('+timestamp_write:', $changed['text']);
+    }
+
     public function test_zte_c350m_history_compares_matching_files_and_opens_full_configuration(): void
     {
         $this->actingAs(User::factory()->admin()->create());

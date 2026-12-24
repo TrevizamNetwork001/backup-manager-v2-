@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.138 — 24/12/2026
+
+Na ZTE C320, os backups de 22 e 23/12 diferiam somente em `timestamp_write: 00:29:58 12/22/2026` e `12/23/2026`. A comparação ignora esse horário gerado, mantendo os textos originais e as alterações reais visíveis. PHPUnit passou em cópia isolada (13 testes, 154 asserções) e Pint passou. Sem migração ou alteração dos backups. Rollback para v2.6.137 restaura a comparação anterior.
+
 ## Código v2.6.137 — 24/12/2026
 
 Na ZTE C600, a linha gerada `++configsave` deixa de produzir falso positivo quando só a data muda; os textos originais continuam visíveis. Na ZTE C350M, o histórico não compara mais uma lista `patch.cfg` com a configuração `startrun.sav`; cada tipo fica em sua série, e o trio FTP completo abre a configuração principal. PHPUnit passou em cópia isolada (12 testes, 145 asserções) e Pint passou. Sem migração nem mudança dos backups armazenados. Rollback para v2.6.136 restaura a comparação anterior.
