@@ -241,7 +241,7 @@
                     <div class="form-field">
                         <label class="form-label" for="integration_api_allowed_ips">IPs de origem permitidos</label>
                         <textarea class="form-control" id="integration_api_allowed_ips" name="integration_api_allowed_ips" rows="4" maxlength="4096" placeholder="192.0.2.10" @cannot('settings.manage') readonly @endcannot>{{ old('integration_api_allowed_ips', implode("\n", $integrationApi['allowed_ips'])) }}</textarea>
-                        <small class="form-help">Um IPv4 ou bloco CIDR por linha. Informe o IP público que o servidor vê após o NAT. Lista vazia bloqueia todas as origens.</small>
+                        <small class="form-help">Um IPv4 ou bloco CIDR por linha. Informe o IP público que o servidor vê após o NAT. Se deixar a lista vazia e salvar, a API será desativada.</small>
                     </div>
                     @can('settings.manage')
                         <label class="switch-row"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $integrationApi['enabled']))><span><strong>Ativar API de integração</strong><small>Exige HTTPS, ao menos um IP permitido e um token ativo. Para salvar apenas a lista de IPs, deixe esta opção desmarcada.</small></span></label>

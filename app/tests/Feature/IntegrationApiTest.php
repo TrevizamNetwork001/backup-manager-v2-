@@ -173,6 +173,10 @@ class IntegrationApiTest extends TestCase
         $this->assertTrue((new \DOMXPath($document))->query('//details[@id="integration-api"]')->item(0)->hasAttribute('open'));
         $this->assertFalse($settings->enabled());
         $this->put(route('settings.integration-api.update'), [
+            'enabled' => '1', 'integration_api_allowed_ips' => '',
+        ])->assertRedirect()->assertSessionHas('success', 'Lista de IPs vazia. A API de integração foi desativada.');
+        $this->assertSame([], $settings->get()['allowed_ips']);
+        $this->put(route('settings.integration-api.update'), [
             'enabled' => '0', 'integration_api_allowed_ips' => '192.0.2.10',
         ])->assertRedirect();
         $this->assertSame(['192.0.2.10/32'], $settings->get()['allowed_ips']);
@@ -195,14 +199,16 @@ class IntegrationApiTest extends TestCase
 
         $this->get(route('settings.edit'))->assertOk()->assertDontSee($plain);
         $this->put(route('settings.integration-api.update'), [
-            'enabled' => '1', 'integration_api_allowed_ips' => '',
-        ])->assertSessionHasErrors(['integration_api_allowed_ips' => 'Para ativar a API, informe ao menos um IP de origem permitido.']);
-        $this->put(route('settings.integration-api.update'), [
             'enabled' => '1', 'integration_api_allowed_ips' => "127.0.0.1\n192.0.2.10",
         ])->assertRedirect();
         $this->assertTrue($settings->enabled());
         $this->assertSame(['127.0.0.1/32', '192.0.2.10/32'], $settings->get()['allowed_ips']);
         $this->withToken($plain)->getJson('/api/v1/health')->assertOk();
+        $this->put(route('settings.integration-api.update'), [
+            'enabled' => '1', 'integration_api_allowed_ips' => '',
+        ])->assertRedirect()->assertSessionHas('success', 'Lista de IPs vazia. A API de integração foi desativada.');
+        $this->assertFalse($settings->enabled());
+        $this->getJson('/api/v1/health')->assertNotFound();
 
         $this->delete(route('settings.integration-api.tokens.revoke', $token))->assertRedirect();
         $this->assertFalse($settings->enabled());
