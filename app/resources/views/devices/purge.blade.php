@@ -52,7 +52,7 @@
             <div>
                 <strong>{{ $ftpPreview['physical'] === null ? 'Verificando a conta FTP' : 'Verificação da conta FTP' }}</strong>
                 @if($ftpPreview['physical'] === null)
-                    <p>Aguarde a conferência dos arquivos FTP. Esta página será atualizada automaticamente.</p>
+                    <p>Você já pode digitar a frase de confirmação. O botão de exclusão será liberado após a conferência dos arquivos FTP. Esta página será atualizada automaticamente.</p>
                 @elseif($ftpPreview['blocker'])
                     <p>{{ $ftpPreview['blocker'] }}</p>
                 @endif
@@ -112,7 +112,7 @@
                 @csrf
                 <label for="confirmation">Digite a frase abaixo para confirmar:</label>
                 <code class="device-purge-confirm__phrase">EXCLUIR EQUIPAMENTO {{ $device->name }}</code>
-                <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="device-purge-confirm-help" required @if($ftpPreview && ($ftpPreview['blocker'] || $ftpPreview['safety_error'])) disabled @endif>
+                <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="device-purge-confirm-help" required>
                 <p id="device-purge-confirm-help" class="device-purge-confirm__help">A frase deve ser idêntica, incluindo letras maiúsculas e espaços.</p>
                 @error('confirmation')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
                 @error('mode')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
@@ -124,6 +124,20 @@
         </section>
     @endif
 </div>
+@if(!$impact['pending'])
+<script>
+(() => {
+    const confirmation = document.getElementById('confirmation');
+    const key = @json('device-purge-confirmation-'.$device->id);
+    if (!confirmation) return;
+    try {
+        confirmation.value = sessionStorage.getItem(key) || '';
+        confirmation.addEventListener('input', () => sessionStorage.setItem(key, confirmation.value));
+        confirmation.form.addEventListener('submit', () => sessionStorage.removeItem(key));
+    } catch (_) {}
+})();
+</script>
+@endif
 @if($ftpPreview && $ftpPreview['physical'] === null && !$impact['pending'])
 <script>setTimeout(() => location.reload(), 18000);</script>
 @endif

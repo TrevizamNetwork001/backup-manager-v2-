@@ -175,10 +175,12 @@ class FtpDeletionTest extends TestCase
 
         $waiting = $this->get(route('devices.purge.preview', $account->device))->assertOk()
             ->assertSee('Verificando a conta FTP')
+            ->assertSee('Você já pode digitar a frase de confirmação.')
             ->assertSee('Esta página será atualizada automaticamente.')
             ->assertSee('Aguardando verificação FTP')
+            ->assertSee('sessionStorage.getItem(key)', false)
             ->assertSee('setTimeout(() => location.reload(), 18000)', false);
-        $this->assertMatchesRegularExpression('/<input[^>]*id="confirmation"[^>]*\bdisabled\b/', $waiting->getContent());
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]*id="confirmation"[^>]*\bdisabled\b/', $waiting->getContent());
         $this->assertMatchesRegularExpression('/<button[^>]*type="submit"[^>]*\bdisabled\b/', $waiting->getContent());
 
         $this->physicalReport($account);
