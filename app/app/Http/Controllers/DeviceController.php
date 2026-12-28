@@ -21,9 +21,27 @@ use Illuminate\View\View;
 
 class DeviceController extends Controller
 {
-    public function index(DeviceBackupHealth $backupHealth, DeviceModelCatalog $catalogService): View
+    public function index(Request $request, DeviceBackupHealth $backupHealth, DeviceModelCatalog $catalogService): View
     {
         $this->authorize('devices.view');
+        $purgeStatus = null;
+        $purging = $request->query('purging');
+        if (is_string($purging) && ctype_digit($purging) && (int) $purging > 0) {
+            $purgeDeviceId = (int) $purging;
+            $pendingPurge = DB::table('device_purge_requests')->where('device_id', $purgeDeviceId)->first();
+            if ($pendingPurge) {
+                $purgeStatus = ['state' => 'pending', 'device_id' => $purgeDeviceId,
+                    'name' => Device::query()->whereKey($purgeDeviceId)->value('name'), 'error' => $pendingPurge->error];
+            } else {
+                $completedPurge = DB::table('audit_events')->where('action', 'device.purged')
+                    ->where('resource_type', 'device')->where('resource_id', (string) $purgeDeviceId)
+                    ->latest('id')->first();
+                if ($completedPurge) {
+                    $purgeStatus = ['state' => 'completed', 'device_id' => $purgeDeviceId,
+                        'name' => $completedPurge->resource_label, 'error' => null];
+                }
+            }
+        }
         $devices = Device::query()
             ->with(['site', 'ftpAccount', 'deviceBackupPolicies' => fn ($query) => $query
                 ->with(['backupPolicy:id,name,method,is_active', 'credential:id,name,type,is_active'])
@@ -49,7 +67,7 @@ class DeviceController extends Controller
             ->groupBy('device_id');
         $modelCatalog = $catalogService->forForm();
 
-        return view('devices.index', compact('devices', 'healthByDevice', 'liveExecutionsByDevice', 'sites', 'policies', 'cliCredentialsByDevice', 'modelCatalog'));
+        return view('devices.index', compact('devices', 'healthByDevice', 'liveExecutionsByDevice', 'sites', 'policies', 'cliCredentialsByDevice', 'modelCatalog', 'purgeStatus'));
     }
 
     public function create(DeviceModelCatalog $modelCatalog): View
@@ -284,10 +302,11 @@ class DeviceController extends Controller
                 ->with('warning', 'Exclusão pendente. Consulte o motivo abaixo; a limpeza será tentada novamente.');
         }
 
-        return redirect()->route('devices.index')->with('success',
-            $hasFtpAccount
-                ? 'Exclusão solicitada. A conta FTP será revogada antes da remoção dos dados e do equipamento.'
-                : 'Equipamento e dados vinculados removidos.');
+        if ($hasFtpAccount) {
+            return redirect()->route('devices.index', ['purging' => $device->id]);
+        }
+
+        return redirect()->route('devices.index')->with('success', 'Equipamento e dados vinculados removidos.');
     }
 
     private function normalize(Request $request): void

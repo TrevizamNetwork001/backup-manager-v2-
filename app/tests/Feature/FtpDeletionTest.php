@@ -146,14 +146,20 @@ class FtpDeletionTest extends TestCase
         $this->get(route('devices.purge.preview', $account->device))->assertOk()
             ->assertSee('Resumo do impacto')->assertSee('Conta FTP')->assertSee('Confirmar exclusão');
 
-        app(DevicePurgeService::class)->request($account->device, 'EXCLUIR EQUIPAMENTO '.$account->device->name,
-            $this->adminUser->id, null);
+        $this->post(route('devices.purge', $account->device),
+            ['confirmation' => 'EXCLUIR EQUIPAMENTO '.$account->device->name])
+            ->assertRedirect(route('devices.index', ['purging' => $deviceId]));
 
         $this->assertDatabaseHas('devices', ['id' => $deviceId, 'is_active' => false]);
         $this->assertDatabaseHas('device_purge_requests', ['device_id' => $deviceId]);
         $this->assertSame('all', $account->fresh()->deletion_mode);
         $this->get(route('devices.purge.preview', $account->device))->assertOk()
             ->assertSee('Exclusão em andamento')->assertDontSee('Confirmar exclusão');
+        $this->get(route('devices.index', ['purging' => $deviceId]))->assertOk()
+            ->assertSee('Exclusão em andamento: olt_test')
+            ->assertSee('Esta lista será atualizada automaticamente.')
+            ->assertSee('setTimeout(() => location.reload(), 5000)', false)
+            ->assertSee('Excluindo');
 
         app(FtpAccountDeletionService::class)->finalize($account->fresh(), $this->privilegedResult($account));
 
@@ -165,6 +171,9 @@ class FtpDeletionTest extends TestCase
         $this->assertFalse(file_exists($path));
         $this->assertDatabaseCount('device_purge_files', 0);
         $this->assertDatabaseHas('backup_policies', ['id' => $job->backup_policy_id]);
+        $this->get(route('devices.index', ['purging' => $deviceId]))->assertOk()
+            ->assertSee('Exclusão concluída: olt_test foi removido da lista de equipamentos.')
+            ->assertDontSee('Esta lista será atualizada automaticamente.');
     }
 
     public function test_device_purge_waits_for_ftp_inspection_before_enabling_confirmation(): void

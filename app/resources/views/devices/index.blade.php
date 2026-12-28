@@ -26,6 +26,15 @@
     @if(session('warning') && ! session('policy_device_id'))
         <div class="alert alert--warning" role="alert">{{ session('warning') }}</div>
     @endif
+    @if($purgeStatus && $purgeStatus['state'] === 'pending')
+        <div class="alert alert--warning" role="status">
+            <strong>Exclusão em andamento: {{ $purgeStatus['name'] }}</strong>
+            <p>A conta FTP está sendo revogada e os dados estão sendo removidos. Esta lista será atualizada automaticamente.</p>
+            @if($purgeStatus['error'])<p>{{ $purgeStatus['error'] }}</p>@endif
+        </div>
+    @elseif($purgeStatus && $purgeStatus['state'] === 'completed')
+        <div class="alert alert--success" role="status">Exclusão concluída: {{ $purgeStatus['name'] }} foi removido da lista de equipamentos.</div>
+    @endif
     @error('association')
         <div class="alert alert--warning" role="alert">{{ $message }}</div>
     @enderror
@@ -73,6 +82,7 @@
                     @foreach($devices as $device)
                         @php
                             $health = $healthByDevice->get($device->id);
+                            $isPurging = $purgeStatus && $purgeStatus['state'] === 'pending' && $purgeStatus['device_id'] === $device->id;
                         @endphp
                         <tr data-list-row="devices-rows" data-search="{{ mb_strtolower($device->name.' '.$device->hostname.' '.$device->management_ip.' '.$device->vendor.' '.$device->model.' '.$device->site->name) }}">
                             <td data-label="Equipamento">
@@ -106,8 +116,11 @@
                                     <span class="badge badge--neutral">Não avaliado</span>
                                 @endif
                             </td>
-                            <td data-label="Status"><span class="badge badge--{{ $device->is_active ? 'success' : 'neutral' }}">{{ $device->is_active ? 'Ativo' : 'Inativo' }}</span></td>
+                            <td data-label="Status"><span class="badge badge--{{ $isPurging ? 'warning' : ($device->is_active ? 'success' : 'neutral') }}">{{ $isPurging ? 'Excluindo' : ($device->is_active ? 'Ativo' : 'Inativo') }}</span></td>
                             <td data-label="Ações">
+                                @if($isPurging)
+                                    <span>Limpeza em andamento</span>
+                                @else
                                 <details class="row-menu"><summary>Ações</summary><div class="table-actions">
                                     @can('devices.manage')
                                         <a href="{{ route('devices.edit', $device) }}" class="btn btn--ghost btn--sm">Editar</a>
@@ -134,6 +147,7 @@
                                         <a href="{{ route('devices.purge.preview', $device) }}" class="btn btn--ghost btn--sm table-actions__danger">Excluir equipamento</a>
                                     @endcan
                                 </div></details>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -146,6 +160,9 @@
         @endif
     @endif
 </div>
+@if($purgeStatus && $purgeStatus['state'] === 'pending')
+<script>setTimeout(() => location.reload(), 5000);</script>
+@endif
 @can('devices.manage')
 @foreach($devices as $device)
     @if($device->isHuaweiFtpEligible() && ! $device->ftpAccount)
