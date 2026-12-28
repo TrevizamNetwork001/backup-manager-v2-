@@ -2,6 +2,14 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.139 · 28/12/2026
+
+- A tela de exclusão de equipamento permite digitar a confirmação enquanto confere a conta FTP, atualiza o estado automaticamente e informa quando a remoção termina.
+- Ao excluir um equipamento, é possível marcar **Apagar também do MEGA** para remover as cópias verificadas daquele equipamento na conta conectada. A opção vem desmarcada; as cópias externas são preservadas por padrão. Exclusões anteriores não são alteradas.
+- A remoção espera a revogação da conta FTP e o fim das execuções; erros de acesso ao MEGA deixam a exclusão pendente para nova tentativa. A conclusão gera um aviso específico de equipamento excluído quando a categoria correspondente do Telegram está ativa.
+- Ao esvaziar a lista de IPs permitidos da API e salvar, a integração é desativada. Mensagens de validação da API indicam o requisito ausente.
+- Migration aditiva para registrar a escolha de exclusão no MEGA nas solicitações pendentes. Sem alteração das cópias já armazenadas, da criptografia ou dos arquivos de outros equipamentos.
+
 ## v2.6.138 · 24/12/2026
 
 - A comparação das OLTs ZTE também desconsidera a data e hora geradas na linha `timestamp_write`, observada na C320. Os textos originais continuam visíveis e mudanças reais de configuração continuam destacadas.

@@ -133,6 +133,45 @@ class MegaCloudBackup
         ];
     }
 
+    public function deleteDeviceCopies(int $deviceId, string $accountEmail): void
+    {
+        $settings = $this->settings();
+        if (! $settings || ! hash_equals((string) $settings->account_email, $accountEmail)) {
+            throw new RuntimeException('A conta MEGA mudou. Reconecte a conta usada nas cópias antes de concluir a exclusão.');
+        }
+        $lock = Cache::lock('mega-cloud-backup', 2400);
+        if (! $lock->get()) {
+            throw new RuntimeException('Há um envio para o MEGA em andamento. A exclusão será tentada novamente.');
+        }
+        try {
+            $copies = DB::table('mega_backup_copies')->where('account_email', $accountEmail)
+                ->where('device_id', $deviceId)->where('kind', 'device')
+                ->whereIn('status', ['verified', 'pending', 'failed'])->orderBy('id')->get();
+            if ($copies->isEmpty()) {
+                return;
+            }
+            $connection = $this->connection();
+            if (strtolower((string) ($connection['email'] ?? '')) !== $accountEmail) {
+                throw new RuntimeException('A conta MEGA não está conectada. Reconecte-a para apagar as cópias do equipamento.');
+            }
+            foreach ($copies as $copy) {
+                if ($copy->status === 'verified') {
+                    if (! is_string($copy->remote_path) || ! is_string($copy->file_name)
+                        || ! str_ends_with($copy->remote_path, '/'.$copy->file_name)
+                        || ! str_ends_with($copy->file_name, '.bmenc')) {
+                        throw new RuntimeException('Caminho da cópia MEGA inválido; exclusão bloqueada.');
+                    }
+                    $this->bridge->call(['action' => 'delete', 'remote_path' => $copy->remote_path], 130);
+                }
+                DB::table('mega_backup_copies')->where('id', $copy->id)->update([
+                    'status' => 'deleted', 'updated_at' => now(),
+                ]);
+            }
+        } finally {
+            $lock->release();
+        }
+    }
+
     /** Runs a bounded amount of work; local backups never depend on the result. */
     public function runIfDue(): ?bool
     {
@@ -179,6 +218,7 @@ class MegaCloudBackup
         $artifacts = BackupArtifact::query()->where('status', 'available')
             ->whereNotNull('validated_at')
             ->where('original_filename', 'not like', '.pureftpd-upload.%')
+            ->whereNotIn('device_id', DB::table('device_purge_requests')->select('device_id'))
             ->whereNotIn('id', DB::table('mega_backup_copies')->select('backup_artifact_id')
                 ->where('account_email', $settings->account_email)->whereNotNull('backup_artifact_id'))
             ->orderBy('id')->limit(200)->get();

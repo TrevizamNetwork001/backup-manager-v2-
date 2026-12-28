@@ -1,5 +1,11 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.139 — 28/12/2026
+
+Exclusão de equipamentos: a frase pode ser digitada durante a inspeção FTP; a página e a lista se atualizam até a conclusão. A nova opção **Apagar também do MEGA** é explícita e desmarcada por padrão. Ela se aplica somente às cópias verificadas do equipamento na conta MEGA conectada. Sem seleção, as cópias externas permanecem, inclusive as dos equipamentos excluídos antes desta versão. Se a opção for selecionada, a revogação FTP deve terminar antes da remoção remota. Falha no MEGA mantém a solicitação pendente, com erro registrado e nova tentativa pelo fluxo existente; conferir a pendência antes de executar rollback. O aviso Telegram de exclusão segue a categoria de equipamentos.
+
+A migration `2026_12_28_141912_add_mega_options_to_device_purge_requests` adiciona `delete_mega_copies=false` e `mega_account_email` às solicitações pendentes. Antes de atualizar, preservar a `APP_KEY` e os arquivos de backup fora da VM, criar dump do banco e executar `update.sh --tag v2.6.139 --preflight`. Validar após a atualização: schema, `system:recovery-check`, `engine:health`, tela de exclusão, backups locais, recebimento FTP e configuração da API. A reversão de código para v2.6.138 preserva as colunas extras e os dados; não apagar cópias MEGA selecionadas por uma solicitação pendente durante a reversão. Em ambiente isolado, PHPUnit completo passou (705 testes, 5.260 asserções, um teste ignorado); Pint passou. A remoção remota foi exercitada com ponte MEGA simulada e arquivos sintéticos; nenhuma cópia real de cliente foi apagada no teste.
+
 ## Código v2.6.138 — 24/12/2026
 
 Na ZTE C320, os backups de 22 e 23/12 diferiam somente em `timestamp_write: 00:29:58 12/22/2026` e `12/23/2026`. A comparação ignora esse horário gerado, mantendo os textos originais e as alterações reais visíveis. PHPUnit passou em cópia isolada (13 testes, 154 asserções) e Pint passou. Sem migração ou alteração dos backups. Rollback para v2.6.137 restaura a comparação anterior.

@@ -92,7 +92,7 @@
             <div class="device-purge-detail__heading"><x-icon name="shield" /><h2 id="device-purge-preserved-title">O que permanece</h2></div>
             <ul>
                 <li>O Site / POP e as políticas que podem ser usadas por outros equipamentos</li>
-                <li>Cópias externas, como arquivos enviados para outro serviço</li>
+                <li>Cópias externas, exceto as desta conta MEGA se você escolher apagá-las abaixo</li>
                 <li>Scripts instalados no próprio equipamento; remova-os nele</li>
             </ul>
         </section>
@@ -110,6 +110,13 @@
             </div>
             <form method="POST" action="{{ route('devices.purge', $device) }}" class="device-purge-confirm__form">
                 @csrf
+                @if($impact['mega_copies'] > 0)
+                    <label class="switch-row">
+                        <input type="checkbox" name="delete_mega_copies" value="1" @checked(old('delete_mega_copies', false))>
+                        <span><strong>Apagar também do MEGA</strong><small>{{ $impact['mega_copies'] }} cópia(s) verificada(s) deste equipamento na conta {{ $impact['mega_account'] }}. Desmarcado mantém essas cópias. Se marcado, a remoção no MEGA é permanente.</small></span>
+                    </label>
+                @endif
+                @error('delete_mega_copies')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
                 <label for="confirmation">Digite a frase abaixo para confirmar:</label>
                 <code class="device-purge-confirm__phrase">EXCLUIR EQUIPAMENTO {{ $device->name }}</code>
                 <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="device-purge-confirm-help" required>

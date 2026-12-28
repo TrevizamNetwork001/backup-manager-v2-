@@ -293,9 +293,13 @@ class DeviceController extends Controller
         if ($device->ftpAccount()->exists()) {
             $this->authorize('ftp.delete');
         }
-        $data = $request->validate(['confirmation' => ['required', 'string']]);
+        $data = $request->validate([
+            'confirmation' => ['required', 'string'],
+            'delete_mega_copies' => ['sometimes', 'boolean'],
+        ]);
         $hasFtpAccount = $device->ftpAccount()->exists();
-        $purge->request($device, $data['confirmation'], $request->user()->id, $request->ip());
+        $purge->request($device, $data['confirmation'], $request->user()->id, $request->ip(),
+            (bool) ($data['delete_mega_copies'] ?? false));
 
         if (Device::query()->whereKey($device->id)->exists() && ! $hasFtpAccount) {
             return redirect()->route('devices.purge.preview', $device)

@@ -16,10 +16,13 @@ use App\Services\EngineHealth;
 use App\Services\EngineJobService;
 use App\Services\FtpAccountDeletionService;
 use App\Services\HuaweiFtpBackupPolicy;
+use App\Services\MegaBridgeClient;
+use App\Services\NotificationSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Mockery;
 use Tests\TestCase;
 
 class FtpDeletionTest extends TestCase
@@ -141,6 +144,12 @@ class FtpDeletionTest extends TestCase
         $job = $this->execution($account);
         $artifact = BackupArtifact::where('backup_execution_id', $job->id)->firstOrFail();
         $path = $this->backupRoot.'/'.$artifact->relative_path;
+        DB::table('mega_backup_settings')->where('id', 1)->update(['account_email' => 'teste@example.com']);
+        $megaCopyId = DB::table('mega_backup_copies')->insertGetId([
+            'kind' => 'device', 'account_email' => 'teste@example.com', 'device_id' => $deviceId,
+            'file_name' => 'olt_test-backup.bmenc', 'remote_path' => '/BackupManager/olt_test/01-01-2026/olt_test-backup.bmenc',
+            'status' => 'verified', 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
         DB::table('audit_events')->insert(['action' => 'backup_execution.succeeded', 'resource_type' => 'backup_execution',
             'resource_id' => (string) $job->id, 'resource_label' => null, 'result' => 'success', 'metadata' => '{}', 'created_at' => now()]);
         $this->get(route('devices.purge.preview', $account->device))->assertOk()
@@ -171,9 +180,71 @@ class FtpDeletionTest extends TestCase
         $this->assertFalse(file_exists($path));
         $this->assertDatabaseCount('device_purge_files', 0);
         $this->assertDatabaseHas('backup_policies', ['id' => $job->backup_policy_id]);
+        $this->assertDatabaseHas('mega_backup_copies', ['id' => $megaCopyId, 'status' => 'verified']);
         $this->get(route('devices.index', ['purging' => $deviceId]))->assertOk()
             ->assertSee('Exclusão concluída: olt_test foi removido da lista de equipamentos.')
             ->assertDontSee('Esta lista será atualizada automaticamente.');
+    }
+
+    public function test_device_purge_can_delete_verified_mega_copies_when_explicitly_selected(): void
+    {
+        $account = $this->account(name: 'olt_mega');
+        $deviceId = $account->device_id;
+        $remotePath = '/BackupManager/olt_mega/01-01-2026/olt_mega-backup.bmenc';
+        DB::table('mega_backup_settings')->where('id', 1)->update(['account_email' => 'teste@example.com']);
+        $copyId = DB::table('mega_backup_copies')->insertGetId([
+            'kind' => 'device', 'account_email' => 'teste@example.com', 'device_id' => $deviceId,
+            'file_name' => 'olt_mega-backup.bmenc', 'remote_path' => $remotePath,
+            'status' => 'verified', 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        app(NotificationSettings::class)->save(['enabled' => true, 'chat_id' => '-100123'],
+            '123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'delete', 'remote_path' => $remotePath], 130)
+            ->andReturn(['deleted' => true]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->get(route('devices.purge.preview', $account->device))->assertOk()
+            ->assertSee('Apagar também do MEGA')->assertSee('1 cópia(s) verificada(s)');
+        $this->post(route('devices.purge', $account->device), [
+            'confirmation' => 'EXCLUIR EQUIPAMENTO olt_mega', 'delete_mega_copies' => '1',
+        ])->assertRedirect(route('devices.index', ['purging' => $deviceId]));
+        app(DevicePurgeService::class)->finish($deviceId);
+        $this->assertDatabaseHas('mega_backup_copies', ['id' => $copyId, 'status' => 'verified']);
+        app(FtpAccountDeletionService::class)->finalize($account->fresh(), $this->privilegedResult($account));
+
+        $this->assertDatabaseMissing('devices', ['id' => $deviceId]);
+        $this->assertDatabaseHas('mega_backup_copies', ['id' => $copyId, 'status' => 'deleted']);
+        $this->assertDatabaseHas('notification_queue', [
+            'condition_key' => 'device:purged:'.$deviceId,
+            'title' => '🗑️ Equipamento excluído: olt_mega',
+            'body' => 'Cadastro e arquivos locais removidos. As cópias da conta MEGA selecionada também foram apagadas.',
+        ]);
+    }
+
+    public function test_device_purge_waits_if_selected_mega_account_is_not_connected(): void
+    {
+        $account = $this->account(name: 'olt_mega_retry');
+        $deviceId = $account->device_id;
+        DB::table('mega_backup_settings')->where('id', 1)->update(['account_email' => 'teste@example.com']);
+        $copyId = DB::table('mega_backup_copies')->insertGetId([
+            'kind' => 'device', 'account_email' => 'teste@example.com', 'device_id' => $deviceId,
+            'file_name' => 'backup.bmenc', 'remote_path' => '/BackupManager/olt_mega_retry/01-01-2026/backup.bmenc',
+            'status' => 'verified', 'verified_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])->andReturn(['email' => 'other@example.com']);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->post(route('devices.purge', $account->device), [
+            'confirmation' => 'EXCLUIR EQUIPAMENTO olt_mega_retry', 'delete_mega_copies' => '1',
+        ])->assertRedirect(route('devices.index', ['purging' => $deviceId]));
+        app(FtpAccountDeletionService::class)->finalize($account->fresh(), $this->privilegedResult($account));
+
+        $this->assertDatabaseHas('devices', ['id' => $deviceId, 'is_active' => false]);
+        $this->assertDatabaseHas('device_purge_requests', ['device_id' => $deviceId, 'delete_mega_copies' => true]);
+        $this->assertDatabaseHas('mega_backup_copies', ['id' => $copyId, 'status' => 'verified']);
     }
 
     public function test_device_purge_waits_for_ftp_inspection_before_enabling_confirmation(): void

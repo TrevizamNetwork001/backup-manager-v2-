@@ -15,6 +15,8 @@ class DevicePurgeService
 {
     public function preview(Device $device): array
     {
+        $megaAccount = app(MegaCloudBackup::class)->settings()?->account_email;
+
         return [
             'credentials' => DB::table('credentials')->where('device_id', $device->id)->count(),
             'associations' => DB::table('device_backup_policies')->where('device_id', $device->id)->count(),
@@ -23,13 +25,16 @@ class DevicePurgeService
             'ftp_account' => DB::table('ftp_accounts')->where('device_id', $device->id)->exists(),
             'ftp_receipts' => DB::table('ftp_received_files')->whereIn('ftp_account_id',
                 DB::table('ftp_accounts')->select('id')->where('device_id', $device->id))->count(),
+            'mega_account' => $megaAccount,
+            'mega_copies' => $megaAccount ? DB::table('mega_backup_copies')->where('account_email', $megaAccount)
+                ->where('device_id', $device->id)->where('kind', 'device')->where('status', 'verified')->count() : 0,
             'pending' => DB::table('device_purge_requests')->where('device_id', $device->id)->first(),
         ];
     }
 
-    public function request(Device $device, string $phrase, int $actor, ?string $ip): void
+    public function request(Device $device, string $phrase, int $actor, ?string $ip, bool $deleteMegaCopies = false): void
     {
-        DB::transaction(function () use ($device, $phrase, $actor, $ip): void {
+        DB::transaction(function () use ($device, $phrase, $actor, $ip, $deleteMegaCopies): void {
             $locked = Device::query()->lockForUpdate()->findOrFail($device->id);
             if (! hash_equals('EXCLUIR EQUIPAMENTO '.$locked->name, $phrase)) {
                 throw ValidationException::withMessages(['confirmation' => 'Digite a frase de confirmação exatamente como exibida.']);
@@ -38,6 +43,16 @@ class DevicePurgeService
                 throw ValidationException::withMessages(['confirmation' => 'A exclusão deste equipamento já está em andamento.']);
             }
             $this->assertIdle($locked->id);
+            $megaAccount = null;
+            if ($deleteMegaCopies) {
+                $impact = $this->preview($locked);
+                if (! $impact['mega_account'] || $impact['mega_copies'] === 0) {
+                    throw ValidationException::withMessages([
+                        'delete_mega_copies' => 'Não há cópias verificadas deste equipamento na conta MEGA conectada.',
+                    ]);
+                }
+                $megaAccount = $impact['mega_account'];
+            }
             $account = $locked->ftpAccount;
             if ($account) {
                 $ftp = app(FtpAccountDeletionService::class);
@@ -50,6 +65,7 @@ class DevicePurgeService
                 'ftp_account_id' => $account?->id, 'ftp_username' => $account?->username,
                 'execution_ids' => json_encode(DB::table('backup_executions')->where('device_id', $locked->id)->pluck('id')->all(), JSON_THROW_ON_ERROR),
                 'artifact_ids' => json_encode(DB::table('backup_artifacts')->where('device_id', $locked->id)->pluck('id')->all(), JSON_THROW_ON_ERROR),
+                'delete_mega_copies' => $deleteMegaCopies, 'mega_account_email' => $megaAccount,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
@@ -65,8 +81,24 @@ class DevicePurgeService
     public function finish(int $deviceId): void
     {
         $moved = [];
+        $completed = null;
         try {
-            DB::transaction(function () use ($deviceId, &$moved): void {
+            $pending = DB::table('device_purge_requests')->where('device_id', $deviceId)->first();
+            $device = Device::query()->find($deviceId);
+            if (! $pending || ! $device || $device->ftpAccount()->exists()) {
+                return;
+            }
+            if ($pending->delete_mega_copies) {
+                $this->assertIdle($deviceId);
+                foreach (BackupArtifact::query()->where('device_id', $deviceId)->get() as $artifact) {
+                    $check = app(ArtifactStorage::class)->verify($artifact);
+                    if ($check['result'] !== 'valid' && ! ($check['result'] === 'missing' && $artifact->status !== 'available')) {
+                        throw new RuntimeException('Arquivo local não verificável; cópias MEGA preservadas.');
+                    }
+                }
+                app(MegaCloudBackup::class)->deleteDeviceCopies($deviceId, $pending->mega_account_email);
+            }
+            DB::transaction(function () use ($deviceId, &$moved, &$completed): void {
                 $device = Device::query()->lockForUpdate()->find($deviceId);
                 if (! $device) {
                     return;
@@ -149,7 +181,9 @@ class DevicePurgeService
                 app(AuditEvents::class)->record('device.purged', 'device', (string) $deviceId, $device->name, 'success', [
                     'executions_removed' => count($executionIds), 'artifacts_removed' => count($artifactIds),
                     'credentials_removed' => count($credentialIds), 'associations_removed' => count($associationIds),
+                    'mega_copies_deleted' => (bool) $request->delete_mega_copies,
                 ], $request->actor_user_id, $request->ip_address);
+                $completed = ['name' => $device->name, 'mega_copies_deleted' => (bool) $request->delete_mega_copies];
             });
         } catch (Throwable $error) {
             foreach (array_reverse($moved) as [$source, $staged]) {
@@ -163,6 +197,19 @@ class DevicePurgeService
             throw $error;
         }
         $this->cleanupStaged();
+        if ($completed && app(NotificationSettings::class)->ready() && app(NotificationSettings::class)->allows('devices')) {
+            try {
+                $remoteCopiesRemain = DB::table('mega_backup_copies')->where('device_id', $deviceId)
+                    ->where('kind', 'device')->where('status', 'verified')->exists();
+                app(NotificationManager::class)->enqueue('notice', 'device:purged:'.$deviceId, 'info',
+                    '🗑️ Equipamento excluído: '.$completed['name'],
+                    'Cadastro e arquivos locais removidos.'
+                    .($completed['mega_copies_deleted'] ? ' As cópias da conta MEGA selecionada também foram apagadas.'
+                        : ($remoteCopiesRemain ? ' As cópias no MEGA foram mantidas.' : '')));
+            } catch (Throwable $error) {
+                Log::warning('device_purge_notification_failed', ['device_id' => $deviceId, 'error' => $error->getMessage()]);
+            }
+        }
     }
 
     public function cleanupStaged(): void
