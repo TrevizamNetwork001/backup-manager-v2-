@@ -167,6 +167,29 @@ class FtpDeletionTest extends TestCase
         $this->assertDatabaseHas('backup_policies', ['id' => $job->backup_policy_id]);
     }
 
+    public function test_device_purge_waits_for_ftp_inspection_before_enabling_confirmation(): void
+    {
+        $account = $this->account();
+        DB::table('audit_events')->where('action', 'ftp.physical.inspect')
+            ->where('resource_id', (string) $account->id)->delete();
+
+        $waiting = $this->get(route('devices.purge.preview', $account->device))->assertOk()
+            ->assertSee('Verificando a conta FTP')
+            ->assertSee('Esta página será atualizada automaticamente.')
+            ->assertSee('Aguardando verificação FTP')
+            ->assertSee('setTimeout(() => location.reload(), 18000)', false);
+        $this->assertMatchesRegularExpression('/<input[^>]*id="confirmation"[^>]*\bdisabled\b/', $waiting->getContent());
+        $this->assertMatchesRegularExpression('/<button[^>]*type="submit"[^>]*\bdisabled\b/', $waiting->getContent());
+
+        $this->physicalReport($account);
+        $ready = $this->get(route('devices.purge.preview', $account->device))->assertOk()
+            ->assertDontSee('Esta página será atualizada automaticamente.')
+            ->assertSee('a remoção começa sem outra confirmação')
+            ->assertSee('Excluir equipamento');
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]*id="confirmation"[^>]*\bdisabled\b/', $ready->getContent());
+        $this->assertDoesNotMatchRegularExpression('/<button[^>]*type="submit"[^>]*\bdisabled\b/', $ready->getContent());
+    }
+
     public function test_storage_health_reports_total_bytes_of_available_backups(): void
     {
         $first = $this->account(name: 'olt_first');

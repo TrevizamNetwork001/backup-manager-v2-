@@ -50,10 +50,13 @@
         <div class="device-purge-notice device-purge-notice--pending" role="status">
             <x-icon name="alert" />
             <div>
-                <strong>Verificação da conta FTP</strong>
-                @if($ftpPreview['blocker'])<p>{{ $ftpPreview['blocker'] }}</p>@endif
+                <strong>{{ $ftpPreview['physical'] === null ? 'Verificando a conta FTP' : 'Verificação da conta FTP' }}</strong>
+                @if($ftpPreview['physical'] === null)
+                    <p>Aguarde a conferência dos arquivos FTP. Esta página será atualizada automaticamente.</p>
+                @elseif($ftpPreview['blocker'])
+                    <p>{{ $ftpPreview['blocker'] }}</p>
+                @endif
                 @if($ftpPreview['safety_error'])<p>{{ $ftpPreview['safety_error'] }}</p>@endif
-                @if($ftpPreview['physical'] === null)<p class="device-purge-notice__detail">A inspeção foi solicitada. Atualize a página em alguns segundos.</p>@endif
             </div>
         </div>
     @endif
@@ -102,23 +105,26 @@
                 <div>
                     <p class="device-purge-section__eyebrow">Última etapa</p>
                     <h2 id="device-purge-confirm-title">Confirmar exclusão</h2>
-                    <p>Esta ação não pode ser desfeita. O equipamento será desativado enquanto os dados são removidos.</p>
+                    <p>Esta ação não pode ser desfeita. Depois de digitar a frase e clicar em Excluir, a remoção começa sem outra confirmação. Se houver conta FTP, a revogação e a limpeza continuam em segundo plano.</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('devices.purge', $device) }}" class="device-purge-confirm__form">
                 @csrf
                 <label for="confirmation">Digite a frase abaixo para confirmar:</label>
                 <code class="device-purge-confirm__phrase">EXCLUIR EQUIPAMENTO {{ $device->name }}</code>
-                <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="device-purge-confirm-help" required>
+                <input id="confirmation" name="confirmation" class="form-control" autocomplete="off" spellcheck="false" aria-describedby="device-purge-confirm-help" required @if($ftpPreview && ($ftpPreview['blocker'] || $ftpPreview['safety_error'])) disabled @endif>
                 <p id="device-purge-confirm-help" class="device-purge-confirm__help">A frase deve ser idêntica, incluindo letras maiúsculas e espaços.</p>
                 @error('confirmation')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
                 @error('mode')<div class="alert alert--danger" role="alert">{{ $message }}</div>@enderror
                 <div class="device-purge-confirm__actions">
-                    <button type="submit" class="btn btn--danger">Excluir</button>
+                    <button type="submit" class="btn btn--danger" @if($ftpPreview && ($ftpPreview['blocker'] || $ftpPreview['safety_error'])) disabled @endif>{{ $ftpPreview && ($ftpPreview['blocker'] || $ftpPreview['safety_error']) ? 'Aguardando verificação FTP' : 'Excluir equipamento' }}</button>
                     <a href="{{ route('devices.index') }}" class="btn btn--ghost">Cancelar</a>
                 </div>
             </form>
         </section>
     @endif
 </div>
+@if($ftpPreview && $ftpPreview['physical'] === null && !$impact['pending'])
+<script>setTimeout(() => location.reload(), 18000);</script>
+@endif
 @endsection
