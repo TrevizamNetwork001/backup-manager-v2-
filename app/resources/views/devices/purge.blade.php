@@ -139,6 +139,6 @@
 </script>
 @endif
 @if($ftpPreview && $ftpPreview['physical'] === null && !$impact['pending'])
-<script>setTimeout(() => location.reload(), 18000);</script>
+<script>setTimeout(() => location.reload(), 5000);</script>
 @endif
 @endsection

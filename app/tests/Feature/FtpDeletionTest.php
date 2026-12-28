@@ -188,7 +188,7 @@ class FtpDeletionTest extends TestCase
             ->assertSee('Esta página será atualizada automaticamente.')
             ->assertSee('Aguardando verificação FTP')
             ->assertSee('sessionStorage.getItem(key)', false)
-            ->assertSee('setTimeout(() => location.reload(), 18000)', false);
+            ->assertSee('setTimeout(() => location.reload(), 5000)', false);
         $this->assertDoesNotMatchRegularExpression('/<input[^>]*id="confirmation"[^>]*\bdisabled\b/', $waiting->getContent());
         $this->assertMatchesRegularExpression('/<button[^>]*type="submit"[^>]*\bdisabled\b/', $waiting->getContent());
 

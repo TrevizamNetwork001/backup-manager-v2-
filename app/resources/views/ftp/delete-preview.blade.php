@@ -143,7 +143,7 @@
         syncMode();
     }));
     syncMode();
-    @if($impact['physical'] === null && !$impact['deletion_mode']) setTimeout(() => location.reload(), 18000); @endif
+    @if($impact['physical'] === null && !$impact['deletion_mode']) setTimeout(() => location.reload(), 5000); @endif
 })();
 </script>
 @endsection
