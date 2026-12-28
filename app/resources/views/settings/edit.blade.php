@@ -244,7 +244,7 @@
                         <small class="form-help">Um IPv4 ou bloco CIDR por linha. Informe o IP público que o servidor vê após o NAT. Lista vazia bloqueia todas as origens.</small>
                     </div>
                     @can('settings.manage')
-                        <label class="switch-row"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $integrationApi['enabled']))><span><strong>Ativar API de integração</strong><small>Libera os endpoints de leitura conforme o escopo de cada token e os IPs permitidos.</small></span></label>
+                        <label class="switch-row"><input type="hidden" name="enabled" value="0"><input type="checkbox" name="enabled" value="1" @checked(old('enabled', $integrationApi['enabled']))><span><strong>Ativar API de integração</strong><small>Exige HTTPS, ao menos um IP permitido e um token ativo. Para salvar apenas a lista de IPs, deixe esta opção desmarcada.</small></span></label>
                         <div class="settings-form__actions"><button class="btn btn--primary" type="submit">Salvar configuração da API</button></div>
                     @endcan
                 </form>

@@ -160,13 +160,22 @@ class InstanceSettingsController extends Controller
         ]);
         $enabled = (bool) $validated['enabled'];
         $allowedIps = $settings->normalizeIps($validated['integration_api_allowed_ips'] ?? '');
-        if ($enabled && (! $request->isSecure() || $allowedIps === [] || $settings->get()['active_tokens'] === 0)) {
+        $before = $settings->get();
+        if ($enabled && ! $request->isSecure()) {
             throw ValidationException::withMessages([
-                'integration_api_allowed_ips' => 'Para ligar a API, acesse por HTTPS, informe IPs permitidos e crie um token ativo.',
+                'integration_api_allowed_ips' => 'Para ativar a API, acesse o painel por HTTPS.',
             ]);
         }
-
-        $before = $settings->get();
+        if ($enabled && $allowedIps === []) {
+            throw ValidationException::withMessages([
+                'integration_api_allowed_ips' => 'Para ativar a API, informe ao menos um IP de origem permitido.',
+            ]);
+        }
+        if ($enabled && $before['active_tokens'] === 0) {
+            throw ValidationException::withMessages([
+                'integration_token' => 'Para ativar a API, crie primeiro um token de integração.',
+            ]);
+        }
         if ($before['enabled'] !== $enabled || $before['allowed_ips'] !== $allowedIps) {
             $settings->save($enabled, $allowedIps);
             $audit->record('api.integration.settings_changed', 'application_settings', '1', 'API de integração',

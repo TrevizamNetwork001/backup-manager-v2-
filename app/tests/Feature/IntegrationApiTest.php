@@ -164,13 +164,22 @@ class IntegrationApiTest extends TestCase
         $this->assertNotNull($panel);
         $this->assertFalse($panel->hasAttribute('open'));
 
+        $this->withServerVariables(['HTTPS' => 'on', 'SERVER_PORT' => 443]);
         $this->put(route('settings.integration-api.update'), [
             'enabled' => '1', 'integration_api_allowed_ips' => '192.0.2.10',
-        ])->assertSessionHasErrors('integration_api_allowed_ips');
+        ])->assertSessionHasErrors(['integration_token' => 'Para ativar a API, crie primeiro um token de integração.']);
         $page = $this->get(route('settings.edit'))->assertOk();
         @$document->loadHTML($page->getContent());
         $this->assertTrue((new \DOMXPath($document))->query('//details[@id="integration-api"]')->item(0)->hasAttribute('open'));
         $this->assertFalse($settings->enabled());
+        $this->put(route('settings.integration-api.update'), [
+            'enabled' => '0', 'integration_api_allowed_ips' => '192.0.2.10',
+        ])->assertRedirect();
+        $this->assertSame(['192.0.2.10/32'], $settings->get()['allowed_ips']);
+        $this->put(route('settings.integration-api.update'), [
+            'enabled' => '0', 'integration_api_allowed_ips' => '',
+        ])->assertRedirect();
+        $this->assertSame([], $settings->get()['allowed_ips']);
 
         $response = $this->post(route('settings.integration-api.tokens.issue'), [
             'name' => 'Sistema de operações',
@@ -185,6 +194,9 @@ class IntegrationApiTest extends TestCase
         $this->assertSame(IntegrationToken::SCOPE_READ_ALL, $token->scope);
 
         $this->get(route('settings.edit'))->assertOk()->assertDontSee($plain);
+        $this->put(route('settings.integration-api.update'), [
+            'enabled' => '1', 'integration_api_allowed_ips' => '',
+        ])->assertSessionHasErrors(['integration_api_allowed_ips' => 'Para ativar a API, informe ao menos um IP de origem permitido.']);
         $this->put(route('settings.integration-api.update'), [
             'enabled' => '1', 'integration_api_allowed_ips' => "127.0.0.1\n192.0.2.10",
         ])->assertRedirect();
