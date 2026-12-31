@@ -1,5 +1,9 @@
 # Checklist de produção — Backup Manager V2
 
+## Código v2.6.140 — 31/12/2026
+
+As notificações de início e fim de lote MEGA passam a identificar os dados do painel e os equipamentos envolvidos; a mensagem de falha também identifica o conteúdo afetado. O lote das 07:10 informado pelo usuário era do tipo `system`, verificado, sem equipamento vinculado. A alteração é apenas de texto e consulta de metadados dos registros do lote; não envia cópia adicional, não altera backups armazenados nem exige migration. `MegaCloudBackupTest` passou em cópia isolada (21 testes, 115 asserções); a suíte completa passou (705 testes, 5.265 asserções, um teste ignorado); Pint passou. Validar no próximo lote real que as mensagens indiquem o conteúdo, sem disparar envio de teste com dados de cliente. Rollback para v2.6.139 restaura o texto anterior das notificações.
+
 ## Código v2.6.139 — 28/12/2026
 
 Exclusão de equipamentos: a frase pode ser digitada durante a inspeção FTP; a página e a lista se atualizam até a conclusão. A nova opção **Apagar também do MEGA** é explícita e desmarcada por padrão. Ela se aplica somente às cópias verificadas do equipamento na conta MEGA conectada. Sem seleção, as cópias externas permanecem, inclusive as dos equipamentos excluídos antes desta versão. Se a opção for selecionada, a revogação FTP deve terminar antes da remoção remota. Falha no MEGA mantém a solicitação pendente, com erro registrado e nova tentativa pelo fluxo existente; conferir a pendência antes de executar rollback. O aviso Telegram de exclusão segue a categoria de equipamentos.

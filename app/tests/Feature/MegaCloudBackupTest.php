@@ -267,6 +267,10 @@ class MegaCloudBackupTest extends TestCase
 
         $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
         $this->assertSame(1, DB::table('mega_backup_copies')->where('kind', 'system')->count());
+        $this->assertStringContainsString('Conteúdo: dados do painel.',
+            DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:start')->value('body'));
+        $this->assertStringContainsString('1 cópia enviada e verificada. Conteúdo: dados do painel.',
+            DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:finish')->orderBy('id')->value('body'));
         DB::table('backup_executions')->where('id', $artifact->backup_execution_id)->update(['updated_at' => now()]);
         DB::table('backup_artifacts')->where('id', $artifact->id)->update(['updated_at' => now()]);
         $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
@@ -356,6 +360,10 @@ class MegaCloudBackupTest extends TestCase
         $this->assertSame(2, DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%')->count());
         $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Iniciando backup externo para o MEGA']);
         $this->assertDatabaseHas('notification_queue', ['title' => '☁️ Backup externo para o MEGA concluído com sucesso']);
+        $this->assertStringContainsString('Conteúdo: equipamento Switch Teste.',
+            DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:start')->value('body'));
+        $this->assertStringContainsString('1 cópia enviada e verificada. Conteúdo: equipamento Switch Teste.',
+            DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:finish')->value('body'));
         $this->assertSame(['.', '..'], scandir($this->root.'/stage'));
         file_put_contents($this->root.'/encrypted.gz.bmenc', $encrypted);
         app(SystemBackupArchive::class)->decryptGzipFile($this->root.'/encrypted.gz.bmenc', $this->root.'/recovered.cfg');
@@ -455,6 +463,8 @@ class MegaCloudBackupTest extends TestCase
             'severity' => 'warning',
         ]);
         $this->assertStringContainsString('Motivo: O serviço MEGA não está disponível.',
+            DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:finish')->value('body'));
+        $this->assertStringContainsString('Conteúdo: equipamento Switch Teste.',
             DB::table('notification_queue')->where('condition_key', 'like', 'mega:batch:%:finish')->value('body'));
     }
 

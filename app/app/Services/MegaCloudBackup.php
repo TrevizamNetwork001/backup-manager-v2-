@@ -407,7 +407,9 @@ class MegaCloudBackup
                 'notification_batch_first_copy_id' => $firstCopyId, 'updated_at' => now(),
             ]);
             $this->notifications->enqueue('notice', "mega:batch:{$firstCopyId}:start", 'info',
-                '☁️ Iniciando backup externo para o MEGA', 'As cópias estão sendo enviadas e verificadas. Avisarei quando terminar.');
+                '☁️ Iniciando backup externo para o MEGA',
+                'Conteúdo: '.$this->batchContentDescription($settings->account_email, $firstCopyId, ['pending'])
+                    .'. Avisarei quando o envio e a verificação terminarem.');
         } catch (Throwable) {
             // Notification errors do not interrupt the backup.
         }
@@ -434,6 +436,10 @@ class MegaCloudBackup
                 $failed = (int) ($counts['failed'] ?? 0);
                 $verifiedText = $verified === 1 ? '1 cópia enviada e verificada' : "{$verified} cópias enviadas e verificadas";
                 $failedText = $failed === 1 ? '1 cópia não foi concluída' : "{$failed} cópias não foram concluídas";
+                $verifiedContent = $verified > 0 ? $this->batchContentDescription(
+                    $settings->account_email, $batch->notification_batch_first_copy_id, ['verified']) : null;
+                $failedContent = $failed > 0 ? $this->batchContentDescription(
+                    $settings->account_email, $batch->notification_batch_first_copy_id, ['failed']) : null;
                 $errorCode = $failed > 0 ? DB::table('mega_backup_copies')
                     ->where('account_email', $settings->account_email)
                     ->where('id', '>=', $batch->notification_batch_first_copy_id)
@@ -445,8 +451,8 @@ class MegaCloudBackup
                         $failed > 0 ? 'warning' : 'info',
                         $failed > 0 ? '☁️ Backup externo para o MEGA concluído com falhas'
                             : '☁️ Backup externo para o MEGA concluído com sucesso',
-                        "{$verifiedText}."
-                        .($failed > 0 ? " {$failedText}.{$errorText} Confira Backup na nuvem em Configurações." : ''));
+                        ($verifiedContent ? "{$verifiedText}. Conteúdo: {$verifiedContent}." : '')
+                        .($failedContent ? " {$failedText}. Conteúdo: {$failedContent}.{$errorText} Confira Backup na nuvem em Configurações." : ''));
                 }
             }
             DB::table('mega_backup_settings')->where('id', 1)->update([
@@ -456,6 +462,31 @@ class MegaCloudBackup
         } catch (Throwable) {
             // Notification errors do not interrupt the backup.
         }
+    }
+
+    /** @param list<string> $statuses */
+    private function batchContentDescription(string $accountEmail, int $firstCopyId, array $statuses): string
+    {
+        $copies = DB::table('mega_backup_copies')->where('mega_backup_copies.account_email', $accountEmail)
+            ->where('mega_backup_copies.id', '>=', $firstCopyId)
+            ->whereIn('mega_backup_copies.status', $statuses);
+        $systemCount = (clone $copies)->where('mega_backup_copies.kind', 'system')->count();
+        $deviceCount = (clone $copies)->where('mega_backup_copies.kind', 'device')->count();
+        $parts = [];
+        if ($systemCount > 0) {
+            $parts[] = 'dados do painel'.($systemCount > 1 ? " ({$systemCount} cópias)" : '');
+        }
+        if ($deviceCount > 0) {
+            $names = (clone $copies)->where('mega_backup_copies.kind', 'device')
+                ->join('devices', 'devices.id', '=', 'mega_backup_copies.device_id')
+                ->distinct()->orderBy('devices.name')->limit(4)->pluck('devices.name')->all();
+            $shown = array_map(fn (string $name): string => mb_strimwidth($name, 0, 50, '…'), array_slice($names, 0, 3));
+            $label = $shown ? (count($shown) === 1 ? 'equipamento ' : 'equipamentos ').implode(', ', $shown)
+                .(count($names) > 3 ? ' e outros' : '') : 'equipamentos';
+            $parts[] = $label.($deviceCount > 1 ? " ({$deviceCount} cópias)" : '');
+        }
+
+        return implode('; ', $parts) ?: 'cópias selecionadas';
     }
 
     private function applyRetention(object $settings): void

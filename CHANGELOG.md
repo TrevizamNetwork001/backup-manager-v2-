@@ -2,6 +2,11 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.140 · 31/12/2026
+
+- As mensagens de início e conclusão do backup externo no MEGA identificam o conteúdo: dados do painel ou os equipamentos enviados. Em lotes com vários equipamentos, a mensagem resume os nomes e a quantidade; falhas também mostram qual conteúdo não foi concluído.
+- O envio das 07:10 de 31/12 na homologação foi uma cópia dos dados do painel. A melhoria altera somente as notificações; não modifica os arquivos locais ou remotos, o agendamento e a retenção.
+
 ## v2.6.139 · 28/12/2026
 
 - A tela de exclusão de equipamento permite digitar a confirmação enquanto confere a conta FTP, atualiza o estado automaticamente e informa quando a remoção termina.
