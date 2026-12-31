@@ -34,6 +34,7 @@ class MegaBackupController extends Controller
         abort_unless($backup->available(), 503);
         $data = $request->validate([
             'folder' => ['required', 'string', 'max:80', 'regex:/\A[A-Za-z0-9][A-Za-z0-9._-]*\z/D'],
+            'scheduled_time' => ['sometimes', 'required', 'regex:/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/D'],
             'retention_days' => ['required', 'integer', 'between:1,3650'],
             'retention_count' => ['required', 'integer', 'between:1,1000'],
         ]);
@@ -44,6 +45,7 @@ class MegaBackupController extends Controller
         DB::table('mega_backup_settings')->where('id', 1)->update([
             'folder' => $data['folder'], 'enabled' => $request->boolean('enabled'),
             'copy_devices' => $request->boolean('copy_devices'), 'copy_system' => $request->boolean('copy_system'),
+            'scheduled_time' => $data['scheduled_time'] ?? $backup->settings()->scheduled_time,
             'retention_days' => $data['retention_days'],
             'retention_count' => $data['retention_count'], 'retention_enabled' => $request->boolean('retention_enabled'),
             'updated_at' => now(),

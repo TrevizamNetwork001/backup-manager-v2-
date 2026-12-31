@@ -249,14 +249,40 @@ class MegaCloudBackup
             return;
         }
         $fingerprint = $this->systemFingerprint->current();
+        $urgentFingerprint = $this->systemFingerprint->urgent();
         if (! $settings->run_requested_at) {
+            if ($settings->last_system_fingerprint !== null && $settings->last_urgent_fingerprint === null) {
+                $sameAsPreviousFormat = hash_equals(
+                    $settings->last_system_fingerprint, $this->systemFingerprint->previousFormat());
+                if ($sameAsPreviousFormat) {
+                    DB::table('mega_backup_settings')->where('id', 1)->update([
+                        'last_urgent_fingerprint' => $urgentFingerprint,
+                        'last_system_fingerprint' => $fingerprint,
+                        'detected_system_fingerprint' => null,
+                        'detected_system_at' => null,
+                        'updated_at' => now(),
+                    ]);
+
+                    return;
+                }
+            }
             if ($fingerprint === $settings->last_system_fingerprint
                 || DB::table('mega_backup_copies')->where('kind', 'system')
                     ->where('account_email', $settings->account_email)->where('status', 'failed')
                     ->where('content_fingerprint', $fingerprint)->exists()) {
                 return;
             }
-            if ($settings->last_system_fingerprint !== null) {
+            $lastSystemCopyAt = DB::table('mega_backup_copies')->where('kind', 'system')
+                ->where('account_email', $settings->account_email)->where('status', 'verified')->max('verified_at');
+            $urgentChange = $settings->last_urgent_fingerprint === null
+                || ! hash_equals($settings->last_urgent_fingerprint, $urgentFingerprint);
+            $urgentDeletion = $lastSystemCopyAt && DB::table('audit_events')->where('action', 'device.purged')
+                ->where('result', 'success')->where('created_at', '>', $lastSystemCopyAt)->exists();
+            $dailyDue = $this->dailySystemCopyDue($settings, $lastSystemCopyAt);
+            if ($settings->last_system_fingerprint !== null && ! $dailyDue) {
+                if (! $urgentChange && ! $urgentDeletion) {
+                    return;
+                }
                 if ($fingerprint !== $settings->detected_system_fingerprint) {
                     DB::table('mega_backup_settings')->where('id', 1)->update([
                         'detected_system_fingerprint' => $fingerprint,
@@ -280,9 +306,22 @@ class MegaCloudBackup
             'backup_artifact_id' => null, 'device_id' => null,
             'file_name' => 'system-'.$now->utc()->format('Ymd-His').'-'.bin2hex(random_bytes(6)).'.bmdb',
             'content_fingerprint' => $fingerprint,
+            'urgent_fingerprint' => $urgentFingerprint,
             'status' => 'pending', 'next_attempt_at' => now(),
             'created_at' => now(), 'updated_at' => now(),
         ]);
+    }
+
+    private function dailySystemCopyDue(object $settings, ?string $lastSystemCopyAt): bool
+    {
+        $localNow = $this->timezone->localNow();
+        $time = preg_match('/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/D', (string) $settings->scheduled_time)
+            ? $settings->scheduled_time : '03:30';
+        $scheduled = $localNow->setTime((int) substr($time, 0, 2), (int) substr($time, 3, 2));
+
+        return $localNow->greaterThanOrEqualTo($scheduled)
+            && (! $lastSystemCopyAt || CarbonImmutable::parse($lastSystemCopyAt, 'UTC')
+                ->setTimezone($localNow->getTimezone())->toDateString() < $localNow->toDateString());
     }
 
     private function deliverNext(object $settings): bool
@@ -329,8 +368,10 @@ class MegaCloudBackup
                     : $this->archive->encryptFile($check['path'], $stage);
             } else {
                 $copy->content_fingerprint = $this->systemFingerprint->current();
+                $copy->urgent_fingerprint = $this->systemFingerprint->urgent();
                 DB::table('mega_backup_copies')->where('id', $copy->id)->update([
-                    'content_fingerprint' => $copy->content_fingerprint, 'updated_at' => now(),
+                    'content_fingerprint' => $copy->content_fingerprint,
+                    'urgent_fingerprint' => $copy->urgent_fingerprint, 'updated_at' => now(),
                 ]);
                 $source = $this->archive->create();
                 if (! copy($source, $stage)) {
@@ -361,7 +402,10 @@ class MegaCloudBackup
             ]);
             DB::table('mega_backup_settings')->where('id', 1)->update([
                 'last_success_at' => now(), 'last_error' => null, 'updated_at' => now(),
-                ...($copy->kind === 'system' ? ['last_system_fingerprint' => $copy->content_fingerprint] : []),
+                ...($copy->kind === 'system' ? [
+                    'last_system_fingerprint' => $copy->content_fingerprint,
+                    'last_urgent_fingerprint' => $copy->urgent_fingerprint,
+                ] : []),
             ]);
 
             return true;

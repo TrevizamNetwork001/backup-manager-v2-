@@ -1,4 +1,4 @@
-<details class="card settings-card settings-collapsible mega-settings" id="mega-backup" data-mega-progress-url="{{ route('settings.mega-backup.progress') }}" @if($errors->hasAny(['mega', 'folder', 'retention_days', 'retention_count', 'email', 'password', 'mfa']) || request('panel') === 'mega-backup') open @endif>
+<details class="card settings-card settings-collapsible mega-settings" id="mega-backup" data-mega-progress-url="{{ route('settings.mega-backup.progress') }}" @if($errors->hasAny(['mega', 'folder', 'scheduled_time', 'retention_days', 'retention_count', 'email', 'password', 'mfa']) || request('panel') === 'mega-backup') open @endif>
     <summary class="card__header">
         <div>
             <h2 class="card__title">Backup na nuvem · MEGA</h2>
@@ -78,7 +78,15 @@
                 <input type="hidden" name="copy_devices" value="0">
                 <label class="mega-choice"><input type="checkbox" name="copy_devices" value="1" @checked(old('copy_devices', $megaBackup->copy_devices))><span><strong>Backups dos equipamentos</strong><small>Novas cópias compactadas e criptografadas, organizadas por equipamento e data.</small></span></label>
                 <input type="hidden" name="copy_system" value="0">
-                <label class="mega-choice"><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))><span><strong>Dados do sistema</strong><small>Uma cópia inicial e novas cópias alguns minutos após alterações em cadastros ou configurações. O histórico normal dos backups não gera outra cópia.</small></span></label>
+                <label class="mega-choice"><input type="checkbox" name="copy_system" value="1" @checked(old('copy_system', $megaBackup->copy_system))><span><strong>Dados do sistema</strong><small>Uma cópia inicial e, depois, uma cópia por dia somente se houver mudanças. Alterações de acesso e exclusão de equipamento podem antecipar a cópia. Trocar apenas o avatar não inicia um envio.</small></span></label>
+            </div>
+            <div class="mega-form-grid">
+                <div class="form-field">
+                    <label class="form-label" for="mega-scheduled-time">Horário da cópia dos dados do painel</label>
+                    <input class="form-control" id="mega-scheduled-time" type="time" name="scheduled_time" value="{{ old('scheduled_time', $megaBackup->scheduled_time) }}" required>
+                    @error('scheduled_time') <span class="form-error">{{ $message }}</span> @enderror
+                    <small>Usa o fuso horário do painel. Sem mudanças, não cria uma nova cópia.</small>
+                </div>
             </div>
             <div class="mega-section-heading"><h3>Destino</h3><p>Use uma pasta principal diferente para cada instalação que compartilhar a mesma conta MEGA.</p></div>
             <div class="mega-form-grid">

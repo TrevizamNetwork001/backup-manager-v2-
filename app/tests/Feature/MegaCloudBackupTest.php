@@ -15,6 +15,8 @@ use App\Services\MegaBridgeClient;
 use App\Services\MegaCloudBackup;
 use App\Services\MegaSystemFingerprint;
 use App\Services\SystemBackupArchive;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -43,6 +45,8 @@ class MegaCloudBackupTest extends TestCase
 
     protected function tearDown(): void
     {
+        Carbon::setTestNow();
+        CarbonImmutable::setTestNow();
         if (isset($this->root) && is_dir($this->root)) {
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
             foreach ($files as $file) {
@@ -61,7 +65,8 @@ class MegaCloudBackupTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
 
         $this->get(route('settings.edit'))->assertOk()->assertSee('Backup na nuvem · MEGA')
-            ->assertSee('Conectar MEGA')->assertSee('Progresso do envio');
+            ->assertSee('Conectar MEGA')->assertSee('Progresso do envio')
+            ->assertSee('Horário da cópia dos dados do painel');
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('enabled'));
         $this->assertFalse((bool) DB::table('mega_backup_settings')->where('id', 1)->value('retention_enabled'));
     }
@@ -153,7 +158,7 @@ class MegaCloudBackupTest extends TestCase
         ])->assertRedirect();
 
         $this->assertDatabaseHas('mega_backup_settings', [
-            'id' => 1, 'enabled' => false, 'retention_enabled' => true,
+            'id' => 1, 'enabled' => false, 'retention_enabled' => true, 'scheduled_time' => '06:00',
         ]);
     }
 
@@ -240,7 +245,9 @@ class MegaCloudBackupTest extends TestCase
 
     public function test_system_copy_runs_initially_and_after_configuration_changes_but_not_for_backup_history(): void
     {
+        $this->freezeBackupTime('2026-12-31 05:00:00');
         $artifact = $this->artifact();
+        $user = User::factory()->create();
         DB::table('notification_settings')->where('id', 1)->update([
             'enabled' => true, 'bot_token' => 'synthetic-token', 'chat_id' => 'synthetic-chat',
         ]);
@@ -257,7 +264,7 @@ class MegaCloudBackupTest extends TestCase
         });
         $this->app->instance(SystemBackupArchive::class, $archive);
         $bridge = Mockery::mock(MegaBridgeClient::class);
-        $bridge->shouldReceive('call')->times(5)->with(['action' => 'status'])
+        $bridge->shouldReceive('call')->times(6)->with(['action' => 'status'])
             ->andReturn(['email' => 'teste@example.com']);
         $bridge->shouldReceive('call')->times(3)->withArgs(fn (array $request): bool => ($request['action'] ?? null) === 'upload')
             ->andReturnUsing(fn (array $request): array => [
@@ -274,9 +281,11 @@ class MegaCloudBackupTest extends TestCase
         DB::table('backup_executions')->where('id', $artifact->backup_execution_id)->update(['updated_at' => now()]);
         DB::table('backup_artifacts')->where('id', $artifact->id)->update(['updated_at' => now()]);
         $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $user->update(['avatar_preset' => 'verde']);
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
         $artifact->device->update(['name' => 'Switch Alterado']);
         $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
-        DB::table('mega_backup_settings')->where('id', 1)->update(['detected_system_at' => now()->subMinutes(6)]);
+        $this->freezeBackupTime('2027-01-01 06:01:00');
         $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
         $this->assertSame(2, DB::table('mega_backup_copies')->where('kind', 'system')->where('status', 'verified')->count());
         $this->assertMatchesRegularExpression('/\A[0-9a-f]{64}\z/', DB::table('mega_backup_settings')->where('id', 1)->value('last_system_fingerprint'));
@@ -300,6 +309,107 @@ class MegaCloudBackupTest extends TestCase
         $this->assertNotSame($before, $fingerprint->current());
         $credential->delete();
         $this->assertSame($before, $fingerprint->current());
+    }
+
+    public function test_urgent_credential_change_is_sent_after_short_debounce(): void
+    {
+        $this->freezeBackupTime('2026-12-31 05:00:00');
+        $artifact = $this->artifact();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => false, 'copy_system' => true, 'scheduled_time' => '06:00',
+        ]);
+        $archive = Mockery::mock(SystemBackupArchive::class);
+        $archive->shouldReceive('create')->twice()->andReturnUsing(function (): string {
+            $path = tempnam($this->root, 'system-');
+            file_put_contents($path, 'synthetic-encrypted-archive');
+
+            return $path;
+        });
+        $this->app->instance(SystemBackupArchive::class, $archive);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->times(3)->with(['action' => 'status'])
+            ->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->twice()->withArgs(fn (array $request): bool => ($request['action'] ?? null) === 'upload')
+            ->andReturnUsing(fn (array $request): array => [
+                'verified' => true, 'remote_path' => $request['remote_path'].'/'.$request['local_name'],
+            ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->freezeBackupTime('2026-12-31 05:05:00');
+        $credential = new Credential(['device_id' => $artifact->device_id, 'name' => 'Novo acesso',
+            'type' => 'ssh', 'username' => 'backup', 'is_active' => true]);
+        $credential->secret = 'segredo-sintetico';
+        $credential->save();
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $this->freezeBackupTime('2026-12-31 05:11:00');
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame(2, DB::table('mega_backup_copies')->where('kind', 'system')->where('status', 'verified')->count());
+    }
+
+    public function test_existing_fingerprint_is_rebased_without_upload_after_upgrade(): void
+    {
+        $user = User::factory()->create(['avatar_preset' => 'verde']);
+        $fingerprint = app(MegaSystemFingerprint::class);
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => false, 'copy_system' => true,
+        ]);
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'last_system_fingerprint' => $fingerprint->previousFormat(),
+        ]);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->once()->with(['action' => 'status'])
+            ->andReturn(['email' => 'teste@example.com']);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertSame($fingerprint->current(),
+            DB::table('mega_backup_settings')->where('id', 1)->value('last_system_fingerprint'));
+        $this->assertSame($fingerprint->urgent(),
+            DB::table('mega_backup_settings')->where('id', 1)->value('last_urgent_fingerprint'));
+        $this->assertDatabaseCount('mega_backup_copies', 0);
+        $user->update(['avatar_preset' => 'rosa']);
+        $this->assertSame($fingerprint->current(),
+            DB::table('mega_backup_settings')->where('id', 1)->value('last_system_fingerprint'));
+    }
+
+    public function test_changes_not_yet_copied_before_upgrade_do_not_wait_for_daily_schedule(): void
+    {
+        $this->freezeBackupTime('2026-12-31 05:00:00');
+        $artifact = $this->artifact();
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'account_email' => 'teste@example.com', 'enabled' => true,
+            'copy_devices' => false, 'copy_system' => true, 'scheduled_time' => '06:00',
+        ]);
+        $fingerprint = app(MegaSystemFingerprint::class);
+        DB::table('mega_backup_settings')->where('id', 1)->update([
+            'last_system_fingerprint' => $fingerprint->previousFormat(),
+        ]);
+        $artifact->device->update(['name' => 'Equipamento alterado']);
+        $archive = Mockery::mock(SystemBackupArchive::class);
+        $archive->shouldReceive('create')->once()->andReturnUsing(function (): string {
+            $path = tempnam($this->root, 'system-');
+            file_put_contents($path, 'synthetic-encrypted-archive');
+
+            return $path;
+        });
+        $this->app->instance(SystemBackupArchive::class, $archive);
+        $bridge = Mockery::mock(MegaBridgeClient::class);
+        $bridge->shouldReceive('call')->twice()->with(['action' => 'status'])
+            ->andReturn(['email' => 'teste@example.com']);
+        $bridge->shouldReceive('call')->once()->withArgs(fn (array $request): bool => ($request['action'] ?? null) === 'upload')
+            ->andReturnUsing(fn (array $request): array => [
+                'verified' => true, 'remote_path' => $request['remote_path'].'/'.$request['local_name'],
+            ]);
+        $this->app->instance(MegaBridgeClient::class, $bridge);
+
+        $this->assertFalse(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertNull(DB::table('mega_backup_settings')->where('id', 1)->value('last_urgent_fingerprint'));
+        $this->freezeBackupTime('2026-12-31 05:06:00');
+        $this->assertTrue(app(MegaCloudBackup::class)->runIfDue());
+        $this->assertDatabaseHas('mega_backup_copies', ['kind' => 'system', 'status' => 'verified']);
     }
 
     public function test_mega_notification_batch_markers_do_not_change_system_fingerprint(): void
@@ -520,5 +630,12 @@ class MegaCloudBackupTest extends TestCase
             'size_bytes' => strlen($content), 'sha256' => hash('sha256', $content),
             'validated_at' => now(),
         ]);
+    }
+
+    private function freezeBackupTime(string $localTime): void
+    {
+        $now = CarbonImmutable::parse($localTime, 'America/Sao_Paulo')->utc();
+        Carbon::setTestNow($now);
+        CarbonImmutable::setTestNow($now);
     }
 }

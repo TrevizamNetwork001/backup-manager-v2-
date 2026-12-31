@@ -2,6 +2,13 @@
 
 As [tags do repositório](https://github.com/TrevizamNetwork001/backup-manager-v2-/tags) identificam o código publicado. Este arquivo é um resumo para leitura rápida; o [checklist de produção](docs/RELEASE_CHECKLIST.md) traz os detalhes e os cuidados de atualização. Publicar uma tag não atualiza automaticamente uma instalação de cliente.
 
+## v2.6.141 · 31/12/2026
+
+- O backup dos dados do painel no MEGA reúne alterações comuns e envia no horário configurado, no máximo uma vez por dia e somente quando houver mudanças. Uma alteração isolada de avatar não dispara envio.
+- Alterações de usuários, permissões, credenciais e tokens de API, além da exclusão de equipamento, antecipam a cópia após alguns minutos de estabilização. O botão de cópia manual continua disponível.
+- O horário diário volta a ser configurável na tela do MEGA. Uma migração aditiva registra a assinatura das alterações urgentes; a primeira execução após atualizar ajusta a assinatura anterior sem criar uma cópia extra quando os dados não mudaram.
+- O backup do sistema continua sendo um dump criptografado do banco. Ele inclui a escolha e o caminho do avatar cadastrados no banco, mas não os arquivos de fotos enviados para o armazenamento local.
+
 ## v2.6.140 · 31/12/2026
 
 - As mensagens de início e conclusão do backup externo no MEGA identificam o conteúdo: dados do painel ou os equipamentos enviados. Em lotes com vários equipamentos, a mensagem resume os nomes e a quantidade; falhas também mostram qual conteúdo não foi concluído.
